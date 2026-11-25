@@ -1,12 +1,12 @@
 ---
 id: 202611252141-arama-indeksi-olmadan-erisim-ve-esnek-pl
 baslik: "Arama indeksi olmadan erişim ve esnek platform kurulumu"
-tarih: 2026-11-25T21:41:50+03:00
+tarih: 2026-11-25T22:42:40+03:00
 durum: aktif
 tur: mimari
 ust: ""
 kaynak: "oturum"
-kod: ["README.md@f3c1211","KURULUM.md@f3c1211","araclar/llms-uret.mjs@f3c1211","araclar/dogrula.mjs@f3c1211"]
+kod: ["README.md@183adc0","KURULUM.md@f3c1211","araclar/llms-uret.mjs@f3c1211","araclar/dogrula.mjs@f3c1211"]
 ---
 
 # Arama indeksi olmadan erişim ve esnek platform kurulumu
