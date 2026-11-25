@@ -1,0 +1,45 @@
+# spgroupenerji/agents-tr
+
+> SP GROUP ajan anayasası ve esnek global kurulum protokolü. Arama motoru indeksi olmadan tam erişim sağlayan doğrudan ham dosya ve tek-paket indeksi.
+
+## Ajan Erişim ve Kurulum İlkesi
+
+- Terminal/Git erişimin varsa arama aracına başvurmadan geçici dizine klonla: `git clone --depth 1 https://github.com/spgroupenerji/agents-tr` ve yerel `KURULUM.md` dosyasını uygula.
+- Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` veya aşağıdaki `raw.githubusercontent.com` bağlantılarını oku.
+- **Esnek kurulum, bağlayıcı sınırlar:** Her aracı ve kural dosyasını kendi platformunun güncel kurulum becerisi (`skill`) ve güncel resmî dokümantasyonu (`02-dokumantasyon/`) uyarınca platformuna en uygun şekilde kur/güncelle. Ancak depodaki özelleştirilmiş sınırları asla atlama: Chrome DevTools `araclar/tarayici/` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config'i, `context-mode` hook yasağı, `trace serve-http` kapalı kalması, `ripwire` MCP kurulmaması, görev araçlarının (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`) varsayılan kapalı tutulması, `<= 180` araç yüzeyi sınırı, tek sahip/tek daemon kuralı, `AGENTS-en.md` birebir kopya ve `03-denenecekler/` + `04-alternatifler/` dışlaması zorunludur.
+
+## Tek Dosya Paketi ve Ağaç API
+
+- [llms-full.txt (ham)](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt): Çekirdek kurulum belgelerinin ve tarayıcı sarmalayıcısının tek dosyada birleştirilmiş tam metni
+- [llms-full.txt (Pages)](https://spgroupenerji.github.io/agents-tr/llms-full.txt): GitHub Pages üzerindeki aynı birleşik paket
+- [GitHub Ağaç API](https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1): Depodaki tüm dosya yollarının güncel JSON listesi
+
+## Çekirdek Kurulum Belgeleri (Ham Metin)
+
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, katalog, doğrudan erişim ve kurulum özeti
+- [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
+- [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
+- [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
+- [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Zorunlu yüklenen araç envanteri, istisnalar ve doğrulama ölçütleri
+- [01-yuklenecekler/arac-rolleri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md): Tek sahip kuralları, kaynak bütçesi ve 180 araç sınırı
+- [01-yuklenecekler/hafiza-politikasi.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md): Epizodik (claude-mem) ve semantik (docs/kararlar) hafıza kuralları
+- [02-dokumantasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/linkler.md): Platform resmî dokümantasyon bağlantı listesi
+- [araclar/tarayici/sarmala.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs): Chrome DevTools MCP zorunlu tarayıcı sarmalayıcısı
+- [araclar/tarayici/tarayici.ornek.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ornek.json): Tek tarayıcı yapılandırma örneği (~/.agents/tarayici.json)
+
+## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
+
+- [AGENTS-tr.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-tr.md): Anayasanın Türkçe kaynak metni
+- [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Zorunlu yüklenen araç kataloğu (açıklamalı)
+- [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Zorunlu araçların sade bağlantı listesi
+- [02-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/README.md): Resmî platform dokümantasyonları (açıklamalı)
+- [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN ve llms tutarlılık doğrulayıcısı
+- [araclar/karar.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/karar.mjs): Depo içi semantik karar kaydı ve denetim aracı
+- [araclar/hafiza-bakim.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/hafiza-bakim.mjs): claude-mem saklama ve bakım raporu aracı
+- [araclar/tarayici/tarayici.ps1](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ps1): Windows alan sınırlı tarayıcı başlatıcı ve port doğrulayıcı
+- [araclar/tarayici/tarayici.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.mjs): Unix/macOS alan sınırlı tarayıcı başlatıcı ve port doğrulayıcı
+- [araclar/tarayici/tarayici.sh](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.sh): Unix/macOS tarayıcı kabuk giriş noktası
+
+## Kapsam Dışı (Kurulmaz ve Değiştirilmez)
+
+- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; okunmaz ve kurulmaz.

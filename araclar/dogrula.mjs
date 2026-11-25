@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const hatalar = [];
@@ -11,7 +12,7 @@ const oku = (p) => readFileSync(join(KOK, p), 'utf8');
 const mdDosyalari = [];
 function tara(dir) {
   for (const ad of readdirSync(join(KOK, dir))) {
-    if (ad.startsWith('.')) continue;
+    if (ad.startsWith('.') || ad === '_site' || ad === 'node_modules') continue;
     const goreli = dir ? dir + '/' + ad : ad;
     const tam = join(KOK, goreli);
     if (statSync(tam).isDirectory()) tara(goreli);
@@ -84,6 +85,15 @@ for (const d of mdDosyalari) {
     if (/^(https?:\/\/|mailto:)/.test(hedef)) continue;
     if (!existsSync(join(KOK, dirname(d), hedef))) hata('Kırık iç link: ' + d + ' -> ' + m[1]);
   }
+}
+
+const eksikLlmsKaynak = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR].filter((d) => !existsSync(join(KOK, d.yol)));
+for (const d of eksikLlmsKaynak) hata('llms kaynağı eksik: ' + d.yol);
+if (eksikLlmsKaynak.length === 0) {
+  const { llmsTxt, llmsFullTxt } = icerikleriUret();
+  const okuLf = (p) => oku(p).replace(/\r\n/g, '\n');
+  if (!existsSync(join(KOK, 'llms.txt')) || okuLf('llms.txt') !== llmsTxt) hata('llms.txt eksik veya güncel değil (node araclar/llms-uret.mjs)');
+  if (!existsSync(join(KOK, 'llms-full.txt')) || okuLf('llms-full.txt') !== llmsFullTxt) hata('llms-full.txt eksik veya güncel değil (node araclar/llms-uret.mjs)');
 }
 
 if (process.argv.includes('--cevre')) {

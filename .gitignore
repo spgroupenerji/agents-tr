@@ -24,6 +24,7 @@ graphify-out/
 *.swo
 
 # Geçici ve Yedek Dosyalar
+_site/
 *.tmp
 *.bak
 *.log

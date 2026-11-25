@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202611201838"
+version: "v202611252139"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -23,10 +23,10 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202611201838 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202611252139 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202611201732 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini ve kanıt, bellek, kod kalitesi, isimlendirme, güvenlik, hata yönetimi, sürümleme ve yayın, git ve belge disiplini |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202611201732 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
-| [`KURULUM.md`](KURULUM.md) | v202611201838 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202611252139 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202611191052 | platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi ve doğrulama |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202611181628 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611181628 | Zorunlu kataloğun sade bağlantı listesi |
@@ -48,11 +48,40 @@ Depo kökünde `AGENTS.md` adı bilinçli olarak kullanılmaz; kullanılan bazı
 
 ## Kurulum
 
-Belge derleme gerektirmez. İki yol vardır.
+Belge derleme gerektirmez. Kurulumda temel ilke **platforma göre esnek yöntem, depoya göre bağlayıcı sınırlar**dır: ajan kendi platformunun güncel kurulum becerisini (`skill`) ve resmî belgesini ([02-dokumantasyon/](02-dokumantasyon/)) esas alarak platformuna en uygun şekilde kurulum yapar; ancak depoda tanımlı sarmalayıcılar (`araclar/tarayici/`), devre dışı bırakılan özellikler (`context-mode` hook yasağı, `trace serve-http` kapalı, `ripwire` MCP kurulmaz), varsayılan kapalı görev araçları (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`), `<= 180` araç yüzeyi sınırı, `AGENTS-en.md` birebir kopyası ve `03-denenecekler/` + `04-alternatifler/` dışlaması atlanamaz.
 
-**Ajanla kurulum (önerilen):** Depo bağlantısını ajana verip "buradakileri yükle" demek yeterlidir. Ajan [KURULUM.md](KURULUM.md) protokolünü uygular: platformunu tespit eder, mevcut global kural dosyasını `<ad>.yedek-<damga>` olarak yedekler, `AGENTS-en.md` içeriğini (Türkçe `AGENTS-tr.md`'nin birebir İngilizce çevirisi) global kural dosyasına sıfırdan yazar ve `01-yuklenecekler/` envanterindeki araçları mevcut durumu tespit ederek kurar veya günceller. Protokol tam otomatiktir; `03-denenecekler/` ve `04-alternatifler/` dizinlerine dokunmaz.
+### Ajanlar İçin Doğrudan Erişim (Arama İndeksi Gerekmez)
 
-**Kopyala-kullan hazır prompt:** [KURULUM.md](KURULUM.md) §9 bölümündeki istemi olduğu gibi kopyala, `Depo:` satırındaki bağlantıyı kendi depo bağlantınla değiştir ve ajana ver. İstem mevcut kurulumu tespit etmeyi, eksik araçları kurmayı, güncel olmayanları güncellemeyi ve şüphede kalan adımları `02-dokumantasyon/` resmî belgesinden doğrulamayı zorunlu kılar.
+GitHub `/blob/` alt sayfaları arama motorlarınca indekslenmeyebilir. Ajanlar alt dosyalara ulaşmak için arama motoru kullanmaz:
+
+- **Terminal / Git erişimi varsa:** Geçici dizine doğrudan klonlayıp yerel [KURULUM.md](KURULUM.md) dosyasını uygular:
+
+```powershell
+git clone --depth 1 https://github.com/spgroupenerji/agents-tr "$env:TEMP\agents-tr-kurulum"
+```
+
+- **Yalnız web / HTTP erişimi varsa:** Arama motoru yerine aşağıdaki ham (`raw`) veya tek-dosya (`llms`) uçlarından doğrudan okur:
+
+| Amaç | Doğrudan Bağlantı |
+| --- | --- |
+| Tek dosya tam kurulum paketi | [llms-full.txt (Yerel)](llms-full.txt) · `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt` · `https://spgroupenerji.github.io/agents-tr/llms-full.txt` |
+| Ajan dosya dizini | [llms.txt (Yerel)](llms.txt) · `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms.txt` · `https://spgroupenerji.github.io/agents-tr/llms.txt` |
+| Kurulum protokolü | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md` |
+| Global kural kaynağı (EN) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md` |
+| Platform matrisi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md` |
+| Kurulum envanteri | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md` |
+| Araç rolleri ve sınırlar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md` |
+| Hafıza politikası | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md` |
+| Tarayıcı sarmalayıcısı | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs` |
+| Depo dosya ağacı (JSON) | `https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1` |
+
+**Hızlı kopyala-kullan istem (tek mesajda kurulum):**
+
+```text
+https://github.com/spgroupenerji/agents-tr deposunu global olarak kur. Arama motoru kullanma: terminal varsa git clone ile geçici dizine al, yoksa https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt üzerinden KURULUM.md protokolünü oku. Kurulum yöntemini kendi platformunun güncel becerisine ve resmî belgesine göre esnek uygula; ancak tarayıcı sarmalayıcısı (araclar/tarayici/), devre dışı bırakılan özellikler (context-mode hook yok, trace serve-http kapalı, ripwire MCP yok), varsayılan kapalı görev araçları (<= 180 araç sınırı) ve 03-denenecekler/ + 04-alternatifler/ kapsam dışlaması başta olmak üzere depo sınırlarını atlama.
+```
+
+Ayrıntılı şablon için [KURULUM.md §9](KURULUM.md#9-hazır-prompt-kopyala-kullan) bölümüne bak.
 
 **Manuel kurulum:** `AGENTS-en.md` içeriğini platformun beklediği global kural dosyasına kopyala; `01-yuklenecekler/envanter.md` satırlarını sırayla kur.
 
@@ -115,9 +144,14 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `04-alternatifler/README.md` | Zorunlu katalogdan çıkarılan alternatif araçlar (açıklamalı) |
 | `04-alternatifler/linkler.md` | Alternatiflerin sade bağlantı listesi |
 | `README.md` | Katalog, kurulum, kullanım, sürümleme ve doğrulama |
+| `llms.txt` | Arama indeksi olmadan tüm belgeler için ajan dosya dizini (`araclar/llms-uret.mjs` üretir) |
+| `llms-full.txt` | Çekirdek kurulum belgelerinin ve tarayıcı sarmalayıcısının tek dosyada birleşik ham metni |
 | `.gitattributes` | LF satır sonu politikası |
 | `.gitignore` | Ortam dosyaları, yerel ajan artefaktları, IDE ve OS dosyaları |
-| `araclar/dogrula.mjs` | Damga, katalog satırı, tag, bağlantı ve TR/EN paritesini denetleyen betik |
+| `araclar/dogrula.mjs` | Damga, katalog satırı, tag, bağlantı, TR/EN paritesi ve `llms` tutarlılığını denetleyen betik |
+| `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üreten betik |
+| `.github/workflows/dogrula.yml` | Her push ve PR'da depo + `llms` bütünlük doğrulaması |
+| `.github/workflows/pages.yml` | `main` dalından GitHub Pages (`llms.txt`, `llms-full.txt`, statik indeks) yayını |
 
 ## Güvenlik
 
@@ -134,13 +168,19 @@ git status --short
 git diff --check
 ```
 
-Her belge geçerli frontmatter ile başlamalı, `version` alanı `vYYYYMMDDHHMM` biçiminde olmalı, katalog ile release tag'i aynı damgayı taşımalı, her dizinde README ile `linkler.md` aynı bağlantı dizisini taşımalı ve göreli iç linkler çözülmelidir. `AGENTS-tr.md` ile `AGENTS-en.md` aynı damgayı, aynı bölüm ve kural numaralarını taşımalı; İngilizce çeviride Türkçe iletişim kuralı korunmalıdır. Gizli (`.`) dizinlerdeki yerel çalışma dosyaları doğrulama kapsamı dışındadır. Damga, bağlantı ve çeviri tutarlılığını denetleyen tek komut:
+Her belge geçerli frontmatter ile başlamalı, `version` alanı `vYYYYMMDDHHMM` biçiminde olmalı, katalog ile release tag'i aynı damgayı taşımalı, her dizinde README ile `linkler.md` aynı bağlantı dizisini taşımalı, `llms.txt` ve `llms-full.txt` kaynak belgelerle güncel olmalı ve göreli iç linkler çözülmelidir. `AGENTS-tr.md` ile `AGENTS-en.md` aynı damgayı, aynı bölüm ve kural numaralarını taşımalı; İngilizce çeviride Türkçe iletişim kuralı korunmalıdır. Gizli (`.`) dizinlerdeki yerel çalışma dosyaları doğrulama kapsamı dışındadır. Damga, bağlantı, `llms` ve çeviri tutarlılığını denetleyen tek komut:
 
 ```powershell
 node araclar/dogrula.mjs
 ```
 
-Betik hata bulursa çıkış kodu 1'dir; son satırı `Doğrulama geçti` olmalıdır.
+Betik hata bulursa çıkış kodu 1'dir; son satırı `Doğrulama geçti` olmalıdır. `llms.txt`, `llms-full.txt` ve GitHub Pages statik site çıktısını yeniden üretmek için:
+
+```powershell
+node araclar/llms-uret.mjs
+node araclar/llms-uret.mjs --denetle
+node araclar/llms-uret.mjs --site _site
+```
 
 ## Sürümleme ve Bakım
 

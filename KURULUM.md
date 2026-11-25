@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611201838"
+version: "v202611252139"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -12,14 +12,24 @@ version: "v202611201838"
 
 - **Yüklenenler:** `AGENTS-tr.md` anayasasının birebir İngilizce çevirisi olan `AGENTS-en.md` + `01-yuklenecekler/` envanterindeki araçlar.
 - **Çeviri eşitliği:** `AGENTS-tr.md` Türkçe kaynaktır, `AGENTS-en.md` onun birebir çevirisidir; iki dosya aynı damgayı ve aynı bölüm/kural numaralarını taşır. Global kural dosyasına İngilizce dosyanın içeriği yazılır.
-- **`03-denenecekler/` kapsam dışıdır:** okunmaz, değiştirilmez, yüklenmez. Bu dizin kullanıcının manuel havuzudur; kullanıcı denediği aracı kendisi `01-yuklenecekler/` dizinine taşır ve o an zorunlu yüklenenlere girer.
+- **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`) ve resmî dokümantasyonu ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md))** uyarınca platformuna en uygun yöntemle kurar veya günceller.
+- **Bağlayıcı depo sınırları (atlanamaz):** Kurulum mekaniği platforma göre esnek olsa da aşağıdaki özelleştirmeler ve sınırlar kesinlikle atlanamaz:
+  1. `Chrome DevTools MCP`: çıplak yapılandırma yazılmaz; kullanıcıya uygulama ve port sorulup [araclar/tarayici/sarmala.mjs](araclar/tarayici/sarmala.mjs) + `tarayici.ps1`/`tarayici.sh` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config'i ile bağlanır.
+  2. `context-mode`: hook olarak kurulmaz; yalnızca talep anında `context-mode server` alt komutuyla çalışır.
+  3. `trace-mcp`: `stdio` ile talep üzerine çalışır; `serve-http` arka plan daemon'ı kapalı tutulur (tek sürekli daemon `claude-mem` worker'ıdır).
+  4. `ripwire`: yalnız CLI + beceri kurulur; opsiyonel MCP sunucusu kurulmaz.
+  5. Araç sahipliği ve görev araçları ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)): her rolde tek sahip olur; `rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp` varsayılan kapalı tutulur, sürekli açık araç yüzeyi `180` ve altında kalır.
+  6. Ad normalleştirmeleri: `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
+  7. Global kural dosyasına yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
+  8. `03-denenecekler/` ve `04-alternatifler/` okunmaz, değiştirilmez, kurulmaz; envanterde `doğrulanmalı` satırları kurulmaz.
+- **`03-denenecekler/` ve `04-alternatifler/` kapsam dışıdır:** okunmaz, değiştirilmez, yüklenmez. `03-denenecekler/` kullanıcının manuel havuzudur; kullanıcı denediği aracı kendisi `01-yuklenecekler/` dizinine taşır ve o an zorunlu yüklenenlere girer.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
-- **Tam otomatik:** onay sorulmaz. Yalnızca platform tespiti belirsizse, yedek alınamıyorsa veya geri dönüşü zor bir çakışma varsa durulur ve raporlanır.
+- **Tam otomatik:** onay sorulmaz. Yalnızca platform tespiti belirsizse, yedek alınamıyorsa, Chrome DevTools tarayıcı seçimi gerekiyorsa veya geri dönüşü zor bir çakışma varsa durulur ve raporlanır.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı damga ve PID taşır; her hedefte en yeni iki yedek saklanır.
-- **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse [02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md) üzerindeki ana dokümanın yalnız ilgili bölümü okunur; web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
+- **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse [02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md) üzerindeki ana dokümanın yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
 - **İşletim sistemi:** Önce OS belirlenir (`uname -s` veya `$env:OS`); [platformlar.md](platformlar.md) yolları bu OS'e göre çözülür (Unix eşlemesi bölümü).
 - **Dil:** rapor ve kurulum günlüğü Türkçe yazılır.
-- **Bilgi kaynağı:** kurulumda sıra aracın kendi kurulum skill'i → resmî dokümandır. Repodaki ana doküman bağlantısı yalnız doküman bilinmiyorsa tek bölüm için açılır, taranmaz. Kurulum için web araması yapılmaz.
+- **Bilgi kaynağı:** kurulumda sıra aracın kendi kurulum skill'i → resmî dokümandır. Repodaki ana doküman bağlantısı yalnız doküman bilinmiyorsa tek bölüm için açılır, taranmaz.
 
 ## 1. Aşama 0 — Platform tespiti
 
@@ -30,12 +40,12 @@ version: "v202611201838"
 
 ## 1.5 Aşama 0.5 — Kaynak edinme (fail-closed)
 
-1. Benzersiz geçici dizin aç (`mktemp -d` veya `$env:TEMP\agents-tr-<GUID>`).
-2. Depoyu klonla ve tag'leri çek: `git clone <depo> <dizin>` + `git -C <dizin> fetch --tags --prune`.
-3. Doğrula: `git remote get-url origin` kullanıcının verdiği URL ile eşit; `git rev-parse HEAD` = `git ls-remote origin refs/heads/main`; `git status --porcelain` boş.
-4. `node araclar/dogrula.mjs` çalıştır; çıkış kodu 0 değilse dur.
-5. Herhangi bir adım hata verirse kuruluma devam etme; yedeği geri yükle, dur ve raporla.
-6. Tek kaynak bu temiz klondur; çalışma ağacındaki yerel kopya kullanılmaz.
+1. Terminal/Git erişimi varsa benzersiz geçici dizin aç (`mktemp -d` veya `$env:TEMP\agents-tr-<GUID>`), depoyu klonla ve tag'leri çek: `git clone <depo> <dizin>` + `git -C <dizin> fetch --tags --prune`.
+2. Doğrula: `git remote get-url origin` kullanıcının verdiği URL ile eşit; `git rev-parse HEAD` = `git ls-remote origin refs/heads/main`; `git status --porcelain` boş.
+3. `node araclar/dogrula.mjs` çalıştır; çıkış kodu 0 değilse dur.
+4. Terminal erişimi yoksa veya GitHub `/blob/` alt sayfaları arama indeksine girmediği için okunamıyorsa arama motoru kullanma; doğrudan `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt` (veya `llms.txt` içindeki ham dosya URL'leri / `https://spgroupenerji.github.io/agents-tr/llms-full.txt`) üzerinden belgeleri çek.
+5. Herhangi bir doğrulama adımı hata verirse kuruluma devam etme; yedeği geri yükle, dur ve raporla.
+6. Yerel kurulumda tek kaynak bu temiz klondur; çalışma ağacındaki yerel kopya kullanılmaz.
 
 ## 2. Aşama 1 — Yedekleme
 
@@ -121,25 +131,28 @@ Rapor; platform adı, kaynak commit SHA ve klon zamanı, kurulan `AGENTS-en.md` 
 
 ## 9. Hazır Prompt (kopyala-kullan)
 
-Kullanıcı bu bölümü olduğu gibi kopyalar, `Depo:` satırındaki bağlantıyı kendi depo bağlantısıyla değiştirir ve ajana verir. Başka düzenleme gerekmez; istem, protokolün tamamını ve doğrulama kurallarını ajana taşır.
+Kullanıcı bu bölümü olduğu gibi kopyalar, `Depo:` satırındaki bağlantıyı kendi depo bağlantısıyla değiştirir ve ajana verir. Başka düzenleme gerekmez; istem hem erişim engelini aşmayı, hem platforma özgü esnek kurulumu, hem de bağlayıcı depo sınırlarını ajana zorunlu kılar.
 
 ```text
 Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur:
 
 Depo: https://github.com/spgroupenerji/agents-tr
 
-Kurulum kuralları:
-- Depoyu geçici dizine klonla, KURULUM.md'yi birebir uygula; önce platformunu tespit et, platformlar.md matrisini kullan.
-- Mevcut durumu tespit et: bu makinede çoğu araç zaten kurulu olabilir. Envanterdeki her satır için önce "kurulu mu, güncel mi" diye bak; kurulu ve güncel olanı atla, eksik kalanı kur, güncel olmayanı resmî yöntemle güncelle.
-- Varsayım yapma. Platform, yol, sürüm, komut, API veya davranış konusunda şüpheye düşersen ya da bir adım hata verirse, bu depodaki 02-dokumantasyon/README.md ve 02-dokumantasyon/linkler.md içindeki resmî belgeyi aç, doğrula, sonra devam et. Doğrulayamazsan o adımı atla ve rapora yaz; tahminle ilerleme.
-- Mevcut global kural dosyasını yedekle, sonra AGENTS-en.md içeriğini global kural dosyasına sıfırdan yaz.
-- 03-denenecekler/ dizinini okuma, değiştirme, kurma.
-- Envanterde kurulum alanı "doğrulanmalı" olan satırı kurma; rapora "atlandı" yaz.
-- İdempotent çalış: protokol tekrar çalıştırıldığında aynı sonucu üretsin.
-- Araç sahipliğini uygula: arac-rolleri.md tablosuna göre her rolde tek sahip; görev araçlarını (rea, blender, chrome, gsc, geo) varsayılan kapalı tut, yalnız o görevde aç.
-- Hafıza katmanlarını kur: claude-mem epizodik, docs/kararlar semantik; kurulum sonrası hafiza-bakim.mjs raporunu ve karar.mjs denetle sonucunu rapora ekle.
-- Kalıntıları temizle: eski MCP girdileri, eski hook'lar ve aynı hedefin en yeni iki yedeği kalsın (güncellemenin açtığı + bir önceki), daha eskiler silinsin; .env ve kullanıcı verisi silinmesin.
-- Raporu Türkçe ver: tespit edilen platform, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi. Rapor secret, token veya kişisel veri içermesin.
+Erişim ve kurulum kuralları:
+- Kaynak erişimi: terminal/git erişimin varsa arama aracına başvurmadan depoyu geçici dizine klonla; yoksa arama motoru kullanmadan doğrudan https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt (veya llms.txt içindeki ham dosya URL'leri) üzerinden belgeleri oku.
+- Platforma göre esnek kur: önce kendi platformunu tespit et, platformunun güncel kurulum becerisini (skill) ve resmî dokümantasyonunu (02-dokumantasyon/) esas alarak platformuna en uygun yerel yöntemle kur/güncelle; platformlar.md ve envanter komutlarını yalnız başlangıç referansı olarak al.
+- Mevcut durumu tespit et: envanterdeki her satır için önce kurulu mu, güncel mi diye bak; kurulu ve güncel olanı atla, eksik olanı kur, eskiyi resmî yöntemle güncelle.
+- Bağlayıcı depo sınırlarını atlama:
+  1) Chrome DevTools MCP için çıplak yapılandırma yazma; kullanıcıya uygulama ve port sorarak araclar/tarayici/sarmala.mjs + tarayici.ps1/tarayici.sh ve ~/.agents/tarayici.json sarmalayıcısıyla bağla.
+  2) context-mode'u hook olarak kurma; yalnızca talep anında context-mode server alt komutuyla çalıştır.
+  3) trace-mcp'yi stdio olarak tut; serve-http daemon'ını kapalı bırak (tek sürekli daemon claude-mem worker).
+  4) ripwire için yalnız CLI + beceri kur; opsiyonel MCP sunucusunu kurma.
+  5) arac-rolleri.md uyarınca her rolde tek sahip olsun; görev araçlarını (rea, blender, chrome-devtools, mcp-gsc, geo-mcp) varsayılan kapalı tut ve toplam aktif araç yüzeyini 180 sınırının altında tut.
+  6) godot-export-game ve vibesec ad normalleştirmelerini koru.
+  7) Mevcut global kural dosyasını yedekle (en yeni iki yedek kalsın), sonra AGENTS-en.md içeriğini global kural dosyasına sıfırdan ve birebir yaz.
+  8) 03-denenecekler/ ve 04-alternatifler/ dizinlerini okuma, değiştirme, kurma; envanterde "doğrulanmalı" satırlarını atla.
+- İdempotent çalış, hafıza katmanlarını (claude-mem epizodik + docs/kararlar semantik) ve eski MCP/hook kalıntı temizliğini (.env ve kullanıcı verisine dokunmadan) uygula; kapanışta hafiza-bakim.mjs ve karar.mjs denetle sonuçlarını ekle.
+- Raporu Türkçe ver: tespit edilen platform, seçilen kurulum yöntemi, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi. Rapor secret, token veya kişisel veri içermesin.
 ```
 
-İstem metni şu davranışları ajana zorunlu kılar: mevcut kurulumu tespit ederek atlama/kurma/güncelleme kararı, varsayım yasağı ve `02-dokumantasyon/` üzerinden doğrulama, yedekleme ve raporlama.
+İstem metni şu davranışları ajana zorunlu kılar: arama indeksine takılmadan `git clone` veya `llms-full.txt` ile erişim, platforma göre esnek kurulum yöntemi, sarmalayıcı ve devre dışı bırakma sınırlarına tam uyum, yedekleme ve raporlama.
