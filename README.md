@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202611271619"
+version: "v202611271636"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -23,15 +23,15 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202611271619 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202611271636 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202611252242 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini ve kanıt, bellek, kod kalitesi, isimlendirme, güvenlik, hata yönetimi, sürümleme ve yayın, git ve belge disiplini |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202611252242 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
-| [`KURULUM.md`](KURULUM.md) | v202611271619 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202611271636 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202611271619 | platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi ve doğrulama |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202611271619 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202611271636 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611271619 | Zorunlu kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611271619 | Kurulum envanteri: envanterdeki bağlantıların türü, platformdan bağımsız kurulum yöntemi ve doğrulama ölçütü |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202611191008 | Araç rolleri ve sahiplik: tek yazıcı/tek okuyucu, olay ve depo sahipliği, kaynak bütçesi ve çakışma kuralları |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611271636 | Kurulum envanteri: envanterdeki bağlantıların türü, platformdan bağımsız kurulum yöntemi ve doğrulama ölçütü |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202611271636 | Araç rolleri ve sahiplik: tek yazıcı/tek okuyucu, olay ve depo sahipliği, kaynak bütçesi ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611140630 | Hafıza politikası: epizodik/semantik katman, kod bağlı karar, tazelik ve saklama kuralları |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611011444 | Ajan platformları ve kural dosyaları için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611011444 | Resmî dokümantasyonun sade bağlantı listesi |
@@ -48,7 +48,7 @@ Depo kökünde `AGENTS.md` adı bilinçli olarak kullanılmaz; kullanılan bazı
 
 ## Kurulum
 
-Belge derleme gerektirmez. Kurulumda temel ilke **aktif platform kapsamı, platforma göre esnek yöntem ve depoya göre bağlayıcı sınırlar**dır: kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe ajan yalnız **kendi çalıştığı aktif platform** için kurulum/güncelleme yapar; çoklu istendiğinde ise PC'de gerçekten kurulu olan araçları doğrulayıp yalnız onlara kurar (kurulu olmayan platformlara, ör. Claude Code yoksa Claude için kurulum yapılmaz). Ajan kurulumda önce kendi platformunun güncel kurulum becerisini (`skill`), yetmezse resmî belgesini ([02-dokumantasyon/](02-dokumantasyon/)) esas alır; ancak depoda tanımlı sarmalayıcılar (`araclar/tarayici/`), devre dışı bırakılan özellikler (`context-mode` hook yasağı, `trace serve-http` kapalı, `ripwire` MCP kurulmaz), varsayılan kapalı görev araçları (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`), `<= 180` araç yüzeyi sınırı, `AGENTS-en.md` birebir kopyası ve `03-denenecekler/` + `04-alternatifler/` dışlaması atlanamaz.
+Belge derleme gerektirmez. Kurulumda temel ilke **aktif platform kapsamı, platforma göre esnek yöntem ve depoya göre bağlayıcı sınırlar**dır: kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe ajan yalnız **kendi çalıştığı aktif platform** için kurulum/güncelleme yapar; çoklu istendiğinde ise PC'de gerçekten kurulu olan araçları doğrulayıp yalnız onlara kurar (kurulu olmayan platformlara, ör. Claude Code yoksa Claude için kurulum yapılmaz). Ajan kurulumda önce kendi platformunun güncel kurulum becerisini (`skill`), yetmezse resmî belgesini ([02-dokumantasyon/](02-dokumantasyon/)) esas alır; ancak depoda tanımlı ince tarayıcı sarmalayıcısı (`araclar/tarayici/sarmala.mjs`, `chrome-devtools` tüm platformlarda varsayılan açık + ilk araç çağrısında tembel başlatma), `jev-ultrafast`'in `BU_CDP_URL` ile izin verilen tarayıcıda destekleyici güç olarak çalışması, devre dışı bırakılan özellikler (`context-mode` hook yasağı, `trace serve-http` kapalı, `ripwire` MCP kurulmaz), varsayılan kapalı görev araçları (`rea`, `blender`, `mcp-gsc`, `geo-mcp`), `<= 180` araç yüzeyi sınırı, `AGENTS-en.md` birebir kopyası ve `03-denenecekler/` + `04-alternatifler/` dışlaması atlanamaz.
 
 ### Ajanlar İçin Doğrudan Erişim (Arama İndeksi Gerekmez)
 
@@ -78,7 +78,7 @@ git clone --depth 1 https://github.com/spgroupenerji/agents-tr "$env:TEMP\agents
 **Hızlı kopyala-kullan istem (tek mesajda kurulum):**
 
 ```text
-https://github.com/spgroupenerji/agents-tr deposunu global olarak kur. Arama motoru kullanma: terminal varsa git clone ile geçici dizine al, yoksa https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt üzerinden KURULUM.md protokolünü oku. Kullanıcı tüm kurulu ajanlar için demedikçe yalnız kendi aktif platformun için kur/güncelle; çoklu istendiyse PC'de gerçekten kurulu platformları doğrula ve kurulu olmayan platformlar (ör. Claude Code yoksa Claude) için kurulum yapma. Kurulum yöntemini kendi platformunun güncel becerisine ve resmî belgesine göre esnek uygula; ancak tarayıcı sarmalayıcısı (araclar/tarayici/), devre dışı bırakılan özellikler (context-mode hook yok, trace serve-http kapalı, ripwire MCP yok), varsayılan kapalı görev araçları (<= 180 araç sınırı) ve 03-denenecekler/ + 04-alternatifler/ kapsam dışlaması başta olmak üzere depo sınırlarını atlama.
+https://github.com/spgroupenerji/agents-tr deposunu global olarak kur. Arama motoru kullanma: terminal varsa git clone ile geçici dizine al, yoksa https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt üzerinden KURULUM.md protokolünü oku. Kullanıcı tüm kurulu ajanlar için demedikçe yalnız kendi aktif platformun için kur/güncelle; çoklu istendiyse PC'de gerçekten kurulu platformları doğrula ve kurulu olmayan platformlar (ör. Claude Code yoksa Claude) için kurulum yapma. Kurulum yöntemini kendi platformunun güncel becerisine ve resmî belgesine göre esnek uygula; ancak ince tarayıcı sarmalayıcısı (araclar/tarayici/sarmala.mjs ile chrome-devtools tüm platformlarda varsayılan açık, tarayıcı ilk araç çağrısında tembel açılır), jev-ultrafast'in BU_CDP_URL ile izin verilen tarayıcıda destekleyici güç olarak çalışması, devre dışı bırakılan özellikler (context-mode hook yok, trace serve-http kapalı, ripwire MCP yok), varsayılan kapalı görev araçları (rea, blender, mcp-gsc, geo-mcp; <= 180 araç sınırı) ve 03-denenecekler/ + 04-alternatifler/ kapsam dışlaması başta olmak üzere depo sınırlarını atlama.
 ```
 
 Ayrıntılı şablon için [KURULUM.md §9](KURULUM.md#9-hazır-prompt-kopyala-kullan) bölümüne bak.

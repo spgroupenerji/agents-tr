@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611271619"
+version: "v202611271636"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -16,14 +16,15 @@ version: "v202611271619"
 - **Çoklu platformda gerçek kurulum şartı:** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum veya güncelleme isterse ajan önce makinede **gerçekten kurulu olan** platformları doğrular (`platformlar.md` tespit işaretleri + kurulu ikili/komut/uzantı varlığı) ve **yalnız kurulu olan platformlar** için kurulum yapar. Bilgisayarda kurulu olmayan bir platform (ör. Claude Code kurulu değilken `.claude/` dizini açmak veya Claude eklenti/marketplace komutlarını çalıştırmak) için kesinlikle kurulum yapılmaz; envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai claude` vb.) yalnız o platform aktif hedef veya makinede kuruluysa çalıştırılır.
 - **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`), o yetersiz kalırsa resmî dokümantasyonu ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md))** uyarınca platformuna en uygun yöntemle kurar veya günceller.
 - **Bağlayıcı depo sınırları (atlanamaz):** Kurulum mekaniği platforma göre esnek olsa da aşağıdaki özelleştirmeler ve sınırlar kesinlikle atlanamaz:
-  1. `Chrome DevTools MCP`: çıplak yapılandırma yazılmaz; kullanıcıya uygulama ve port sorulup [araclar/tarayici/sarmala.mjs](araclar/tarayici/sarmala.mjs) + `tarayici.ps1`/`tarayici.sh` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config'i ile bağlanır.
-  2. `context-mode`: hook olarak kurulmaz; yalnızca talep anında `context-mode server` alt komutuyla çalışır.
-  3. `trace-mcp`: `stdio` ile talep üzerine çalışır; `serve-http` arka plan daemon'ı kapalı tutulur (tek sürekli daemon `claude-mem` worker'ıdır).
-  4. `ripwire`: yalnız CLI + beceri kurulur; opsiyonel MCP sunucusu kurulmaz.
-  5. Araç sahipliği ve görev araçları ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)): her rolde tek sahip olur; `rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp` varsayılan kapalı tutulur, sürekli açık araç yüzeyi `180` ve altında kalır.
-  6. Ad normalleştirmeleri: `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
-  7. Global kural dosyasına yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
-  8. `03-denenecekler/` ve `04-alternatifler/` okunmaz, değiştirilmez, kurulmaz; envanterde `doğrulanmalı` satırları kurulmaz.
+  1. `Chrome DevTools MCP`: çıplak yapılandırma yazılmaz; kullanıcıya uygulama, profil modu (`izole`/`harici`/`mevcut`) ve port sorulup `~/.agents/tarayici.json` tek tarayıcı config'ine yazılır ve [araclar/tarayici/sarmala.mjs](araclar/tarayici/sarmala.mjs) ince sarmalayıcısı ile bağlanır. `sarmala.mjs` oturum başlangıcında tarayıcı açmaz; `chrome-devtools-mcp`'ye `--executablePath` + `--isolated`/`--userDataDir` (veya `mevcut` modunda `--browserUrl`) geçirerek tarayıcıyı yalnızca ilk araç çağrısında tembel başlatır ve kapanışta temiz kapatır. Bu nedenle `chrome-devtools` **tüm platformlarda varsayılan açık** (`enabled: true` / `disabled: false` / yorumsuz) tutulur; isteğe bağlı `slim: true` ile 3 araca indirilebilir.
+  2. `jev-ultrafast` (`chrome-devtools` destekleyici güç): `uv tool install --with-executables-from browser-harness git+https://github.com/browser-use/jev-ultrafast` ile hem `jev` hem `browser-harness` kurulur (opsiyonel `browser-harness-mcp` kurulmaz). Çalıştırılırken kişisel Chrome profiline asla bağlanmaz; `tarayici.ps1 -Komut ac` / `tarayici.mjs ac` (veya `mevcut` modda `tarayici.json` portu) üzerinden alınan `BU_CDP_URL=http://127.0.0.1:<port>` ile izin verilen tarayıcıya bağlanır ve iş bitince açılan PID `kapat` ile kapatılır.
+  3. `context-mode`: hook olarak kurulmaz; yalnızca talep anında `context-mode server` alt komutuyla çalışır.
+  4. `trace-mcp`: `stdio` ile talep üzerine çalışır; `serve-http` arka plan daemon'ı kapalı tutulur (tek sürekli daemon `claude-mem` worker'ıdır).
+  5. `ripwire`: yalnız CLI + beceri kurulur; opsiyonel MCP sunucusu kurulmaz.
+  6. Araç sahipliği ve görev araçları ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)): her rolde tek sahip olur; `chrome-devtools` varsayılan açıktır, `rea`, `blender`, `mcp-gsc`, `geo-mcp` varsayılan kapalı tutulur, sürekli açık araç yüzeyi `180` ve altında kalır.
+  7. Ad normalleştirmeleri: `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
+  8. Global kural dosyasına yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
+  9. `03-denenecekler/` ve `04-alternatifler/` okunmaz, değiştirilmez, kurulmaz; envanterde `doğrulanmalı` satırları kurulmaz.
 - **`03-denenecekler/` ve `04-alternatifler/` kapsam dışıdır:** okunmaz, değiştirilmez, yüklenmez. `03-denenecekler/` kullanıcının manuel havuzudur; kullanıcı denediği aracı kendisi `01-yuklenecekler/` dizinine taşır ve o an zorunlu yüklenenlere girer.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
 - **Tam otomatik:** onay sorulmaz. Yalnızca aktif platform tespiti belirsizse, yedek alınamıyorsa, Chrome DevTools tarayıcı seçimi gerekiyorsa veya geri dönüşü zor bir çakışma varsa durulur ve raporlanır.
@@ -70,8 +71,8 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 2. Her satır için önce **mevcut durumu tespit et**: araç kurulu mu ve sürümü envanterdeki doğrulama ölçütüyle uyumlu mu? Kurulu ve güncel satırı **atla**; kurulu ama eski satırı resmî yöntemle **güncelle**; hiç kurulu olmayan ya da eksik kalan satırı **kur**. Envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai claude` vb.) yalnız o platform Aşama 0'da seçili hedefse çalıştırılır; kurulu olmayan platformlar için çalıştırılmaz. Tespit edilen durum Aşama 5 raporuna yazılır.
 3. Her satırı türüne göre **kur veya güncelle**:
    - `skill`: benzersiz geçici dizine klonla (`git clone --depth 1`), `SKILL.md` ve eşlik eden dosyaları platformun skill dizinine `<ad>/` altına kopyala, geçici dizini hata olsa da sil.
-   - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. Chrome DevTools MCP satırında kullanıcıya sormadan yapılandırma yazma: (1) kullanılacak uygulama — mevcut Chrome, izole profil veya harici indirilen Chrome — ve (2) remote debugging portu sorulur; cevap tek tarayıcı config'ine (`uygulama`, `mod`, `port`) yazılır ve seçilen port `/json/version` ile doğrulanır. Varsayılan profilde remote debugging'in kabul edilip edilmediği build'e göre değişir; kurulumda ölçülür, varsayılmaz. Seçim `araclar/tarayici/tarayici.ps1` ile `%USERPROFILE%\.agents\tarayici.json` dosyasına yazılır; MCP `araclar/tarayici/sarmala.mjs` ile bu config'e bağlanır. Windows'ta `araclar/tarayici/tarayici.ps1`, macOS/Linux'ta `araclar/tarayici/tarayici.sh`; config `~/.agents/tarayici.json`. `ac`, `kapat`, `durum` komutları kullanılır; alan dışı PID reddedilir.
-   - `CLI`: envanterdeki kurulum komutunu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
+   - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. Chrome DevTools MCP satırında kullanıcıya sormadan yapılandırma yazma: (1) kullanılacak uygulama — `uygulama` yolu —, (2) profil modu (`izole`, `harici` veya `mevcut`) ve (3) remote debugging portu (varsayılan 9222) sorulur; cevap `~/.agents/tarayici.json` dosyasına yazılır. MCP girişi tüm platformlarda **varsayılan açık** olarak `araclar/tarayici/sarmala.mjs` betiğine bağlanır; `sarmala.mjs` oturum başında tarayıcı açmaz, `chrome-devtools-mcp`'ye `--executablePath` + `--isolated`/`--userDataDir` (veya `mevcut`ta `--browserUrl`) geçirerek yalnızca ilk araç çağrısında tembel başlatır (isteğe bağlı `slim: true`). `jev-ultrafast` gibi destekleyici araçlar için izole CDP portu gerektiğinde Windows'ta `araclar/tarayici/tarayici.ps1`, macOS/Linux'ta `araclar/tarayici/tarayici.sh` (`ac`, `kapat`, `durum`) kullanılır; alan dışı PID reddedilir.
+   - `CLI`: envanterdeki kurulum komutunu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula. `jev-ultrafast` kurulurken `--with-executables-from browser-harness` ile hem `jev` hem `browser-harness` kurulur ve her çağrıda `BU_CDP_URL=http://127.0.0.1:<port>` ile izin verilen tarayıcıya bağlanır; kişisel Chrome profili kullanılmaz.
    - `kütüphane`, `site`, `veri`: kurulum yok; Aşama 4'e bırak.
 4. Envanterde kurulum alanı `doğrulanmalı` olan satırı **kurma**; rapora "atlandı" olarak yaz.
 5. Yalnızca resmî dağıtım yöntemini kullan (`npm`, `pipx`, `cargo`, `go install`, `git clone`). Doğrudan indirilmiş betiği icra etme.
@@ -80,7 +81,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3b — Araç sahipliği, hafıza ve kalıntı temizliği
 
 1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olanı kapat; aynı olayda iki hook varsa ikinciyi kaldır.
-2. Kurulum sırası: çekirdek (claude-mem, trace-mcp, serena, context7, context-mode, ripwire) her zaman açık; chrome-devtools, blender, mcp-gsc, geo-optimizer ve rea yalnız görev anında açılır.
+2. Kurulum sırası: çekirdek (`claude-mem`, `trace-mcp`, `serena`, `context7`, `context-mode`, `ripwire`) ve `chrome-devtools` her zaman açık; `blender`, `mcp-gsc`, `geo-mcp` ve `rea` yalnız görev anında açılır. `jev-ultrafast` (`jev` + `browser-harness`) `chrome-devtools` için destekleyici eylem gücü olarak CLI üzerinden yalnız `BU_CDP_URL` ile çalıştırılır (`browser-harness-mcp` kurulmaz).
 3. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 4. Görev aracını açma ve kapama: platformun MCP yapılandırmasındaki ilgili bloğu yorumla veya aç, ajanı yeniden başlat. REA 229 araç taşır ve varsayılan olarak kapalıdır.
 5. Hafıza: epizodik gözlem claude-mem'de, kod bağlı karar repo içindeki `docs/kararlar/` kaydında tutulur; saklama kuralları [hafiza-politikasi.md](01-yuklenecekler/hafiza-politikasi.md). Kurulum sonrası `node araclar/hafiza-bakim.mjs` raporunu al.
@@ -144,14 +145,15 @@ Erişim ve kurulum kuralları:
 - Platforma göre esnek kur: kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe yalnız kendi çalıştığın aktif platform için kur/güncelle; çoklu kurulum istendiyse önce PC'de gerçekten kurulu olan platformları doğrula ve yalnız kurulu olanlara kur (ör. Claude Code kurulu değilse `.claude/` veya Claude kurulumu yapma). Kurulumda kendi platformunun güncel becerisini (`skill`), yetmezse resmî dokümantasyonunu (`02-dokumantasyon/`) esas alarak en uygun yerel yöntemi uygula; `platformlar.md` ve envanter komutlarını yalnız başlangıç referansı olarak al.
 - Mevcut durumu tespit et: envanterdeki her satır için önce kurulu mu, güncel mi diye bak; kurulu ve güncel olanı atla, eksik olanı kur, eskiyi resmî yöntemle güncelle; envanterdeki platforma özel komutları (`Claude Code:`, `Codex:`, `--ai claude`) yalnız o platform aktif hedef veya makinede kuruluysa çalıştır.
 - Bağlayıcı depo sınırlarını atlama:
-  1) Chrome DevTools MCP için çıplak yapılandırma yazma; kullanıcıya uygulama ve port sorarak araclar/tarayici/sarmala.mjs + tarayici.ps1/tarayici.sh ve ~/.agents/tarayici.json sarmalayıcısıyla bağla.
-  2) context-mode'u hook olarak kurma; yalnızca talep anında context-mode server alt komutuyla çalıştır.
-  3) trace-mcp'yi stdio olarak tut; serve-http daemon'ını kapalı bırak (tek sürekli daemon claude-mem worker).
-  4) ripwire için yalnız CLI + beceri kur; opsiyonel MCP sunucusunu kurma.
-  5) arac-rolleri.md uyarınca her rolde tek sahip olsun; görev araçlarını (rea, blender, chrome-devtools, mcp-gsc, geo-mcp) varsayılan kapalı tut ve toplam aktif araç yüzeyini 180 sınırının altında tut.
-  6) godot-export-game ve vibesec ad normalleştirmelerini koru.
-  7) Mevcut global kural dosyasını yedekle (en yeni iki yedek kalsın), sonra AGENTS-en.md içeriğini global kural dosyasına sıfırdan ve birebir yaz.
-  8) 03-denenecekler/ ve 04-alternatifler/ dizinlerini okuma, değiştirme, kurma; envanterde "doğrulanmalı" satırlarını atla.
+  1) Chrome DevTools MCP için çıplak yapılandırma yazma; kullanıcıya uygulama, profil modu (izole/harici/mevcut) ve port sorarak ~/.agents/tarayici.json dosyasına yaz ve araclar/tarayici/sarmala.mjs ince sarmalayıcısıyla bağla. sarmala.mjs oturum açılışında tarayıcı açmaz (yalnız ilk araç çağrısında tembel başlatır); bu yüzden chrome-devtools tüm platformlarda varsayılan açık (enabled: true / disabled: false / yorumsuz) tutulur.
+  2) jev-ultrafast'i destekleyici güç olarak --with-executables-from browser-harness ile kur (browser-harness-mcp kurma); çalıştırırken kişisel Chrome'a dokunma, tarayici.ps1/tarayici.mjs ac veya tarayici.json portundan BU_CDP_URL=http://127.0.0.1:<port> ver.
+  3) context-mode'u hook olarak kurma; yalnızca talep anında context-mode server alt komutuyla çalıştır.
+  4) trace-mcp'yi stdio olarak tut; serve-http daemon'ını kapalı bırak (tek sürekli daemon claude-mem worker).
+  5) ripwire için yalnız CLI + beceri kur; opsiyonel MCP sunucusunu kurma.
+  6) arac-rolleri.md uyarınca her rolde tek sahip olsun; görev araçlarını (rea, blender, mcp-gsc, geo-mcp) varsayılan kapalı tut ve toplam aktif araç yüzeyini 180 sınırının altında tut.
+  7) godot-export-game ve vibesec ad normalleştirmelerini koru.
+  8) Mevcut global kural dosyasını yedekle (en yeni iki yedek kalsın), sonra AGENTS-en.md içeriğini global kural dosyasına sıfırdan ve birebir yaz.
+  9) 03-denenecekler/ ve 04-alternatifler/ dizinlerini okuma, değiştirme, kurma; envanterde "doğrulanmalı" satırlarını atla.
 - İdempotent çalış, hafıza katmanlarını (claude-mem epizodik + docs/kararlar semantik) ve eski MCP/hook kalıntı temizliğini (.env ve kullanıcı verisine dokunmadan) uygula; kapanışta hafiza-bakim.mjs ve karar.mjs denetle sonuçlarını ekle.
 - Raporu Türkçe ver: tespit edilen platform, seçilen kurulum yöntemi, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi. Rapor secret, token veya kişisel veri içermesin.
 ```

@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahiplik: tek yazıcı/tek okuyucu, olay ve depo sahipliği, kaynak bütçesi, çakışma kuralları."
-version: "v202611191008"
+version: "v202611271636"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -17,6 +17,8 @@ Tek yazıcı / tek okuyucu: aynı olayın, aynı verinin ve aynı sorunun tek sa
 | Kod grafiği | trace-mcp | Sembol, çağrı ve etki grafiği | başka kod grafiği aracı kullanılmaz |
 | Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme | — |
 | Doküman | context7 | Sürüm ve API gerçeği | — |
+| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel açılır | Kişisel Chrome profiline dokunulmaz (`izole`/`harici`); `mevcut` yalnız açık portta |
+| Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | `browser-harness-mcp` kurulmaz; yalnız `BU_CDP_URL` ile izin verilen tarayıcıya bağlanır |
 
 ## Olay sahipliği (hook)
 
@@ -53,5 +55,5 @@ Tek yazıcı / tek okuyucu: aynı olayın, aynı verinin ve aynı sorunun tek sa
 
 ## Araç yüzeyi bütçesi
 
-- Sürekli yük hedefi: 180 araç ve altı. REA (229 araç) tersine mühendislik dışında kapalıdır.
-- Görev özel araçlar yalnız o görevde açılır; açma ve kapama aynı release'te belgelenir.
+- Sürekli yük hedefi: 180 araç ve altı. `chrome-devtools` (~33 araç; `--slim` ile 3 araç) **varsayılan açıktır**. `rea` (229 araç) tersine mühendislik dışında kapalıdır.
+- Görev özel araçlar (`rea`, `blender`, `mcp-gsc`, `geo-mcp`) yalnız o görevde açılır; açma ve kapama aynı release'te belgelenir.

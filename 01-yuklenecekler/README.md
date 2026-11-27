@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve bölüm bölüm başvuru kaynakları."
-version: "v202611271619"
+version: "v202611271636"
 ---
 
 # Ajan Araçları Kataloğu
@@ -15,7 +15,7 @@ Bu dördü, ajan oturumlarında en sık başvurduğum temel araçlar; diğer bö
 - https://github.com/obra/superpowers - Ajanı hemen koda daldırmayıp beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi.
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; yetenek kataloğu depodaki `README.md` dosyasındadır.
 - https://github.com/upstash/context7 - Kütüphane ve framework dokümantasyonunu sürüm bazlı MCP üzerinden vererek uydurma API kullanımını engelleyen platform.
-- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı. Kurulumda ajan kullanıcıya kullanılacak Chrome yolunu, ayrı/izole profil kullanıp kullanmayacağını ve remote debugging portunu sorar; güncel Chrome sürümleri (136+) varsayılan profilde remote debugging'e izin vermediği için ayrı profil önerilir.
+- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı. Tüm platformlarda **varsayılan açıktır** ve `araclar/tarayici/sarmala.mjs` ince sarmalayıcısıyla `~/.agents/tarayici.json` ayarını okur: tarayıcı oturum açılışında değil yalnız ilk araç çağrısında tembel başlatılır (`izole`/`harici` modunda `--executablePath` + ayrı profil; `mevcut` modunda `--browserUrl`); kullanıcının kişisel Chrome profiline dokunulmaz. Kurulumda ajan kullanıcıya uygulama yolunu, profil modunu ve portu sorar.
 
 ## 1. Metodoloji ve Süreç
 
@@ -156,9 +156,9 @@ Ofis belgeleri, vektör ve raster masaüstü işlerini ajan araçlarına bağlam
 
 ## 15. Tarayıcı Otomasyonu
 
-Sayfa elemanlarını numaralandırıp doğal dil hedefiyle tarayıcıda hızlı tıklama/yazma otomasyonu kurarken buraya bak; DOM/ağ/konsol denetimi için §0 Chrome DevTools MCP.
+Sayfa elemanlarını numaralandırıp doğal dil hedefiyle tarayıcıda hızlı tıklama/yazma otomasyonu kurarken buraya bak; DOM/ağ/konsol denetimi için §0 Chrome DevTools MCP (ikisi birlikte çalışır: `jev-ultrafast` hızlı eylem, `chrome-devtools` denetim/doğrulama yapar).
 
-- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı; MIT, Python ≥3.12, `browser-harness` 0.1.13). TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içine `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
+- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için destekleyici hızlı otomasyon gücüdür; çalıştırılırken `BU_CDP_URL` ile izin verilen izole/harici tarayıcıya (`tarayici.ps1`/`tarayici.mjs` veya `tarayici.json` portu) bağlanır, kullanıcının kişisel Chrome profiline dokunmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içine `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 
 Ortak `design-mastery` becerisi `~/.agents/skills/design-mastery` altında durur; Antigravity'ye `~/.gemini/config/skills/design-mastery` junction'ı ile bağlanır, DSH ve OpenCode aynı dizini tarar.
 
