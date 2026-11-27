@@ -74,7 +74,7 @@ export function icerikleriUret() {
     '',
     '- Terminal/Git erişimin varsa arama aracına başvurmadan geçici dizine klonla: `git clone --depth 1 ' + DEPO_URL + '` ve yerel `KURULUM.md` dosyasını uygula.',
     '- Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` veya aşağıdaki `raw.githubusercontent.com` bağlantılarını oku.',
-    '- **Esnek kurulum, bağlayıcı sınırlar:** Her aracı ve kural dosyasını kendi platformunun güncel kurulum becerisi (`skill`) ve güncel resmî dokümantasyonu (`02-dokumantasyon/`) uyarınca platformuna en uygun şekilde kur/güncelle. Ancak depodaki özelleştirilmiş sınırları asla atlama: Chrome DevTools `araclar/tarayici/` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config\'i, `context-mode` hook yasağı, `trace serve-http` kapalı kalması, `ripwire` MCP kurulmaması, görev araçlarının (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`) varsayılan kapalı tutulması, `<= 180` araç yüzeyi sınırı, tek sahip/tek daemon kuralı, `AGENTS-en.md` birebir kopya ve `03-denenecekler/` + `04-alternatifler/` dışlaması zorunludur.',
+    '- **Platform kapsamı ve esnek kurulum, bağlayıcı sınırlar:** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe yalnız **kendi çalıştığın platform** için kur/güncelle; çoklu kurulum istendiyse önce PC\'de gerçekten kurulu olan platformları doğrula ve yalnız kurulu olanlara kur (ör. Claude Code kurulu değilse `.claude/` veya Claude kurulumu yapma). Her aracı ve kural dosyasını kendi platformunun güncel kurulum becerisi (`skill`), yetmezse güncel resmî dokümantasyonu (`02-dokumantasyon/`) uyarınca platformuna en uygun şekilde kur/güncelle. Ancak depodaki özelleştirilmiş sınırları asla atlama: Chrome DevTools `araclar/tarayici/` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config\'i, `context-mode` hook yasağı, `trace serve-http` kapalı kalması, `ripwire` MCP kurulmaması, görev araçlarının (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`) varsayılan kapalı tutulması, `<= 180` araç yüzeyi sınırı, tek sahip/tek daemon kuralı, `AGENTS-en.md` birebir kopya ve `03-denenecekler/` + `04-alternatifler/` dışlaması zorunludur.',
     '',
     '## Tek Dosya Paketi ve Ağaç API',
     '',
@@ -102,7 +102,7 @@ export function icerikleriUret() {
     'Kaynak Depo: ' + DEPO_URL,
     'Ham Kök: ' + HAM_KOK,
     'Sürümler: README=' + surumCikar(readme) + ' | KURULUM=' + surumCikar(kurulum) + ' | AGENTS-en=' + surumCikar(enAnayasa),
-    'İlke: Kurulum mekaniği platformunun güncel beceri ve resmî belgesine göre esnektir; ancak sarmalayıcılar, devre dışı bırakılan özellikler, araç sahipliği, <= 180 araç bütçesi ve kapsam dışı dizin kuralları bağlayıcıdır.',
+    'İlke: Varsayılan yalnız çalışılan aktif platform kurulur (çoklu istenirse PC\'de kurulu olanlar doğrulanıp yalnız onlara kurulur; kurulu olmayan platforma kurulum yapılmaz). Kurulum mekaniği platformunun güncel beceri ve resmî belgesine göre esnektir; ancak sarmalayıcılar, devre dışı bırakılan özellikler, araç sahipliği, <= 180 araç bütçesi ve kapsam dışı dizin kuralları bağlayıcıdır.',
     'Kapsam Dışı: 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir; okunmaz ve kurulmaz.',
     ''
   ];

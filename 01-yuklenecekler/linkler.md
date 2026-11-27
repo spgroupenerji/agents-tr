@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202611181628"
+version: "v202611271619"
 ---
 
 # Bağlantılar
@@ -71,3 +71,4 @@ version: "v202611181628"
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/edithatogo/krita-cli
+- https://github.com/browser-use/jev-ultrafast

@@ -1,11 +1,11 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202611191052"
+version: "v202611271619"
 ---
 
 # Platform Matrisi
 
-Kurulum protokolü bu tabloyu okur. Ajan önce **Tespit işareti** sütunundan kendi platformunu bulur; sonra `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill dizini** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler ve Aşama 4'te kütüphane, site ve veri bağlantılarını **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun güncel belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
+Kurulum protokolü bu tabloyu okur. Varsayılan olarak ajan yalnız **kendi çalıştığı platformu** hedef alır; kullanıcı açıkça bilgisayardaki tüm kurulu ajanlar/araçlar için kurulum istemişse makinede **gerçekten kurulu olan** platformlar doğrulanıp yalnız onlar hedeflenir (kurulu olmayan platformlar, ör. Claude Code yoksa `.claude/` dizini oluşturulmaz). Ajan hedef platform için `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill dizini** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler ve Aşama 4'te kütüphane, site ve veri bağlantılarını **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun kendi kurulum becerisini (`skill`), yetmezse güncel resmî belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
 
 | Platform | Tespit işareti | Global kural dosyası | Skill dizini | MCP yapılandırması | Kaynak indeksi hedefi | Doğrulama |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,9 +35,12 @@ Kurulum protokolü bu tabloyu okur. Ajan önce **Tespit işareti** sütunundan k
 9. **Cline** — `%USERPROFILE%\.cline\rules` var ya da `cline` komutu var.
 10. **ChatGPT/Codex** — `CODEX_HOME` ortam değişkeni dolu ya da `%USERPROFILE%\.codex\config.toml` var.
 
-Hiçbir işaret eşleşmezse protokol kullanıcıdan platform adını ister; cevap yoksa kurulum yapmaz. Birden çok işaret aynı anda doğruysa (örneğin DSH ile VS Code birlikte kurulu) protokol kullanıcıya hangi platformda çalıştığını sorar (tek soru); cevap yoksa durur.
+Hiçbir işaret eşleşmezse protokol kullanıcıdan platform adını ister; cevap yoksa kurulum yapmaz. Birden çok işaret aynı anda doğruysa (örneğin DSH ile VS Code birlikte kurulu):
 
-Paylaşılan okuma yolları: `%USERPROFILE%\.agents\skills` (OpenCode, Cline, Codex, Gemini CLI ve VS Code okur), `%USERPROFILE%\.claude\skills` (OpenCode ve VS Code geri düşüş olarak okur), `%USERPROFILE%\.gemini` (Antigravity ile Gemini CLI ortak kök). Bu yüzden bir yetenek yalnız `.agents\skills` altına kurulduğunda birden çok platformda görünür; her platformun kendi dizinine kurmak ise platform bazlı izolasyon sağlar.
+- **Varsayılan (yalnız kendi platformu):** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe ajan yalnızca **kendi çalıştığı aktif platformu** seçer; diğer platformların dizin ve yapılandırmalarına dokunmaz. Aktif platform ortamdan ayırt edilemiyorsa kullanıcıya tek soru sorar; cevap yoksa durur.
+- **Çoklu platform istendiğinde:** Ajan önce makinede **gerçekten kurulu olan** platformları doğrular (yapılandırma dizini + kurulu komut/uzantı varlığı; yalnızca tek bir kalıntı dizin tek başına kurulum gerekçesi sayılmaz) ve yalnız kurulu platformlara kurulum yapar. Bilgisayarda kurulu olmayan platformlar (ör. Claude Code kurulu değilken Claude eklentileri veya `.claude/` dizini) kesinlikle kurulmaz ve oluşturulmaz.
+
+Paylaşılan okuma yolları: `%USERPROFILE%\.agents\skills` (OpenCode, Cline, Codex, Gemini CLI ve VS Code okur), `%USERPROFILE%\.claude\skills` (OpenCode ve VS Code geri düşüş olarak okur), `%USERPROFILE%\.gemini` (Antigravity ile Gemini CLI ortak kök). Kurulu olmayan Claude Code için `%USERPROFILE%\.claude\skills` dizini kendiliğinden açılmaz; çoklu/ortak becerilerde aktif veya kurulu platformun kendi skill dizini (veya `%USERPROFILE%\.agents\skills`) kullanılır. Her platformun kendi dizinine kurmak platform bazlı izolasyon sağlar.
 
 ## Unix eşlemesi
 

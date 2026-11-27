@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve bölüm bölüm başvuru kaynakları."
-version: "v202611181628"
+version: "v202611271619"
 ---
 
 # Ajan Araçları Kataloğu
@@ -153,6 +153,12 @@ Ofis belgeleri, vektör ve raster masaüstü işlerini ajan araçlarına bağlam
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.162); DSH, OpenCode ve Antigravity'de `officecli mcp` ile tek `officecli` aracı olarak çalışır.
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
+
+## 15. Tarayıcı Otomasyonu
+
+Sayfa elemanlarını numaralandırıp doğal dil hedefiyle tarayıcıda hızlı tıklama/yazma otomasyonu kurarken buraya bak; DOM/ağ/konsol denetimi için §0 Chrome DevTools MCP.
+
+- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı; MIT, Python ≥3.12, `browser-harness` 0.1.13). TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içine `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 
 Ortak `design-mastery` becerisi `~/.agents/skills/design-mastery` altında durur; Antigravity'ye `~/.gemini/config/skills/design-mastery` junction'ı ile bağlanır, DSH ve OpenCode aynı dizini tarar.
 

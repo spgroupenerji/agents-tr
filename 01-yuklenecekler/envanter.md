@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202611252242"
+version: "v202611271619"
 ---
 
 # Kurulum Envanteri
@@ -73,6 +73,7 @@ Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağla
 | 62 | OfficeCLI | https://github.com/iOfficeAI/OfficeCLI | MCP | Windows: `irm https://raw.githubusercontent.com/iOfficeAI/OfficeCLI/main/install.ps1 -OutFile $env:TEMP\officecli-install.ps1` + `& $env:TEMP\officecli-install.ps1` · MCP: `officecli mcp` · OpenCode: `officecli mcp opencode` veya `opencode.jsonc` içinde `officecli` girdisi · DSH `cordis.patch.yml` ve Antigravity `mcp_config.json` aynı stdio girdisini taşır | `officecli --version` (1.0.162) · MCP'de 1 `officecli` aracı · `officecli mcp list` kaydı gösterir · docx/xlsx/pptx oku/düzenle ve HTML/PNG render çalışır |
 | 63 | Inkscape MCP | https://github.com/aravindev/inkscape_mcp | MCP | `uv tool install inkscape-mcp` (2.0.0) · MCP girdisi `{command: inkscape-mcp, args: [--mode, stdio], env: {INKSCAPE_BIN: "C:\\Program Files\\Inkscape\\bin\\inkscape.exe"}}` · DSH `mcp-inkscape`, OpenCode/Antigravity `inkscape` | `inkscape-mcp --help` · MCP'de 8 araç · `inkscape_system diagnostics` `all_passed=true` · Windows'ta canlı köprü için dbus-daemon (MSYS2) gerekir; headless + PNG dışa aktarma çalışır |
 | 64 | Krita MCP | https://github.com/edithatogo/krita-cli | MCP | `uv tool install krita-cli` (1.0.1) · `krita-plugin/kritamcp` + `kritamcp.desktop` → `%APPDATA%\krita\pykrita` · Krita → Configure Krita → Python Plugin Manager → "Krita MCP Bridge" etkinleştir · MCP girdisi `{command: <uv-tool-python>, args: [-m, krita_mcp.server], env: {KRITA_URL: http://127.0.0.1:5678}}` | `krita --help` · MCP'de 44 araç (server 4.2.1) · Krita açıkken `krita_health` ve `http://127.0.0.1:5678/health` yanıt verir · `krita_get_canvas` PNG döndürür |
+| 65 | Jev Ultrafast | https://github.com/browser-use/jev-ultrafast | CLI | `uv tool install git+https://github.com/browser-use/jev-ultrafast` (PyPI paketi yok; Python ≥3.12 ve `browser-harness==0.1.13` ile kurulur; çalışma zamanında `TYPESAFE_API_KEY` ve `TEXT_MODEL_API_KEY` gerekir) | `uv tool list` `jev-ultrafast v0.1.0` · `Get-Command jev` / `command -v jev` yürütülebilir döner · `jev_ultrafast` içe aktarılır |
 
 ## Doğrulama Yöntemi
 

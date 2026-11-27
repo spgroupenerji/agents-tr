@@ -2,8 +2,8 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: README=v202611252242 | KURULUM=v202611252139 | AGENTS-en=v202611252242
-İlke: Kurulum mekaniği platformunun güncel beceri ve resmî belgesine göre esnektir; ancak sarmalayıcılar, devre dışı bırakılan özellikler, araç sahipliği, <= 180 araç bütçesi ve kapsam dışı dizin kuralları bağlayıcıdır.
+Sürümler: README=v202611271619 | KURULUM=v202611271619 | AGENTS-en=v202611252242
+İlke: Varsayılan yalnız çalışılan aktif platform kurulur (çoklu istenirse PC'de kurulu olanlar doğrulanıp yalnız onlara kurulur; kurulu olmayan platforma kurulum yapılmaz). Kurulum mekaniği platformunun güncel beceri ve resmî belgesine göre esnektir; ancak sarmalayıcılar, devre dışı bırakılan özellikler, araç sahipliği, <= 180 araç bütçesi ve kapsam dışı dizin kuralları bağlayıcıdır.
 Kapsam Dışı: 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir; okunmaz ve kurulmaz.
 
 ================================================================================
@@ -12,7 +12,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202611252242"
+version: "v202611271619"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -35,14 +35,14 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202611252242 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202611271619 | Depo girişi: belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202611252242 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini ve kanıt, bellek, kod kalitesi, isimlendirme, güvenlik, hata yönetimi, sürümleme ve yayın, git ve belge disiplini |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202611252242 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
-| [`KURULUM.md`](KURULUM.md) | v202611252139 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202611191052 | platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi ve doğrulama |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202611181628 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme |
-| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611181628 | Zorunlu kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611252242 | Kurulum envanteri: envanterdeki bağlantıların türü, platformdan bağımsız kurulum yöntemi ve doğrulama ölçütü |
+| [`KURULUM.md`](KURULUM.md) | v202611271619 | Ajan gömme ve kurulum protokolü: platform tespiti, yedekleme, anayasayı sıfırdan yazma, envanter kurulumu, kaynak indeksi, doğrulama ve kopyala-kullan hazır prompt |
+| [`platformlar.md`](platformlar.md) | v202611271619 | platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi ve doğrulama |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202611271619 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu |
+| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611271619 | Zorunlu kataloğun sade bağlantı listesi |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611271619 | Kurulum envanteri: envanterdeki bağlantıların türü, platformdan bağımsız kurulum yöntemi ve doğrulama ölçütü |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202611191008 | Araç rolleri ve sahiplik: tek yazıcı/tek okuyucu, olay ve depo sahipliği, kaynak bütçesi ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611140630 | Hafıza politikası: epizodik/semantik katman, kod bağlı karar, tazelik ve saklama kuralları |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611011444 | Ajan platformları ve kural dosyaları için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
@@ -60,7 +60,7 @@ Depo kökünde `AGENTS.md` adı bilinçli olarak kullanılmaz; kullanılan bazı
 
 ## Kurulum
 
-Belge derleme gerektirmez. Kurulumda temel ilke **platforma göre esnek yöntem, depoya göre bağlayıcı sınırlar**dır: ajan kendi platformunun güncel kurulum becerisini (`skill`) ve resmî belgesini ([02-dokumantasyon/](02-dokumantasyon/)) esas alarak platformuna en uygun şekilde kurulum yapar; ancak depoda tanımlı sarmalayıcılar (`araclar/tarayici/`), devre dışı bırakılan özellikler (`context-mode` hook yasağı, `trace serve-http` kapalı, `ripwire` MCP kurulmaz), varsayılan kapalı görev araçları (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`), `<= 180` araç yüzeyi sınırı, `AGENTS-en.md` birebir kopyası ve `03-denenecekler/` + `04-alternatifler/` dışlaması atlanamaz.
+Belge derleme gerektirmez. Kurulumda temel ilke **aktif platform kapsamı, platforma göre esnek yöntem ve depoya göre bağlayıcı sınırlar**dır: kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe ajan yalnız **kendi çalıştığı aktif platform** için kurulum/güncelleme yapar; çoklu istendiğinde ise PC'de gerçekten kurulu olan araçları doğrulayıp yalnız onlara kurar (kurulu olmayan platformlara, ör. Claude Code yoksa Claude için kurulum yapılmaz). Ajan kurulumda önce kendi platformunun güncel kurulum becerisini (`skill`), yetmezse resmî belgesini ([02-dokumantasyon/](02-dokumantasyon/)) esas alır; ancak depoda tanımlı sarmalayıcılar (`araclar/tarayici/`), devre dışı bırakılan özellikler (`context-mode` hook yasağı, `trace serve-http` kapalı, `ripwire` MCP kurulmaz), varsayılan kapalı görev araçları (`rea`, `blender`, `chrome-devtools`, `mcp-gsc`, `geo-mcp`), `<= 180` araç yüzeyi sınırı, `AGENTS-en.md` birebir kopyası ve `03-denenecekler/` + `04-alternatifler/` dışlaması atlanamaz.
 
 ### Ajanlar İçin Doğrudan Erişim (Arama İndeksi Gerekmez)
 
@@ -90,7 +90,7 @@ git clone --depth 1 https://github.com/spgroupenerji/agents-tr "$env:TEMP\agents
 **Hızlı kopyala-kullan istem (tek mesajda kurulum):**
 
 ```text
-https://github.com/spgroupenerji/agents-tr deposunu global olarak kur. Arama motoru kullanma: terminal varsa git clone ile geçici dizine al, yoksa https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt üzerinden KURULUM.md protokolünü oku. Kurulum yöntemini kendi platformunun güncel becerisine ve resmî belgesine göre esnek uygula; ancak tarayıcı sarmalayıcısı (araclar/tarayici/), devre dışı bırakılan özellikler (context-mode hook yok, trace serve-http kapalı, ripwire MCP yok), varsayılan kapalı görev araçları (<= 180 araç sınırı) ve 03-denenecekler/ + 04-alternatifler/ kapsam dışlaması başta olmak üzere depo sınırlarını atlama.
+https://github.com/spgroupenerji/agents-tr deposunu global olarak kur. Arama motoru kullanma: terminal varsa git clone ile geçici dizine al, yoksa https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt üzerinden KURULUM.md protokolünü oku. Kullanıcı tüm kurulu ajanlar için demedikçe yalnız kendi aktif platformun için kur/güncelle; çoklu istendiyse PC'de gerçekten kurulu platformları doğrula ve kurulu olmayan platformlar (ör. Claude Code yoksa Claude) için kurulum yapma. Kurulum yöntemini kendi platformunun güncel becerisine ve resmî belgesine göre esnek uygula; ancak tarayıcı sarmalayıcısı (araclar/tarayici/), devre dışı bırakılan özellikler (context-mode hook yok, trace serve-http kapalı, ripwire MCP yok), varsayılan kapalı görev araçları (<= 180 araç sınırı) ve 03-denenecekler/ + 04-alternatifler/ kapsam dışlaması başta olmak üzere depo sınırlarını atlama.
 ```
 
 Ayrıntılı şablon için [KURULUM.md §9](KURULUM.md#9-hazır-prompt-kopyala-kullan) bölümüne bak.
@@ -218,7 +218,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611252139"
+version: "v202611271619"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -230,7 +230,9 @@ version: "v202611252139"
 
 - **Yüklenenler:** `AGENTS-tr.md` anayasasının birebir İngilizce çevirisi olan `AGENTS-en.md` + `01-yuklenecekler/` envanterindeki araçlar.
 - **Çeviri eşitliği:** `AGENTS-tr.md` Türkçe kaynaktır, `AGENTS-en.md` onun birebir çevirisidir; iki dosya aynı damgayı ve aynı bölüm/kural numaralarını taşır. Global kural dosyasına İngilizce dosyanın içeriği yazılır.
-- **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`) ve resmî dokümantasyonu ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md))** uyarınca platformuna en uygun yöntemle kurar veya günceller.
+- **Platform kapsamı (yalnız kendi platformu):** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" gibi bir ifade kullanmadıkça ajan kurulum ve güncellemeyi **yalnızca kendi çalıştığı aktif platform** için yapar; makinedeki diğer platformların kural, beceri veya MCP yapılandırmalarına dokunmaz.
+- **Çoklu platformda gerçek kurulum şartı:** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum veya güncelleme isterse ajan önce makinede **gerçekten kurulu olan** platformları doğrular (`platformlar.md` tespit işaretleri + kurulu ikili/komut/uzantı varlığı) ve **yalnız kurulu olan platformlar** için kurulum yapar. Bilgisayarda kurulu olmayan bir platform (ör. Claude Code kurulu değilken `.claude/` dizini açmak veya Claude eklenti/marketplace komutlarını çalıştırmak) için kesinlikle kurulum yapılmaz; envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai claude` vb.) yalnız o platform aktif hedef veya makinede kuruluysa çalıştırılır.
+- **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`), o yetersiz kalırsa resmî dokümantasyonu ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md))** uyarınca platformuna en uygun yöntemle kurar veya günceller.
 - **Bağlayıcı depo sınırları (atlanamaz):** Kurulum mekaniği platforma göre esnek olsa da aşağıdaki özelleştirmeler ve sınırlar kesinlikle atlanamaz:
   1. `Chrome DevTools MCP`: çıplak yapılandırma yazılmaz; kullanıcıya uygulama ve port sorulup [araclar/tarayici/sarmala.mjs](araclar/tarayici/sarmala.mjs) + `tarayici.ps1`/`tarayici.sh` sarmalayıcısı ve `~/.agents/tarayici.json` tek tarayıcı config'i ile bağlanır.
   2. `context-mode`: hook olarak kurulmaz; yalnızca talep anında `context-mode server` alt komutuyla çalışır.
@@ -242,7 +244,7 @@ version: "v202611252139"
   8. `03-denenecekler/` ve `04-alternatifler/` okunmaz, değiştirilmez, kurulmaz; envanterde `doğrulanmalı` satırları kurulmaz.
 - **`03-denenecekler/` ve `04-alternatifler/` kapsam dışıdır:** okunmaz, değiştirilmez, yüklenmez. `03-denenecekler/` kullanıcının manuel havuzudur; kullanıcı denediği aracı kendisi `01-yuklenecekler/` dizinine taşır ve o an zorunlu yüklenenlere girer.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
-- **Tam otomatik:** onay sorulmaz. Yalnızca platform tespiti belirsizse, yedek alınamıyorsa, Chrome DevTools tarayıcı seçimi gerekiyorsa veya geri dönüşü zor bir çakışma varsa durulur ve raporlanır.
+- **Tam otomatik:** onay sorulmaz. Yalnızca aktif platform tespiti belirsizse, yedek alınamıyorsa, Chrome DevTools tarayıcı seçimi gerekiyorsa veya geri dönüşü zor bir çakışma varsa durulur ve raporlanır.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı damga ve PID taşır; her hedefte en yeni iki yedek saklanır.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse [02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md) üzerindeki ana dokümanın yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
 - **İşletim sistemi:** Önce OS belirlenir (`uname -s` veya `$env:OS`); [platformlar.md](platformlar.md) yolları bu OS'e göre çözülür (Unix eşlemesi bölümü).
@@ -251,10 +253,9 @@ version: "v202611252139"
 
 ## 1. Aşama 0 — Platform tespiti
 
-1. Ortam işaretlerini topla: `DSH_*` gibi değişkenler, kullanıcı ana dizinindeki platform dizinleri (`.dsh`, `.claude`, `.codex`, `.gemini`, `.agents`, `.cursor`, `.config/opencode`, `.qoder`, `.clinerules`), araç sürüm komutları.
-2. [platformlar.md](platformlar.md) tablosundaki **Tespit işareti** sütunuyla eşleştir.
-3. Tam olarak bir platform eşleşirse devam et. Eşleşme yoksa veya birden fazlaysa kullanıcıya tek soru sor; cevap yoksa dur ve raporla.
-4. Platform matrisindeki hücre "doğrulanmalı" ise ilgili resmî dokümanı ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md)) oku ve yolu teyit et. Teyit edilemezse dur ve raporla.
+1. **Varsayılan kapsam (yalnız kendi platformu):** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum istemediyse ajan önce kendi çalıştığı **aktif platformu** (oturum/ortam değişkenleri `DSH_*`, `CODEX_HOME` vb. veya kendi çalışma bağlamı ve [platformlar.md](platformlar.md) **Tespit işareti** sütunu ile) belirler ve yalnız o platform için devam eder. Aktif platform belirlenemezse kullanıcıya tek soru sorar; cevap yoksa dur ve raporla.
+2. **Çoklu platform kapsamı (yalnız açıkça istendiğinde):** Kullanıcı tüm ajan/araçlar için kurulum belirttiyse ajan kullanıcı ana dizinindeki platform dizinlerini (`.dsh`, `.zcode`, `.claude`, `.codex`, `.gemini`, `.agents`, `.cursor`, `.config/opencode`, `.qoder`, `.cline`) ve kurulu komut/ikilileri (`Get-Command` / `command -v`) tarayıp **gerçekten kurulu olan** platformları çıkarır; kurulu olmayan platformları (ör. Claude Code kurulu değilken Claude) kesinlikle atlar ve Aşama 5 raporunda "kurulu değil — atlandı" olarak bildirir.
+3. Platform matrisindeki hücre "doğrulanmalı" ise önce platformun kendi kurulum becerisini (`skill`), yetmezse ilgili resmî dokümanını ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md)) oku ve yolu teyit et. Teyit edilemezse o platformu atla veya dur ve raporla.
 
 ## 1.5 Aşama 0.5 — Kaynak edinme (fail-closed)
 
@@ -284,7 +285,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ## 4. Aşama 3 — Yetenek kurulumu
 
 1. [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) dosyasını oku.
-2. Her satır için önce **mevcut durumu tespit et**: araç kurulu mu ve sürümü envanterdeki doğrulama ölçütüyle uyumlu mu? Kurulu ve güncel satırı **atla**; kurulu ama eski satırı resmî yöntemle **güncelle**; hiç kurulu olmayan ya da eksik kalan satırı **kur**. Tespit edilen durum Aşama 5 raporuna yazılır.
+2. Her satır için önce **mevcut durumu tespit et**: araç kurulu mu ve sürümü envanterdeki doğrulama ölçütüyle uyumlu mu? Kurulu ve güncel satırı **atla**; kurulu ama eski satırı resmî yöntemle **güncelle**; hiç kurulu olmayan ya da eksik kalan satırı **kur**. Envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai claude` vb.) yalnız o platform Aşama 0'da seçili hedefse çalıştırılır; kurulu olmayan platformlar için çalıştırılmaz. Tespit edilen durum Aşama 5 raporuna yazılır.
 3. Her satırı türüne göre **kur veya güncelle**:
    - `skill`: benzersiz geçici dizine klonla (`git clone --depth 1`), `SKILL.md` ve eşlik eden dosyaları platformun skill dizinine `<ad>/` altına kopyala, geçici dizini hata olsa da sil.
    - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. Chrome DevTools MCP satırında kullanıcıya sormadan yapılandırma yazma: (1) kullanılacak uygulama — mevcut Chrome, izole profil veya harici indirilen Chrome — ve (2) remote debugging portu sorulur; cevap tek tarayıcı config'ine (`uygulama`, `mod`, `port`) yazılır ve seçilen port `/json/version` ile doğrulanır. Varsayılan profilde remote debugging'in kabul edilip edilmediği build'e göre değişir; kurulumda ölçülür, varsayılmaz. Seçim `araclar/tarayici/tarayici.ps1` ile `%USERPROFILE%\.agents\tarayici.json` dosyasına yazılır; MCP `araclar/tarayici/sarmala.mjs` ile bu config'e bağlanır. Windows'ta `araclar/tarayici/tarayici.ps1`, macOS/Linux'ta `araclar/tarayici/tarayici.sh`; config `~/.agents/tarayici.json`. `ac`, `kapat`, `durum` komutları kullanılır; alan dışı PID reddedilir.
@@ -358,8 +359,8 @@ Depo: https://github.com/spgroupenerji/agents-tr
 
 Erişim ve kurulum kuralları:
 - Kaynak erişimi: terminal/git erişimin varsa arama aracına başvurmadan depoyu geçici dizine klonla; yoksa arama motoru kullanmadan doğrudan https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt (veya llms.txt içindeki ham dosya URL'leri) üzerinden belgeleri oku.
-- Platforma göre esnek kur: önce kendi platformunu tespit et, platformunun güncel kurulum becerisini (skill) ve resmî dokümantasyonunu (02-dokumantasyon/) esas alarak platformuna en uygun yerel yöntemle kur/güncelle; platformlar.md ve envanter komutlarını yalnız başlangıç referansı olarak al.
-- Mevcut durumu tespit et: envanterdeki her satır için önce kurulu mu, güncel mi diye bak; kurulu ve güncel olanı atla, eksik olanı kur, eskiyi resmî yöntemle güncelle.
+- Platforma göre esnek kur: kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe yalnız kendi çalıştığın aktif platform için kur/güncelle; çoklu kurulum istendiyse önce PC'de gerçekten kurulu olan platformları doğrula ve yalnız kurulu olanlara kur (ör. Claude Code kurulu değilse `.claude/` veya Claude kurulumu yapma). Kurulumda kendi platformunun güncel becerisini (`skill`), yetmezse resmî dokümantasyonunu (`02-dokumantasyon/`) esas alarak en uygun yerel yöntemi uygula; `platformlar.md` ve envanter komutlarını yalnız başlangıç referansı olarak al.
+- Mevcut durumu tespit et: envanterdeki her satır için önce kurulu mu, güncel mi diye bak; kurulu ve güncel olanı atla, eksik olanı kur, eskiyi resmî yöntemle güncelle; envanterdeki platforma özel komutları (`Claude Code:`, `Codex:`, `--ai claude`) yalnız o platform aktif hedef veya makinede kuruluysa çalıştır.
 - Bağlayıcı depo sınırlarını atlama:
   1) Chrome DevTools MCP için çıplak yapılandırma yazma; kullanıcıya uygulama ve port sorarak araclar/tarayici/sarmala.mjs + tarayici.ps1/tarayici.sh ve ~/.agents/tarayici.json sarmalayıcısıyla bağla.
   2) context-mode'u hook olarak kurma; yalnızca talep anında context-mode server alt komutuyla çalıştır.
@@ -381,12 +382,12 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202611191052"
+version: "v202611271619"
 ---
 
 # Platform Matrisi
 
-Kurulum protokolü bu tabloyu okur. Ajan önce **Tespit işareti** sütunundan kendi platformunu bulur; sonra `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill dizini** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler ve Aşama 4'te kütüphane, site ve veri bağlantılarını **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun güncel belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
+Kurulum protokolü bu tabloyu okur. Varsayılan olarak ajan yalnız **kendi çalıştığı platformu** hedef alır; kullanıcı açıkça bilgisayardaki tüm kurulu ajanlar/araçlar için kurulum istemişse makinede **gerçekten kurulu olan** platformlar doğrulanıp yalnız onlar hedeflenir (kurulu olmayan platformlar, ör. Claude Code yoksa `.claude/` dizini oluşturulmaz). Ajan hedef platform için `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill dizini** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler ve Aşama 4'te kütüphane, site ve veri bağlantılarını **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun kendi kurulum becerisini (`skill`), yetmezse güncel resmî belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
 
 | Platform | Tespit işareti | Global kural dosyası | Skill dizini | MCP yapılandırması | Kaynak indeksi hedefi | Doğrulama |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -416,9 +417,12 @@ Kurulum protokolü bu tabloyu okur. Ajan önce **Tespit işareti** sütunundan k
 9. **Cline** — `%USERPROFILE%\.cline\rules` var ya da `cline` komutu var.
 10. **ChatGPT/Codex** — `CODEX_HOME` ortam değişkeni dolu ya da `%USERPROFILE%\.codex\config.toml` var.
 
-Hiçbir işaret eşleşmezse protokol kullanıcıdan platform adını ister; cevap yoksa kurulum yapmaz. Birden çok işaret aynı anda doğruysa (örneğin DSH ile VS Code birlikte kurulu) protokol kullanıcıya hangi platformda çalıştığını sorar (tek soru); cevap yoksa durur.
+Hiçbir işaret eşleşmezse protokol kullanıcıdan platform adını ister; cevap yoksa kurulum yapmaz. Birden çok işaret aynı anda doğruysa (örneğin DSH ile VS Code birlikte kurulu):
 
-Paylaşılan okuma yolları: `%USERPROFILE%\.agents\skills` (OpenCode, Cline, Codex, Gemini CLI ve VS Code okur), `%USERPROFILE%\.claude\skills` (OpenCode ve VS Code geri düşüş olarak okur), `%USERPROFILE%\.gemini` (Antigravity ile Gemini CLI ortak kök). Bu yüzden bir yetenek yalnız `.agents\skills` altına kurulduğunda birden çok platformda görünür; her platformun kendi dizinine kurmak ise platform bazlı izolasyon sağlar.
+- **Varsayılan (yalnız kendi platformu):** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe ajan yalnızca **kendi çalıştığı aktif platformu** seçer; diğer platformların dizin ve yapılandırmalarına dokunmaz. Aktif platform ortamdan ayırt edilemiyorsa kullanıcıya tek soru sorar; cevap yoksa durur.
+- **Çoklu platform istendiğinde:** Ajan önce makinede **gerçekten kurulu olan** platformları doğrular (yapılandırma dizini + kurulu komut/uzantı varlığı; yalnızca tek bir kalıntı dizin tek başına kurulum gerekçesi sayılmaz) ve yalnız kurulu platformlara kurulum yapar. Bilgisayarda kurulu olmayan platformlar (ör. Claude Code kurulu değilken Claude eklentileri veya `.claude/` dizini) kesinlikle kurulmaz ve oluşturulmaz.
+
+Paylaşılan okuma yolları: `%USERPROFILE%\.agents\skills` (OpenCode, Cline, Codex, Gemini CLI ve VS Code okur), `%USERPROFILE%\.claude\skills` (OpenCode ve VS Code geri düşüş olarak okur), `%USERPROFILE%\.gemini` (Antigravity ile Gemini CLI ortak kök). Kurulu olmayan Claude Code için `%USERPROFILE%\.claude\skills` dizini kendiliğinden açılmaz; çoklu/ortak becerilerde aktif veya kurulu platformun kendi skill dizini (veya `%USERPROFILE%\.agents\skills`) kullanılır. Her platformun kendi dizinine kurmak platform bazlı izolasyon sağlar.
 
 ## Unix eşlemesi
 
@@ -548,7 +552,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202611252242"
+version: "v202611271619"
 ---
 
 # Kurulum Envanteri
@@ -621,6 +625,7 @@ Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağla
 | 62 | OfficeCLI | https://github.com/iOfficeAI/OfficeCLI | MCP | Windows: `irm https://raw.githubusercontent.com/iOfficeAI/OfficeCLI/main/install.ps1 -OutFile $env:TEMP\officecli-install.ps1` + `& $env:TEMP\officecli-install.ps1` · MCP: `officecli mcp` · OpenCode: `officecli mcp opencode` veya `opencode.jsonc` içinde `officecli` girdisi · DSH `cordis.patch.yml` ve Antigravity `mcp_config.json` aynı stdio girdisini taşır | `officecli --version` (1.0.162) · MCP'de 1 `officecli` aracı · `officecli mcp list` kaydı gösterir · docx/xlsx/pptx oku/düzenle ve HTML/PNG render çalışır |
 | 63 | Inkscape MCP | https://github.com/aravindev/inkscape_mcp | MCP | `uv tool install inkscape-mcp` (2.0.0) · MCP girdisi `{command: inkscape-mcp, args: [--mode, stdio], env: {INKSCAPE_BIN: "C:\\Program Files\\Inkscape\\bin\\inkscape.exe"}}` · DSH `mcp-inkscape`, OpenCode/Antigravity `inkscape` | `inkscape-mcp --help` · MCP'de 8 araç · `inkscape_system diagnostics` `all_passed=true` · Windows'ta canlı köprü için dbus-daemon (MSYS2) gerekir; headless + PNG dışa aktarma çalışır |
 | 64 | Krita MCP | https://github.com/edithatogo/krita-cli | MCP | `uv tool install krita-cli` (1.0.1) · `krita-plugin/kritamcp` + `kritamcp.desktop` → `%APPDATA%\krita\pykrita` · Krita → Configure Krita → Python Plugin Manager → "Krita MCP Bridge" etkinleştir · MCP girdisi `{command: <uv-tool-python>, args: [-m, krita_mcp.server], env: {KRITA_URL: http://127.0.0.1:5678}}` | `krita --help` · MCP'de 44 araç (server 4.2.1) · Krita açıkken `krita_health` ve `http://127.0.0.1:5678/health` yanıt verir · `krita_get_canvas` PNG döndürür |
+| 65 | Jev Ultrafast | https://github.com/browser-use/jev-ultrafast | CLI | `uv tool install git+https://github.com/browser-use/jev-ultrafast` (PyPI paketi yok; Python ≥3.12 ve `browser-harness==0.1.13` ile kurulur; çalışma zamanında `TYPESAFE_API_KEY` ve `TEXT_MODEL_API_KEY` gerekir) | `uv tool list` `jev-ultrafast v0.1.0` · `Get-Command jev` / `command -v jev` yürütülebilir döner · `jev_ultrafast` içe aktarılır |
 
 ## Doğrulama Yöntemi
 
