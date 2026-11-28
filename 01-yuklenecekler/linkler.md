@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202611280400"
+version: "v202611290158"
 ---
 
 # Bağlantılar
@@ -71,3 +71,7 @@ version: "v202611280400"
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/edithatogo/krita-cli
 - https://github.com/browser-use/jev-ultrafast
+- https://github.com/coddingtonbear/obsidian-local-rest-api
+- https://stitch.withgoogle.com/
+- https://github.com/JXUE0/opencut-controller
+- https://ui.shadcn.com/docs/mcp

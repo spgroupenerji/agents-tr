@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve bölüm bölüm başvuru kaynakları."
-version: "v202611280400"
+version: "v202611290158"
 ---
 
 # Ajan Araçları Kataloğu
@@ -160,5 +160,13 @@ Sayfa elemanlarını numaralandırıp doğal dil hedefiyle tarayıcıda hızlı 
 
 - https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için **destekleyici** hızlı otomasyon gücüdür: yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır, varsayılan kapalıdır ve yalnız destekleyici olduğu görevde açılır. Sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için kişisel/gizli veri ve parola içeren sayfada kullanılmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içinde `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 
+## 16. Kullanıcı Araçları: Not Kasası, Arayüz Tasarımı, Video Kurgu, Bileşen Kaydı
+
+Bu bölüm SP'in iş akışına özgü araçlardır; [envanter.md](envanter.md)'de **varsayılan açık** yazılırlar. Kimlik bilgisi gerektiren satırda anahtar kullanıcı tarafından yerleştirilir.
+
+- https://github.com/coddingtonbear/obsidian-local-rest-api - Obsidian kasasını ajanlara açan iki eklentiden biri ("Local REST API with MCP"); SP'in yerel köprü betiği bu eklentinin ve "MCP Connector" eklentisinin HTTP uçlarını MCP stdio'ya çevirir (20 + 64 araç). Yalnız Obsidian açıkken çalışır; belirteç ve sertifika yerelde kalır
+- https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider
+- https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı
+- https://ui.shadcn.com/docs/mcp - shadcn CLI'nin MCP sunucusu: projenin bileşen kayıtlarını tarar, arar ve doğal dille bileşen kurar (7 araç)
 
 Araç rolleri, olay ve depo sahipliği: [arac-rolleri.md](arac-rolleri.md). Hafıza katmanları ve saklama: [hafiza-politikasi.md](hafiza-politikasi.md).
