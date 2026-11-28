@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202611282350"
+version: "v202611290013"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -63,8 +63,10 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Araç yüzeyi bütçesi
 
-- Yüzey hedefi: kodlama araçları 55 MCP aracı ve altı; ofis grubuyla birlikte 80 ve altı. Varsayılan açık: chrome-devtools 33, context-mode 9, Trail-Code 6, serena 2, context7 2 (toplam 52) ve ofis grubu docling 21, officecli 1, markitdown-mcp 1 (toplam 75).
-- Görev özel araçlar yalnız o görevde açılır: rea (229 araç), krita, inkscape, blender, mcp-gsc, geo-mcp, jev-ultrafast. Ofis grubu (docling, officecli, markitdown-mcp) kodlama ile sıkça birlikte kullanıldığı için varsayılan açıktır.
+- Yüzey ölçütü şemanın boyutudur, araç sayısı değil (2026-11-29 ölçümü). Çekirdek + ofis grubunun tam şeması ≈ 78 KB (chrome-devtools 32 KB, docling 23 KB, context-mode 7 KB, context7 5 KB, serena 5 KB, officecli 5 KB, markitdown-mcp 0,4 KB; Trail-Code 6 araç), ad listesi ≈ 2,5 KB (≈ 650 token).
+- Tembel yükleyen platformda (ZCode, Antigravity, OpenCode) görsel/veri grubu da varsayılan açıktır: krita 44 araç 22 KB, inkscape 8 araç 14 KB, blender 10 araç 19 KB, geo-mcp 12 araç 9 KB, mcp-gsc 21 araç 20 KB (tam şema 84 KB, ad listesi 3 KB ≈ 760 token, süreç belleği ≈ 450 MB).
+- Şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1; `toolLoading: on-demand` alanı bu sürümde yok) görsel/veri grubu kapalı yazılır.
+- Yalnız görev anında açılır: rea (263 araç, 344 KB şema ≈ 88 bin token, ad listesi 9 KB), jev-ultrafast.
 - Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.
