@@ -14,6 +14,8 @@ const YAPI_BASLIGI = '## Depo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify'];
 const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode'];
+// ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
+const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -253,6 +255,7 @@ function cevreDenetle() {
     ['ZCode', [join(ev, '.zcode', 'cli', 'config.json')], (v) => ham(v), (v, yol) => {
       const kancalar = JSON.stringify(v.hooks || {});
       for (const ad of YASAK_HOOK_ADLARI) if (kancalar.includes(ad)) hata('ZCode: yasak hook (' + yol + '): ' + ad);
+      for (const [ad, tanim] of ham(v)) for (const alan of Object.keys(tanim)) if (!ZCODE_IZINLI_ALANLAR.includes(alan)) hata('ZCode: tanınmayan alan, sunucu yüklenmez (' + ad + '): ' + alan);
     }],
     ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers')],
