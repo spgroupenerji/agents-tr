@@ -12,10 +12,14 @@ function geciciKok(t) {
   return kok;
 }
 
-test('komutYoluBul: PATH içindeki aracı bulur, bulamazsa boş döner', (t) => {
+test('komutYoluBul: PATH ve Windows npm genel dizinindeki aracı bulur, bulamazsa boş döner', (t) => {
   const kok = geciciKok(t);
   fs.writeFileSync(path.join(kok, 'ornek-arac.cmd'), '@echo off');
   assert.equal(komutYoluBul('ornek-arac', { env: { PATH: kok }, kok, platform: 'win32' }), path.join(kok, 'ornek-arac.cmd'));
+  const npmKoku = path.join(kok, 'npm');
+  fs.mkdirSync(npmKoku);
+  fs.writeFileSync(path.join(npmKoku, 'genel-arac.cmd'), '@echo off');
+  assert.equal(komutYoluBul('genel-arac', { env: { PATH: '', APPDATA: kok }, kok, platform: 'win32' }), path.join(npmKoku, 'genel-arac.cmd'));
   assert.equal(komutYoluBul('yok-boyle-arac', { env: { PATH: kok }, kok, platform: 'linux', varMi: (yol) => yol === path.join(kok, 'ornek-arac.cmd') }), '');
 });
 

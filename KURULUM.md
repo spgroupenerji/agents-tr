@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611280400"
+version: "v202611282251"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -67,7 +67,7 @@ version: "v202611280400"
 
 ## 3. Aşama 0.5 — Kaynak edinme (fail-closed)
 
-1. Terminal/Git erişimi varsa benzersiz geçici dizin aç (`mktemp -d` veya `$env:TEMP\agents-tr-<GUID>`). Kullanıcı sürüm verdiyse o `vYYYYMMDDHHMM` etiketi, vermediyse uzak depodaki en yeni etiket kullanılır; hareketli `main` dalı kurulum kaynağı olarak kullanılmaz: `git ls-remote --tags origin` ile etiketler listelenir, `git clone --depth 1 --branch <damga> <depo> <dizin>` ile klonlanır.
+1. Terminal/Git erişimi varsa benzersiz geçici dizin aç (`mktemp -d` veya `$env:TEMP\agents-tr-<GUID>`). Kullanıcı sürüm verdiyse o `vYYYYMMDDHHMM` etiketi, vermediyse uzak depodaki en yeni etiket kullanılır; hareketli `main` dalı kurulum kaynağı olarak kullanılmaz: `git ls-remote --tags origin` ile etiketler listelenir, `git clone --depth 1 --branch <damga> <depo> <dizin>` ile klonlanır, ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm yayın etiketleri alınır (sığ klon yalnız seçilen etiketi getirir; 3. adımdaki doğrulama her belgenin kendi etiketini arar).
 2. Doğrula: `git remote get-url origin` kullanıcının verdiği URL ile eşit; `git rev-parse HEAD`, `git ls-remote origin refs/tags/<damga>` değerinin işaret ettiği işleme eşit; `git status --porcelain` boş.
 3. `node araclar/dogrula.mjs` çalıştır; çıkış kodu 0 değilse dur.
 4. Terminal erişimi yoksa ya da GitHub `/blob/` alt sayfaları okunamıyorsa arama motoru kullanma; doğrudan `https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt` (veya `https://spgroupenerji.github.io/agents-tr/llms-full.txt`) üzerinden belgeleri çek.
@@ -99,7 +99,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
    - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü envanterden taşınır. Görev araçları girdiyi `disabled: true` (platform sözlüğüne göre karşılığı) ile alır.
    - `CLI`: envanterdeki komutu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
    - `kütüphane`, `site`, `veri`: kurulum yok; Aşama 4'e bırak.
-4. **Chrome DevTools MCP satırı** için kullanıcıya sorulup `~/.agents/tarayici.json` yazılır: (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`; verilirse), (3) port aralığı (varsayılan 9222–9240). Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs]}` olur. Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
+4. **Chrome DevTools MCP satırı** için kullanıcıya sorulup `~/.agents/tarayici.json` yazılır: (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`; verilirse), (3) port aralığı (varsayılan 9222–9240), (4) isteğe bağlı `chromeDevtoolsYolu`: kurulu `chrome-devtools-mcp` paketinin giriş dosyası (`npm root -g` ile bulunur); yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır, yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde arar, bulamazsa sürümlü npx kullanır. Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs]}` olur. Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
 5. **Trail-Code satırı** için bkz. §0 (4). Learnings kapsamı aynı `trail init` komutunda seçilir: `--team` (`.trail/` commit'lenir; ekip ve tüm makineler taşır) ya da `--just-me` (git görmez, learnings `~/.trail` içinde kalır). Kullanıcı seçmezse `--team` uygulanır, çünkü learnings böylece tüm platformlar ve makineler arasında taşınır.
 6. Envanterde kurulum alanı `doğrulanmalı` olan satırı **kurma**; rapora "atlandı" olarak yaz.
 7. Yalnızca resmî dağıtım yöntemini kullan (`npm`, `uv`, `pipx`, `cargo`, `go install`, `git clone`, platformun paket yöneticisi, release ikilisi + sağlama toplamı). İndirilmiş betiği icra etme; istisna yalnız §1'in 3. maddesidir.
@@ -167,7 +167,7 @@ Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur:
 Depo: https://github.com/spgroupenerji/agents-tr
 Sürüm: uzak depodaki en yeni vYYYYMMDDHHMM etiketi (ben ayrıca sürüm vermediysem)
 
-Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine etiketli klonla ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
+Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine etiketli klonla (ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
 
 Sıra:
 1) Önkoşulları denetle (Node >= 22.13, git; satırlara göre uv, Python, ayrılmış Chrome).

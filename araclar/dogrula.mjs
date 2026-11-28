@@ -159,6 +159,58 @@ function cevreDenetle() {
     return [...new Set(bulgular)];
   }
 
+  // YAML akış dizisini (['-y', 'paket']) tırnak dışındaki virgüllerden böler; tırnak işaretleri atılır.
+  function akisDizisi(metin) {
+    const parcalar = [];
+    let suAn = '';
+    let tirnak = '';
+    for (const karakter of metin) {
+      if (tirnak) {
+        if (karakter === tirnak) tirnak = '';
+        else suAn += karakter;
+      } else if (karakter === "'" || karakter === '"') tirnak = karakter;
+      else if (karakter === ',') {
+        parcalar.push(suAn.trim());
+        suAn = '';
+      } else suAn += karakter;
+    }
+    if (suAn.trim()) parcalar.push(suAn.trim());
+    return parcalar;
+  }
+  const tirnaksiz = (deger) => deger.replace(/^(['"])(.*)\1$/, '$2').trim();
+
+  // DSH yaması YAML'dir ve `!!js` etiketi taşır; satır düzeyinde çözülür. Her `- id:` bloğunda sunucu adı, komut ve argümanlar toplanır; yorum satırına alınmış blok kapalı sayılır.
+  function dshGirdileri(metin) {
+    const girdiler = [];
+    let girdi = null;
+    let listeBekliyor = false;
+    for (const satir of metin.split(/\r?\n/)) {
+      const id = /^\s*(#?)\s*-\s*id:\s*(\S+)\s*$/.exec(satir);
+      if (id) {
+        girdi = { ad: '', kapali: id[1] === '#', tanim: {} };
+        listeBekliyor = false;
+        girdiler.push(girdi);
+        continue;
+      }
+      if (!girdi) continue;
+      const oge = /^\s*(#?)\s*-\s+(.+?)\s*$/.exec(satir);
+      if (listeBekliyor && oge && (oge[1] === '#') === girdi.kapali) {
+        girdi.tanim.args.push(tirnaksiz(oge[2]));
+        continue;
+      }
+      listeBekliyor = false;
+      const alan = /^\s*(#?)\s*(serverName|command|args):\s*(.*?)\s*$/.exec(satir);
+      if (!alan || (alan[1] === '#') !== girdi.kapali) continue;
+      if (alan[2] === 'serverName') girdi.ad = alan[3];
+      else if (alan[2] === 'command') girdi.tanim.command = tirnaksiz(alan[3]);
+      else {
+        girdi.tanim.args = alan[3].startsWith('[') ? akisDizisi(alan[3].slice(1, alan[3].lastIndexOf(']'))) : [];
+        listeBekliyor = alan[3] === '';
+      }
+    }
+    return girdiler.filter((g) => g.ad).map((g) => [g.ad, { ...g.tanim, disabled: g.kapali }]);
+  }
+
   function girdileriYaz(platform, girdiler) {
     if (!girdiler.length) {
       console.log(platform + ': MCP girdisi yok');
@@ -212,10 +264,7 @@ function cevreDenetle() {
       continue;
     }
     if (!cikar) {
-      const metin = readFileSync(yol, 'utf8');
-      const etik = [...metin.matchAll(/^\s*serverName:\s*(\S+)/gm)].map((m) => [m[1], {}]);
-      const kapali = [...metin.matchAll(/^\s*#\s*serverName:\s*(\S+)/gm)].map((m) => [m[1], { disabled: true }]);
-      girdileriYaz(platform, etik.concat(kapali));
+      girdileriYaz(platform, dshGirdileri(readFileSync(yol, 'utf8')));
       continue;
     }
     const okunan = jsonOku(yol);

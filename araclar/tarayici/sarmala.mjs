@@ -14,9 +14,9 @@ function hata(mesaj) {
   process.exit(1);
 }
 
-// Komutu önce Node'un kendi dizininde, sonra PATH'te, en son bilinen yönetim dizinlerinde arar; GUI'den başlayan ajanlar kabuk PATH'ini görmez.
+// Komutu önce Node'un kendi dizininde, sonra PATH'te ve Windows npm genel dizininde, en son bilinen yönetim dizinlerinde arar; GUI'den başlayan ajanlar kabuk PATH'ini görmez.
 export function komutYoluBul(ad, { env = process.env, kok = os.homedir(), platform = process.platform, varMi = fs.existsSync } = {}) {
-  const dizinler = [path.dirname(process.execPath), ...(env.PATH || '').split(path.delimiter), '/opt/homebrew/bin', '/usr/local/bin'];
+  const dizinler = [path.dirname(process.execPath), ...(env.PATH || '').split(path.delimiter), platform === 'win32' && env.APPDATA ? path.join(env.APPDATA, 'npm') : '', '/opt/homebrew/bin', '/usr/local/bin'];
   const nvm = path.join(kok, '.nvm', 'versions', 'node');
   if (platform !== 'win32' && varMi(nvm)) {
     for (const surum of fs.readdirSync(nvm).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) dizinler.push(path.join(nvm, surum, 'bin'));
