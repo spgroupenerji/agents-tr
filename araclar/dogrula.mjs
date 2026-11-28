@@ -19,9 +19,10 @@ const hata = (m) => hatalar.push(m);
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
 
 const mdDosyalari = [];
+// İzlenmeyen `md/` kullanıcı defteri denetim kapsamı dışındadır.
 function tara(dir) {
   for (const ad of readdirSync(join(KOK, dir))) {
-    if (ad.startsWith('.') || ad === '_site' || ad === 'node_modules') continue;
+    if (ad.startsWith('.') || ad === '_site' || ad === 'node_modules' || ad === 'md') continue;
     const goreli = dir ? dir + '/' + ad : ad;
     if (statSync(join(KOK, goreli)).isDirectory()) tara(goreli);
     else if (ad.endsWith('.md')) mdDosyalari.push(goreli);

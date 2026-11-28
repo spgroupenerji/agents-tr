@@ -16,6 +16,9 @@ GEMINI.md
 .ripwire_arch_baseline
 .ignore
 
+# İzlenmeyen kullanıcı defterleri (araştırma notları; kural ve denetim kapsamı dışında)
+/md/
+
 # IDE ve Editör
 .idea/
 .vscode/
