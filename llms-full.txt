@@ -723,7 +723,7 @@ export function komutYoluBul(ad, { env = process.env, kok = os.homedir(), platfo
 // npm'in ürettiği .cmd kısayolunun işaret ettiği JavaScript dosyasını çıkarır; cmd.exe katmanı olmadan doğrudan Node ile çalıştırılır.
 export function shimIcinScript(yol) {
   const eslesme = fs.readFileSync(yol, 'utf8').match(/node_modules[\\/][\w@./\\-]+?\.js/);
-  return eslesme ? path.join(path.dirname(yol), eslesme[0]) : '';
+  return eslesme ? path.join(path.dirname(yol), ...eslesme[0].split(/[\\/]/)) : '';
 }
 
 // chrome-devtools-mcp'yi sabit sürümle başlatacak komutu belirler: config'deki yol, kurulu komut, en son sürümlü npx.
