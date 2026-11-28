@@ -1,6 +1,6 @@
 ---
-description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı ve hafıza alternatifleri."
-version: "v202611280400"
+description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, tasarım ve video alternatifleri."
+version: "v202611290207"
 ---
 
 # Alternatifler
@@ -16,3 +16,8 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 - https://github.com/abhigyanpatwari/GitNexus - Kod tabanını yerel bilgi grafiğine çıkarıp bağımlılık ve "blast radius" sorgularını MCP/CLI üzerinden yanıtlayan motor (zorunlu katalogdan çıkarıldı; alternatif; ticari olmayan kullanım lisansı).
 - https://github.com/colbymchenry/codegraph - Rust çekirdekli, SQLite tabanlı yerel bilgi grafiği: kod değişikçe izleyiciyle eşitlenir, sembol ve akış sorgularını MCP'den sunar, `codegraph affected` ile değişiklikten etkilenen testleri bulur (MIT). Laravel dışı PHP+React projelerinde sembol grafiği alternatifi: DSH için resmî kurulum hedefi, ZCode'da elle MCP girdisi.
 - https://github.com/Graphify-Labs/graphify - Kod, doküman, SQL şeması ve PDF'leri yerel AST ayrıştırmasıyla sorgulanabilir bilgi grafiğine çeviren beceri/MCP (zorunlu katalogdan çıkarıldı; alternatif).
+
+## 2. Tasarım ve Video Beceri Alternatifleri
+
+- https://github.com/anthropics/skills/tree/main/skills/frontend-design - Anthropic'in `frontend-design` becerisi: arayüz tasarımı kuralları ve estetik kararlar; `anthropics/skills` deposunda (eski `anthropics/claude-code` yolu 2026-11-28'de 404 veriyordu, kaynak taşınmış). 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` ile `anthropics/skills` deposu alınıp `skills/frontend-design/` klasörü beceri dizinine kopyalanır.
+- https://github.com/nateherkai/herk-edit-kit - Codex veya Claude Code ile video, Reels ve YouTube Shorts kurgusu; HyperFrames + GSAP tabanlı, 15 beceri ve 406 motion-graphics kartı. 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `npm ci` + `npm run setup` ile `.agents/skills/` altındaki beceriler beceri dizinine kopyalanır.

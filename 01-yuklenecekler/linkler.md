@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202611290158"
+version: "v202611290207"
 ---
 
 # Bağlantılar
@@ -26,7 +26,6 @@ version: "v202611290158"
 - https://github.com/DavidHDev/canvas-ui
 - https://github.com/Leonxlnx/taste-skill
 - https://github.com/emilkowalski/skills
-- https://github.com/anthropics/skills/tree/main/skills/frontend-design
 - https://github.com/meticsmedia/10k-websites
 - https://github.com/nutlope/hallmark
 - https://github.com/meodai/skill.color-expert
@@ -41,7 +40,6 @@ version: "v202611290158"
 - https://github.com/Jakeschincariol/replica-skill
 - https://github.com/BehiSecc/VibeSec-Skill
 - https://github.com/backnotprop/plannotator
-- https://github.com/nateherkai/herk-edit-kit
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/cth9191/animate
