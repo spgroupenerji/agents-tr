@@ -48,7 +48,7 @@ export const SINIRLAR = [
   '`Trail-Code`: `trail build` + sabit sürümlü MCP (6 araç) + proje `AGENTS.md` bölümü; `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team`; hook ve `trail blast` yok.',
   '`ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu.',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
-  'Görev araçları varsayılan kapalı: rea, blender, mcp-gsc, geo-mcp, docling, krita, inkscape, officecli, markitdown-mcp, jev-ultrafast.',
+  'Ofis grubu (docling, officecli, markitdown-mcp) görev aracıdır ama varsayılan açıktır; öteki görev araçları varsayılan kapalıdır: rea, blender, mcp-gsc, geo-mcp, krita, inkscape, jev-ultrafast.',
   'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `04-alternatifler/` adlarıyla eşleşen öğelere yapılır.',
   '`03-denenecekler/` ve `04-alternatifler/` okunmaz, kurulmaz; "doğrulanmalı" satırları kurulmaz.'
 ];

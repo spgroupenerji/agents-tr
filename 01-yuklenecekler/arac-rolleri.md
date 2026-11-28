@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202611280400"
+version: "v202611282350"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -37,6 +37,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Kişisel öğrenme | `~/.trail/` | Ajan (`trail note --personal`) | Hayır |
 | Araç çıktısı | context-mode | context-mode | Evet |
 | Serbest not | `docs/` | Kullanıcı | Kuralsız not defteri |
+| Araştırma notu | `md/` (izlenmeyen) | Kullanıcı | Kuralsız araştırma defteri; denetim kapsamı dışında |
 
 ## Kaynak bütçesi
 
@@ -62,8 +63,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Araç yüzeyi bütçesi
 
-- Çekirdek yüzey hedefi: 60 MCP aracı ve altı. Varsayılan açık: chrome-devtools 33, context-mode 10, Trail-Code 6, serena 3, context7 2 (toplam 54).
-- Görev özel araçlar yalnız o görevde açılır: rea (229 araç), krita, docling, inkscape, blender, mcp-gsc, geo-mcp, officecli, markitdown-mcp, jev-ultrafast.
+- Yüzey hedefi: kodlama araçları 55 MCP aracı ve altı; ofis grubuyla birlikte 80 ve altı. Varsayılan açık: chrome-devtools 33, context-mode 9, Trail-Code 6, serena 2, context7 2 (toplam 52) ve ofis grubu docling 21, officecli 1, markitdown-mcp 1 (toplam 75).
+- Görev özel araçlar yalnız o görevde açılır: rea (229 araç), krita, inkscape, blender, mcp-gsc, geo-mcp, jev-ultrafast. Ofis grubu (docling, officecli, markitdown-mcp) kodlama ile sıkça birlikte kullanıldığı için varsayılan açıktır.
 - Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.

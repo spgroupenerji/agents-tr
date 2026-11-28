@@ -1,11 +1,11 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202611282251"
+version: "v202611282350"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
 
-SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; yardımcı belgeler konu adlı dizinlerde (`01-yuklenecekler/`, `02-dokumantasyon/`, `03-denenecekler/`, `04-alternatifler/`) sürümlenir. `docs/` kullanıcının not defteridir; kural ve denetim kapsamı dışındadır. Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
+SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; yardımcı belgeler konu adlı dizinlerde (`01-yuklenecekler/`, `02-dokumantasyon/`, `03-denenecekler/`, `04-alternatifler/`) sürümlenir. `docs/` kullanıcının not defteridir; kural ve denetim kapsamı dışındadır. İzlenmeyen `md/` dizini kullanıcının araştırma defteridir (`.gitignore` kapsamında, denetim dışı). Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
 
 ## Hedef ve Birleşim
 
@@ -41,15 +41,15 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202611282251 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202611282350 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202611280400 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini ve kanıt, bellek, kod kalitesi, isimlendirme, güvenlik, hata yönetimi, sürümleme ve yayın, git ve belge disiplini |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202611280400 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
-| [`KURULUM.md`](KURULUM.md) | v202611282251 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202611282350 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202611282251 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202611280400 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611280400 | Zorunlu kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611282251 | Kurulum envanteri: envanterdeki bağlantıların türü, sabit sürümlü kurulum yöntemi, görev aracı işareti ve doğrulama ölçütü |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202611280400 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202611282350 | Kurulum envanteri: envanterdeki bağlantıların türü, sabit sürümlü kurulum yöntemi, görev aracı işareti ve doğrulama ölçütü |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202611282350 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611280400 | Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611280400 | Resmî dokümantasyonun sade bağlantı listesi |
@@ -71,7 +71,7 @@ Belge derleme gerektirmez. Kurulumun tamamı [KURULUM.md](KURULUM.md) içindeki 
 - **Plan → onay → uygula:** ajan önce planı çıkarır (kurulacak satırlar, yazılacak/yedeklenecek/silinecek dosyalar, komutlar); kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazılmaz.
 - **Aktif platform kapsamı, platforma göre esnek yöntem:** ajan yalnız kendi çalıştığı platformu kurar; yöntemi platformunun güncel kurulum becerisine ve resmî dokümanına göre belirler.
 - **Etiketli kaynak:** kurulum yalnız bir `vYYYYMMDDHHMM` etiketinden ve doğrulanmış klandan yapılır.
-- **Bağlayıcı depo sınırları:** sabit sürüm ve kapalı telemetri; yalnız ayrılan Chrome'u kullanan denetçi tabanlı tarayıcı katmanı; Trail-Code, ripwire ve context-mode'un hook'suz kullanımı; görev araçlarının varsayılan kapalı olması; otomatik kurucuların yalnız etkin platformu hedeflemesi; `AGENTS-en.md` birebir kopya; `03-denenecekler/` ve `04-alternatifler/` dışlaması.
+- **Bağlayıcı depo sınırları:** sabit sürüm ve kapalı telemetri; yalnız ayrılan Chrome'u kullanan denetçi tabanlı tarayıcı katmanı; Trail-Code, ripwire ve context-mode'un hook'suz kullanımı; görev araçlarının (ofis grubu hariç) varsayılan kapalı olması; otomatik kurucuların yalnız etkin platformu hedeflemesi; `AGENTS-en.md` birebir kopya; `03-denenecekler/` ve `04-alternatifler/` dışlaması.
 
 ### Ajanlar İçin Doğrudan Erişim (Arama İndeksi Gerekmez)
 
@@ -169,6 +169,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |
 | `araclar/test/` | `node --test` sınları: denetçi, köprü, gerçek ortam, sarmalayıcı, llms, ortam denetimi |
 | `docs/` | Kullanıcının not defteri; kural ve denetim kapsamı dışında |
+| `md/` | İzlenmeyen kullanıcı araştırma defteri; kural ve denetim kapsamı dışında |
 | `.gitattributes` | LF satır sonu politikası |
 | `.gitignore` | Ortam dosyaları, yerel ajan artefaktları, IDE ve OS dosyaları |
 | `.github/workflows/dogrula.yml` | Her push ve PR'da üç işletim sisteminde belge, `llms` ve araç sınları |
