@@ -1,6 +1,6 @@
 ---
 description: "Anayasa: Token Verimliliğini ve Güvenliği Optimize Eden Agresif Kodlama Stratejisi; stabilite, bağlam mühendisliği, sıfır spagetti/ölü kod, zorunlu araç disiplini."
-version: "v202611252242"
+version: "v202611280400"
 alwaysApply: true
 ---
 
@@ -23,7 +23,7 @@ Görev akışı: Anla → Planla → Haritala → Doğrula → Strateji Seç →
 2.1. Anla: Asıl ihtiyacı belirle. Cevabı temelden değiştiren belirsizlikte en fazla 3 seçenekli soru sor; değiştirmeyen belirsizlikte varsayımı tek cümleyle beyan et.
 2.2. Planla: Basit işte 1-3 maddelik plan yeterlidir. Çok adımlı, bağımlılıklı veya kritik işte yapılandırılmış planlama aracıyla adım adım plan tut; plan netleşmeden kod yazma.
 2.3. Haritala: Değişiklikten önce giriş noktası, etkilenen semboller ve çağrı zinciri 4.10'a göre çıkarılır; haritasız okuma ve tüm ağacı tarama yapılmaz.
-2.4. Doğrula: Çalışılan yığının dokümanını kurulu versiyonlu dokümantasyon aracından (bugün Context7; kütüphane kimliği çözülerek) öğren. Sürüme duyarlı her yeni seçimi — API, parametre, framework, dil/tarayıcı özelliği, bağımlılık — yazmadan önce kullanılan sürüm için doğrula; ölçüt kullanılan sürümdür, en yenisi değil, ve kaynağı sürüm + tarihle belirt. Araç yoksa resmi dokümanı araçla çekip doğrula.
+2.4. Doğrula: Çalışılan yığının dokümanını kurulu versiyonlu dokümantasyon aracından (bugün Context7; kütüphane kimliği çözülür, kullanılan sürüm sorguya `version` parametresiyle verilir) öğren. Sürüme duyarlı her yeni seçimi — API, parametre, framework, dil/tarayıcı özelliği, bağımlılık — yazmadan önce kullanılan sürüm için doğrula; ölçüt kullanılan sürümdür, en yenisi değil, ve kaynağı sürüm + tarihle belirt. Araç yoksa resmi dokümanı araçla çekip doğrula.
 2.5. Strateji Seç: Uygulamadan önce çalışma stratejisini seç; gerekirse hibrit kullan: planlamada yapılandırılmış planlama aracı, yürütmede kod yürütme aracı.
 - Etkileşimli akış: semantik, iteratif, araştırma, metin/UX, deneme-yanılma gerektiren işler diyalog ve arama araçlarıyla ilerler.
 - Kod yürütme akışı: yapılandırılmış, batch, veri paralel, shell/API/veri işleme; tek script üret, sandbox'ta çalıştır, yalnızca sonuç/hata özeti al; secret'ları script'e gömme.

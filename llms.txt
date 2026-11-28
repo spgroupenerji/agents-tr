@@ -1,44 +1,60 @@
 # spgroupenerji/agents-tr
 
-> SP GROUP ajan anayasası ve esnek global kurulum protokolü. Arama motoru indeksi olmadan tam erişim sağlayan doğrudan ham dosya ve tek-paket indeksi.
+> SP GROUP ajan anayasası ve kurulum protokolü. Arama motoru indeksi olmadan tam erişim sağlayan doğrudan ham dosya ve tek-paket indeksi.
 
 ## Ajan Erişim ve Kurulum İlkesi
 
-- Terminal/Git erişimin varsa arama aracına başvurmadan geçici dizine klonla: `git clone --depth 1 https://github.com/spgroupenerji/agents-tr` ve yerel `KURULUM.md` dosyasını uygula.
-- Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` veya aşağıdaki `raw.githubusercontent.com` bağlantılarını oku.
-- **Platform kapsamı ve esnek kurulum, bağlayıcı sınırlar:** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" demedikçe yalnız **kendi çalıştığın platform** için kur/güncelle; çoklu kurulum istendiyse önce PC'de gerçekten kurulu olan platformları doğrula ve yalnız kurulu olanlara kur (ör. Claude Code kurulu değilse `.claude/` veya Claude kurulumu yapma). Her aracı ve kural dosyasını kendi platformunun güncel kurulum becerisi (`skill`), yetmezse güncel resmî dokümantasyonu (`02-dokumantasyon/`) uyarınca platformuna en uygun şekilde kur/güncelle. Ancak depodaki özelleştirilmiş sınırları asla atlama: Chrome DevTools `araclar/tarayici/sarmala.mjs` ince sarmalayıcısı ile `~/.agents/tarayici.json` üzerinden tüm platformlarda **varsayılan açık** (tarayıcı ilk araç çağrısında tembel açılır), `jev-ultrafast` destekleyici güç olarak `--with-executables-from browser-harness` ile kurulur ve yalnız `BU_CDP_URL` üzerinden izin verilen tarayıcıya bağlanır (`browser-harness-mcp` kurulmaz), `context-mode` hook yasağı, `trace serve-http` kapalı kalması, `ripwire` MCP kurulmaması, görev araçlarının (`rea`, `blender`, `mcp-gsc`, `geo-mcp`) varsayılan kapalı tutulması, `<= 180` araç yüzeyi sınırı, tek sahip/tek daemon kuralı, `AGENTS-en.md` birebir kopya ve `03-denenecekler/` + `04-alternatifler/` dışlaması zorunludur.
+- Terminal/Git erişimin varsa arama aracına başvurmadan depoyu geçici dizine klonla ve yerel `KURULUM.md` dosyasını uygula. Kullanıcı sürüm vermediyse uzak depodaki en yeni `vYYYYMMDDHHMM` etiketini kullan (`git ls-remote --tags origin`); hareketli `main` dalı kurulum kaynağı değildir.
+- Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` ya da aşağıdaki ham bağlantılardan oku.
+- Kullanıcı açıkça "tüm kurulu ajanlar için kur" demedikçe yalnız kendi çalıştığın platformu kur/güncelle. Kurulum yöntemi platformunun güncel becerisine ve resmî dokümanına göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
+- **Plan → onay → uygula:** önce planı çıkar (kurulacak satırlar, yazılacak/yedeklenecek/silinecek dosyalar, komutlar); kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazma.
+
+## Bağlayıcı Depo Sınırları
+
+- Sabit sürüm: envanterdeki sürümler kullanılır; `@latest`, sürümsüz `npx -y` / `uvx` / `git+` adresi yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
+- Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
+- `jev-ultrafast` destek güçtür: sabit commit ile kurulur, yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır, varsayılan kapalıdır, gizli veri içeren sayfada kullanılmaz.
+- `Trail-Code`: `trail build` + sabit sürümlü MCP (6 araç) + proje `AGENTS.md` bölümü; `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team`; hook ve `trail blast` yok.
+- `ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu.
+- Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
+- Görev araçları varsayılan kapalı: rea, blender, mcp-gsc, geo-mcp, docling, krita, inkscape, officecli, markitdown-mcp, jev-ultrafast.
+- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `04-alternatifler/` adlarıyla eşleşen öğelere yapılır.
+- `03-denenecekler/` ve `04-alternatifler/` okunmaz, kurulmaz; "doğrulanmalı" satırları kurulmaz.
 
 ## Tek Dosya Paketi ve Ağaç API
 
-- [llms-full.txt (ham)](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt): Çekirdek kurulum belgelerinin ve tarayıcı sarmalayıcısının tek dosyada birleştirilmiş tam metni
+- [llms-full.txt (ham)](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt): Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleştirilmiş tam metni
 - [llms-full.txt (Pages)](https://spgroupenerji.github.io/agents-tr/llms-full.txt): GitHub Pages üzerindeki aynı birleşik paket
 - [GitHub Ağaç API](https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1): Depodaki tüm dosya yollarının güncel JSON listesi
 
-## Çekirdek Kurulum Belgeleri (Ham Metin)
+## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
-- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, katalog, doğrudan erişim ve kurulum özeti
 - [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
-- [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Zorunlu yüklenen araç envanteri, istisnalar ve doğrulama ölçütleri
-- [01-yuklenecekler/arac-rolleri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md): Tek sahip kuralları, kaynak bütçesi ve 180 araç sınırı
-- [01-yuklenecekler/hafiza-politikasi.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md): Epizodik (claude-mem) ve semantik (docs/kararlar) hafıza kuralları
-- [02-dokumantasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/linkler.md): Platform resmî dokümantasyon bağlantı listesi
-- [araclar/tarayici/sarmala.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs): Chrome DevTools MCP zorunlu tarayıcı sarmalayıcısı
+- [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri
+- [01-yuklenecekler/arac-rolleri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md): Tek sahip kuralları, bellek kuralları ve yüzey bütçesi
+- [01-yuklenecekler/hafiza-politikasi.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md): Trail learnings karar katmanı ve hafıza kuralları
+- [02-dokumantasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/linkler.md): Platform ve araç resmî dokümantasyonu bağlantı listesi
+- [araclar/tarayici/sarmala.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs): Chrome DevTools MCP zorunlu sarmalayıcısı
+- [araclar/tarayici/cekirdek.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/cekirdek.mjs): Denetçi çekirdeği: ayrılan Chrome'u başlatır, bulur, kiralar, kapatır
+- [araclar/tarayici/kopru.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/kopru.mjs): Gecikmeli köprü: ilk araç çağrısında tarayıcıya bağlanır
+- [araclar/tarayici/tarayici.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.mjs): Denetçi komut satırı: ac, kapat, durum
+- [araclar/tarayici/tarayici.ps1](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ps1): Windows giriş noktası (ince sarmalayıcı)
+- [araclar/tarayici/tarayici.sh](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.sh): macOS/Linux giriş noktası (ince sarmalayıcı)
 - [araclar/tarayici/tarayici.ornek.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ornek.json): Tek tarayıcı yapılandırma örneği (~/.agents/tarayici.json)
 
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
 
 - [AGENTS-tr.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-tr.md): Anayasanın Türkçe kaynak metni
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, belge kataloğu ve doğrulama komutları
 - [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Zorunlu yüklenen araç kataloğu (açıklamalı)
 - [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Zorunlu araçların sade bağlantı listesi
-- [02-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/README.md): Resmî platform dokümantasyonları (açıklamalı)
-- [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN ve llms tutarlılık doğrulayıcısı
-- [araclar/karar.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/karar.mjs): Depo içi semantik karar kaydı ve denetim aracı
-- [araclar/hafiza-bakim.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/hafiza-bakim.mjs): claude-mem saklama ve bakım raporu aracı
-- [araclar/tarayici/tarayici.ps1](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ps1): Windows alan sınırlı tarayıcı başlatıcı ve port doğrulayıcı
-- [araclar/tarayici/tarayici.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.mjs): Unix/macOS alan sınırlı tarayıcı başlatıcı ve port doğrulayıcı
-- [araclar/tarayici/tarayici.sh](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.sh): Unix/macOS tarayıcı kabuk giriş noktası
+- [02-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
+- [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
+- [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
+- [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
+- [araclar/link-saglik.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/link-saglik.mjs): Katalog bağlantılarının sağlığını denetleyen araç
 
 ## Kapsam Dışı (Kurulmaz ve Değiştirilmez)
 

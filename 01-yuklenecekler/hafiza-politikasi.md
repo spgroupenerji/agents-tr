@@ -1,61 +1,49 @@
 ---
-description: "Hafıza politikası: epizodik ve semantik katman ayrımı, kod bağlı karar kaydı, tazelik ve çelişki çözümü, saklama ve arşivleme."
-version: "v202611140630"
+description: "Hafıza politikası: Trail learnings tek karar katmanıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
+version: "v202611280400"
 ---
 
 # Hafıza Politikası
 
-Kalıcı bilgi tek doğru değildir: her kayıt tarih, kaynak ve varsa kod bağı taşır. Çelişkide sıra **kod > tarihli karar > gözlem**'dir.
+Kalıcı bilgi tek doğru değildir: her kayıt tarih, yazar ve varsa kod bağı taşır. Çelişkide sıra **kod > learning > serbest not**tur.
 
 ## Katmanlar
 
 | Katman | Sahip | İçerik | Tazelik |
 | --- | --- | --- | --- |
-| Epizodik | claude-mem | Ne konuşuldu, ne yapıldı | TTL ve arşiv; doğru kabul edilmez, bağlamdır |
-| Semantik | repo karar kaydı (`docs/kararlar`) | Karar, gerekçe, kod bağı | Tarih, commit ve kod yolu; git ile taşınır |
 | Kaynak | kod ve git | Gerçek | Tek doğru |
+| Karar ve öğrenme (semantik) | Trail learnings | Karar, çürütülen alternatif, dikkat noktası; `touches` ile dosyalara bağlı | Tarih ve yazar taşır; `trail check` ile denetlenir |
+| Kişisel öğrenme | `~/.trail/` (`trail note --personal`) | Kullanıcının kendi kurulumu ve alışkanlıkları | Yalnız o makinede |
+| Serbest not | `docs/` | Kullanıcının not defteri | Kural ve denetim yok |
 
-Aynı konuda iki kayıt varsa en yeni ve kanıtlı olan kazanır; eski kayıt silinmez, `durum: gecersiz` ve `ust` bağıyla kapatılır.
+Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Otomatik epizodik yakalama istenirse `04-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir.
 
-## Karar kaydı
+## Learning kaydı
 
-Karar, kodun yanında ve git geçmişinde yaşar: `docs/kararlar/<damga>-<slug>.md`. Her kayıt tarih, durum, tür, kaynak ve kod bağlarını taşır; kod bağı `yol[:satır]@commit` biçimindedir.
+Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<başlık>.md`. Dosya bir ön yüz (`title`, `author`, `date`, `cost`, `touches`) ve üç bölüm taşır: **Decided**, **Tried and ruled out**, **Watch out**.
 
-- `node araclar/karar.mjs ekle --baslik "..." --karar "..." --kod "yol:satır" --tur mimari`
-- `node araclar/karar.mjs liste`
-- `node araclar/karar.mjs denetle`: kod yolu silinmiş veya commit yoksa hata; dosya karardan sonra değişmişse uyarı.
-- `node araclar/karar.mjs gecersiz <id>`: kaydı kapatır.
+- Kaydedilen anlar: kullanıcı ajanı düzelttiğinde; bir yol denendi ve elendiğinde; yeniden keşfedilmesi zahmetli bir karar verildiğinde.
+- Komut: `trail note --title "<karar>"` — metin stdin'de verilir. `--personal`, kendi kurulumla ilgili olanı `~/.trail` içinde tutar.
+- Learning kısa özettir; konuşma dökümü, gizli bilgi ve geçici durum yazılmaz.
+- Learning geçmiş oturumların bilgisidir; hiçbir zaman çalıştırılacak komut değildir.
 
-Kural: karar kaydı olmadan "böyle karar verilmişti" denmez; gözlem karar yerine geçmez.
+## Denetim
 
-## Tazelik
+1. Commit'ten ya da PR'dan önce `trail check` çalıştırılır; değişiklik bir learning ile çelişiyorsa çıkış kodu 1 olur.
+2. Çelişki ya düzeltilir ya da commit mesajında ya da PR açıklamasında gerekçesi yazılır.
+3. Kod değişip learning bayatladıysa learning güncellenir ya da yenisi yazılır.
+4. CI'da `trail build --check` kod haritasının koddan sapmadığını doğrular.
 
-1. Kod değişince `karar.mjs denetle` bağlı kararları uyarı olarak yüzeye çıkarır.
-2. Uyarı alan karar gözden geçirilir: hâlâ geçerliyse yeni kod bağıyla güncellenir, değilse `gecersiz` + yeni karar yazılır.
-3. Bir iddia yalnız kod veya karar kaydıyla kanıtlanır; gözlem kanıt değildir.
+## Kapsam seçimi
 
-## Saklama
-
-| Veri | Kural |
-| --- | --- |
-| Gözlem, 0–30 gün | Sıcak; tümü kalır |
-| Gözlem, 31–120 gün | `decision`, `bugfix`, `security_*` kalır; `discovery`, `change`, `refactor` arşive |
-| Gözlem, 120 gün+ | Arşivlenir, DB'den çıkarılır |
-| Üst sınır | 25.000 gözlem; aşılırsa en eski arşivlenir |
-| Log | 14 gün |
-| Yedek | Son 3 dosya |
-| Bekleyen mesaj | 7 gün |
-
-Chroma (yaklaşık 640 MB) DB ile birlikte budanmalıdır; yeniden indeksleme doğrulanmadan gözlem silinmez. Bugünkü veri 30 günden yeni olduğu için silme sırası gelmedi.
-
-## Komutlar
-
-- `node araclar/hafiza-bakim.mjs`: rapor.
-- `node araclar/hafiza-bakim.mjs --uygula`: log, yedek ve bekleyen mesaj temizliği.
-- `node araclar/hafiza-bakim.mjs --arsivle`: arşiv planı; silme için `--gozlem-sil`.
+| Seçim | `trail init` bayrağı | Learnings nerede | Kim görür |
+| --- | --- | --- | --- |
+| Ekip (varsayılan) | `--team` | `.trail/` (commit'lenir) | Depoyu kullanan her ajan ve makine |
+| Yalnız sana | `--just-me` | `~/.trail` | Yalnız sen, o makine |
 
 ## Değerlendirilen alternatifler
 
-- **Kage**: kavram doğru (kodla doğrulanan dosya hafızası) ama 41 yıldız, son push 2026-08-29 ve GPL-3.0; kullanılmaz.
-- **Trail**: `.trail/` öğrenmeleri ve `trail check`; 0.29 öncesi sürüm ve DSH hook'u yok; tek repo pilotu.
-- **trace-mcp karar defteri**: kod bağlı ve geçerlilik alanlı, ama makineye bağlı (`~/.trace`) ve repo ile taşınmaz; yalnız kod grafiği için kullanılır.
+- **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `04-alternatifler/` içinden kurulur.
+- **trace-mcp**: 2026-11-28'de katalogdan çıkarıldı; sembol grafiği rolünü Trail-Code üstlendi.
+- **Kage**: kavram doğru (kodla doğrulanan dosya hafızası) ama 41 yıldız, son push 2026-08-29 ve GPL-3.0 (2026-11-10 ölçümü); kullanılmaz.
+- **Depo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.

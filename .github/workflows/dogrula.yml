@@ -5,13 +5,20 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   dogrula:
-    runs-on: ubuntu-latest
+    # Aynı betikler Windows, macOS ve Linuxta koşularak platforma bağımlı yol, port ve süreç sorguları doğrulanır.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["24", "26"]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Depoyu cek
         uses: actions/checkout@v7
@@ -22,10 +29,13 @@ jobs:
       - name: Node.js kur
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: ${{ matrix.node }}
 
       - name: Belge ve llms butunlugunu dogrula
-        run: |
-          node araclar/dogrula.mjs
-          node araclar/karar.mjs denetle
-          node araclar/llms-uret.mjs --denetle
+        run: node araclar/dogrula.mjs
+
+      - name: llms paketinin guncel oldugunu dogrula
+        run: node araclar/llms-uret.mjs --denetle
+
+      - name: Araclari test et
+        run: node --test "araclar/test/*.test.mjs"

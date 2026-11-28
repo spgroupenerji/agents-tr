@@ -8,13 +8,12 @@ CLAUDE.md
 GEMINI.md
 .claude/
 .agents/
-.codegraph/
-.gitnexus/
-graft/
-graphify-out/
-.graphify/
-.graphify*
-.anayasa-analiz/
+.serena/
+.ripwire_config
+.ripwire_notes
+.ripwire_quality_baseline
+.ripwire_quality_acks
+.ripwire_arch_baseline
 .ignore
 
 # IDE ve Editör

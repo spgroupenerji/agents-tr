@@ -1,6 +1,6 @@
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
-version: "v202611252242"
+version: "v202611280400"
 alwaysApply: true
 ---
 
@@ -23,7 +23,7 @@ Task flow: Understand → Plan → Map → Verify → Select Strategy → Implem
 2.1. Understand: Identify the core need. For ambiguities that fundamentally alter the answer, ask a question with at most 3 options; for ambiguities that do not alter it, state the assumption in a single sentence.
 2.2. Plan: For simple work, a 1–3 item plan suffices. For multi-step, interdependent, or critical work, maintain a step-by-step plan using a structured planning tool; do not write code before the plan is clear.
 2.3. Map: Before a change, derive the entry point, affected symbols and call chain per 4.10; map-less reading and whole-tree scanning are not done.
-2.4. Verify: Learn the working stack's documentation from the installed versioned documentation tool (currently Context7; resolve the library ID). Before writing any version-sensitive choice — API, parameter, framework, language/browser feature, dependency — verify it for the version in use; the criterion is the version in use, not the newest, and state the source with version + date. If the tool is absent, fetch the official documentation with a tool and verify.
+2.4. Verify: Learn the working stack's documentation from the installed versioned documentation tool (currently Context7; resolve the library ID and pass the version in use to the query as the `version` parameter). Before writing any version-sensitive choice — API, parameter, framework, language/browser feature, dependency — verify it for the version in use; the criterion is the version in use, not the newest, and state the source with version + date. If the tool is absent, fetch the official documentation with a tool and verify.
 2.5. Select Strategy: Choose the working strategy before implementation; use a hybrid approach if necessary: a structured planning tool for planning, and a code execution tool for execution.
 - Interactive flow: work requiring semantic, iterative, research, text/UX, or trial-and-error steps proceeds via dialogue and search tools.
 - Code execution flow: structured, batch, data-parallel, shell/API/data processing tasks; generate a single script, run it in the sandbox, retrieve only the result/error summary; never embed secrets into the script.

@@ -1,11 +1,12 @@
 {
-    "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
-    "mod": "harici",
-    "port": 9222,
-    "portAraligi": {
-        "alt": 9222,
-        "ust": 9240
-    },
-    "profilKok": "C:\\Users\\<kullanici>\\.agents\\tarayici-profiller",
-    "slim": false
+  "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
+  "yasakUygulama": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "portAraligi": {
+    "alt": 9222,
+    "ust": 9240
+  },
+  "chromeDevtoolsSurum": "1.14.0",
+  "slim": false,
+  "headless": false,
+  "ekArgumanlar": []
 }

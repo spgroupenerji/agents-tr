@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve bölüm bölüm başvuru kaynakları."
-version: "v202611271636"
+version: "v202611280400"
 ---
 
 # Ajan Araçları Kataloğu
@@ -15,7 +15,7 @@ Bu dördü, ajan oturumlarında en sık başvurduğum temel araçlar; diğer bö
 - https://github.com/obra/superpowers - Ajanı hemen koda daldırmayıp beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi.
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; yetenek kataloğu depodaki `README.md` dosyasındadır.
 - https://github.com/upstash/context7 - Kütüphane ve framework dokümantasyonunu sürüm bazlı MCP üzerinden vererek uydurma API kullanımını engelleyen platform.
-- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı. Tüm platformlarda **varsayılan açıktır** ve `araclar/tarayici/sarmala.mjs` ince sarmalayıcısıyla `~/.agents/tarayici.json` ayarını okur: tarayıcı oturum açılışında değil yalnız ilk araç çağrısında tembel başlatılır (`izole`/`harici` modunda `--executablePath` + ayrı profil; `mevcut` modunda `--browserUrl`); kullanıcının kişisel Chrome profiline dokunulmaz. Kurulumda ajan kullanıcıya uygulama yolunu, profil modunu ve portu sorar.
+- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı (1.14.0) ve tarayıcı katmanının ana yapısı. Tüm platformlarda **varsayılan açıktır**. Ajanlar yalnız kullanıcının ayırdığı Chrome'u ve o Chrome'un kendi profilini kullanır; kullanıcının kişisel Chrome'u hiç başlatılmaz, bağlanılmaz, kapatılmaz. Denetçi (`araclar/tarayici/tarayici.mjs`) ayrılan Chrome'u uzaktan hata ayıklama portuyla başlatır ya da çalışan örneği benimser; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır, bu yüzden tarayıcı ilk araç çağrısında tembel başlatılır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır. Kurulumda ajan kullanıcıya ayrılan Chrome'un yolunu, kişisel Chrome'un yolunu (isteğe bağlı) ve port aralığını sorar.
 
 ## 1. Metodoloji ve Süreç
 
@@ -29,18 +29,17 @@ Yeni bir işe başlarken, kodu sadeleştirirken veya bir isteği derinleştirirk
 
 Bir sembolü değiştirmeden önce bağımlılıkları, çağrı yollarını ve etki alanını çıkarmak için buraya bak.
 
-- https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI: depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; MCP sunucusu opsiyoneldir (Apache-2.0).
-- https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti; 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0 çekirdek, SolidLSP MIT).
-- https://github.com/nikolai-vysotskyi/trace-mcp - Framework'e duyarlı kod zekâsı MCP sunucusu: 91 framework entegrasyonu ve 81 dili kod grafiğine çıkarır; PHP↔React/Vue, route ve ORM gibi çapraz dil kenarlarını bilir; PR incelemesinde girdi token'ını %72,7 azalttığını iddia eder (MIT; üretici iddiası).
+- https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.0): depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; yalnız CLI + beceri kurulur, hook ve MCP sunucusu kurulmaz (Apache-2.0).
+- https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.30.5): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. MCP 6 araç; PHP ve TypeScript/JavaScript tam destek. Hook'lar yalnız Claude Code, Codex, Pi ve Cursor için olduğundan filoda CLI + MCP + proje `AGENTS.md` bölümü olarak kullanılır (MIT).
+- https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti (sabit 2.1.0); 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0-or-later çekirdek, SolidLSP MIT).
 
-## 3. Dokümantasyon, Sıkıştırma ve Hafıza
+## 3. Dokümantasyon, Sıkıştırma ve Bellek
 
-Büyük araç çıktısını küçültürken, belgeyi okunabilir hâle getirirken veya oturumlar arası bağlam taşırken buraya bak; güncel kütüphane dokümantasyonunun kendisi için 0. bölümdeki Context7.
+Büyük araç çıktısını küçültürken ya da belgeyi okunabilir hâle getirirken buraya bak; güncel kütüphane dokümantasyonunun kendisi için 0 bölümdeki Context7, karar ve öğrenme kaydı için hafiza-politikasi.md.
 
 - https://github.com/mksglu/context-mode - Araç çıktısını sandbox'ta filtreleyip bağlamı hafifleten, MCP ve hook'larla platformlar arası yönlendirme yapan bağlam sıkıştırma katmanı (üretici iddiası: %98'e varan azaltma).
 - https://github.com/microsoft/markitdown - Dosya ve ofis belgelerini Markdown'a çevirerek okuma token maliyetini düşüren resmî Microsoft aracı.
 - https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.0, MIT); docx/xlsx/html ve hızlı dönüşümde MarkItDown, büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir; grafik açıklaması varsayılan kapalıdır, 100+ sayfada çıktıyı dosyaya yazıp parça parça oku.
-- https://github.com/thedotmack/claude-mem - Oturum gözlemlerini yakalayıp semantik olarak sıkıştıran ve ilgili bağlamı sonraki oturumlara enjekte eden kalıcı hafıza sistemi.
 
 ## 4. Arayüz ve Tasarım
 
@@ -52,7 +51,7 @@ Web arayüzü üretirken estetik kararlar, tasarım sistemi veya canvas efektler
 - https://github.com/DavidHDev/canvas-ui - Canlı DOM'u canvas dokusuna çevirip akışkan simülasyon, gölgelendirici ve cam/kırılma efektleri uygulayan 35 bileşenlik WebGL/WebGPU kütüphanesi.
 - https://github.com/Leonxlnx/taste-skill - Kodlama ajanına sanat yönetimi, referans görsel ve tarayıcı kontrolü kazandırarak jenerik AI sayfası yerine özgün arayüz ürettiren beceri.
 - https://github.com/emilkowalski/skills - Vercel ve Linear deneyimine dayanan tasarım ve animasyon becerileri; easing, gölge ve native his kararlarını iyileştirir.
-- https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md - Claude Code'un resmî `frontend-design` becerisi: arayüz tasarımı kuralları ve estetik kararlar (bağlantı 2026-10-28 itibarıyla 404 döndü; beceri `anthropics/skills` deposuna taşınmış görünüyor — doğrulanmalı).
+- https://github.com/anthropics/skills/tree/main/skills/frontend-design - Anthropic'in `frontend-design` becerisi: arayüz tasarımı kuralları ve estetik kararlar; `anthropics/skills` deposunda (eski claude-code yolu 2026-11-28'de 404 veriyor, kaynak taşınmış).
 - https://github.com/meticsmedia/10k-websites - ChatGPT/Codex için uçtan uca web sitesi becerisi: kaydırmayla oynayan açılış filmi, OpenArt ile görsel/video üretimi ve Hostinger'a tek adımda yayın.
 - https://github.com/nutlope/hallmark - Together AI'nin tasarım becerisi: 50 temalı malzeme kataloğundan üç tema seçip sayfayı ziyaretçinin işine göre kurar, sonucu gerçek tarayıcıda makine üretimi izlerine karşı lint eder.
 - https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası; Claude Code, Codex, Cursor ve Copilot ile çalışır.
@@ -140,6 +139,7 @@ Sahip olunan içerikteki AI köken izlerini kaldırmak veya yayına hazır metni
 Kaydırmayla açılan sinematik tanıtım sayfası üretmek ve sonucu gerçek tarayıcıda doğrulamak gerektiğinde buraya bak.
 
 - https://github.com/nateherkai/scroll-craft - Kaydırma zaman çizelgesine bağlı premium tanıtım sayfaları üreten ajan becerisi: sekiz birbirini dışlayan sayfa grameri, bağımsız derinlik düzlemleri, zorunlu imza etkileşimi, tek mühendislik zirvesi ve kaydırma karelerini gerçek tarayıcıda doğrulayan kontrol hattı; `plugins/nateherk-design/skills/scroll-craft/` klasörü olduğu gibi kopyalanır.
+
 ## 13. Oyun Geliştirme
 
 Oyun geliştirme işlerinde motoru parmak izinden tanıyıp doğru beceri setini yüklemek için buraya bak; oyun videosu ve ses §6'da, 3B varlık ve sahne §7'de, oyun dışı arayüz §4'tedir.
@@ -158,8 +158,7 @@ Ofis belgeleri, vektör ve raster masaüstü işlerini ajan araçlarına bağlam
 
 Sayfa elemanlarını numaralandırıp doğal dil hedefiyle tarayıcıda hızlı tıklama/yazma otomasyonu kurarken buraya bak; DOM/ağ/konsol denetimi için §0 Chrome DevTools MCP (ikisi birlikte çalışır: `jev-ultrafast` hızlı eylem, `chrome-devtools` denetim/doğrulama yapar).
 
-- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için destekleyici hızlı otomasyon gücüdür; çalıştırılırken `BU_CDP_URL` ile izin verilen izole/harici tarayıcıya (`tarayici.ps1`/`tarayici.mjs` veya `tarayici.json` portu) bağlanır, kullanıcının kişisel Chrome profiline dokunmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içine `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
+- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için **destekleyici** hızlı otomasyon gücüdür: yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır, varsayılan kapalıdır ve yalnız destekleyici olduğu görevde açılır. Sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için kişisel/gizli veri ve parola içeren sayfada kullanılmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içinde `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 
-Ortak `design-mastery` becerisi `~/.agents/skills/design-mastery` altında durur; Antigravity'ye `~/.gemini/config/skills/design-mastery` junction'ı ile bağlanır, DSH ve OpenCode aynı dizini tarar.
 
 Araç rolleri, olay ve depo sahipliği: [arac-rolleri.md](arac-rolleri.md). Hafıza katmanları ve saklama: [hafiza-politikasi.md](hafiza-politikasi.md).

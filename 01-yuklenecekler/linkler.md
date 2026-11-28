@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202611271619"
+version: "v202611280400"
 ---
 
 # Bağlantılar
@@ -15,19 +15,18 @@ version: "v202611271619"
 - https://github.com/tt-a1i/simplify-codebase
 - https://github.com/DannyMac180/skills/tree/main/be-ambitious
 - https://github.com/redhat-et/ripwire
+- https://github.com/trailhq/Trail-Code
 - https://github.com/oraios/serena
-- https://github.com/nikolai-vysotskyi/trace-mcp
 - https://github.com/mksglu/context-mode
 - https://github.com/microsoft/markitdown
 - https://github.com/docling-project/docling-mcp
-- https://github.com/thedotmack/claude-mem
 - https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - https://github.com/pbakaus/impeccable
 - https://github.com/VoltAgent/awesome-design-md
 - https://github.com/DavidHDev/canvas-ui
 - https://github.com/Leonxlnx/taste-skill
 - https://github.com/emilkowalski/skills
-- https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md
+- https://github.com/anthropics/skills/tree/main/skills/frontend-design
 - https://github.com/meticsmedia/10k-websites
 - https://github.com/nutlope/hallmark
 - https://github.com/meodai/skill.color-expert

@@ -1,0 +1,16 @@
+{
+  "name": "agents-tr",
+  "private": true,
+  "description": "SP GROUP ajan anayasası ve kurulum protokolü deposunun sıfır bağımlılıklı araçları",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dogrula": "node araclar/dogrula.mjs",
+    "cevre": "node araclar/dogrula.mjs --cevre",
+    "llms": "node araclar/llms-uret.mjs",
+    "test": "node --test \"araclar/test/*.test.mjs\"",
+    "surum": "node araclar/surum.mjs",
+    "link": "node araclar/link-saglik.mjs"
+  }
+}

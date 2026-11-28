@@ -1,10 +1,19 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
+const DAMGA_PARCALARI = /^v(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/;
+const ILK_YIL = 2026;
+const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
+const YAPI_BASLIGI = '## Depo Yapısı';
+const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
+const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify'];
+const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode'];
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -14,8 +23,7 @@ function tara(dir) {
   for (const ad of readdirSync(join(KOK, dir))) {
     if (ad.startsWith('.') || ad === '_site' || ad === 'node_modules') continue;
     const goreli = dir ? dir + '/' + ad : ad;
-    const tam = join(KOK, goreli);
-    if (statSync(tam).isDirectory()) tara(goreli);
+    if (statSync(join(KOK, goreli)).isDirectory()) tara(goreli);
     else if (ad.endsWith('.md')) mdDosyalari.push(goreli);
   }
 }
@@ -23,21 +31,28 @@ tara('');
 
 const readme = oku('README.md');
 const satirlar = readme.split(/\r?\n/);
-const damgaDesen = /^version:\s*"(.+)"$/m;
 
 if (existsSync(join(KOK, 'AGENTS.md'))) hata('Depo kökünde AGENTS.md olmamalı (araç çakışması)');
+
+// Damga vYYYYMMDDHHMM biçiminde ve gerçek bir tarih/saat olmalı.
+function damgaGecerliMi(damga) {
+  const m = damga.match(DAMGA_PARCALARI);
+  if (!m) return false;
+  const [yil, ay, gun, saat, dakika] = m.slice(1).map(Number);
+  return yil >= ILK_YIL && ay >= 1 && ay <= 12 && gun >= 1 && new Date(Date.UTC(yil, ay, 0)).getUTCDate() >= gun && saat <= 23 && dakika <= 59;
+}
 
 for (const d of mdDosyalari) {
   if (d.startsWith('docs/kararlar/')) continue;
   const metin = oku(d);
   if (!metin.startsWith('---')) continue;
-  const m = metin.match(damgaDesen);
+  const m = metin.match(DAMGA_DESENI);
   if (!m) {
     hata('Frontmatter sürüm damgası yok: ' + d);
     continue;
   }
   const damga = m[1];
-  if (!/^v\d{12}$/.test(damga)) hata('Geçersiz sürüm damgası: ' + d + ' -> ' + damga);
+  if (!damgaGecerliMi(damga)) hata('Geçersiz sürüm damgası: ' + d + ' -> ' + damga);
   const anahtar = d === 'README.md' ? 'README.md' : d.endsWith('/README.md') ? d.slice(0, d.length - 9) : d;
   const satir = satirlar.find((s) => s.startsWith('|') && s.includes(anahtar));
   if (!satir || !satir.includes(damga)) hata('Katalog satırı eksik veya damga farklı: ' + anahtar + ' -> ' + damga);
@@ -48,10 +63,30 @@ for (const d of mdDosyalari) {
   }
 }
 
+// README'deki Depo Yapısı tablosu, izlenen her dosyayı ya dosya yoluyla ya da üst diziniyle listeler.
+function yapiDenetle() {
+  const bas = satirlar.indexOf(YAPI_BASLIGI);
+  if (bas < 0) {
+    hata('README.md içinde "' + YAPI_BASLIGI + '" bölümü yok');
+    return;
+  }
+  const hucreler = [];
+  for (const s of satirlar.slice(bas + 1)) {
+    if (s.startsWith('## ')) break;
+    const m = s.match(/^\| `([^`]+)` \|/);
+    if (m) hucreler.push(m[1]);
+  }
+  const izlenen = execFileSync('git', ['ls-files'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter(Boolean);
+  for (const dosya of izlenen) {
+    if (!hucreler.some((h) => h === dosya || (h.endsWith('/') && dosya.startsWith(h)))) hata('Depo Yapısı tablosunda eksik dosya: ' + dosya);
+  }
+}
+yapiDenetle();
+
 const tr = oku('AGENTS-tr.md');
 const en = oku('AGENTS-en.md');
-const trDamga = (tr.match(damgaDesen) || [])[1];
-const enDamga = (en.match(damgaDesen) || [])[1];
+const trDamga = (tr.match(DAMGA_DESENI) || [])[1];
+const enDamga = (en.match(DAMGA_DESENI) || [])[1];
 if (!trDamga || trDamga !== enDamga) hata('Çeviri damgası kaynakla eşleşmiyor: ' + trDamga + ' -> ' + enDamga);
 const numara = (t, desen) => [...t.matchAll(desen)].map((x) => x[1]).join(',');
 if (numara(tr, /^(\d+\.\d+)\.\s/gm) !== numara(en, /^(\d+\.\d+)\.\s/gm)) hata('Çeviri kural numaraları eşleşmiyor');
@@ -59,23 +94,20 @@ if (numara(tr, /^## (\d+)\./gm) !== numara(en, /^## (\d+)\./gm)) hata('Çeviri b
 if (!tr.includes('Türkçe iletişim')) hata('Türkçe kaynakta Türkçe iletişim kuralı yok');
 if (!en.includes('communicate with me in Turkish')) hata('İngilizce çeviride Türkçe iletişim kuralı yok');
 
-const aracAdlari = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7'];
 for (const [ad, metin] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
   for (const no of ['1', '10']) {
     const satir = (metin.match(new RegExp('^4\\.' + no + '\\. .*$', 'm')) || [''])[0].toLowerCase();
-    for (const arac of aracAdlari) if (satir.includes(arac)) hata('§4.' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
+    for (const arac of ANAYASA_YASAK_ARACLAR) if (satir.includes(arac)) hata('§4.' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
   }
 }
 
-const urlDesen = /https?:\/\/[^\s)\]]+/g;
 for (const d of readdirSync(KOK)) {
-  const tam = join(KOK, d);
-  if (d.startsWith('.') || !statSync(tam).isDirectory()) continue;
+  if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
   if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;
-  const a = (oku(r).match(urlDesen) || []).join('|');
-  const b = (oku(l).match(urlDesen) || []).join('|');
+  const a = (oku(r).match(URL_DESENI) || []).join('|');
+  const b = (oku(l).match(URL_DESENI) || []).join('|');
   if (a !== b) hata('Bağlantı listesi README ile eşleşmiyor: ' + d);
 }
 
@@ -96,34 +128,112 @@ if (eksikLlmsKaynak.length === 0) {
   if (!existsSync(join(KOK, 'llms-full.txt')) || okuLf('llms-full.txt') !== llmsFullTxt) hata('llms-full.txt eksik veya güncel değil (node araclar/llms-uret.mjs)');
 }
 
-if (process.argv.includes('--cevre')) {
-  const ev = process.env.USERPROFILE || '';
-  const cfg = join(ev, '.dsh', 'cordis.patch.yml');
-  if (existsSync(cfg)) {
-    const t = readFileSync(cfg, 'utf8');
-    const aktif = [...t.matchAll(/^\s{8}serverName:\s*(\S+)/gm)].map((m) => m[1]);
-    const kapali = [...t.matchAll(/^\s*#\s+serverName:\s*(\S+)/gm)].map((m) => m[1]);
-    const tekrar = [...new Set(aktif.filter((x, i) => aktif.indexOf(x) !== i))];
-    if (tekrar.length) hata('Aynı MCP sunucusu iki kez tanımlı: ' + tekrar.join(', '));
-    if (t.includes("args: ['/c', 'context-mode']")) hata("context-mode başlatma komutu 'server' alt komutunu içermiyor");
-    console.log('MCP aktif=' + aktif.length + ' (' + aktif.join(', ') + ') kapalı=' + (kapali.join(', ') || 'yok'));
+// Ortam denetimi: filo platformlarının MCP girdileri ve hook'ları depo sınırlarına karşı ölçülür; yalnız okunur.
+function cevreDenetle() {
+  const ev = homedir();
+
+  // Tanımlı bir girdinin komutunu ve tüm argümanlarını tek düzeye indirir (OpenCode'da komut dizi olabilir).
+  function komutVeArgumanlar(tanim) {
+    const komutDizisi = Array.isArray(tanim && tanim.command) ? tanim.command.map(String) : [];
+    return {
+      komut: String(komutDizisi[0] || (tanim && tanim.command) || '').split(/[\\/]/).pop(),
+      args: [...komutDizisi.slice(1), ...(Array.isArray(tanim && tanim.args) ? tanim.args.map(String) : [])]
+    };
   }
-  const pidDosya = join(ev, '.trace', 'daemon.pid');
-  if (existsSync(pidDosya)) {
-    const pid = Number(readFileSync(pidDosya, 'utf8').trim());
-    try {
-      process.kill(pid, 0);
-      console.log('UYARI: trace daemon çalışıyor (pid ' + pid + '); bütçe kuralı tek daemon.');
-    } catch {
-      console.log('trace daemon kapalı.');
+
+  // Sürümsüz npx -y, uvx ve git+ adreslerini bulur: envanterdeki sabit sürüm ilkesinin ihlali hatadır.
+  function surumsuzBulgular(tanim) {
+    const { komut, args } = komutVeArgumanlar(tanim);
+    const bulgular = [];
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (/@latest$/.test(a) || /@main$/.test(a) || /@master$/.test(a)) bulgular.push(a);
+      if (a === '-y' && args[i + 1] && !/@[\w.-]*\d/.test(args[i + 1])) bulgular.push(args[i + 1]);
+      if (/^git\+https?:\/\//.test(a) && !/@[0-9a-fv]/.test(a.slice(a.indexOf('://') + 3))) bulgular.push(a);
     }
+    if (/^uvx(\.exe)?$/.test(komut)) {
+      const kaynak = args.indexOf('--from');
+      const belirtim = kaynak >= 0 ? args[kaynak + 1] : args.find((x) => !x.startsWith('-'));
+      if (belirtim && !/(==|@)/.test(belirtim) && !bulgular.includes(belirtim)) bulgular.push(belirtim);
+    }
+    return [...new Set(bulgular)];
+  }
+
+  function girdileriYaz(platform, girdiler) {
+    if (!girdiler.length) {
+      console.log(platform + ': MCP girdisi yok');
+      return;
+    }
+    const kapali = girdiler.filter(([, tanim]) => tanim.disabled === true || tanim.enabled === false).map(([ad]) => ad);
+    const etik = girdiler.filter(([ad]) => !kapali.includes(ad)).map(([ad]) => ad);
+    console.log(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
+    for (const [ad, tanim] of girdiler) {
+      if (KAPSAM_DISI_MCP.includes(ad)) console.log('UYARI ' + platform + ': kapsam dışı araç kalıntısı: ' + ad);
+      const bulgular = surumsuzBulgular(tanim);
+      if (!bulgular.length) continue;
+      if (/plugins[\\/]/.test(JSON.stringify(tanim))) console.log('UYARI ' + platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
+      else for (const b of bulgular) hata(platform + ': sürümsüz paket: ' + ad + ' -> ' + b);
+    }
+    const tekrar = girdiler.map(([ad]) => ad).filter((ad, i, t) => t.indexOf(ad) !== i);
+    if (tekrar.length) hata(platform + ': aynı MCP sunucusu iki kez tanımlı: ' + [...new Set(tekrar)].join(', '));
+  }
+
+  function jsonOku(yol) {
+    if (!existsSync(yol)) return null;
+    let ham = readFileSync(yol, 'utf8').replace(/^\uFEFF/, '');
+    if (/\.jsonc$/.test(yol)) ham = ham.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, dizi) => dizi || '').replace(/,\s*([}\]])/g, '$1');
+    try {
+      return { veri: JSON.parse(ham) };
+    } catch (e) {
+      return { hata: e.message };
+    }
+  }
+
+  // OpenCode'ta sunucular `mcp.servers` altında ya da doğrudan `mcp` altında adla anahtarlanır.
+  const ham = (veri) => {
+    const mcp = veri && veri.mcp;
+    if (!mcp) return [];
+    const deger = mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp;
+    return Array.isArray(deger) ? deger.map((t) => [t.name, t]) : Object.entries(deger);
+  };
+  const platformlar = [
+    ['ZCode', [join(ev, '.zcode', 'cli', 'config.json')], (v) => ham(v), (v, yol) => {
+      const kancalar = JSON.stringify(v.hooks || {});
+      for (const ad of YASAK_HOOK_ADLARI) if (kancalar.includes(ad)) hata('ZCode: yasak hook (' + yol + '): ' + ad);
+    }],
+    ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
+    ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers')],
+    ['DeepSeek Harness', [join(ev, '.dsh', 'cordis.patch.yml')], null]
+  ];
+  for (const [platform, yollar, cikar, ek] of platformlar) {
+    const yol = yollar.find((y) => existsSync(y));
+    if (!yol) {
+      console.log(platform + ': yapılandırma yok');
+      continue;
+    }
+    if (!cikar) {
+      const metin = readFileSync(yol, 'utf8');
+      const etik = [...metin.matchAll(/^\s*serverName:\s*(\S+)/gm)].map((m) => [m[1], {}]);
+      const kapali = [...metin.matchAll(/^\s*#\s*serverName:\s*(\S+)/gm)].map((m) => [m[1], { disabled: true }]);
+      girdileriYaz(platform, etik.concat(kapali));
+      continue;
+    }
+    const okunan = jsonOku(yol);
+    if (okunan.hata) {
+      hata(platform + ': yapılandırma çözülemedi (' + yol + '): ' + okunan.hata);
+      continue;
+    }
+    if (ek) ek(okunan.veri, yol);
+    girdileriYaz(platform, cikar(okunan.veri));
   }
   console.log('Ortam denetimi bitti.');
 }
+
+if (process.argv.includes('--cevre')) cevreDenetle();
 
 if (hatalar.length) {
   console.error('Doğrulama başarısız (' + hatalar.length + '):');
   for (const h of hatalar) console.error(' - ' + h);
   process.exit(1);
 }
-console.log('Doğrulama geçti: ' + mdDosyalari.length + ' belge; damga, katalog, tag, TR-EN paritesi, bağlantı ve araç adı denetimi temiz');
+console.log('Doğrulama geçti: ' + mdDosyalari.length + ' belge; damga, katalog, tag, TR-EN paritesi, yapı tablosu, bağlantı ve araç adı denetimi temiz');

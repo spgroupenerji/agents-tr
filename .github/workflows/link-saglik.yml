@@ -1,0 +1,26 @@
+name: Katalog Baglanti Sagligi
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baglantilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v7
+
+      - name: Node.js kur
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Katalog baglantilarini denetle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node araclar/link-saglik.mjs

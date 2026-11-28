@@ -1,59 +1,69 @@
 ---
-description: "Araç rolleri ve sahiplik: tek yazıcı/tek okuyucu, olay ve depo sahipliği, kaynak bütçesi, çakışma kuralları."
-version: "v202611271636"
+description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
+version: "v202611280400"
 ---
 
 # Araç Rolleri ve Sahiplik
 
-Tek yazıcı / tek okuyucu: aynı olayın, aynı verinin ve aynı sorunun tek sahibi olur. İkinci araç yalnız gözlemci kalır.
+Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinci araç yalnız gözlemci kalır; aynı soruya iki araç çağrılmaz.
 
 ## Roller
 
-| Rol | Sahip | Benzersiz kanıt | Devre dışı |
+| Rol | Sahip | Benzersiz kanıt | Sınır |
 | --- | --- | --- | --- |
-| Hafıza (epizodik) | claude-mem | Oturumlar arası gözlem ve bağlam | Karar kaydı olarak kullanılmaz |
-| Karar (semantik) | repo karar kaydı (`docs/kararlar`) | Kod bağlı karar, tarih ve geçerlilik | trace karar defteri yalnız kod grafiği için |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Hook olarak kurulmaz; yalnız çağrı anında |
-| Kod grafiği | trace-mcp | Sembol, çağrı ve etki grafiği | başka kod grafiği aracı kullanılmaz |
-| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme | — |
-| Doküman | context7 | Sürüm ve API gerçeği | — |
-| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel açılır | Kişisel Chrome profiline dokunulmaz (`izole`/`harici`); `mevcut` yalnız açık portta |
-| Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | `browser-harness-mcp` kurulmaz; yalnız `BU_CDP_URL` ile izin verilen tarayıcıya bağlanır |
+| Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı (`query-docs` `version` parametresiyle) | Sürümsüz "en yeni" bilgi kanıt sayılmaz |
+| Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | Yalnız CLI + beceri; hook ve MCP yok |
+| Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın) |
+| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sabit 2.1.0; Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
+| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Hook olarak kurulmaz; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
+| Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
+| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz |
+| Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Varsayılan kapalı; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
 
 ## Olay sahipliği (hook)
 
 | Olay | Sahip | Kural |
 | --- | --- | --- |
-| SessionStart | claude-mem | Tek enjeksiyon |
-| PostToolUse | context-mode | Yalnız büyük çıktı; aynı çıktı ikinci kez işlenmez |
-| Stop / SessionEnd | claude-mem | Tek özet |
-| PreToolUse | yok | İkinci yazıcı yasak |
+| SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+
+İşlevi hook'a bağlı olan görev araçları (ör. plannotator'ın plan çıkış hook'u) kendi olaylarını kurulumunda belirtir ve yalnız etkin platforma kurulur.
 
 ## Depo sahipliği
 
-| Veri | Depo | Yazıcı | Yeniden üretilebilir |
+| Veri | Depo | Yazan | Yeniden üretilebilir |
 | --- | --- | --- | --- |
-| Gözlem ve karar | `~/.claude-mem` | claude-mem | Hayır, yedeklenir |
+| Kod haritası | proje kökünde `graft/` (git dışı) | Trail-Code | Evet (`trail build`) |
+| Karar ve öğrenme (depo) | proje kökünde `.trail/learnings/` | Ajan (`trail note`) | Hayır; git ile taşır (`--team`) ya da `~/.trail` içinde kalır (`--just-me`) |
+| Kişisel öğrenme | `~/.trail/` | Ajan (`trail note --personal`) | Hayır |
 | Araç çıktısı | context-mode | context-mode | Evet |
-| Kod grafiği | \`~/.trace\` | trace-mcp | Evet |
-| Karar | \`docs/kararlar/\` | karar.mjs | Hayır, git ile taşınır |
-| Repo kararı | `.trail/` (pilot) | Trail | Hayır |
+| Serbest not | `docs/` | Kullanıcı | Kuralsız not defteri |
 
 ## Kaynak bütçesi
 
-- Sürekli daemon: yalnız claude-mem worker.
-- trace-mcp: stdio, talep üzerine; `serve-http` daemon kapalı.
-- context-mode: yalnız çağrı anında alt süreç.
-- Üst sınır: eşzamanlı bir daemon ve bir geçici süreç.
+- Sürekli daemon yok: çekirdek araçların hiçbiri arka plan süreci çalıştırmaz.
+- serena, context-mode ve Trail-Code MCP sunucuları ajan oturumuyla başlar, oturumla biter (stdio).
+- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır.
+- Görev araçları kapalıyken hiçbir süreç tüketmez.
+
+## Bellek kuralları
+
+1. Kaydedilen anlar: kullanıcı ajanı düzelttiğinde; bir yol denendi ve elendiğinde; yeniden keşfedilmesi zahmetli bir karar verildiğinde. Ajan `trail note --title "<karar>"` yazar (metin stdin'de; **Decided**, **Tried and ruled out**, **Watch out** bölümleriyle).
+2. Learning kısa özettir: konuşma dökümü ve gizli bilgi yazılmaz.
+3. "Böyle karar verilmişti" iddiası yalnız learning ile kanıtlanır; ham oturum geçmişi ve serbest not kanıt sayılmaz.
+4. Commit'ten önce `trail check` çalıştırılır; çakışmada karar düzeltilir ya da commit mesajında gerekçesi yazılır.
+5. Aynı bilgi iki yere elle kopyalanmaz. Ayrıntı: [hafiza-politikasi.md](hafiza-politikasi.md).
 
 ## Çakışma kuralları
 
-1. Aynı olayda iki hook varsa biri observer-only yapılır; sıralama belirsizse ikinci kaldırılır.
-2. Aynı soruya iki araç cevap veriyorsa yönlendirme tablosu geçerlidir; ikinci çağrı yapılmaz.
+1. Aynı olayda iki hook varsa biri kaldırılır.
+2. Aynı soruya iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz.
 3. Kurulumcu config'e yazmadan önce yedek alır, idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
-4. Sağlık sessiz kalamaz: kopuk MCP, ölü daemon ve port çakışması raporda görünür.
+4. Sağlık sessiz kalamaz: kopuk MCP, ölü süreç ve port çakışması raporda görünür.
 
 ## Araç yüzeyi bütçesi
 
-- Sürekli yük hedefi: 180 araç ve altı. `chrome-devtools` (~33 araç; `--slim` ile 3 araç) **varsayılan açıktır**. `rea` (229 araç) tersine mühendislik dışında kapalıdır.
-- Görev özel araçlar (`rea`, `blender`, `mcp-gsc`, `geo-mcp`) yalnız o görevde açılır; açma ve kapama aynı release'te belgelenir.
+- Çekirdek yüzey hedefi: 60 MCP aracı ve altı. Varsayılan açık: chrome-devtools 33, context-mode 10, Trail-Code 6, serena 3, context7 2 (toplam 54).
+- Görev özel araçlar yalnız o görevde açılır: rea (229 araç), krita, docling, inkscape, blender, mcp-gsc, geo-mcp, officecli, markitdown-mcp, jev-ultrafast.
+- Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
+- Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
+- Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.
