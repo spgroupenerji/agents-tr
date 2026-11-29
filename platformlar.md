@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202611290013"
+version: "v202611291350"
 ---
 
 # Platform Matrisi
@@ -73,6 +73,6 @@ ZCode için kurulumu öğreten resmî eklenti `zcode-guide`'dur (`zcode-configur
 ## Kurulumda uyulacak yol kuralları
 
 - **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` (Unix) ya da `Get-Command` (Windows) ile çözülüp mutlak yola yazılır. Grafik arayüzden başlayan ajan (macOS'ta Dock'tan açılan masaüstü uygulaması) kabuk PATH'ini görmez; `npx`, `uvx`, `context-mode` gibi yalın adlar sunucuyu başlatamaz. Gerekirse girdiye `env.PATH` eklenir. Windows'da npm paketleri `<node mutlak yolu>` ile paketin giriş dosyası (`npm root -g` altındaki `<paket>/cli.mjs` ya da `package.json` içindeki `bin` değeri) biçiminde yazılır; `.cmd` kısayolunun tam yolu `cmd /c` aracılığıyla Node'dan başlatıldığında çalışmaz, PATH'te çözülen yalın ad (`cmd /c npx -y <paket>@<sürüm>`) çalışır.
-- **Paket sürümü sabit:** MCP girdisindeki her paket envanterdeki sürümü taşır (`paket@sürüm`, `paket==sürüm`, `git+https://…@sürüm`).
+- **Paket sürümü güncel kararlı:** MCP girdisindeki her paket kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümü taşır (`paket@sürüm`, `paket==sürüm`, `git+https://…@sürüm`); envanter satırı kurulan sürümle güncellenir.
 - **Beceri tek dizin:** ZCode, DSH ve OpenCode kanonik `~/.agents/skills` dizinini okur; Antigravity `~/.gemini/config/skills`. Aynı beceri ikinci bir dizine kopyalanmaz ya da bağlantılanmaz.
 - **DSH beceri sırası:** `<proje>/.dsh/skills` → `<proje>/.agents/skills` → özel dizinler → `~/.dsh/skills` → `~/.agents/skills`.

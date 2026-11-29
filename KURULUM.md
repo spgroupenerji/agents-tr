@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611290158"
+version: "v202611291350"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -16,7 +16,7 @@ version: "v202611290158"
 - **Çoklu platformda gerçek kurulum şartı:** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum veya güncelleme isterse ajan önce makinede **gerçekten kurulu olan** platformları doğrular (`platformlar.md` tespit işaretleri + kurulu ikili/komut varlığı) ve **yalnız kurulu olan platformlar** için kurulum yapar. Tarama, platform matrisinde satırı olan platformlarla sınırlıdır; kurulu olmayan ya da matriste olmayan platform için (ör. Claude Code, Cursor) dizin açılmaz, komut çalıştırılmaz.
 - **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`), o yetersiz kalırsa resmî dokümantasyonu ([02-dokumantasyon/linkler.md](02-dokumantasyon/linkler.md))** uyarınca platformuna en uygun yöntemle kurar veya günceller.
 - **Bağlayıcı depo sınırları (atlanamaz):** Kurulum mekaniği platforma göre esnek olsa da aşağıdaki özelleştirmeler ve sınırlar kesinlikle atlanamaz:
-  1. **Sabit sürüm ve sessiz başlangıç:** Her `npm`/`uv`/`pip` kurulumu ve her MCP girdisi envanterdeki sürümü taşır. `@latest`, sürümsüz `npx -y <paket>`, sürümsüz `uvx <paket>` ve sürümsüz `git+https://…` adresi kullanılmaz. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi her araçta varsayılan olarak kapatılır (aracın kendi bayrağı ya da ortam değişkeniyle).
+  1. **Güncel kararlı sürüm ve sessiz başlangıç:** Her `npm`/`uv`/`pip` kurulumu, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle yapılır; çözülen sürüm komuta yazılır ve rapora kaydedilir. Yüzen `@latest`, sürümsüz `npx -y <paket>`, sürümsüz `uvx <paket>` ve sürümsüz `git+https://…` kullanılmaz. Envanter satırındaki sürüm son doğrulanan referanstır; satır kurulan sürümle güncellenir. Bilinen sorun notu olan satır, sorunadan etkilenmeyen en güncel sürümü alır. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi her araçta varsayılan olarak kapatılır (aracın kendi bayrağı ya da ortam değişkeniyle).
   2. **Chrome DevTools MCP (ana tarayıcı yapısı):**
      - Ajanlar yalnız kullanıcının onlara **ayırdığı Chrome'u** (`uygulama`) kullanır. Kullanıcının kişisel Chrome'u hiçbir zaman başlatılmaz, bağlanılmaz, kapatılmaz.
      - Denetçi (`araclar/tarayici/tarayici.mjs`) `uygulama`'yı `--remote-debugging-port` ile ve `--user-data-dir` **olmadan** başlatır; böylece ayrılan Chrome kendi profilini kullanır, ek profil açılmaz. `sarmala.mjs` tarayıcı başlatmaz: chrome-devtools-mcp'ye gecikmeli köprü üzerinden `--browserUrl` ile bağlanır (başlatma modu asla kullanılmaz; o mod tarayıcının kendi profilini kullanmaz). Tarayıcı ilk araç çağrısında tembel başlatılır; bu yüzden `chrome-devtools` **tüm platformlarda varsayılan açık** tutulur.
@@ -24,7 +24,7 @@ version: "v202611290158"
      - Eşzamanlılık: varsayılan **tek paylaşımlı örnek** — tüm ajanlar aynı portu paylaşır ve her ajan yalnız kendi açtığı sayfada çalışır. Ayrı örnek gerektiğinde `tarayici.mjs ac --ayri --sahib <ajan>` (ajan başına sabit profil + kendi portu). `ac --sahib <kimlik>` ile alınan örnek, başka kiracılar varken `kapat --sahib <kimlik>` ile kapatılmaz; yalnız kira bırakılır.
      - Kurulumda kullanıcıya sorulup `~/.agents/tarayici.json` içine yazılır: `uygulama`, isteğe bağlı `yasakUygulama`, `portAraligi` (varsayılan 9222–9240). Betikler `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi hiçbir zaman depo klonunu göstermez. Windows'da `tarayici.ps1`, macOS/Linux'ta `tarayici.sh` ya da doğrudan `node tarayici.mjs` kullanılır.
   3. **jev-ultrafast (destek güç):** `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@<envanterdeki commit>"` ile kurulur; çalıştırılırken kişisel Chrome profiline asla bağlanmaz, yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL=http://127.0.0.1:<port>` ile bağlanır ve iş bitince kirası bırakılır. `browser-harness-mcp` MCP olarak kaydedilmez. Varsayılan kapalıdır, yalnız destekleyici olduğu görevde açılır; kişisel/gizli veri ve parola içeren sayfada kullanılmaz (sayfa metni ve yazılan değerler TypeSafe/metin modeline gider). `BH_TELEMETRY=0`.
-  4. **Trail-Code:** yalnız `trail build` + sabit sürümlü MCP girdisi (`npx -y @trailhq/trail-code@<sürüm> mcp`, 6 araç) + proje `AGENTS.md` bölümü kurulur. `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
+  4. **Trail-Code:** yalnız `trail build` + kurulumda çözülen sürümlü MCP girdisi (`npx -y @trailhq/trail-code@<sürüm> mcp`, 6 araç) + proje `AGENTS.md` bölümü kurulur. `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `skills/install.sh` açıktan verilen hedef yola kurulur, `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca talep anında `context-mode server` alt komutuyla çalışır. Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
   7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, stitch, opencut-controller, shadcn MCP). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast.
@@ -63,7 +63,7 @@ version: "v202611290158"
 1. **Varsayılan kapsam (yalnız kendi platformu):** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum istemediyse ajan önce kendi çalıştığı **aktif platformu** belirler (oturum/ortam değişkenleri `DSH_*`, `CODEX_HOME` vb. ya da kendi çalışma bağlamı) ve yalnız o platform için devam eder. **Aktiflik işareti** (hangi platform içinde çalışıyorsun) ile **kurulum işareti** (makinede ne kurulu) ayrı tutulur: bir yapılandırma dizininin varlığı tek başına o platformun kurulu ya da etkin olduğu anlamına gelmez. Aktif platform belirlenemezse kullanıcıya tek soru sorulur; cevap yoksa dur ve raporla.
 2. **Çoklu platform kapsamı (yalnız açıkça istendiğinde):** Kullanıcı tüm ajan/araçlar için kurulum belirttiyse ajan kullanıcı ana dizinindeki platform dizinlerini (`.dsh`, `.zcode`, `.gemini`, `.config/opencode`, `.agents`) ve kurulu komut/ikilileri (`Get-Command` / `command -v`) tarayıp **gerçekten kurulu olan** platformları çıkarır; kurulu olmayanları atlar ve raporda "kurulu değil — atlandı" olarak bildirir.
 3. Platform matrisindeki hücre "doğrulanmalı" ise önce platformun kendi kurulum becerisini (`skill`), yetmezse ilgili resmî dokümanını oku ve yolu teyit et. Teyit edilemezse o platformu atla veya dur ve raporla.
-4. **Plan çıkar:** envanterdeki her satır için mevcut durumu tespit et (kurulu mu, sürümü envanterdeki sabit sürüme eşit mi) ve satırı `kur` / `güncelle` / `atla` olarak işaretle. Yazılacak, yedeklenecek ve silinecek her dosyayı ve çalıştırılacak her komutu listele. Plan kullanıcıya gösterilir; onay gelmeden sonraki aşamalara geçilmez.
+4. **Plan çıkar:** envanterdeki her satır için mevcut durumu tespit et (kurulu mu; resmî kaynaktan bakılan en güncel kararlı sürümden eski mi) ve satırı `kur` / `güncelle` / `atla` olarak işaretle. Yazılacak, yedeklenecek ve silinecek her dosyayı ve çalıştırılacak her komutu listele. Plan kullanıcıya gösterilir; onay gelmeden sonraki aşamalara geçilmez.
 
 ## 3. Aşama 0.5 — Kaynak edinme (fail-closed)
 
@@ -96,7 +96,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 2. Plan'daki sırayla uygula. Envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai <etkin ajan>` vb.) yalnız o platform Aşama 0'da seçili hedefse çalıştırılır.
 3. Her satırı türüne göre **kur veya güncelle**:
    - `skill`: benzersiz geçici dizine klonla (`git clone --depth 1`), kaynak commit'i not edin, `SKILL.md` ve eşlik eden dosyaları platformun beceri dizinine `<ad>/` altına **dizini tamamıyla değiştirerek** kopyala (eski dosya kalması yok); geçici dizini hata olsa da sil. Beceri tek dizin kuralına uy (§0, 11).
-   - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü envanterden taşınır. Varsayılan kapalı görev araçları girdiyi `disabled: true` (platform sözlüğüne göre karşılığı) ile alır.
+   - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümdür ve envanter satırı güncellenir. Varsayılan kapalı görev araçları girdiyi `disabled: true` (platform sözlüğüne göre karşılığı) ile alır.
    - `CLI`: envanterdeki komutu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
    - `kütüphane`, `site`, `veri`: kurulum yok; Aşama 4'e bırak.
 4. **Chrome DevTools MCP satırı** için kullanıcıya sorulup `~/.agents/tarayici.json` yazılır: (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`; verilirse), (3) port aralığı (varsayılan 9222–9240), (4) isteğe bağlı `chromeDevtoolsYolu`: kurulu `chrome-devtools-mcp` paketinin giriş dosyası (`npm root -g` ile bulunur); yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır, yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde arar, bulamazsa sürümlü npx kullanır. Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs]}` olur. Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
@@ -133,14 +133,14 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Kural dosyasında eski kalıntı | yok |
 | Kurulan skill sayısı | envanterdeki skill satırı − atlanan |
 | Güncellenen satır | mevcut sürümden yükseltilen satır sayısı, liste halinde |
-| MCP girişleri | envanterdeki MCP satırıyla eşleşir; her `command` mutlak yol, her paket sabit sürümlü |
+| MCP girişleri | envanterdeki MCP satırıyla eşleşir; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü |
 | Kapsam dışı kalıntı | envanterde olmayan MCP girdisi ve yasak hook yok |
 | Kaynak indeksi satırı | envanterdeki kaynak satırıyla eşit |
 | Yedek dosyası | var ve yolu raporlandı |
 | Araç sahipliği | her rolde tek sahip, çakışan yok |
 | Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
-| Sabit sürüm denetimi | `node araclar/dogrula.mjs --cevre` hatasız |
+| Sürüm denetimi | `node araclar/dogrula.mjs --cevre` hatasız |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
 | Atlanan / hatalı satır | liste halinde |
 
@@ -173,13 +173,13 @@ Sıra:
 1) Önkoşulları denetle (Node >= 22.13, git; satırlara göre uv, Python, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
 3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
-4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve sabit sürüme eşit olanı atla, eksiki kur, eskiyi güncelle).
+4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
 
 Bağlayıcı sınırlar (atlanamaz):
-1) Sabit sürüm: envanterdeki sürümler kullanılır; @latest, sürümsüz npx -y / uvx / git+ adresi yok. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi kapalı. MCP command değerleri mutlak yol.
+1) Güncel kararlı sürüm: her araç kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümle kurulur; @latest yüzen ve sürümsüz npx -y / uvx / git+ adresi yok. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi kapalı. MCP command değerleri mutlak yol.
 2) Chrome DevTools MCP: yalnız kullanıcının ayırdığı Chrome (uygulama) kullanılır; kişisel Chrome hiç başlatılmaz, bağlanılmaz, kapatılmaz. Tarayıcıyı yalnız tarayici.mjs başlatır (--user-data-dir olmadan, kendi profili); sarmala.mjs yalnız köprüden --browserUrl ile bağlanır. Varsayılan tek paylaşımlı örnek; ayrı örnek için "ac --ayri --sahib <ajan>". Betikler ~/.agents/agents-tr/tarayici/ içine kopyalanır, depo klonuna bağlanmaz. chrome-devtools tüm platformlarda varsayılan açık.
 3) jev-ultrafast destek güçtür: sabit commit ile kurulur, yalnız BU_CDP_URL ile denetçinin açtığı örneğe bağlanır, varsayılan kapalı, kişisel/gizli veri içeren sayfada kullanılmaz, browser-harness-mcp MCP olarak kaydedilmez.
-4) Trail-Code: trail build + sabit sürümlü MCP (6 araç) + proje AGENTS.md bölümü; trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
+4) Trail-Code: trail build + kurulumda çözülen sürümlü MCP (6 araç) + proje AGENTS.md bölümü; trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
 5) ripwire: yalnız CLI + beceri; --hook yok; --opencode hedefinde --no-hook-legend-seen; MCP yok.
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server". Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla; bayrak yoksa elle MCP girdisi.
@@ -191,4 +191,4 @@ Bağlayıcı sınırlar (atlanamaz):
 Raporu Türkçe ver: tespit edilen platform, kullanılan etiket ve commit, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi ve her satırın yöntem kaynağı. Rapor secret, token veya kişisel veri içermesin.
 ```
 
-İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, platforma göre esnek kurulum yöntemi, sabit sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, yedekleme ve raporlama.
+İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, yedekleme ve raporlama.

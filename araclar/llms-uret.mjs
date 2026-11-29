@@ -42,10 +42,10 @@ export const EK_HAM_DOSYALAR = [
 
 // Bağlayıcı depo sınırlarının özeti: llms.txt ve site sayfası buradan okur, ayrıntılı biçimi KURULUM.md §0 taşır.
 export const SINIRLAR = [
-  'Sabit sürüm: envanterdeki sürümler kullanılır; `@latest`, sürümsüz `npx -y` / `uvx` / `git+` adresi yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
+  'Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
   'Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
   '`jev-ultrafast` destek güçtür: sabit commit ile kurulur, yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır, varsayılan kapalıdır, gizli veri içeren sayfada kullanılmaz.',
-  '`Trail-Code`: `trail build` + sabit sürümlü MCP (6 araç) + proje `AGENTS.md` bölümü; `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team`; hook ve `trail blast` yok.',
+  '`Trail-Code`: `trail build` + kurulumda çözülen sürümlü MCP (6 araç) + proje `AGENTS.md` bölümü; `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team`; hook ve `trail blast` yok.',
   '`ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu.',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
   'Ofis grubu (docling, officecli, markitdown-mcp) ve görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) şemaları tembel yükleyen platformda varsayılan açıktır; şemaları her istekte tam gönderen platformda (DSH) görsel/veri grubu kapalıdır. rea ve jev-ultrafast her platformda kapalıdır.',

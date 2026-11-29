@@ -144,7 +144,7 @@ function cevreDenetle() {
     };
   }
 
-  // Sürümsüz npx -y, uvx ve git+ adreslerini bulur: envanterdeki sabit sürüm ilkesinin ihlali hatadır.
+  // Sürümsüz npx -y, uvx ve git+ adreslerini bulur: çözülmemiş yüzen sürüm kullanımı hatadır.
   function surumsuzBulgular(tanim) {
     const { komut, args } = komutVeArgumanlar(tanim);
     const bulgular = [];

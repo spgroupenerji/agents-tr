@@ -25,6 +25,6 @@ Yalnız en yeni `vYYYYMMDDHHMM` etiketi desteklenir.
 
 - Kurulum **plan → onay → uygula** ilkesiyle çalışır: kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz.
 - Kurulum yalnız etiketli sürümden ve doğrulanmış klandan yapılır; hareketli `main` dalı kurulum kaynağı değildir.
-- Paketler sabit sürümlüdür; telemetri, kullanım istatistiği ve güncelleme denetimi varsayılan kapalıdır.
+- Paketler kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümle kurulur ve çözülen sürüm komuta yazılır; telemetri, kullanım istatistiği ve güncelleme denetimi varsayılan kapalıdır.
 - Ajanlar yalnız kullanıcıların ayırdığı Chrome'u kullanır; kişisel Chrome'a dokunulmaz.
 - Depoya secret, token, şifre ya da kişisel veri girilmez.
