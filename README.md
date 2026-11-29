@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202611290207"
+version: "v202611291259"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -41,9 +41,9 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202611290207 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
-| [`AGENTS-tr.md`](AGENTS-tr.md) | v202611280400 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini ve kanıt, bellek, kod kalitesi, isimlendirme, güvenlik, hata yönetimi, sürümleme ve yayın, git ve belge disiplini |
-| [`AGENTS-en.md`](AGENTS-en.md) | v202611280400 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
+| [`README.md`](README.md) | v202611291259 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`AGENTS-tr.md`](AGENTS-tr.md) | v202611291259 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın |
+| [`AGENTS-en.md`](AGENTS-en.md) | v202611291259 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
 | [`KURULUM.md`](KURULUM.md) | v202611290158 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202611290013 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202611290303 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu, kullanıcı araçları |
@@ -130,13 +130,13 @@ Belge, ajan oturumunun başında bağlam olarak yüklenir; ayrıca bir komut ger
 
 - §1 İlkeler, §2 İş Akışı: anla → planla → haritala → doğrula → strateji seç → uygula → kanıtla → kapat
 - §3 Risk Sınıfları: basit, orta ve kritik işler için plan, kanıt, rollback ve onay eşikleri
-- §4 Araç Disiplini: envanter, zorunlu kullanım, eşleştirme, çakışmada öncelik, kademeli açılım, en az çağrı, çıktı hijyeni, araç erişilebilirliği, alt ajan eşgüdümü, zorunlu harita ve bağlam bütçesi
-- §5 Bellek Yönetimi, §6 Kod Kalitesi: kalıcı kararlar, ölü kod yasağı, yorum ve fonksiyon sınırları
-- §7 İsimlendirme ve Türkçe: dil, imla ve kod isimlendirme standardı
-- §8 Güvenlik, §9 Hata Yönetimi, §10 Çatışma, Git ve Belge Disiplini
-- §11 Sürümleme ve Yayın: `vYYYYMMDDHHMM` damgası, tek üretim, yüzey eşitliği, tag ve yayın yasakları
+- §4 Araç Disiplini: envanter, zorunlu kullanım, eşleştirme, çakışmada öncelik, aşamalı yükleme, minimum çağrı, çıktı hijyeni, araç erişilebilirliği, alt ajan koordinasyonu, zorunlu harita ve bağlam bütçesi
+- §5 Bellek Yönetimi, §6 Kod Kalitesi: kalıcı kararlar, tam teslim kod, yorum standardı ve tek sorumluluk
+- §7 Dil ve İsimlendirme: dil, imla ve kod isimlendirme standardı
+- §8 Güvenlik, §9 Hata Yönetimi, §10 Öncelik, Git ve İzlenen İçerik
+- §11 Sürümleme ve Yayın: `vYYYYMMDDHHMM` damgası, tek üretim, yüzey eşitliği, tag itme ve yayın bütünlüğü
 
-Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazanır.
+Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazanır ve fark kullanıcıya bildirilir.
 
 ## Depo Yapısı
 
