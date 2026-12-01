@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
+import { configDogrula } from './tarayici/cekirdek.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
@@ -182,7 +183,7 @@ function cevreDenetle() {
   }
   const tirnaksiz = (deger) => deger.replace(/^(['"])(.*)\1$/, '$2').trim();
 
-  // DSH yaması YAML'dir ve `!!js` etiketi taşır; satır düzeyinde çözülür. Her `- id:` bloğunda sunucu adı, komut ve argümanlar toplanır; yorum satırına alınmış blok kapalı sayılır.
+  // DSH yaması YAML'dir ve `!!js` etiketi taşır; satır düzeyinde çözülür. Her `- id:` bloğunda sunucu adı, komut, argümanlar ve `env` altındaki `TARAYICI_AJAN` ajan kimliği toplanır; yorum satırına alınmış blok kapalı sayılır.
   function dshGirdileri(metin) {
     const girdiler = [];
     let girdi = null;
@@ -201,6 +202,11 @@ function cevreDenetle() {
         girdi.tanim.args.push(tirnaksiz(oge[2]));
         continue;
       }
+      const ajan = /^\s*(#?)\s*TARAYICI_AJAN:\s*(['"]?)([\w.-]+)\2\s*$/.exec(satir);
+      if (ajan) {
+        if ((ajan[1] === '#') === girdi.kapali) girdi.tanim.env = { ...(girdi.tanim.env || {}), TARAYICI_AJAN: ajan[3] };
+        continue;
+      }
       listeBekliyor = false;
       const alan = /^\s*(#?)\s*(serverName|command|args):\s*(.*?)\s*$/.exec(satir);
       if (!alan || (alan[1] === '#') !== girdi.kapali) continue;
@@ -214,6 +220,10 @@ function cevreDenetle() {
     return girdiler.filter((g) => g.ad).map((g) => [g.ad, { ...g.tanim, disabled: g.kapali }]);
   }
 
+  // chrome-devtools köprüsünün ajan başına port aralığını seçen kimlik; platform MCP girdisinde `env.TARAYICI_AJAN` olarak yazılır.
+  const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh' };
+  let tarayiciKatmaniKurulu = false;
+
   function girdileriYaz(platform, girdiler) {
     if (!girdiler.length) {
       console.log(platform + ': MCP girdisi yok');
@@ -224,6 +234,11 @@ function cevreDenetle() {
     console.log(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
     for (const [ad, tanim] of girdiler) {
       if (KAPSAM_DISI_MCP.includes(ad)) console.log('UYARI ' + platform + ': kapsam dışı araç kalıntısı: ' + ad);
+      if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
+        tarayiciKatmaniKurulu = true;
+        const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
+        if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
+      }
       const bulgular = surumsuzBulgular(tanim);
       if (!bulgular.length) continue;
       if (/plugins[\\/]/.test(JSON.stringify(tanim))) console.log('UYARI ' + platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
@@ -278,6 +293,22 @@ function cevreDenetle() {
     }
     if (ek) ek(okunan.veri, yol);
     girdileriYaz(platform, cikar(okunan.veri));
+  }
+  // Tarayıcı katmanı kuruluysa Chrome seçimi yapılmış olmalı: geçerli `tarayici.json` ve var olan ayrılan Chrome (KURULUM.md Aşama 3a).
+  if (tarayiciKatmaniKurulu) {
+    const yol = join(ev, '.agents', 'tarayici.json');
+    if (!existsSync(yol)) hata('Tarayıcı: tarayici.json yok (' + yol + '); KURULUM.md Aşama 3a ile Chrome seçimi yapılmalı');
+    else {
+      try {
+        const config = configDogrula(JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')));
+        if (existsSync(config.uygulama)) {
+          const kopru = Object.entries(config.kopruBaslangiclari).map(([ajan, bas]) => ajan + '=' + bas).join(', ');
+          console.log('Tarayıcı: ayrılan Chrome ' + config.uygulama + '; Chrome portları ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust + '; köprü başlangıçları ' + kopru + '; genel köprü ' + config.genelKopruPortlari.alt + '-' + config.genelKopruPortlari.ust);
+        } else hata('Tarayıcı: ayrılan Chrome bulunamadı: ' + config.uygulama);
+      } catch (e) {
+        hata('Tarayıcı: tarayici.json geçersiz: ' + e.message);
+      }
+    }
   }
   console.log('Ortam denetimi bitti.');
 }

@@ -1,10 +1,21 @@
 {
   "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
   "yasakUygulama": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "portAraligi": {
+  "chromePortlari": {
     "alt": 9222,
-    "ust": 9240
+    "ust": 9228
   },
+  "kopruBaslangiclari": {
+    "dsh": 9232,
+    "zcode": 9236,
+    "antigravity": 9240,
+    "opencode": 9244
+  },
+  "genelKopruPortlari": {
+    "alt": 9248,
+    "ust": 9260
+  },
+  "arkaPlanSekmeleri": true,
   "chromeDevtoolsSurum": "1.14.0",
   "slim": false,
   "headless": false,

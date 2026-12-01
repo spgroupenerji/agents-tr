@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { configDosyadanOku, gercekOrtam, tarayiciOlustur } from './cekirdek.mjs';
+import { KOPRU_GENISLIGI, configDosyadanOku, gercekOrtam, tarayiciOlustur } from './cekirdek.mjs';
 import { gecikmeliKopru } from './kopru.mjs';
 
 export const SAHIP_CHROME_DEVTOOLS = 'chrome-devtools';
+export const AJAN_ENV = 'TARAYICI_AJAN';
 export const GUNCELLEME_KAPATMA_ENV = 'CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS';
 
 function hata(mesaj) {
@@ -52,10 +53,19 @@ export function chromeDevtoolsKomutu(config, secenekler = {}) {
   return platform === 'win32' ? { komut: 'cmd', args: ['/c', npx, ...sabitli] } : { komut: npx, args: sabitli };
 }
 
-// chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, isteğe bağlı slim/headless ve config ekleri.
+// Ajanın köprü aralığı: bilinen kimlik kendi ardışık KOPRU_GENISLIGI portunu, bilinmeyen ya da boş kimlik genel aralığı alır.
+export function kopruAraligi(config, ajan) {
+  const bas = Object.hasOwn(config.kopruBaslangiclari, ajan) ? config.kopruBaslangiclari[ajan] : 0;
+  return bas ? { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 } : config.genelKopruPortlari;
+}
+
+// chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, arka plan sekmeleri, isteğe bağlı slim/headless ve config ekleri.
 export function mcpArgumanlari(config, kopruPort, ekler = []) {
   const args = ['--browserUrl', 'http://127.0.0.1:' + kopruPort, '--no-usage-statistics'];
   if (!ekler.includes('--performance-crux')) args.push('--no-performance-crux');
+  // Sayfa kimliği yönlendirmesi eşzamanlı ajanların ayrışmasını taşır; MCP'nin varsayılanına güvenmek yerine açıkça verilir.
+  if (!args.includes('--pageIdRouting') && !ekler.includes('--pageIdRouting') && !config.ekArgumanlar.includes('--no-page-id-routing')) args.push('--pageIdRouting');
+  if (config.arkaPlanSekmeleri && !args.includes('--backgroundNewPages') && !ekler.includes('--backgroundNewPages')) args.push('--backgroundNewPages');
   if (config.slim && !args.includes('--slim') && !ekler.includes('--slim')) args.push('--slim');
   if (config.headless && !args.includes('--headless') && !ekler.includes('--headless')) args.push('--headless');
   for (const arguman of config.ekArgumanlar) {
@@ -64,7 +74,7 @@ export function mcpArgumanlari(config, kopruPort, ekler = []) {
   return [...args, ...ekler];
 }
 
-// Köprüyü port aralığındaki ilk gerçekten boş porta oturtur; iki sarmalayıcı aynı anda başlarsa sonrakini bir sonrakine kaydırır.
+// Köprüyü verilen aralıktaki ilk gerçekten boş porta oturtur; aynı ajanın ikinci oturumu bir sonrakine kayar.
 async function kopruDinle(sunucu, aralik, dinleyici) {
   for (let port = aralik.alt; port <= aralik.ust; port++) {
     if (dinleyici.has(port)) continue;
@@ -92,8 +102,8 @@ async function ana() {
   const config = configDosyadanOku(kok);
   const ortam = gercekOrtam();
   const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam });
-  const sunucu = gecikmeliKopru({ gercekPortAl: async () => (await denetci.ac({ sahip: SAHIP_CHROME_DEVTOOLS })).port });
-  const kopruPort = await kopruDinle(sunucu, config.portAraligi, await ortam.dinleyiciler());
+  const sunucu = gecikmeliKopru({ gercekPortAl: () => denetci.ac({ sahip: SAHIP_CHROME_DEVTOOLS }) });
+  const kopruPort = await kopruDinle(sunucu, kopruAraligi(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
   const komut = chromeDevtoolsKomutu(config);
   const cocuk = spawn(komut.komut, [...komut.args, ...mcpArgumanlari(config, kopruPort, process.argv.slice(2))], {
     stdio: 'inherit',

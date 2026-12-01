@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202611290158"
+version: "v202612020239"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -47,7 +47,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 - Sürekli daemon yok: çekirdek araçların hiçbiri arka plan süreci çalıştırmaz.
 - serena, context-mode ve Trail-Code MCP sunucuları ajan oturumuyla başlar, oturumla biter (stdio).
-- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır.
+- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır. Ayrılan Chrome 9222–9228 aralığını kullanır, köprüler ajan başına sabit aralıktadır (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247; MCP girdisinde `env.TARAYICI_AJAN`). Eşzamanlı ajanlar aynı profili paylaşır; her ajan yalnız kendi `new_page` ile açtığı sayfada (`pageId`) çalışır, başka sayfaya dokunmaz; kullanıcının elle açtığı örnek kapatılmaz.
 - Görev araçları kapalıyken hiçbir süreç tüketmez.
 
 ## Bellek kuralları

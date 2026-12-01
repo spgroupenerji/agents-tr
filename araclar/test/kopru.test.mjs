@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { gecikmeliKopru } from '../tarayici/kopru.mjs';
 
-function dinle(sunucu) {
+function dinle(sunucu, host = '127.0.0.1') {
   return new Promise((cozum, reddet) => {
     sunucu.once('error', reddet);
-    sunucu.listen(0, '127.0.0.1', () => cozum(sunucu.address().port));
+    sunucu.listen(0, host, () => cozum(sunucu.address().port));
   });
 }
 
@@ -37,7 +37,7 @@ function kapat(sunucu, t) {
 }
 
 // Sahte tarayıcı: /json/version yanıtını, geri yazılacak dizgi ortadan bölünecek biçimde iki parçada yollar; WebSocket yükseltmesinde baytları aynen geri yollar.
-function sahteTarayici(t) {
+function sahteTarayici(t, host = '127.0.0.1') {
   const gorunen = { host: '', yukseltmeHost: '' };
   const sunucu = http.createServer((istek, yanit) => {
     gorunen.host = istek.headers.host;
@@ -56,14 +56,14 @@ function sahteTarayici(t) {
     soket.on('error', () => soket.destroy());
   });
   kapat(sunucu, t);
-  return { sunucu, gorunen };
+  return { sunucu, gorunen, host };
 }
 
 test('köprü: ilk bağlantıya kadar tarayıcıya dokunmaz, HTTP yanıtında gerçek port köprü portuyla değiştirilir', async (t) => {
   const tarayici = sahteTarayici(t);
-  const gercekPort = await dinle(tarayici.sunucu);
+  const gercekPort = await dinle(tarayici.sunucu, tarayici.host);
   let sorgu = 0;
-  const kopru = gecikmeliKopru({ gercekPortAl: async () => (sorgu++, gercekPort) });
+  const kopru = gecikmeliKopru({ gercekPortAl: async () => (sorgu++, { port: gercekPort, host: '127.0.0.1' }) });
   const kopruPort = await dinle(kopru);
   kapat(kopru, t);
   assert.equal(sorgu, 0);
@@ -76,10 +76,28 @@ test('köprü: ilk bağlantıya kadar tarayıcıya dokunmaz, HTTP yanıtında ge
   assert.equal(sorgu, 1);
 });
 
+test('köprü: gerçek örnek yalnız ::1 üzerinde dinliyorsa oraya bağlanır, Host başlığı gerçek portu taşır', async (t) => {
+  const tarayici = sahteTarayici(t, '::1');
+  let gercekPort;
+  try {
+    gercekPort = await dinle(tarayici.sunucu, tarayici.host);
+  } catch {
+    t.skip('IPv6 çevrim adresi kullanılamıyor');
+    return;
+  }
+  const kopru = gecikmeliKopru({ gercekPortAl: async () => ({ port: gercekPort, host: '::1' }) });
+  const kopruPort = await dinle(kopru);
+  kapat(kopru, t);
+  const yanit = await yanitAl(http.get({ host: '127.0.0.1', port: kopruPort, path: '/json/version' }));
+  assert.equal(yanit.durum, 200);
+  assert.equal(JSON.parse(yanit.govde).webSocketDebuggerUrl, 'ws://127.0.0.1:' + kopruPort + '/devtools/browser/abc');
+  assert.equal(tarayici.gorunen.host, '127.0.0.1:' + gercekPort);
+});
+
 test('köprü: WebSocket yükseltmesi iki yönde bayt aktarır', async (t) => {
   const tarayici = sahteTarayici(t);
-  const gercekPort = await dinle(tarayici.sunucu);
-  const kopru = gecikmeliKopru({ gercekPortAl: async () => gercekPort });
+  const gercekPort = await dinle(tarayici.sunucu, tarayici.host);
+  const kopru = gecikmeliKopru({ gercekPortAl: async () => ({ port: gercekPort, host: '127.0.0.1' }) });
   const kopruPort = await dinle(kopru);
   kapat(kopru, t);
   await new Promise((cozum, reddet) => {
@@ -120,7 +138,7 @@ test('köprü: bağlantıyı canlı tutan tarayıcıda gövde sonuna kadar ve do
   });
   kapat(sunucu, t);
   const gercekPort = await dinle(sunucu);
-  const kopru = gecikmeliKopru({ gercekPortAl: async () => gercekPort });
+  const kopru = gecikmeliKopru({ gercekPortAl: async () => ({ port: gercekPort, host: '127.0.0.1' }) });
   const kopruPort = await dinle(kopru);
   kapat(kopru, t);
   const ajan = new http.Agent({ keepAlive: true });

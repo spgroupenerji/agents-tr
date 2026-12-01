@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chromeDevtoolsKomutu, komutYoluBul, mcpArgumanlari, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { AJAN_ENV, chromeDevtoolsKomutu, kopruAraligi, komutYoluBul, mcpArgumanlari, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { configDogrula } from '../tarayici/cekirdek.mjs';
 import { damgaUret } from '../surum.mjs';
 
 function geciciKok(t) {
@@ -48,8 +49,23 @@ test('chromeDevtoolsKomutu: config yolu önce, kurulu komut sonra, npx sürüml�
 
 test('mcpArgumanlari: köprü adresi ve kapalı veri paylaşımı her zaman önce, yinelenen bayrak yok', () => {
   const config = { slim: true, headless: true, ekArgumanlar: ['--slim', '--category-extensions'] };
-  assert.deepEqual(mcpArgumanlari(config, 9231, ['--headless']), ['--browserUrl', 'http://127.0.0.1:9231', '--no-usage-statistics', '--no-performance-crux', '--slim', '--category-extensions', '--headless']);
+  assert.deepEqual(mcpArgumanlari(config, 9231, ['--headless']), ['--browserUrl', 'http://127.0.0.1:9231', '--no-usage-statistics', '--no-performance-crux', '--pageIdRouting', '--slim', '--category-extensions', '--headless']);
   assert.equal(mcpArgumanlari({ ekArgumanlar: [] }, 9231, ['--performance-crux']).includes('--no-performance-crux'), false);
+});
+
+test('mcpArgumanlari: arka plan sekmeleri açıksa --backgroundNewPages bir kez eklenir', () => {
+  assert.deepEqual(mcpArgumanlari({ arkaPlanSekmeleri: true, ekArgumanlar: [] }, 9232), ['--browserUrl', 'http://127.0.0.1:9232', '--no-usage-statistics', '--no-performance-crux', '--pageIdRouting', '--backgroundNewPages']);
+  assert.equal(mcpArgumanlari({ arkaPlanSekmeleri: true, ekArgumanlar: ['--backgroundNewPages'] }, 9232).filter((a) => a === '--backgroundNewPages').length, 1);
+  assert.equal(mcpArgumanlari({ ekArgumanlar: [] }, 9232).includes('--backgroundNewPages'), false);
+});
+
+test('kopruAraligi: bilinen ajan kendi dört portluk aralığını, bilinmeyen genel aralığı alır', () => {
+  const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
+  assert.equal(AJAN_ENV, 'TARAYICI_AJAN');
+  assert.deepEqual(kopruAraligi(config, 'dsh'), { alt: 9232, ust: 9235 });
+  assert.deepEqual(kopruAraligi(config, 'opencode'), { alt: 9244, ust: 9247 });
+  assert.deepEqual(kopruAraligi(config, 'bilinmeyen'), { alt: 9248, ust: 9260 });
+  assert.deepEqual(kopruAraligi(config, ''), { alt: 9248, ust: 9260 });
 });
 
 test('damgaUret: makine saat diliminden bağımsız sabit UTC+3', () => {

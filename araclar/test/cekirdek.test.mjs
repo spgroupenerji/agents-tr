@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, dinleyiciAyristir, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
+import { KILIT_OKUMA_DENEMESI, MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, devtoolsSaglikli, dinleyiciAyristir, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
 
 function kurulum(t, secenek = {}) {
   const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'tarayici-test-'));
@@ -14,19 +15,19 @@ function kurulum(t, secenek = {}) {
   const durum = { baslatilan: [], sonlandirilan: [] };
   const canlilar = new Set();
   const yollar = new Map();
-  const saglikli = new Set();
+  const saglikli = new Map();
   const ortam = {
     platform: 'win32',
     canli: async (pid) => canlilar.has(pid),
     yol: async (pid) => yollar.get(pid) || '',
     dinleyiciler: async () => new Map([...(secenek.dinleyici || [])].map(([port, pider]) => [port, new Set(pider)])),
-    saglikli: async (port) => saglikli.has(port),
+    saglikli: async (port) => saglikli.get(port) || '',
     baslat: (uygulama, args) => {
       const port = Number(args[0].split('=')[1]);
       durum.baslatilan.push(args);
       canlilar.add(7001);
       yollar.set(7001, uygulama);
-      if (!secenek.ciktiMi) saglikli.add(port);
+      if (!secenek.ciktiMi) saglikli.set(port, '127.0.0.1');
       return { pid: 7001, ciktiMi: secenek.ciktiMi || (() => false) };
     },
     sonlandir: async (pid) => {
@@ -35,7 +36,8 @@ function kurulum(t, secenek = {}) {
     },
     uyu: async () => {}
   };
-  return { kok, ajanUygulama, kisiselUygulama, denetci: tarayiciOlustur({ config, kayitYolu: path.join(kok, 'kayit.json'), ortam }), durum, canlilar, yollar, saglikli, kayitYolu: path.join(kok, 'kayit.json') };
+  const kayitYolu = path.join(kok, 'kayit.json');
+  return { kok, ajanUygulama, kisiselUygulama, denetci: tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs: secenek.kilitBeklemeMs }), durum, canlilar, yollar, saglikli, ortam, kayitYolu };
 }
 
 test('argumanlariCoz: geçerli biçimler okunur', () => {
@@ -57,7 +59,10 @@ test('argumanlariCoz: geçersiz komut, seçenek ve değer reddedilir', () => {
 
 test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
-  assert.deepEqual(config.portAraligi, { alt: 9222, ust: 9240 });
+  assert.deepEqual(config.chromePortlari, { alt: 9222, ust: 9228 });
+  assert.deepEqual(config.kopruBaslangiclari, { dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
+  assert.deepEqual(config.genelKopruPortlari, { alt: 9248, ust: 9260 });
+  assert.equal(config.arkaPlanSekmeleri, true);
   assert.equal(config.chromeDevtoolsSurum, '1.14.0');
   assert.equal(config.profilKok, path.join(os.tmpdir(), 'kok', 'tarayici-profiller'));
   assert.equal(config.yasakUygulama, '');
@@ -68,10 +73,25 @@ test('configDogrula: bozuk alanlar açıklayıcı hatayla reddedilir', () => {
   const gecerli = path.join(os.tmpdir(), 'ajan.exe');
   assert.throws(() => configDogrula(null, { kok }), /nesne olmalı/);
   assert.throws(() => configDogrula({ uygulama: 'gorel/chrome.exe' }, { kok }), /mutlak yol olmalı/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, portAraligi: { alt: 9300, ust: 9222 } }, { kok }), /geçersiz/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, chromePortlari: { alt: 9300, ust: 9222 } }, { kok }), /geçersiz/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, chromePortlari: { alt: 9222.5, ust: 9228 } }, { kok }), /geçersiz/);
   assert.throws(() => configDogrula({ uygulama: gecerli, chromeDevtoolsSurum: 'latest' }, { kok }), /geçersiz/);
   assert.throws(() => configDogrula({ uygulama: gecerli, ekArgumanlar: [' '] }, { kok }), /ekArgumanlar/);
   assert.throws(() => configDogrula({ uygulama: gecerli, yasakUygulama: gecerli }, { kok }), /aynı dosya olamaz/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, arkaPlanSekmeleri: 'evet' }, { kok }), /arkaPlanSekmeleri/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, portAraligi: { alt: 9300, ust: 9310 } }, { kok }), /`portAraligi` kaldırıldı/);
+});
+
+test('configDogrula: köprü aralıkları Chrome aralığıyla ve birbiriyle çakışamaz', () => {
+  const kok = path.join(os.tmpdir(), 'kok');
+  const gecerli = path.join(os.tmpdir(), 'ajan.exe');
+  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 9225 } }, { kok }), /çakışıyor/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 9233, zcode: 9235 } }, { kok }), /çakışıyor/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, genelKopruPortlari: { alt: 9242, ust: 9244 } }, { kok }), /çakışıyor/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, genelKopruPortlari: { alt: 9222, ust: 9223 } }, { kok }), /çakışıyor/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { 'boş luk': 9232 } }, { kok }), /kopruBaslangiclari/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 65534 } }, { kok }), /geçersiz/);
+  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: JSON.parse('{"__proto__": 9232}') }, { kok }), /kopruBaslangiclari/);
 });
 
 test('dinleyiciAyristir: netstat, ss ve lsof çıktısı aynı eşlemeyi verir', () => {
@@ -89,14 +109,42 @@ test('dinleyiciAyristir: netstat, ss ve lsof çıktısı aynı eşlemeyi verir',
   assert.equal(dinleyiciAyristir('win32', netstat).has(50000), false);
 });
 
+// Verilen adres ve portta /json/version yanıtlayan sahte DevTools sunucu; IPv6 çevrim adresi yoksa dinleme reddedilir.
+function sahteDevtools(t, host, durumKodu, port = 0) {
+  const sunucu = http.createServer((istek, yanit) => {
+    yanit.writeHead(durumKodu, { 'Content-Type': 'application/json' });
+    yanit.end('{}');
+  });
+  const dinlendi = new Promise((cozum) => {
+    sunucu.once('error', () => cozum(false));
+    sunucu.listen(port, host, () => cozum(true));
+  });
+  t.after(() => new Promise((cozum) => sunucu.close(cozum)));
+  return { sunucu, dinlendi };
+}
+
+test('devtoolsSaglikli: aynı portta 127.0.0.1 hata verirken ::1 sağlıklıysa ::1 döner, hiçbiri yoksa boş', async (t) => {
+  const ipv6 = sahteDevtools(t, '::1', 200);
+  if (!(await ipv6.dinlendi)) {
+    t.skip('IPv6 çevrim adresi kullanılamıyor');
+    return;
+  }
+  const port = ipv6.sunucu.address().port;
+  const ipv4 = sahteDevtools(t, '127.0.0.1', 502, port);
+  assert.ok(await ipv4.dinlendi, '127.0.0.1 üzerinde aynı port dinlenemedi');
+  assert.equal(await devtoolsSaglikli(port), '::1');
+  assert.equal(await devtoolsSaglikli(1), '');
+});
+
 test('ac: kayıtlı sağlıklı paylaşılan örnek yeniden kullanılır ve kira eklenir', async (t) => {
   const k = kurulum(t);
   fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1660, port: 9222, mod: MOD_PAYLASILAN, profil: '', sahipler: [] }]));
   k.canlilar.add(1660);
   k.yollar.set(1660, k.ajanUygulama);
-  k.saglikli.add(9222);
+  k.saglikli.set(9222, '127.0.0.1');
   const sonuc = await k.denetci.ac({ sahip: 'zcode' });
   assert.equal(sonuc.pid, 1660);
+  assert.equal(sonuc.host, '127.0.0.1');
   assert.deepEqual(sonuc.sahipler, ['zcode']);
   assert.equal(k.durum.baslatilan.length, 0);
   assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'))[0].sahipler[0], 'zcode');
@@ -111,13 +159,13 @@ test('ac: ayrı örnek paylaşılan aramaya karışmaz', async (t) => {
   assert.equal(k.durum.baslatilan.length, 2);
 });
 
-test('ac: portta çalışan ayrılan Chrome benimsenir', async (t) => {
+test('ac: portta çalışan ayrılan Chrome yalnız ::1 üzerinden sağlıklıysa da benimsenir', async (t) => {
   const k = kurulum(t, { dinleyici: [[9222, [1660]]] });
   k.canlilar.add(1660);
   k.yollar.set(1660, k.ajanUygulama);
-  k.saglikli.add(9222);
+  k.saglikli.set(9222, '::1');
   const sonuc = await k.denetci.ac();
-  assert.deepEqual(sonuc, { pid: 1660, port: 9222, mod: MOD_ELLE, profil: '', sahipler: [] });
+  assert.deepEqual(sonuc, { pid: 1660, port: 9222, host: '::1', mod: MOD_ELLE, profil: '', sahipler: [] });
   assert.equal(k.durum.baslatilan.length, 0);
 });
 
@@ -127,6 +175,8 @@ test('ac: örnek yoksa ayrılan Chrome kendi profiliyle başlatılır', async (t
   assert.deepEqual(k.durum.baslatilan, [['--remote-debugging-port=9222']]);
   assert.equal(sonuc.mod, MOD_PAYLASILAN);
   assert.equal(sonuc.port, 9222);
+  assert.equal(sonuc.host, '127.0.0.1');
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
 });
 
 test('ac: dolu port atlanır, açıkça istenen dolu port reddedilir', async (t) => {
@@ -141,7 +191,7 @@ test('ac: kişisel Chrome hiçbir durumda dokunulmaz', async (t) => {
   const k = kurulum(t, { dinleyici: [[9222, [3492]]] });
   k.canlilar.add(3492);
   k.yollar.set(3492, k.kisiselUygulama);
-  k.saglikli.add(9222);
+  k.saglikli.set(9222, '127.0.0.1');
   const sonuc = await k.denetci.ac();
   assert.equal(sonuc.pid, 7001);
   await assert.rejects(k.denetci.ac({ port: 9222 }), /kişisel Chrome'a ait; dokunulmadı/);
@@ -152,6 +202,7 @@ test('ac: kişisel Chrome hiçbir durumda dokunulmaz', async (t) => {
 test('ac: örnek hemen kapanırsa açık kalma hatası verilir', async (t) => {
   const k = kurulum(t, { ciktiMi: () => true });
   await assert.rejects(k.denetci.ac(), /uzaktan hata ayıklama kapalı olarak zaten açık/);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
 });
 
 test('ac --ayri: sabit profil ve ayrı port; aynı sahip aynı örneği alır', async (t) => {
@@ -165,6 +216,107 @@ test('ac --ayri: sabit profil ve ayrı port; aynı sahip aynı örneği alır', 
   const ikinci = await k.denetci.ac({ ayri: true, sahip: 'antigravity' });
   assert.equal(ikinci.profil, path.join(k.kok, 'tarayici-profiller', 'antigravity'));
   assert.equal(ikinci.port, 9222);
+});
+
+test('ac: başka denetçinin kilidi beklenir; kilit bırakılınca o sırada açılmış örnek benimsenir', async (t) => {
+  const k = kurulum(t, { dinleyici: [[9222, [1660]]] });
+  fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now() }));
+  k.canlilar.add(4242);
+  k.ortam.uyu = async () => {
+    fs.unlinkSync(k.kayitYolu + '.kilit');
+    k.canlilar.add(1660);
+    k.yollar.set(1660, k.ajanUygulama);
+    k.saglikli.set(9222, '::1');
+  };
+  const sonuc = await k.denetci.ac();
+  assert.equal(sonuc.pid, 1660);
+  assert.equal(sonuc.host, '::1');
+  assert.equal(k.durum.baslatilan.length, 0);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('ac: ölü sürece kalan kilit kaldırılır ve açılış devam eder', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now() }));
+  const sonuc = await k.denetci.ac();
+  assert.equal(sonuc.pid, 7001);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('ac: kilit zaman aşımında açıklayıcı hatayla bırakılır, başkasının kilidi dokunulmaz', async (t) => {
+  const k = kurulum(t, { kilitBeklemeMs: 30 });
+  fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now() }));
+  k.canlilar.add(4242);
+  await assert.rejects(k.denetci.ac(), /kilit.*PID 4242/);
+  assert.equal(k.durum.baslatilan.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu + '.kilit', 'utf8')).pid, 4242);
+});
+
+test('ac: açılış sırasında kilidi devralan başka denetçinin kilidi, iş bitince silinmez', async (t) => {
+  const k = kurulum(t);
+  k.ortam.dinleyiciler = async () => {
+    fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now(), belirtec: 'baska' }));
+    return new Map();
+  };
+  const sonuc = await k.denetci.ac();
+  assert.equal(sonuc.pid, 7001);
+  assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu + '.kilit', 'utf8')).pid, 4242);
+});
+
+test('ac: bayat kilit silinirken arada başka denetçinin aldığı taze kilit dokunulmaz', async (t) => {
+  const k = kurulum(t, { kilitBeklemeMs: 30 });
+  fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now(), belirtec: 'bayat' }));
+  k.canlilar.add(5252);
+  k.ortam.canli = async (pid) => {
+    if (pid === 4242) {
+      fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 5252, zaman: Date.now(), belirtec: 'taze' }));
+      return false;
+    }
+    return k.canlilar.has(pid);
+  };
+  await assert.rejects(k.denetci.ac(), /kiliti bırakılmadı: PID 5252/);
+  assert.equal(k.durum.baslatilan.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu + '.kilit', 'utf8')).pid, 5252);
+});
+
+test('ac: bayat kilit kararı ile silme arasında dosya kaybolursa açılış devam eder', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu + '.kilit', JSON.stringify({ pid: 4242, zaman: Date.now(), belirtec: 'bayat' }));
+  k.ortam.canli = async (pid) => {
+    if (pid === 4242) {
+      fs.unlinkSync(k.kayitYolu + '.kilit');
+      return false;
+    }
+    return k.canlilar.has(pid);
+  };
+  const sonuc = await k.denetci.ac();
+  assert.equal(sonuc.pid, 7001);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('ac: okunamayan kilit kısa süre bekledikten sonra kaldırılır ve açılış devam eder', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu + '.kilit', 'bozuk');
+  let bekleme = 0;
+  k.ortam.uyu = async () => {
+    bekleme++;
+  };
+  const sonuc = await k.denetci.ac();
+  assert.equal(sonuc.pid, 7001);
+  assert.ok(bekleme >= KILIT_OKUMA_DENEMESI - 1, 'bozuk kilit beklemeden kaldırıldı: ' + bekleme);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('kapat: elle açılmış örnek kapatılmaz, sahip belirtilince yalnız kira bırakılır', async (t) => {
+  const k = kurulum(t);
+  const kayit = { pid: 1660, port: 9222, host: '127.0.0.1', mod: MOD_ELLE, profil: '', sahipler: ['zcode'] };
+  fs.writeFileSync(k.kayitYolu, JSON.stringify([kayit]));
+  k.canlilar.add(1660);
+  k.yollar.set(1660, k.ajanUygulama);
+  await assert.rejects(k.denetci.kapat({ pid: 1660 }), /Elle açılmış örnek kapatılmaz/);
+  assert.deepEqual(await k.denetci.kapat({ pid: 1660, sahip: 'zcode' }), { kiraBirakildi: 1660, kalanKiraci: 0 });
+  assert.deepEqual(k.durum.sonlandirilan, []);
+  assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'))[0].sahipler.length, 0);
 });
 
 test('kapat: kiracılar varken yalnız kira bırakılır, son kiracı örneği kapatır', async (t) => {
@@ -192,8 +344,8 @@ test('kapat: yolu değişen sürece ve kayıtsız PIDe dokunulmaz; ölü kayıt 
 test('durum: ölü sürece kalan kayıtları budar', async (t) => {
   const k = kurulum(t);
   const kayit = await k.denetci.ac();
-  fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1, port: 9222, mod: MOD_ELLE, sahipler: [] }, { pid: kayit.pid, port: kayit.port, mod: MOD_PAYLASILAN, sahipler: [] }]));
+  fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1, port: 9222, mod: MOD_ELLE, sahipler: [] }, { pid: kayit.pid, port: kayit.port, host: '127.0.0.1', mod: MOD_PAYLASILAN, sahipler: [] }]));
   const sonuc = await k.denetci.durum();
-  assert.deepEqual(sonuc, [{ pid: 7001, port: 9222, mod: MOD_PAYLASILAN, profil: '', sahipler: [], devtools: true }]);
+  assert.deepEqual(sonuc, [{ pid: 7001, port: 9222, host: '127.0.0.1', mod: MOD_PAYLASILAN, profil: '', sahipler: [], devtools: true }]);
   assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8')).length, 1);
 });

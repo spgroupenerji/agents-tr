@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202611291351 | AGENTS-en=v202611291330 | README=v202611291351
+Sürümler: KURULUM=v202612020239 | AGENTS-en=v202611291330 | README=v202612020239
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202611291351"
+version: "v202612020239"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -41,9 +41,9 @@ version: "v202611291351"
   2. **Chrome DevTools MCP (ana tarayıcı yapısı):**
      - Ajanlar yalnız kullanıcının onlara **ayırdığı Chrome'u** (`uygulama`) kullanır. Kullanıcının kişisel Chrome'u hiçbir zaman başlatılmaz, bağlanılmaz, kapatılmaz.
      - Denetçi (`araclar/tarayici/tarayici.mjs`) `uygulama`'yı `--remote-debugging-port` ile ve `--user-data-dir` **olmadan** başlatır; böylece ayrılan Chrome kendi profilini kullanır, ek profil açılmaz. `sarmala.mjs` tarayıcı başlatmaz: chrome-devtools-mcp'ye gecikmeli köprü üzerinden `--browserUrl` ile bağlanır (başlatma modu asla kullanılmaz; o mod tarayıcının kendi profilini kullanmaz). Tarayıcı ilk araç çağrısında tembel başlatılır; bu yüzden `chrome-devtools` **tüm platformlarda varsayılan açık** tutulur.
-     - Koruma: port sahibi `uygulama` değilse bağlanma reddedilir; `kapat` yalnız denetçinin kaydettiği ve yürütülebilir yolu doğrulanan sürece uygulanır; süreç adıyla öldürme, `--autoConnect` ve `--channel` yasaktır. `tarayici.json` içinde `yasakUygulama` (kişisel Chrome yolu) verilmişse o dosyaya eşleşen işleme asla dokunulmaz.
-     - Eşzamanlılık: varsayılan **tek paylaşımlı örnek** — tüm ajanlar aynı portu paylaşır ve her ajan yalnız kendi açtığı sayfada çalışır. Ayrı örnek gerektiğinde `tarayici.mjs ac --ayri --sahib <ajan>` (ajan başına sabit profil + kendi portu). `ac --sahib <kimlik>` ile alınan örnek, başka kiracılar varken `kapat --sahib <kimlik>` ile kapatılmaz; yalnız kira bırakılır.
-     - Kurulumda kullanıcıya sorulup `~/.agents/tarayici.json` içine yazılır: `uygulama`, isteğe bağlı `yasakUygulama`, `portAraligi` (varsayılan 9222–9240). Betikler `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi hiçbir zaman depo klonunu göstermez. Windows'da `tarayici.ps1`, macOS/Linux'ta `tarayici.sh` ya da doğrudan `node tarayici.mjs` kullanılır.
+     - Koruma: port sahibi `uygulama` değilse bağlanma reddedilir; `kapat` yalnız denetçinin **başlattığı** ve yürütülebilir yolu doğrulanan sürece uygulanır, kullanıcının elle açtığı (benimsenen) örnek hiçbir zaman kapatılmaz; süreç adıyla öldürme, `--autoConnect` ve `--channel` yasaktır. `tarayici.json` içinde `yasakUygulama` (kişisel Chrome yolu) verilmişse o dosyaya eşleşen işleme asla dokunulmaz. Port haritası IPv6 dinleyicileri de görür ve sağlık yoklaması `127.0.0.1` ile `::1` üzerinden yapılır: Chrome, `127.0.0.1` doluyken `[::1]`'e düşer ve yine benimsenir. İki ajan aynı anda ilk örneği açmak isterse kayıt dosyası kilidi tek açılışı garanti eder.
+     - Eşzamanlılık: varsayılan **tek paylaşımlı örnek** — tüm ajanlar kullanıcının ayırdığı Chrome'un **tek örneğini, kendi profiliyle** paylaşır (kullanıcının o Chrome'daki girişleri ajanlar tarafından kullanılır; izole profil açılmaz). Sayfa sahipliği: her ajan ilk tarayıcı çağrısında `new_page` ile kendi sekmesini açar, yalnız dönen `pageId` ile çalışır ve iş bitince yalnız o sayfayı `close_page` ile kapatır; `list_pages`'te görünen başka sayfalara (kullanıcının ya da başka ajanın) dokunulmaz. chrome-devtools-mcp'nin sayfa kimliği yönlendirmesi (`--pageIdRouting`, varsayılan açık) bunu mümkün kılar; `arkaPlanSekmeleri` (varsayılan doğru) ajan sekmelerini arka planda açar, kullanıcının işini bölmez. Sert duvar yoktur: aynı profil paylaşılırken yalıtım bu kurala dayanır. Ayrı örnek gerektiğinde `tarayici.mjs ac --ayri --sahib <ajan>` (ajan başına sabit profil + kendi portu). `ac --sahib <kimlik>` ile alınan örnek, başka kiracılar varken `kapat --sahib <kimlik>` ile kapatılmaz; yalnız kira bırakılır.
+     - Port şeması: ayrılan Chrome `chromePortlari` (varsayılan **9222–9228**) aralığını kullanır; köprüler bu aralığa asla girmez. Köprü portları ajan başına sabittir (`kopruBaslangiclari`, her ajan 4 ardışık port): **DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247**; kimliksiz ya da taşan oturumlar `genelKopruPortlari` (varsayılan 9248–9260). Ajan kimliği platform MCP girdisine `env.TARAYICI_AJAN` (`dsh` | `zcode` | `antigravity` | `opencode`) olarak yazılır. `~/.agents/tarayici.json` içeriği Aşama 3a'da seçilir; betikler `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi hiçbir zaman depo klonunu göstermez. Windows'da `tarayici.ps1`, macOS/Linux'ta `tarayici.sh` ya da doğrudan `node tarayici.mjs` kullanılır.
   3. **jev-ultrafast (destek güç):** `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@<envanterdeki commit>"` ile kurulur; çalıştırılırken kişisel Chrome profiline asla bağlanmaz, yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL=http://127.0.0.1:<port>` ile bağlanır ve iş bitince kirası bırakılır. `browser-harness-mcp` MCP olarak kaydedilmez. Varsayılan kapalıdır, yalnız destekleyici olduğu görevde açılır; kişisel/gizli veri ve parola içeren sayfada kullanılmaz (sayfa metni ve yazılan değerler TypeSafe/metin modeline gider). `BH_TELEMETRY=0`.
   4. **Trail-Code:** yalnız `trail build` + kurulumda çözülen sürümlü MCP girdisi (`npx -y @trailhq/trail-code@<sürüm> mcp`, 6 araç) + proje `AGENTS.md` bölümü kurulur. `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `skills/install.sh` açıktan verilen hedef yola kurulur, `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. MCP sunucusu kurulmaz.
@@ -74,7 +74,7 @@ version: "v202611291351"
 | git | güncel bir sürüm | `git --version` | kaynak edinme |
 | uv | güncel bir sürüm | `uv --version` | envanterdeki `uv tool install` / `uvx` satırları |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | Python bağımlı satırlar |
-| Ajan için ayrılmış Chrome | kullanıcı tarafından verilen kurulum | `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
+| Ajan için ayrılmış Chrome (test Chrome) | kullanıcı tarafından ayrılmış kurulum; profil paylaşımı için Chrome for Testing | Aşama 3a'da seçilen `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
 
 2. Satıra özel önkoşullar (ffmpeg, Blender, Krita, Inkscape, CMake 3.24+, `make`) yalnız ilgili envanter satırında denetlenir.
 3. Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
@@ -120,12 +120,20 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
    - `MCP`: platformun MCP yapılandırma dosyasına `{command, args}` girişi ekle; aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümdür ve envanter satırı güncellenir. Varsayılan kapalı görev araçları girdiyi `disabled: true` (platform sözlüğüne göre karşılığı) ile alır.
    - `CLI`: envanterdeki komutu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
    - `kütüphane`, `site`, `veri`: kurulum yok; Aşama 4'e bırak.
-4. **Chrome DevTools MCP satırı** için kullanıcıya sorulup `~/.agents/tarayici.json` yazılır: (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`; verilirse), (3) port aralığı (varsayılan 9222–9240), (4) isteğe bağlı `chromeDevtoolsYolu`: kurulu `chrome-devtools-mcp` paketinin giriş dosyası (`npm root -g` ile bulunur); yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır, yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde arar, bulamazsa sürümlü npx kullanır. Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs]}` olur. Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
+4. **Chrome DevTools MCP satırı** için önce aşağıdaki **Aşama 3a** uygulanır: Chrome seçimi zorunlu sorudur; seçim yoksa satır kurulmaz ve bu duruma rapora yazılır. Seçim `~/.agents/tarayici.json` içine yazılır (yazım öncesi yedek): (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`), (3) port alanları `chromePortlari`, `kopruBaslangiclari`, `genelKopruPortlari` ve `arkaPlanSekmeleri` (kullanıcı değiştirmek istemedikçe varsayılan), (4) isteğe bağlı `chromeDevtoolsYolu`: kurulu `chrome-devtools-mcp` paketinin giriş dosyası (`npm root -g` ile bulunur); yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır, yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde arar, bulamazsa sürümlü npx kullanır. Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <etkin platformun kimliği>}}` olur (DSH `dsh`, ZCode `zcode`, Antigravity `antigravity`, OpenCode `opencode`). Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
 5. **Trail-Code satırı** için bkz. §0 (4). Learnings kapsamı aynı `trail init` komutunda seçilir: `--team` (`.trail/` commit'lenir; ekip ve tüm makineler taşır) ya da `--just-me` (git görmez, learnings `~/.trail` içinde kalır). Kullanıcı seçmezse `--team` uygulanır, çünkü learnings böylece tüm platformlar ve makineler arasında taşınır.
 6. Envanterde kurulum alanı `doğrulanmalı` olan satırı **kurma**; rapora "atlandı" olarak yaz.
 7. Yalnızca resmî dağıtım yöntemini kullan (`npm`, `uv`, `pipx`, `cargo`, `go install`, `git clone`, platformun paket yöneticisi, release ikilisi + sağlama toplamı). İndirilmiş betiği icra etme; istisna yalnız §1'in 3. maddesidir.
 8. Kimlik bilgisi gerektiren satır (jev-ultrafast: `TYPESAFE_API_KEY`; mcp-gsc: OAuth/servis hesabı; ocr: LLM sağlayıcı) için anahtar kullanıcı tarafından `.env` ya da gizli yöneticisine konur; MCP girdisine yalnız ortam değişkeni adıyla gönderilir. Anahtar yoksa satır "kimlik bilgisi yok — atlandı" olarak raporlanır; değer hiçbir zaman rapora, kural dosyasına ya da depoya yazılmaz.
 9. Bir satırda hata olursa kaydet ve sonraki satıra geç; aynı satırı ikinci kez deneme. Hata listesi Aşama 5 raporuna girer.
+
+### Aşama 3a — Chrome seçimi (zorunlu soru)
+
+1. Makinedeki Chrome'ları **çalıştırmadan, yalnız dosya sisteminden** listele ve her adayın ürün adını oku. Bilinen yerler — Windows: `%ProgramFiles%\Google\Chrome\Application\chrome.exe`, `%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe`, `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`; makinede başka bir Chrome for Testing klasörü varsa (ör. `chrome-win64\chrome.exe`) kullanıcıya sor. macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. Linux: `command -v google-chrome`, `chromium`, `chrome`. Ürün adı: Windows'ta dosyanın sürüm bilgisi (`ProductName`; `--version` çalıştırmak açık örnekliğe devredilir, kullanılmaz), macOS/Linux'ta `<chrome> --version` (doğrulanmalı).
+2. Kullanıcıya **tek istemle iki seçim** yaptır, adaylar numaralı: "Ajanların kullanacağı **test Chrome** hangisi?" ve "Dokunulmayacak **kişisel Chrome** hangisi?" (varsayılan: seçilmeyen Program Files Chrome'u). Kullanıcı listede olmayan bir yol verdiyse o yol kullanılır.
+3. Seçilen test Chrome'u doğrula: dosya var; ürün adı **"for Testing"** içermiyorsa uyar ve onay al: "Chrome 136 ve üzeri, kendi varsayılan veri dizininde `--remote-debugging-port`'u yok sayar (developer.chrome.com, 17 Mart 2025); bu yüzden profil paylaşımı yalnız Chrome for Testing ile çalışır. Yine de devam edilsin mi?" Onay yoksa dur.
+4. Seçim belirsizse ya da kullanıcı yanıtlamıyorsa **dur** ve raporla (§0 onaysız durma kuralı); varsayılan ya da tahmini yol yazma.
+5. Seçimi plana ve Aşama 5 raporuna yaz: test Chrome yolu, kişisel Chrome yolu, ürün adı ve sürümü.
 
 ### Aşama 3b — Araç sahipliği ve kalıntı temizliği
 
@@ -159,7 +167,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Kaynak indeksi satırı | envanterdeki kaynak satırıyla eşit |
 | Yedek dosyası | var ve yolu raporlandı |
 | Araç sahipliği | her rolde tek sahip, çakışan yok |
-| Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok |
+| Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247) |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
 | Sürüm denetimi | `node araclar/dogrula.mjs --cevre` hatasız |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
@@ -198,7 +206,7 @@ Sıra:
 
 Bağlayıcı sınırlar (atlanamaz):
 1) Güncel kararlı sürüm: her araç kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümle kurulur; @latest yüzen ve sürümsüz npx -y / uvx / git+ adresi yok. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi kapalı. MCP command değerleri mutlak yol.
-2) Chrome DevTools MCP: yalnız kullanıcının ayırdığı Chrome (uygulama) kullanılır; kişisel Chrome hiç başlatılmaz, bağlanılmaz, kapatılmaz. Tarayıcıyı yalnız tarayici.mjs başlatır (--user-data-dir olmadan, kendi profili); sarmala.mjs yalnız köprüden --browserUrl ile bağlanır. Varsayılan tek paylaşımlı örnek; ayrı örnek için "ac --ayri --sahib <ajan>". Betikler ~/.agents/agents-tr/tarayici/ içine kopyalanır, depo klonuna bağlanmaz. chrome-devtools tüm platformlarda varsayılan açık.
+2) Chrome DevTools MCP: yalnız kullanıcının ayırdığı Chrome (uygulama) kullanılır; kişisel Chrome hiç başlatılmaz, bağlanılmaz, kapatılmaz. Tarayıcıyı yalnız tarayici.mjs başlatır (--user-data-dir olmadan, kendi profili); sarmala.mjs yalnız köprüden --browserUrl ile bağlanır. Varsayılan tek paylaşımlı örnek; ayrı örnek için "ac --ayri --sahib <ajan>". Betikler ~/.agents/agents-tr/tarayici/ içine kopyalanır, depo klonuna bağlanmaz. chrome-devtools tüm platformlarda varsayılan açık. Kurulumda Chrome seçimi ZORUNLU SORUDUR (KURULUM.md Aşama 3a): Chrome'ları çalıştırmadan listele, kullanıcıya test Chrome'u ve kişisel Chrome'u seçtir, Chrome for Testing değilse uyar; seçim yoksa dur. Portlar: Chrome 9222–9228, köprüler ajan başına sabit (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247); MCP girdisine o platformun TARAYICI_AJAN kimliği yazılır (dsh / zcode / antigravity / opencode). Her ajan kendi açtığı sayfada çalışır (new_page → pageId → close_page), başka sayfaya dokunmaz.
 3) jev-ultrafast destek güçtür: sabit commit ile kurulur, yalnız BU_CDP_URL ile denetçinin açtığı örneğe bağlanır, varsayılan kapalı, kişisel/gizli veri içeren sayfada kullanılmaz, browser-harness-mcp MCP olarak kaydedilmez.
 4) Trail-Code: trail build + kurulumda çözülen sürümlü MCP (6 araç) + proje AGENTS.md bölümü; trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
 5) ripwire: yalnız CLI + beceri; --hook yok; --opencode hedefinde --no-hook-legend-seen; MCP yok.
@@ -410,7 +418,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202611291444"
+version: "v202612020239"
 ---
 
 # Kurulum Envanteri
@@ -422,7 +430,7 @@ Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağla
 | 1 | superpowers | https://github.com/obra/superpowers | skill | `git clone --depth 1 https://github.com/obra/superpowers` + `skills/` altındaki tüm beceri klasörlerini platform skill dizinine kopyala · Claude Code: `/plugin marketplace add obra/superpowers-marketplace` · Gemini: `gemini extensions install https://github.com/obra/superpowers` | Skill dizininde `skills/brainstorming/SKILL.md` bulunur · `/plugin list` superpowers gösterir |
 | 2 | SP GROUP skills | https://github.com/spgroupenerji/skills | skill | `git clone --depth 1 https://github.com/spgroupenerji/skills` + kökteki tüm beceri klasörlerini (içinde `SKILL.md` olan dizinler; ör. sp-orkestra, sp-mimari-masaustu, sp-dizayn-web-site …) platform skill dizinine kopyala | Skill dizininde depodaki her beceri için `SKILL.md` (sayı depodaki `SKILL.md` sayısından türetilir; sabit değildir); örn. `sp-orkestra/SKILL.md` |
 | 3 | Context7 | https://github.com/upstash/context7 | MCP | ZCode: resmî eklenti pazarından `context7` eklentisi · diğer platformlar: MCP yapılandırmasına uzak sunucu `https://mcp.context7.com/mcp` ya da yerel `{command: <npx mutlak yolu>, args: [-y, @upstash/context7-mcp@4.9.1]}` · `npx ctx7 setup` yalnız `--<etkin ajan>` hedef bayrağıyla kullanılır; bayrak yoksa elle MCP girdisi yazılır | MCP sunucu listesinde context7 · `resolve-library-id` çağrısı yanıt verir · sürüm duyarlı sorguda `query-docs` `version` parametresi kullanılır (4.8.0'dan itibaren sürüm kimliğin eki değildir) |
-| 4 | Chrome DevTools MCP | https://github.com/ChromeDevTools/chrome-devtools-mcp | MCP | `npm i -g chrome-devtools-mcp@1.14.0` · MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs]}` — `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır, MCP girdisi hiçbir zaman depo klonunu göstermez. **Tüm platformlarda varsayılan açık.** Kurulumda kullanıcıya sorulup `~/.agents/tarayici.json` içine yazılır: ajan için ayrılan Chrome (`uygulama`, mutlak yol), kişisel Chrome yolu (`yasakUygulama`, isteğe bağlı), port aralığı (`portAraligi`, varsayılan 9222–9240). `tarayici.mjs ac` ayrılan Chrome'u `--remote-debugging-port` ile ve `--user-data-dir` olmadan (kendi profili) başlatır ya da çalışan örneği benimser; `sarmala.mjs` tarayıcı başlatmaz, ilk araç çağrısında köprüden `--browserUrl` ile bağlanır. İsteğe bağlı `chromeDevtoolsYolu` (kurulu paketin giriş dosyası `chrome-devtools-mcp.js`, `npm root -g` ile bulunur) yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır; yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde (`%APPDATA%\npm`) arar, bulamazsa sürümlü npx kullanır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır; ayrı örnek için `tarayici.mjs ac --ayri --sahib <ajan>`. Kullanım istatistiği, CrUX veri paylaşımı ve güncelleme denetimi sarmalayıcıda kapalı. Windows: `tarayici.ps1`, macOS/Linux: `tarayici.sh` | `npx chrome-devtools-mcp@1.14.0 --version` · MCP listesinde `chrome-devtools` etkin (33 araç) · `tarayici.mjs durum` çalışır ve port sahibi ayrılan Chrome'dur · `list_pages` yanıt verir |
+| 4 | Chrome DevTools MCP | https://github.com/ChromeDevTools/chrome-devtools-mcp | MCP | `npm i -g chrome-devtools-mcp@1.14.0` · MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <dsh|zcode|antigravity|opencode>}}` — `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır, MCP girdisi hiçbir zaman depo klonunu göstermez. **Tüm platformlarda varsayılan açık.** Kurulumda **Aşama 3a'da kullanıcıya seçtirilip** `~/.agents/tarayici.json` içine yazılır: ajan için ayrılan test Chrome (`uygulama`, mutlak yol; profil paylaşımı için Chrome for Testing), kişisel Chrome yolu (`yasakUygulama`), Chrome portları (`chromePortlari`, varsayılan 9222–9228), ajan başına köprü başlangıçları (`kopruBaslangiclari`: DSH 9232, ZCode 9236, Antigravity 9240, OpenCode 9244; her ajan 4 ardışık port), genel köprü aralığı (`genelKopruPortlari`, varsayılan 9248–9260) ve `arkaPlanSekmeleri` (varsayılan doğru). `tarayici.mjs ac` ayrılan Chrome'u `--remote-debugging-port` ile ve `--user-data-dir` olmadan (kendi profili) başlatır ya da çalışan örneği benimser; `sarmala.mjs` tarayıcı başlatmaz, ilk araç çağrısında köprüden `--browserUrl` ile bağlanır. İsteğe bağlı `chromeDevtoolsYolu` (kurulu paketin giriş dosyası `chrome-devtools-mcp.js`, `npm root -g` ile bulunur) yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır; yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde (`%APPDATA%\npm`) arar, bulamazsa sürümlü npx kullanır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır; her ajan `new_page` ile kendi sekmesini açar, yalnız dönen `pageId` ile çalışır ve bitince yalnız o sayfayı kapatır (MCP sayfa kimliği yönlendirmesi, arka plan sekmeleri); kullanıcının elle açtığı örnek denetçi tarafından benimsenir ama hiçbir zaman kapatılmaz; ayrı örnek için `tarayici.mjs ac --ayri --sahib <ajan>`. Kullanım istatistiği, CrUX veri paylaşımı ve güncelleme denetimi sarmalayıcıda kapalı. Windows: `tarayici.ps1`, macOS/Linux: `tarayici.sh` | `npx chrome-devtools-mcp@1.14.0 --version` · MCP listesinde `chrome-devtools` etkin (33 araç) · `tarayici.mjs durum` çalışır ve port sahibi ayrılan Chrome'dur · MCP girdisinde `TARAYICI_AJAN` platforma uygun · `list_pages` yanıt verir |
 | 5 | ponytail | https://github.com/DietrichGebert/ponytail | skill | Claude Code: `/plugin marketplace add DietrichGebert/ponytail` + `/plugin install ponytail@ponytail` · diğer ajanlar: `git clone --depth 1` + `skills/ponytail/` klasörünü skill dizinine kopyala | Skill dizininde `ponytail/SKILL.md` · ajan komut listesinde `/ponytail` |
 | 6 | simplify-codebase | https://github.com/tt-a1i/simplify-codebase | skill | `git clone --depth 1 https://github.com/tt-a1i/simplify-codebase` + depo klasörünü (kökte `SKILL.md`, `visualization/`) platform skill dizinine kopyala · README ayrıca ajana kurulum istemi vermeyi belgeler | Skill dizininde `simplify-codebase/SKILL.md` |
 | 7 | be-ambitious | https://github.com/DannyMac180/skills/tree/main/be-ambitious | skill | `git clone --depth 1 https://github.com/DannyMac180/skills` + `be-ambitious/` klasörünü platform skill dizinine kopyala | Skill dizininde `be-ambitious/SKILL.md` (yol GitHub API ile 200 döndü) |
@@ -500,7 +508,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202611290158"
+version: "v202612020239"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -547,7 +555,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 - Sürekli daemon yok: çekirdek araçların hiçbiri arka plan süreci çalıştırmaz.
 - serena, context-mode ve Trail-Code MCP sunucuları ajan oturumuyla başlar, oturumla biter (stdio).
-- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır.
+- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır. Ayrılan Chrome 9222–9228 aralığını kullanır, köprüler ajan başına sabit aralıktadır (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247; MCP girdisinde `env.TARAYICI_AJAN`). Eşzamanlı ajanlar aynı profili paylaşır; her ajan yalnız kendi `new_page` ile açtığı sayfada (`pageId`) çalışır, başka sayfaya dokunmaz; kullanıcının elle açtığı örnek kapatılmaz.
 - Görev araçları kapalıyken hiçbir süreç tüketmez.
 
 ## Bellek kuralları
@@ -697,10 +705,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { configDosyadanOku, gercekOrtam, tarayiciOlustur } from './cekirdek.mjs';
+import { KOPRU_GENISLIGI, configDosyadanOku, gercekOrtam, tarayiciOlustur } from './cekirdek.mjs';
 import { gecikmeliKopru } from './kopru.mjs';
 
 export const SAHIP_CHROME_DEVTOOLS = 'chrome-devtools';
+export const AJAN_ENV = 'TARAYICI_AJAN';
 export const GUNCELLEME_KAPATMA_ENV = 'CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS';
 
 function hata(mesaj) {
@@ -746,10 +755,19 @@ export function chromeDevtoolsKomutu(config, secenekler = {}) {
   return platform === 'win32' ? { komut: 'cmd', args: ['/c', npx, ...sabitli] } : { komut: npx, args: sabitli };
 }
 
-// chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, isteğe bağlı slim/headless ve config ekleri.
+// Ajanın köprü aralığı: bilinen kimlik kendi ardışık KOPRU_GENISLIGI portunu, bilinmeyen ya da boş kimlik genel aralığı alır.
+export function kopruAraligi(config, ajan) {
+  const bas = Object.hasOwn(config.kopruBaslangiclari, ajan) ? config.kopruBaslangiclari[ajan] : 0;
+  return bas ? { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 } : config.genelKopruPortlari;
+}
+
+// chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, arka plan sekmeleri, isteğe bağlı slim/headless ve config ekleri.
 export function mcpArgumanlari(config, kopruPort, ekler = []) {
   const args = ['--browserUrl', 'http://127.0.0.1:' + kopruPort, '--no-usage-statistics'];
   if (!ekler.includes('--performance-crux')) args.push('--no-performance-crux');
+  // Sayfa kimliği yönlendirmesi eşzamanlı ajanların ayrışmasını taşır; MCP'nin varsayılanına güvenmek yerine açıkça verilir.
+  if (!args.includes('--pageIdRouting') && !ekler.includes('--pageIdRouting') && !config.ekArgumanlar.includes('--no-page-id-routing')) args.push('--pageIdRouting');
+  if (config.arkaPlanSekmeleri && !args.includes('--backgroundNewPages') && !ekler.includes('--backgroundNewPages')) args.push('--backgroundNewPages');
   if (config.slim && !args.includes('--slim') && !ekler.includes('--slim')) args.push('--slim');
   if (config.headless && !args.includes('--headless') && !ekler.includes('--headless')) args.push('--headless');
   for (const arguman of config.ekArgumanlar) {
@@ -758,7 +776,7 @@ export function mcpArgumanlari(config, kopruPort, ekler = []) {
   return [...args, ...ekler];
 }
 
-// Köprüyü port aralığındaki ilk gerçekten boş porta oturtur; iki sarmalayıcı aynı anda başlarsa sonrakini bir sonrakine kaydırır.
+// Köprüyü verilen aralıktaki ilk gerçekten boş porta oturtur; aynı ajanın ikinci oturumu bir sonrakine kayar.
 async function kopruDinle(sunucu, aralik, dinleyici) {
   for (let port = aralik.alt; port <= aralik.ust; port++) {
     if (dinleyici.has(port)) continue;
@@ -786,8 +804,8 @@ async function ana() {
   const config = configDosyadanOku(kok);
   const ortam = gercekOrtam();
   const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam });
-  const sunucu = gecikmeliKopru({ gercekPortAl: async () => (await denetci.ac({ sahip: SAHIP_CHROME_DEVTOOLS })).port });
-  const kopruPort = await kopruDinle(sunucu, config.portAraligi, await ortam.dinleyiciler());
+  const sunucu = gecikmeliKopru({ gercekPortAl: () => denetci.ac({ sahip: SAHIP_CHROME_DEVTOOLS }) });
+  const kopruPort = await kopruDinle(sunucu, kopruAraligi(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
   const komut = chromeDevtoolsKomutu(config);
   const cocuk = spawn(komut.komut, [...komut.args, ...mcpArgumanlari(config, kopruPort, process.argv.slice(2))], {
     stdio: 'inherit',
@@ -811,6 +829,7 @@ DOSYA: araclar/tarayici/cekirdek.mjs
 RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/cekirdek.mjs
 ================================================================================
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -821,7 +840,14 @@ export const MOD_PAYLASILAN = 'paylasilan';
 export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
 export const EN_BUYUK_PORT = 65535;
-export const VARSAYILAN_PORT_ARALIGI = Object.freeze({ alt: 9222, ust: 9240 });
+export const VARSAYILAN_CHROME_PORTLARI = Object.freeze({ alt: 9222, ust: 9228 });
+export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
+export const VARSAYILAN_GENEL_KOPRU_PORTLARI = Object.freeze({ alt: 9248, ust: 9260 });
+export const KOPRU_GENISLIGI = 4;
+export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
+export const KILIT_ZAMAN_ASIMI_MS = 40000;
+export const KILIT_BEKLEME_MS = 25000;
+export const KILIT_OKUMA_DENEMESI = 5;
 export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.14.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
@@ -892,34 +918,71 @@ export function yolEsit(a, b, platform = process.platform) {
   return platform === 'linux' ? x === y : x.toLowerCase() === y.toLowerCase();
 }
 
+// Port aralığını doğrular: eksikse varsayılan alınır, sınırlar tam sayıdır ve alt üstü aşamaz.
+function portAraligiDogrula(ham, varsayilan, ad) {
+  const aralik = ham === undefined ? varsayilan : ham;
+  if (!aralik || typeof aralik !== 'object') throw new Error('Config `' + ad + '` nesne olmalı: { "alt": ' + varsayilan.alt + ', "ust": ' + varsayilan.ust + ' }');
+  const alt = tamSayi(aralik.alt, ad + '.alt', 1, EN_BUYUK_PORT);
+  const ust = tamSayi(aralik.ust, ad + '.ust', 1, EN_BUYUK_PORT);
+  if (alt > ust) throw new Error('Config ' + ad + ' geçersiz: ' + alt + '-' + ust);
+  return { alt, ust };
+}
+
+// Ajan başına köprü başlangıç portlarını doğrular; verilmeyen ajan varsayılanında kalır, her ajan KOPRU_GENISLIGI ardışık port alır.
+function kopruBaslangiclariDogrula(ham) {
+  if (ham !== undefined && (!ham || typeof ham !== 'object' || Array.isArray(ham))) throw new Error('Config `kopruBaslangiclari` nesne olmalı: { "dsh": 9232 }');
+  const sonuc = { ...VARSAYILAN_KOPRU_BASLANGICLARI };
+  for (const [ajan, deger] of Object.entries(ham || {})) {
+    if (ajan === '__proto__' || !SAHIP_DESENI.test(ajan)) throw new Error('Config `kopruBaslangiclari` anahtarı geçersiz (1–64 karakter: harf, rakam, tire, nokta): ' + ajan);
+    sonuc[ajan] = tamSayi(deger, 'kopruBaslangiclari.' + ajan, 1, EN_BUYUK_PORT - KOPRU_GENISLIGI + 1);
+  }
+  return sonuc;
+}
+
+// Adlandırılmış port aralıklarının birbiriyle çakışmadığını doğrular: Chrome portu ile köprü portu, iki ajanın köprü aralığı aynı olamaz.
+function cakismaDogrula(araliklar) {
+  for (let i = 0; i < araliklar.length; i++) {
+    for (let j = i + 1; j < araliklar.length; j++) {
+      const [adA, a] = araliklar[i];
+      const [adB, b] = araliklar[j];
+      if (a.alt <= b.ust && b.alt <= a.ust) throw new Error('Config `' + adA + '` ile `' + adB + '` çakışıyor: ' + a.alt + '-' + a.ust + ' / ' + b.alt + '-' + b.ust);
+    }
+  }
+}
+
 // ~/.agents/tarayici.json içeriğini doğrular; eksik alanlara varsayılan değer verir.
 export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolute, platform = process.platform } = {}) {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) throw new Error('Tarayıcı config bir nesne olmalı');
+  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için `chromePortlari`, köprüler için `kopruBaslangiclari` ve `genelKopruPortlari` kullanın (KURULUM.md Aşama 3a)');
   const uygulama = dize(ham.uygulama);
   if (!uygulama || !mutlak(uygulama)) throw new Error('Config `uygulama` mutlak yol olmalı: ' + String(ham.uygulama));
   const yasakUygulama = dize(ham.yasakUygulama);
   if (yasakUygulama && !mutlak(yasakUygulama)) throw new Error('Config `yasakUygulama` mutlak yol olmalı: ' + yasakUygulama);
   if (yasakUygulama && yolEsit(uygulama, yasakUygulama, platform)) throw new Error('Config `uygulama` ile `yasakUygulama` aynı dosya olamaz: ' + uygulama);
-  const hamAralik = ham.portAraligi === undefined ? VARSAYILAN_PORT_ARALIGI : ham.portAraligi;
-  if (!hamAralik || typeof hamAralik !== 'object') throw new Error('Config `portAraligi` nesne olmalı: { "alt": 9222, "ust": 9240 }');
-  const alt = tamSayi(hamAralik.alt, 'portAraligi.alt', 1, EN_BUYUK_PORT);
-  const ust = tamSayi(hamAralik.ust, 'portAraligi.ust', 1, EN_BUYUK_PORT);
-  if (alt > ust) throw new Error('Config port aralığı geçersiz: ' + alt + '-' + ust);
   const hamSurum = dize(ham.chromeDevtoolsSurum) || VARSAYILAN_CHROME_DEVTOOLS_SURUM;
   if (!SURUM_DESENI.test(hamSurum)) throw new Error('Config `chromeDevtoolsSurum` geçersiz: ' + hamSurum);
   const chromeDevtoolsYolu = dize(ham.chromeDevtoolsYolu);
   if (chromeDevtoolsYolu && !mutlak(chromeDevtoolsYolu)) throw new Error('Config `chromeDevtoolsYolu` mutlak yol olmalı: ' + chromeDevtoolsYolu);
   const hamEk = ham.ekArgumanlar === undefined ? [] : ham.ekArgumanlar;
   if (!Array.isArray(hamEk) || hamEk.some((a) => typeof a !== 'string' || !a.trim())) throw new Error('Config `ekArgumanlar` boş olmayan dizgilerden oluşan dizi olmalı');
+  const hamArkaPlan = ham.arkaPlanSekmeleri === undefined ? true : ham.arkaPlanSekmeleri;
+  if (typeof hamArkaPlan !== 'boolean') throw new Error('Config `arkaPlanSekmeleri` doğru ya da yanlış olmalı: ' + String(ham.arkaPlanSekmeleri));
+  const chromePortlari = portAraligiDogrula(ham.chromePortlari, VARSAYILAN_CHROME_PORTLARI, 'chromePortlari');
+  const genelKopruPortlari = portAraligiDogrula(ham.genelKopruPortlari, VARSAYILAN_GENEL_KOPRU_PORTLARI, 'genelKopruPortlari');
+  const kopruBaslangiclari = kopruBaslangiclariDogrula(ham.kopruBaslangiclari);
+  cakismaDogrula([['chromePortlari', chromePortlari], ['genelKopruPortlari', genelKopruPortlari], ...Object.entries(kopruBaslangiclari).map(([ajan, bas]) => ['kopruBaslangiclari.' + ajan, { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 }])]);
   return {
     uygulama,
     yasakUygulama,
-    portAraligi: { alt, ust },
+    chromePortlari,
+    kopruBaslangiclari,
+    genelKopruPortlari,
     profilKok: dize(ham.profilKok) || path.join(kok, 'tarayici-profiller'),
     chromeDevtoolsSurum: hamSurum,
     chromeDevtoolsYolu,
     slim: ham.slim === true,
     headless: ham.headless === true,
+    arkaPlanSekmeleri: hamArkaPlan,
     ekArgumanlar: [...hamEk]
   };
 }
@@ -1015,19 +1078,20 @@ function calistir(komut, args, kabulEdilenCikislar = [0]) {
   });
 }
 
-// 127.0.0.1 üzerindeki DevTools HTTP uç noktasının yanıt verip vermediğini ölçer.
+// DevTools HTTP uç noktasını iki çevrim adresinde de yoklar: 127.0.0.1 doluysa Chrome [::1]'e düşebiliyor. Sağlıklı ilk adresi, hiçbiri sağlıklı değilse boş dize döner.
 export function devtoolsSaglikli(port) {
-  return new Promise((cozum) => {
-    const istek = http.get({ host: '127.0.0.1', port, path: '/json/version', timeout: SAGLIK_ZAMAN_ASIMI_MS }, (yanit) => {
+  const dene = (host) => new Promise((cozum) => {
+    const istek = http.get({ host, port, path: '/json/version', timeout: SAGLIK_ZAMAN_ASIMI_MS }, (yanit) => {
       yanit.resume();
-      cozum(yanit.statusCode === 200);
+      cozum(yanit.statusCode === 200 ? host : '');
     });
     istek.on('timeout', () => {
       istek.destroy();
-      cozum(false);
+      cozum('');
     });
-    istek.on('error', () => cozum(false));
+    istek.on('error', () => cozum(''));
   });
+  return Promise.all(DONGU_ADRESLERI.map(dene)).then((sonuclar) => sonuclar.find(Boolean) || '');
 }
 
 // Gerçek işletim sisteminde süreç, port ve yol sorgularını uygular; testler bunun yerine sahte bir ortam verir.
@@ -1064,8 +1128,9 @@ export function gercekOrtam(platform = process.platform) {
     return cikti.trim();
   };
 
+  // Filtresiz netstat IPv6 dinleyicileri de listeler; `-p TCP` yalnız IPv4 gösterir ve [::1]'e düşen Chrome'u gizler.
   const dinleyiciler = async () => {
-    if (platform === 'win32') return dinleyiciAyristir('win32', await calistir('netstat', ['-ano', '-p', 'TCP']));
+    if (platform === 'win32') return dinleyiciAyristir('win32', await calistir('netstat', ['-ano']));
     if (platform === 'linux') {
       for (const komut of SS_YOLLARI) {
         const cikti = await calistir(komut, ['-ltnp']).catch((e) => (e.kod === 'ENOENT' ? null : Promise.reject(e)));
@@ -1130,12 +1195,13 @@ async function kapanmaBekle(canli, pid, sure) {
   return !(await canli(pid));
 }
 
-function gorunum(kayit) {
-  return { pid: kayit.pid, port: kayit.port, mod: kayit.mod, profil: kayit.profil || '', sahipler: [...(kayit.sahipler || [])] };
+// Kaydın dışa verilen görünümü; `host`, DevTools'un sağlıklı olduğu çevrim adresidir (eski kayıtlarda boş).
+function gorunum(kayit, host = kayit.host || '') {
+  return { pid: kayit.pid, port: kayit.port, host, mod: kayit.mod, profil: kayit.profil || '', sahipler: [...(kayit.sahipler || [])] };
 }
 
-// Denetçi: ayrılan Chrome'u kendi profiliyle başlatır, çalışan örneği bulur, kiralar ve yalnız kendi kaydettiği örnekleri kapatır.
-export function tarayiciOlustur({ config, kayitYolu, ortam }) {
+// Denetçi: ayrılan Chrome'u kendi profiliyle başlatır, çalışan örneği bulur, kiralar ve yalnız kendi başlattığı örnekleri kapatır.
+export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KILIT_BEKLEME_MS }) {
   const kayitlariOku = () => jsonOku(kayitYolu);
   const kayitlariYaz = (liste) => jsonYaz(kayitYolu, liste);
   const kayitEkle = (kayit) => {
@@ -1152,15 +1218,64 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     kayitlariYaz(kayitlariOku().map((k) => (k.pid === kayit.pid ? kayit : k)));
     return kayit;
   };
+  // Kilit dosyasını okur; bozuksa ya da okunamıyorsa null döner.
+  const kilidiOku = (yol) => {
+    try {
+      const kayit = JSON.parse(fs.readFileSync(yol, 'utf8'));
+      return Number.isInteger(kayit.pid) && Number.isFinite(kayit.zaman) ? kayit : null;
+    } catch {
+      return null;
+    }
+  };
+  // Kilidi yalnız belirteci eşleşiyorsa siler: başka denetçinin arada aldığı taze kilit dokunulmaz, dosya yoksa hata vermez.
+  const kilidiBirak = (yol, belirtec) => {
+    const kilit = kilidiOku(yol);
+    if (kilit && kilit.belirtec === belirtec) fs.rmSync(yol, { force: true });
+  };
+  // İki denetçi aynı anda ilk örneği açmasın: kayıt dosyasının yanında yalnız özel oluşturma (`wx`) ile alınan, belirteçli kilit; sahibi ölmüş ya da zaman aşımına uğramış kilit yenilenir, okunamayan kilit kısa süre bekletilip düzelmezse kaldırılır.
+  const kilitDolastir = async (calistir) => {
+    const yol = kayitYolu + '.kilit';
+    const bitis = Date.now() + kilitBeklemeMs;
+    const belirtec = randomUUID();
+    let okunamayan = 0;
+    for (;;) {
+      try {
+        fs.writeFileSync(yol, JSON.stringify({ pid: process.pid, zaman: Date.now(), belirtec }), { flag: 'wx' });
+        break;
+      } catch (e) {
+        if (e.code !== 'EEXIST') throw e;
+        const sahibi = kilidiOku(yol);
+        if (!sahibi) {
+          if (fs.existsSync(yol) && ++okunamayan >= KILIT_OKUMA_DENEMESI) fs.rmSync(yol, { force: true });
+          else await ortam.uyu(BEKLEME_ADIM_MS);
+          continue;
+        }
+        okunamayan = 0;
+        if (Date.now() - sahibi.zaman < KILIT_ZAMAN_ASIMI_MS && (await ortam.canli(sahibi.pid))) {
+          if (Date.now() >= bitis) throw new Error('Tarayıcı açma kiliti bırakılmadı: PID ' + sahibi.pid);
+          await ortam.uyu(BEKLEME_ADIM_MS);
+          continue;
+        }
+        kilidiBirak(yol, sahibi.belirtec);
+      }
+    }
+    try {
+      return await calistir();
+    } finally {
+      kilidiBirak(yol, belirtec);
+    }
+  };
   const ayniUygulama = async (pid) => {
     if (!(await ortam.canli(pid))) return false;
     return yolEsit(await ortam.yol(pid), config.uygulama, ortam.platform);
   };
   const yasakUygulamaMi = async (pid) => (config.yasakUygulama ? yolEsit(await ortam.yol(pid), config.yasakUygulama, ortam.platform) : false);
-  // Paylaşılan aramada ayrı örnekler, ayrı aramada başka profiller elenir; kalan kayıt canlı ve sağlıklıysa döner.
+  // Paylaşılan aramada ayrı örnekler, ayrı aramada başka profiller elenir; kalan kayıt canlı ve sağlıklıysa kaydı ve sağlıklı adresi döner.
   const kullanilabilirKayit = async (kayit, ayri, profil) => {
     if (ayri ? kayit.mod !== MOD_AYRI || kayit.profil !== profil : kayit.mod === MOD_AYRI) return null;
-    return (await ortam.canli(kayit.pid)) && (await ortam.saglikli(kayit.port)) ? kayit : null;
+    if (!(await ortam.canli(kayit.pid))) return null;
+    const host = await ortam.saglikli(kayit.port);
+    return host ? { kayit, host } : null;
   };
 
   async function baslat(port, profil) {
@@ -1172,8 +1287,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     const surec = ortam.baslat(config.uygulama, args);
     for (let gecen = 0; gecen < ACILIS_SURE_MS; gecen += ACILIS_ADIM_MS) {
       await ortam.uyu(ACILIS_ADIM_MS);
-      if (await ortam.saglikli(port)) {
-        return kayitEkle({ pid: surec.pid, port, mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] });
+      const host = await ortam.saglikli(port);
+      if (host) {
+        return kayitEkle({ pid: surec.pid, port, host, mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] });
       }
       if (surec.ciktiMi()) {
         throw new Error('Ayrılan Chrome bu profille uzaktan hata ayıklama kapalı olarak zaten açık; ' + port + ' portu açılamadı. Örneği kapatıp yeniden deneyin ya da --ayri kullanın.');
@@ -1187,32 +1303,43 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     async ac({ ayri = false, sahip = '', port = 0 } = {}) {
       const profil = ayri ? path.join(config.profilKok, sahip || VARSAYILAN_PROFIL_ADI) : '';
       // Açıkça port istendiğinde kayıtlı örnek devralınmaz: istek o port için yerine getirilir ya da reddedilir.
-      for (const kayit of port ? [] : kayitlariOku()) {
-        const uygun = await kullanilabilirKayit(kayit, ayri, profil);
-        if (uygun && (ayri || (await ayniUygulama(uygun.pid)))) return gorunum(kiraEkle(uygun, sahip));
-      }
-      const dinleyici = await ortam.dinleyiciler();
-      if (!ayri) {
-        const alt = port || config.portAraligi.alt;
-        const ust = port || config.portAraligi.ust;
-        for (let p = alt; p <= ust; p++) {
-          for (const pid of dinleyici.get(p) || []) {
-            if ((await ayniUygulama(pid)) && (await ortam.saglikli(p))) {
-              const kayit = kayitEkle({ pid, port: p, mod: MOD_ELLE, profil: '', basladi: new Date().toISOString(), sahipler: [] });
-              return gorunum(kiraEkle(kayit, sahip));
+      const kayittanAl = async () => {
+        for (const kayit of port ? [] : kayitlariOku()) {
+          const uygun = await kullanilabilirKayit(kayit, ayri, profil);
+          if (uygun && (ayri || (await ayniUygulama(uygun.kayit.pid)))) return gorunum(kiraEkle(uygun.kayit, sahip), uygun.host);
+        }
+        return null;
+      };
+      const bulunan = await kayittanAl();
+      if (bulunan) return bulunan;
+      // Arama ve açılış kilit altında: kilidi beklerken başka denetçi örnek açmış olabilir, bu yüzden kayıt yeniden aranır.
+      return kilitDolastir(async () => {
+        const acik = await kayittanAl();
+        if (acik) return acik;
+        const dinleyici = await ortam.dinleyiciler();
+        if (!ayri) {
+          const alt = port || config.chromePortlari.alt;
+          const ust = port || config.chromePortlari.ust;
+          for (let p = alt; p <= ust; p++) {
+            for (const pid of dinleyici.get(p) || []) {
+              if (!(await ayniUygulama(pid))) continue;
+              const host = await ortam.saglikli(p);
+              if (!host) continue;
+              const kayit = kayitEkle({ pid, port: p, host, mod: MOD_ELLE, profil: '', basladi: new Date().toISOString(), sahipler: [] });
+              return gorunum(kiraEkle(kayit, sahip), host);
             }
           }
         }
-      }
-      let hedef = port;
-      for (let p = config.portAraligi.alt; !hedef && p <= config.portAraligi.ust; p++) if (!dinleyici.has(p)) hedef = p;
-      if (!hedef) throw new Error('Port aralığı dolu: ' + config.portAraligi.alt + '-' + config.portAraligi.ust);
-      if (dinleyici.has(hedef)) {
-        const islemler = [...dinleyici.get(hedef)];
-        const kisisel = (await Promise.all(islemler.map(yasakUygulamaMi))).some(Boolean);
-        throw new Error('Port ' + hedef + ' ' + (kisisel ? 'kişisel Chrome\'a ait; dokunulmadı.' : 'alan dışı bir işleme ait: PID ' + (islemler.join(', ') || 'bilinmiyor') + '. Dokunulmadı.'));
-      }
-      return gorunum(kiraEkle(await baslat(hedef, profil), sahip));
+        let hedef = port;
+        for (let p = config.chromePortlari.alt; !hedef && p <= config.chromePortlari.ust; p++) if (!dinleyici.has(p)) hedef = p;
+        if (!hedef) throw new Error('Port aralığı dolu: ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust);
+        if (dinleyici.has(hedef)) {
+          const islemler = [...dinleyici.get(hedef)];
+          const kisisel = (await Promise.all(islemler.map(yasakUygulamaMi))).some(Boolean);
+          throw new Error('Port ' + hedef + ' ' + (kisisel ? 'kişisel Chrome\'a ait; dokunulmadı.' : 'alan dışı bir işleme ait: PID ' + (islemler.join(', ') || 'bilinmiyor') + '. Dokunulmadı.'));
+        }
+        return gorunum(kiraEkle(await baslat(hedef, profil), sahip));
+      });
     },
 
     async kapat({ pid, sahip = '' }) {
@@ -1226,7 +1353,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
       }
       if (!(await ayniUygulama(pid))) throw new Error('PID ' + pid + ' artık ayrılan Chrome\'a ait değil; dokunulmadı.');
       const digerKiracilar = (kayit.sahipler || []).filter((s) => s !== sahip);
-      if (sahip && digerKiracilar.length) {
+      // Elle açılmış örnek kullanıcınındır: hiçbir zaman kapatılmaz, sahip belirtilirse yalnız kira bırakılır.
+      if (kayit.mod === MOD_ELLE && !sahip) throw new Error('Elle açılmış örnek kapatılmaz: PID ' + pid + '. Kira bırakmak için --sahib ver.');
+      if (sahip && (digerKiracilar.length || kayit.mod === MOD_ELLE)) {
         kayit.sahipler = digerKiracilar;
         kayitlariYaz(liste);
         return { kiraBirakildi: pid, kalanKiraci: digerKiracilar.length };
@@ -1244,7 +1373,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
       for (const kayit of liste) (await ortam.canli(kayit.pid) ? canlilar : budanan).push(kayit);
       if (budanan.length) kayitlariYaz(canlilar);
       const sonuc = [];
-      for (const kayit of canlilar) sonuc.push({ ...gorunum(kayit), devtools: await ortam.saglikli(kayit.port) });
+      for (const kayit of canlilar) sonuc.push({ ...gorunum(kayit), devtools: Boolean(await ortam.saglikli(kayit.port)) });
       return sonuc;
     }
   };
@@ -1292,11 +1421,11 @@ function akisYenidenYaz(kaynak, hedef, eski, yeni) {
   kaynak.on('error', tamamla);
 }
 
-// İstemci başlığını gerçek porta çevirir: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
+// İstemci başlığını gerçek porta çevirir ve gerçek örneğin sağlıklı olduğu çevrim adresine bağlanır: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
 async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
-  let gercekPort;
+  let gercek;
   try {
-    gercekPort = await gercekPortAl();
+    gercek = await gercekPortAl();
   } catch (e) {
     const govde = JSON.stringify({ hata: e.message });
     istemci.end('HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
@@ -1304,13 +1433,13 @@ async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
   }
   const satirlar = baslik.toString('latin1').split('\r\n');
   const yukseltme = satirlar.some((s) => /^connection:/i.test(s) && /upgrade/i.test(s));
-  const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercekPort : s))].join('\r\n');
-  const yukari = net.connect({ host: '127.0.0.1', port: gercekPort });
+  const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercek.port : s))].join('\r\n');
+  const yukari = net.connect({ host: gercek.host, port: gercek.port });
   yukari.once('connect', () => {
     istemci.setTimeout(0);
     yukari.write(Buffer.concat([Buffer.from(yeniden, 'latin1'), kalan]));
     if (yukseltme) yukari.pipe(istemci);
-    else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercekPort + '/', '127.0.0.1:' + istemci.localPort + '/');
+    else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercek.port + '/', '127.0.0.1:' + istemci.localPort + '/');
     istemci.pipe(yukari);
     istemci.resume();
   });
@@ -1319,7 +1448,7 @@ async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
   istemci.on('close', () => yukari.destroy());
 }
 
-// Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu sorar ve baytları iki yönde aktarır.
+// Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu ve adresini sorar, baytları iki yönde aktarır.
 export function gecikmeliKopru({ gercekPortAl }) {
   return net.createServer((istemci) => {
     istemci.setTimeout(TEMBEL_BASLATMA_ZAMAN_ASIMI_MS);
@@ -1406,10 +1535,21 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tara
 {
   "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
   "yasakUygulama": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "portAraligi": {
+  "chromePortlari": {
     "alt": 9222,
-    "ust": 9240
+    "ust": 9228
   },
+  "kopruBaslangiclari": {
+    "dsh": 9232,
+    "zcode": 9236,
+    "antigravity": 9240,
+    "opencode": 9244
+  },
+  "genelKopruPortlari": {
+    "alt": 9248,
+    "ust": 9260
+  },
+  "arkaPlanSekmeleri": true,
   "chromeDevtoolsSurum": "1.14.0",
   "slim": false,
   "headless": false,

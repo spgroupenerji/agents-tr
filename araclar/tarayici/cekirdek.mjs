@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -9,7 +10,14 @@ export const MOD_PAYLASILAN = 'paylasilan';
 export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
 export const EN_BUYUK_PORT = 65535;
-export const VARSAYILAN_PORT_ARALIGI = Object.freeze({ alt: 9222, ust: 9240 });
+export const VARSAYILAN_CHROME_PORTLARI = Object.freeze({ alt: 9222, ust: 9228 });
+export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
+export const VARSAYILAN_GENEL_KOPRU_PORTLARI = Object.freeze({ alt: 9248, ust: 9260 });
+export const KOPRU_GENISLIGI = 4;
+export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
+export const KILIT_ZAMAN_ASIMI_MS = 40000;
+export const KILIT_BEKLEME_MS = 25000;
+export const KILIT_OKUMA_DENEMESI = 5;
 export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.14.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
@@ -80,34 +88,71 @@ export function yolEsit(a, b, platform = process.platform) {
   return platform === 'linux' ? x === y : x.toLowerCase() === y.toLowerCase();
 }
 
+// Port aralığını doğrular: eksikse varsayılan alınır, sınırlar tam sayıdır ve alt üstü aşamaz.
+function portAraligiDogrula(ham, varsayilan, ad) {
+  const aralik = ham === undefined ? varsayilan : ham;
+  if (!aralik || typeof aralik !== 'object') throw new Error('Config `' + ad + '` nesne olmalı: { "alt": ' + varsayilan.alt + ', "ust": ' + varsayilan.ust + ' }');
+  const alt = tamSayi(aralik.alt, ad + '.alt', 1, EN_BUYUK_PORT);
+  const ust = tamSayi(aralik.ust, ad + '.ust', 1, EN_BUYUK_PORT);
+  if (alt > ust) throw new Error('Config ' + ad + ' geçersiz: ' + alt + '-' + ust);
+  return { alt, ust };
+}
+
+// Ajan başına köprü başlangıç portlarını doğrular; verilmeyen ajan varsayılanında kalır, her ajan KOPRU_GENISLIGI ardışık port alır.
+function kopruBaslangiclariDogrula(ham) {
+  if (ham !== undefined && (!ham || typeof ham !== 'object' || Array.isArray(ham))) throw new Error('Config `kopruBaslangiclari` nesne olmalı: { "dsh": 9232 }');
+  const sonuc = { ...VARSAYILAN_KOPRU_BASLANGICLARI };
+  for (const [ajan, deger] of Object.entries(ham || {})) {
+    if (ajan === '__proto__' || !SAHIP_DESENI.test(ajan)) throw new Error('Config `kopruBaslangiclari` anahtarı geçersiz (1–64 karakter: harf, rakam, tire, nokta): ' + ajan);
+    sonuc[ajan] = tamSayi(deger, 'kopruBaslangiclari.' + ajan, 1, EN_BUYUK_PORT - KOPRU_GENISLIGI + 1);
+  }
+  return sonuc;
+}
+
+// Adlandırılmış port aralıklarının birbiriyle çakışmadığını doğrular: Chrome portu ile köprü portu, iki ajanın köprü aralığı aynı olamaz.
+function cakismaDogrula(araliklar) {
+  for (let i = 0; i < araliklar.length; i++) {
+    for (let j = i + 1; j < araliklar.length; j++) {
+      const [adA, a] = araliklar[i];
+      const [adB, b] = araliklar[j];
+      if (a.alt <= b.ust && b.alt <= a.ust) throw new Error('Config `' + adA + '` ile `' + adB + '` çakışıyor: ' + a.alt + '-' + a.ust + ' / ' + b.alt + '-' + b.ust);
+    }
+  }
+}
+
 // ~/.agents/tarayici.json içeriğini doğrular; eksik alanlara varsayılan değer verir.
 export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolute, platform = process.platform } = {}) {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) throw new Error('Tarayıcı config bir nesne olmalı');
+  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için `chromePortlari`, köprüler için `kopruBaslangiclari` ve `genelKopruPortlari` kullanın (KURULUM.md Aşama 3a)');
   const uygulama = dize(ham.uygulama);
   if (!uygulama || !mutlak(uygulama)) throw new Error('Config `uygulama` mutlak yol olmalı: ' + String(ham.uygulama));
   const yasakUygulama = dize(ham.yasakUygulama);
   if (yasakUygulama && !mutlak(yasakUygulama)) throw new Error('Config `yasakUygulama` mutlak yol olmalı: ' + yasakUygulama);
   if (yasakUygulama && yolEsit(uygulama, yasakUygulama, platform)) throw new Error('Config `uygulama` ile `yasakUygulama` aynı dosya olamaz: ' + uygulama);
-  const hamAralik = ham.portAraligi === undefined ? VARSAYILAN_PORT_ARALIGI : ham.portAraligi;
-  if (!hamAralik || typeof hamAralik !== 'object') throw new Error('Config `portAraligi` nesne olmalı: { "alt": 9222, "ust": 9240 }');
-  const alt = tamSayi(hamAralik.alt, 'portAraligi.alt', 1, EN_BUYUK_PORT);
-  const ust = tamSayi(hamAralik.ust, 'portAraligi.ust', 1, EN_BUYUK_PORT);
-  if (alt > ust) throw new Error('Config port aralığı geçersiz: ' + alt + '-' + ust);
   const hamSurum = dize(ham.chromeDevtoolsSurum) || VARSAYILAN_CHROME_DEVTOOLS_SURUM;
   if (!SURUM_DESENI.test(hamSurum)) throw new Error('Config `chromeDevtoolsSurum` geçersiz: ' + hamSurum);
   const chromeDevtoolsYolu = dize(ham.chromeDevtoolsYolu);
   if (chromeDevtoolsYolu && !mutlak(chromeDevtoolsYolu)) throw new Error('Config `chromeDevtoolsYolu` mutlak yol olmalı: ' + chromeDevtoolsYolu);
   const hamEk = ham.ekArgumanlar === undefined ? [] : ham.ekArgumanlar;
   if (!Array.isArray(hamEk) || hamEk.some((a) => typeof a !== 'string' || !a.trim())) throw new Error('Config `ekArgumanlar` boş olmayan dizgilerden oluşan dizi olmalı');
+  const hamArkaPlan = ham.arkaPlanSekmeleri === undefined ? true : ham.arkaPlanSekmeleri;
+  if (typeof hamArkaPlan !== 'boolean') throw new Error('Config `arkaPlanSekmeleri` doğru ya da yanlış olmalı: ' + String(ham.arkaPlanSekmeleri));
+  const chromePortlari = portAraligiDogrula(ham.chromePortlari, VARSAYILAN_CHROME_PORTLARI, 'chromePortlari');
+  const genelKopruPortlari = portAraligiDogrula(ham.genelKopruPortlari, VARSAYILAN_GENEL_KOPRU_PORTLARI, 'genelKopruPortlari');
+  const kopruBaslangiclari = kopruBaslangiclariDogrula(ham.kopruBaslangiclari);
+  cakismaDogrula([['chromePortlari', chromePortlari], ['genelKopruPortlari', genelKopruPortlari], ...Object.entries(kopruBaslangiclari).map(([ajan, bas]) => ['kopruBaslangiclari.' + ajan, { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 }])]);
   return {
     uygulama,
     yasakUygulama,
-    portAraligi: { alt, ust },
+    chromePortlari,
+    kopruBaslangiclari,
+    genelKopruPortlari,
     profilKok: dize(ham.profilKok) || path.join(kok, 'tarayici-profiller'),
     chromeDevtoolsSurum: hamSurum,
     chromeDevtoolsYolu,
     slim: ham.slim === true,
     headless: ham.headless === true,
+    arkaPlanSekmeleri: hamArkaPlan,
     ekArgumanlar: [...hamEk]
   };
 }
@@ -203,19 +248,20 @@ function calistir(komut, args, kabulEdilenCikislar = [0]) {
   });
 }
 
-// 127.0.0.1 üzerindeki DevTools HTTP uç noktasının yanıt verip vermediğini ölçer.
+// DevTools HTTP uç noktasını iki çevrim adresinde de yoklar: 127.0.0.1 doluysa Chrome [::1]'e düşebiliyor. Sağlıklı ilk adresi, hiçbiri sağlıklı değilse boş dize döner.
 export function devtoolsSaglikli(port) {
-  return new Promise((cozum) => {
-    const istek = http.get({ host: '127.0.0.1', port, path: '/json/version', timeout: SAGLIK_ZAMAN_ASIMI_MS }, (yanit) => {
+  const dene = (host) => new Promise((cozum) => {
+    const istek = http.get({ host, port, path: '/json/version', timeout: SAGLIK_ZAMAN_ASIMI_MS }, (yanit) => {
       yanit.resume();
-      cozum(yanit.statusCode === 200);
+      cozum(yanit.statusCode === 200 ? host : '');
     });
     istek.on('timeout', () => {
       istek.destroy();
-      cozum(false);
+      cozum('');
     });
-    istek.on('error', () => cozum(false));
+    istek.on('error', () => cozum(''));
   });
+  return Promise.all(DONGU_ADRESLERI.map(dene)).then((sonuclar) => sonuclar.find(Boolean) || '');
 }
 
 // Gerçek işletim sisteminde süreç, port ve yol sorgularını uygular; testler bunun yerine sahte bir ortam verir.
@@ -252,8 +298,9 @@ export function gercekOrtam(platform = process.platform) {
     return cikti.trim();
   };
 
+  // Filtresiz netstat IPv6 dinleyicileri de listeler; `-p TCP` yalnız IPv4 gösterir ve [::1]'e düşen Chrome'u gizler.
   const dinleyiciler = async () => {
-    if (platform === 'win32') return dinleyiciAyristir('win32', await calistir('netstat', ['-ano', '-p', 'TCP']));
+    if (platform === 'win32') return dinleyiciAyristir('win32', await calistir('netstat', ['-ano']));
     if (platform === 'linux') {
       for (const komut of SS_YOLLARI) {
         const cikti = await calistir(komut, ['-ltnp']).catch((e) => (e.kod === 'ENOENT' ? null : Promise.reject(e)));
@@ -318,12 +365,13 @@ async function kapanmaBekle(canli, pid, sure) {
   return !(await canli(pid));
 }
 
-function gorunum(kayit) {
-  return { pid: kayit.pid, port: kayit.port, mod: kayit.mod, profil: kayit.profil || '', sahipler: [...(kayit.sahipler || [])] };
+// Kaydın dışa verilen görünümü; `host`, DevTools'un sağlıklı olduğu çevrim adresidir (eski kayıtlarda boş).
+function gorunum(kayit, host = kayit.host || '') {
+  return { pid: kayit.pid, port: kayit.port, host, mod: kayit.mod, profil: kayit.profil || '', sahipler: [...(kayit.sahipler || [])] };
 }
 
-// Denetçi: ayrılan Chrome'u kendi profiliyle başlatır, çalışan örneği bulur, kiralar ve yalnız kendi kaydettiği örnekleri kapatır.
-export function tarayiciOlustur({ config, kayitYolu, ortam }) {
+// Denetçi: ayrılan Chrome'u kendi profiliyle başlatır, çalışan örneği bulur, kiralar ve yalnız kendi başlattığı örnekleri kapatır.
+export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KILIT_BEKLEME_MS }) {
   const kayitlariOku = () => jsonOku(kayitYolu);
   const kayitlariYaz = (liste) => jsonYaz(kayitYolu, liste);
   const kayitEkle = (kayit) => {
@@ -340,15 +388,64 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     kayitlariYaz(kayitlariOku().map((k) => (k.pid === kayit.pid ? kayit : k)));
     return kayit;
   };
+  // Kilit dosyasını okur; bozuksa ya da okunamıyorsa null döner.
+  const kilidiOku = (yol) => {
+    try {
+      const kayit = JSON.parse(fs.readFileSync(yol, 'utf8'));
+      return Number.isInteger(kayit.pid) && Number.isFinite(kayit.zaman) ? kayit : null;
+    } catch {
+      return null;
+    }
+  };
+  // Kilidi yalnız belirteci eşleşiyorsa siler: başka denetçinin arada aldığı taze kilit dokunulmaz, dosya yoksa hata vermez.
+  const kilidiBirak = (yol, belirtec) => {
+    const kilit = kilidiOku(yol);
+    if (kilit && kilit.belirtec === belirtec) fs.rmSync(yol, { force: true });
+  };
+  // İki denetçi aynı anda ilk örneği açmasın: kayıt dosyasının yanında yalnız özel oluşturma (`wx`) ile alınan, belirteçli kilit; sahibi ölmüş ya da zaman aşımına uğramış kilit yenilenir, okunamayan kilit kısa süre bekletilip düzelmezse kaldırılır.
+  const kilitDolastir = async (calistir) => {
+    const yol = kayitYolu + '.kilit';
+    const bitis = Date.now() + kilitBeklemeMs;
+    const belirtec = randomUUID();
+    let okunamayan = 0;
+    for (;;) {
+      try {
+        fs.writeFileSync(yol, JSON.stringify({ pid: process.pid, zaman: Date.now(), belirtec }), { flag: 'wx' });
+        break;
+      } catch (e) {
+        if (e.code !== 'EEXIST') throw e;
+        const sahibi = kilidiOku(yol);
+        if (!sahibi) {
+          if (fs.existsSync(yol) && ++okunamayan >= KILIT_OKUMA_DENEMESI) fs.rmSync(yol, { force: true });
+          else await ortam.uyu(BEKLEME_ADIM_MS);
+          continue;
+        }
+        okunamayan = 0;
+        if (Date.now() - sahibi.zaman < KILIT_ZAMAN_ASIMI_MS && (await ortam.canli(sahibi.pid))) {
+          if (Date.now() >= bitis) throw new Error('Tarayıcı açma kiliti bırakılmadı: PID ' + sahibi.pid);
+          await ortam.uyu(BEKLEME_ADIM_MS);
+          continue;
+        }
+        kilidiBirak(yol, sahibi.belirtec);
+      }
+    }
+    try {
+      return await calistir();
+    } finally {
+      kilidiBirak(yol, belirtec);
+    }
+  };
   const ayniUygulama = async (pid) => {
     if (!(await ortam.canli(pid))) return false;
     return yolEsit(await ortam.yol(pid), config.uygulama, ortam.platform);
   };
   const yasakUygulamaMi = async (pid) => (config.yasakUygulama ? yolEsit(await ortam.yol(pid), config.yasakUygulama, ortam.platform) : false);
-  // Paylaşılan aramada ayrı örnekler, ayrı aramada başka profiller elenir; kalan kayıt canlı ve sağlıklıysa döner.
+  // Paylaşılan aramada ayrı örnekler, ayrı aramada başka profiller elenir; kalan kayıt canlı ve sağlıklıysa kaydı ve sağlıklı adresi döner.
   const kullanilabilirKayit = async (kayit, ayri, profil) => {
     if (ayri ? kayit.mod !== MOD_AYRI || kayit.profil !== profil : kayit.mod === MOD_AYRI) return null;
-    return (await ortam.canli(kayit.pid)) && (await ortam.saglikli(kayit.port)) ? kayit : null;
+    if (!(await ortam.canli(kayit.pid))) return null;
+    const host = await ortam.saglikli(kayit.port);
+    return host ? { kayit, host } : null;
   };
 
   async function baslat(port, profil) {
@@ -360,8 +457,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     const surec = ortam.baslat(config.uygulama, args);
     for (let gecen = 0; gecen < ACILIS_SURE_MS; gecen += ACILIS_ADIM_MS) {
       await ortam.uyu(ACILIS_ADIM_MS);
-      if (await ortam.saglikli(port)) {
-        return kayitEkle({ pid: surec.pid, port, mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] });
+      const host = await ortam.saglikli(port);
+      if (host) {
+        return kayitEkle({ pid: surec.pid, port, host, mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] });
       }
       if (surec.ciktiMi()) {
         throw new Error('Ayrılan Chrome bu profille uzaktan hata ayıklama kapalı olarak zaten açık; ' + port + ' portu açılamadı. Örneği kapatıp yeniden deneyin ya da --ayri kullanın.');
@@ -375,32 +473,43 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
     async ac({ ayri = false, sahip = '', port = 0 } = {}) {
       const profil = ayri ? path.join(config.profilKok, sahip || VARSAYILAN_PROFIL_ADI) : '';
       // Açıkça port istendiğinde kayıtlı örnek devralınmaz: istek o port için yerine getirilir ya da reddedilir.
-      for (const kayit of port ? [] : kayitlariOku()) {
-        const uygun = await kullanilabilirKayit(kayit, ayri, profil);
-        if (uygun && (ayri || (await ayniUygulama(uygun.pid)))) return gorunum(kiraEkle(uygun, sahip));
-      }
-      const dinleyici = await ortam.dinleyiciler();
-      if (!ayri) {
-        const alt = port || config.portAraligi.alt;
-        const ust = port || config.portAraligi.ust;
-        for (let p = alt; p <= ust; p++) {
-          for (const pid of dinleyici.get(p) || []) {
-            if ((await ayniUygulama(pid)) && (await ortam.saglikli(p))) {
-              const kayit = kayitEkle({ pid, port: p, mod: MOD_ELLE, profil: '', basladi: new Date().toISOString(), sahipler: [] });
-              return gorunum(kiraEkle(kayit, sahip));
+      const kayittanAl = async () => {
+        for (const kayit of port ? [] : kayitlariOku()) {
+          const uygun = await kullanilabilirKayit(kayit, ayri, profil);
+          if (uygun && (ayri || (await ayniUygulama(uygun.kayit.pid)))) return gorunum(kiraEkle(uygun.kayit, sahip), uygun.host);
+        }
+        return null;
+      };
+      const bulunan = await kayittanAl();
+      if (bulunan) return bulunan;
+      // Arama ve açılış kilit altında: kilidi beklerken başka denetçi örnek açmış olabilir, bu yüzden kayıt yeniden aranır.
+      return kilitDolastir(async () => {
+        const acik = await kayittanAl();
+        if (acik) return acik;
+        const dinleyici = await ortam.dinleyiciler();
+        if (!ayri) {
+          const alt = port || config.chromePortlari.alt;
+          const ust = port || config.chromePortlari.ust;
+          for (let p = alt; p <= ust; p++) {
+            for (const pid of dinleyici.get(p) || []) {
+              if (!(await ayniUygulama(pid))) continue;
+              const host = await ortam.saglikli(p);
+              if (!host) continue;
+              const kayit = kayitEkle({ pid, port: p, host, mod: MOD_ELLE, profil: '', basladi: new Date().toISOString(), sahipler: [] });
+              return gorunum(kiraEkle(kayit, sahip), host);
             }
           }
         }
-      }
-      let hedef = port;
-      for (let p = config.portAraligi.alt; !hedef && p <= config.portAraligi.ust; p++) if (!dinleyici.has(p)) hedef = p;
-      if (!hedef) throw new Error('Port aralığı dolu: ' + config.portAraligi.alt + '-' + config.portAraligi.ust);
-      if (dinleyici.has(hedef)) {
-        const islemler = [...dinleyici.get(hedef)];
-        const kisisel = (await Promise.all(islemler.map(yasakUygulamaMi))).some(Boolean);
-        throw new Error('Port ' + hedef + ' ' + (kisisel ? 'kişisel Chrome\'a ait; dokunulmadı.' : 'alan dışı bir işleme ait: PID ' + (islemler.join(', ') || 'bilinmiyor') + '. Dokunulmadı.'));
-      }
-      return gorunum(kiraEkle(await baslat(hedef, profil), sahip));
+        let hedef = port;
+        for (let p = config.chromePortlari.alt; !hedef && p <= config.chromePortlari.ust; p++) if (!dinleyici.has(p)) hedef = p;
+        if (!hedef) throw new Error('Port aralığı dolu: ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust);
+        if (dinleyici.has(hedef)) {
+          const islemler = [...dinleyici.get(hedef)];
+          const kisisel = (await Promise.all(islemler.map(yasakUygulamaMi))).some(Boolean);
+          throw new Error('Port ' + hedef + ' ' + (kisisel ? 'kişisel Chrome\'a ait; dokunulmadı.' : 'alan dışı bir işleme ait: PID ' + (islemler.join(', ') || 'bilinmiyor') + '. Dokunulmadı.'));
+        }
+        return gorunum(kiraEkle(await baslat(hedef, profil), sahip));
+      });
     },
 
     async kapat({ pid, sahip = '' }) {
@@ -414,7 +523,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
       }
       if (!(await ayniUygulama(pid))) throw new Error('PID ' + pid + ' artık ayrılan Chrome\'a ait değil; dokunulmadı.');
       const digerKiracilar = (kayit.sahipler || []).filter((s) => s !== sahip);
-      if (sahip && digerKiracilar.length) {
+      // Elle açılmış örnek kullanıcınındır: hiçbir zaman kapatılmaz, sahip belirtilirse yalnız kira bırakılır.
+      if (kayit.mod === MOD_ELLE && !sahip) throw new Error('Elle açılmış örnek kapatılmaz: PID ' + pid + '. Kira bırakmak için --sahib ver.');
+      if (sahip && (digerKiracilar.length || kayit.mod === MOD_ELLE)) {
         kayit.sahipler = digerKiracilar;
         kayitlariYaz(liste);
         return { kiraBirakildi: pid, kalanKiraci: digerKiracilar.length };
@@ -432,7 +543,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam }) {
       for (const kayit of liste) (await ortam.canli(kayit.pid) ? canlilar : budanan).push(kayit);
       if (budanan.length) kayitlariYaz(canlilar);
       const sonuc = [];
-      for (const kayit of canlilar) sonuc.push({ ...gorunum(kayit), devtools: await ortam.saglikli(kayit.port) });
+      for (const kayit of canlilar) sonuc.push({ ...gorunum(kayit), devtools: Boolean(await ortam.saglikli(kayit.port)) });
       return sonuc;
     }
   };

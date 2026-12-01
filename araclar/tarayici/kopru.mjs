@@ -36,11 +36,11 @@ function akisYenidenYaz(kaynak, hedef, eski, yeni) {
   kaynak.on('error', tamamla);
 }
 
-// İstemci başlığını gerçek porta çevirir: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
+// İstemci başlığını gerçek porta çevirir ve gerçek örneğin sağlıklı olduğu çevrim adresine bağlanır: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
 async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
-  let gercekPort;
+  let gercek;
   try {
-    gercekPort = await gercekPortAl();
+    gercek = await gercekPortAl();
   } catch (e) {
     const govde = JSON.stringify({ hata: e.message });
     istemci.end('HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
@@ -48,13 +48,13 @@ async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
   }
   const satirlar = baslik.toString('latin1').split('\r\n');
   const yukseltme = satirlar.some((s) => /^connection:/i.test(s) && /upgrade/i.test(s));
-  const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercekPort : s))].join('\r\n');
-  const yukari = net.connect({ host: '127.0.0.1', port: gercekPort });
+  const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercek.port : s))].join('\r\n');
+  const yukari = net.connect({ host: gercek.host, port: gercek.port });
   yukari.once('connect', () => {
     istemci.setTimeout(0);
     yukari.write(Buffer.concat([Buffer.from(yeniden, 'latin1'), kalan]));
     if (yukseltme) yukari.pipe(istemci);
-    else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercekPort + '/', '127.0.0.1:' + istemci.localPort + '/');
+    else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercek.port + '/', '127.0.0.1:' + istemci.localPort + '/');
     istemci.pipe(yukari);
     istemci.resume();
   });
@@ -63,7 +63,7 @@ async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
   istemci.on('close', () => yukari.destroy());
 }
 
-// Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu sorar ve baytları iki yönde aktarır.
+// Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu ve adresini sorar, baytları iki yönde aktarır.
 export function gecikmeliKopru({ gercekPortAl }) {
   return net.createServer((istemci) => {
     istemci.setTimeout(TEMBEL_BASLATMA_ZAMAN_ASIMI_MS);
