@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, dirname, basename, isAbsolute } from 'node:path';
+import { join, dirname, basename, isAbsolute, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
@@ -269,6 +269,25 @@ function cevreDenetle() {
     }
   }
 
+  // ZCode araç şemalarını erteler ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü): köprünün talimatı SessionStart kancasıyla taşınır; kancanın betiği MCP girdisiyle aynı kalıcı kopyadır.
+  function zcodeTalimatKancasiDenetle(v) {
+    const hooks = v.hooks && typeof v.hooks === 'object' ? v.hooks : {};
+    const kancalar = ((hooks.events && Array.isArray(hooks.events.SessionStart) ? hooks.events.SessionStart : []).flatMap((oge) => (oge && Array.isArray(oge.hooks) ? oge.hooks : [])));
+    const betikBul = (args) => Array.isArray(args) && args.find((a) => typeof a === 'string' && isAbsolute(a) && basename(a).toLowerCase() === 'yerel-araclar.mjs');
+    const kanca = kancalar.find((k) => k && k.type === 'process' && k.args && k.args.includes('--talimat') && betikBul(k.args));
+    if (Object.keys(hooks).length && hooks.enabled !== true) hata('ZCode: hooks.enabled true olmalı; olmadan yapılandırma dosyası kancaları çalışmaz');
+    if (!kanca) {
+      hata('ZCode: yerel araç köprüsü talimat kancası yok; KURULUM Aşama 3 ile hooks.events.SessionStart altına --talimat kancası kurulmalı');
+      return;
+    }
+    const betik = betikBul(kanca.args);
+    console.log('Yerel araç köprüsü talimat kancası: ' + betik + ' --talimat');
+    if (typeof kanca.command !== 'string' || !isAbsolute(kanca.command)) hata('ZCode: talimat kancası command mutlak yol olmalı: ' + (kanca.command || '(yok)'));
+    const kopru = ham(v).find(([ad]) => ad === 'yerel-araclar');
+    const kopruBetigi = kopru ? komutVeArgumanlar(kopru[1]).args[0] : '';
+    if (kopruBetigi && resolve(betik).toLowerCase() !== resolve(kopruBetigi).toLowerCase()) hata('ZCode: talimat kancası MCP girdisiyle aynı kalıcı kopyayı göstermeli: ' + betik);
+  }
+
   // OpenCode'ta sunucular `mcp.servers` altında ya da doğrudan `mcp` altında adla anahtarlanır.
   const ham = (veri) => {
     const mcp = veri && veri.mcp;
@@ -303,6 +322,7 @@ function cevreDenetle() {
     }
     if (ek) ek(okunan.veri, yol);
     girdileriYaz(platform, cikar(okunan.veri));
+    if (platform === 'ZCode') zcodeTalimatKancasiDenetle(okunan.veri);
   }
   // Tarayıcı katmanı kuruluysa Chrome seçimi yapılmış olmalı: geçerli `tarayici.json` ve var olan ayrılan Chrome (KURULUM.md Aşama 3a).
   if (tarayiciKatmaniKurulu) {

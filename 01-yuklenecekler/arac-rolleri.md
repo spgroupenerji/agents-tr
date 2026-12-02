@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612020324"
+version: "v202612022358"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -28,7 +28,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 | Olay | Sahip | Kural |
 | --- | --- | --- |
-| SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire, Trail-Code ve context-mode'un SessionStart kancası kaldırılır |
+| UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
 
 İşlevi hook'a bağlı olan görev araçları (ör. plannotator'ın plan çıkış hook'u) kendi olaylarını kurulumunda belirtir ve yalnız etkin platforma kurulur.
 
@@ -60,7 +61,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Çakışma kuralları
 
-1. Aynı olayda iki hook varsa biri kaldırılır.
+1. Aynı olayda iki hook varsa biri kaldırılır; ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez.
 2. Aynı soruya iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz.
 3. Kurulumcu config'e yazmadan önce yedek alır, idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
 4. Sağlık sessiz kalamaz: kopuk MCP, ölü süreç ve port çakışması raporda görünür.
@@ -75,3 +76,4 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.
 - Yerel araç köprüsü tek yüzeydir: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`) ≈ 3 KB şema; ripwire ve Trail'in ayrı MCP girdileri kaldırıldı; code-mode modülü (`araclar.mjs`) katalog maliyeti taşımaz.
+- Tetikleyici tek kaynak köprü talimatıdır (`TALIMAT`): şemayı tam gönderen platformda (DSH) MCP `instructions` ve araç açıklamaları görünür; ZCode'da şemalar ertelenir ve `instructions` iletilmez, talimat `SessionStart` kancasıyla (`--talimat`, `hooks.enabled: true`) modele ulaşır; Antigravity ve OpenCode'da taşıyıcı doğrulanmalı.

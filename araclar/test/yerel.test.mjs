@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { aracKomutu, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import { talimatMetni } from '../yerel/yerel-araclar.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
@@ -31,6 +32,19 @@ function sahte(yanitlar = [{}], { yol = '/sahte', yok = [] } = {}) {
       return { kod: yanit.kod || 0, cikti: yanit.cikti || '' };
     }
   };
+}
+
+// Süreç stdin'e verilen girdiyle çalıştırılır; çıkış kodu ve stdout döner.
+function surecCalistir(betik, argumanlar, girdi = '') {
+  return new Promise((cozum, reddet) => {
+    const cocuk = spawn(process.execPath, [betik, ...argumanlar], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let cikti = '';
+    cocuk.stdout.setEncoding('utf8');
+    cocuk.stdout.on('data', (p) => (cikti += p));
+    cocuk.on('error', reddet);
+    cocuk.on('exit', (kod) => cozum({ kod, cikti }));
+    cocuk.stdin.end(girdi);
+  });
 }
 
 test('aracKomutu: .mjs dosyası Node ile, npm .cmd kısayolu işaret ettiği JS ile çalıştırılır', (t) => {
@@ -174,6 +188,8 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   await bekle(() => satirlar.length >= 1, 'initialize yanıtı');
   assert.equal(satirlar[0].id, 1);
   assert.match(satirlar[0].result.instructions, /ripwire/);
+  assert.match(satirlar[0].result.instructions, /araclar\.mjs/);
+  assert.doesNotMatch(satirlar[0].result.instructions, /ToolSearch/);
   gonder({ jsonrpc: '2.0', method: 'notifications/initialized' });
   gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
   await bekle(() => satirlar.some((s) => s.id === 2), 'tools/list yanıtı');
@@ -202,4 +218,31 @@ test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili
   const veri = JSON.parse(sonuc);
   assert.deepEqual(veri.araclar, ['yerel_durum', 'ripwire', 'trail']);
   assert.equal(typeof veri.ripwire, 'boolean');
+});
+
+test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode satırı yalnız kancada verilir', () => {
+  const metin = talimatMetni();
+  for (const an of ['kod_ara', 'etki', 'kapi', 'kontrol', 'not', 'harita', 'cagri']) assert.ok(metin.includes(an), 'eksik karar anı: ' + an);
+  assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
+  assert.doesNotMatch(metin, /ToolSearch/);
+  assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
+});
+
+test('--talimat: SessionStart olayına additionalContext ile tek anahtarlı kancası çıktısı verir', async () => {
+  const sonuc = await surecCalistir(path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs'), ['--talimat'], JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup' }));
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  const veri = JSON.parse(sonuc.cikti);
+  assert.deepEqual(Object.keys(veri), ['hookSpecificOutput']);
+  assert.equal(veri.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(veri.hookSpecificOutput.additionalContext, /ToolSearch/);
+  assert.match(veri.hookSpecificOutput.additionalContext, /`ripwire` \(kapi\)/);
+});
+
+test('--talimat: bozuk ya da boş girdi kancayı düşürmez, varsayılan olay kullanılır', async () => {
+  const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');
+  for (const girdi of ['{bozuk', '']) {
+    const sonuc = await surecCalistir(betik, ['--talimat'], girdi);
+    assert.equal(sonuc.kod, 0, sonuc.cikti);
+    assert.equal(JSON.parse(sonuc.cikti).hookSpecificOutput.hookEventName, 'SessionStart');
+  }
 });

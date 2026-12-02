@@ -4,7 +4,18 @@ import { fileURLToPath } from 'node:url';
 import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Kod değişikliğine başlamadan `ripwire` (eylem: kod_ara) ile doğru dosyaları bul; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır. Kullanıcı düzeltmesi, elenen yol ya da güç karar anlarında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.';
+// Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.';
+// ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
+const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).';
+
+// Modül yolu çalışma anında çözülür: kopya ~/.agents/agents-tr/yerel/ altında olduğundan sabit yol yazılamaz.
+export function talimatMetni({ kanca = false } = {}) {
+  const modul = new URL('./araclar.mjs', import.meta.url).href;
+  const satirlar = [TALIMAT, 'Code-mode: aynı işlevler `' + modul + '` modülünde (kodAra, etki, testSec, kapi, oneri, harita, cagri, kontrol, notYaz); betik içinde çağır, çıktıyı betikte filtrele.'];
+  if (kanca) satirlar.push(KANCA_TALIMAT);
+  return satirlar.join('\n');
+}
 
 export const ARACLAR = Object.freeze([
   {
@@ -64,7 +75,7 @@ async function isle(mesaj) {
       protocolVersion: params && typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18',
       capabilities: { tools: {} },
       serverInfo: { name: 'agents-tr-yerel-araclar', version: SURUM },
-      instructions: TALIMAT
+      instructions: talimatMetni()
     };
   }
   if (method === 'ping') return {};
@@ -92,9 +103,28 @@ function kendiniDene() {
   yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd() });
 }
 
+// SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.
+async function talimatYaz() {
+  let ham = '';
+  process.stdin.setEncoding('utf8');
+  for await (const parca of process.stdin) ham += parca;
+  let girdi = {};
+  try {
+    girdi = ham.trim() ? JSON.parse(ham.trim()) : {};
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] kanca girdisi JSON değil, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+  }
+  const olay = typeof (girdi && girdi.hook_event_name) === 'string' ? girdi.hook_event_name : 'SessionStart';
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: olay, additionalContext: talimatMetni({ kanca: true }) } }) + '\n');
+}
+
 function ana() {
   if (process.argv.includes('--kendini-dene')) {
     kendiniDene();
+    return;
+  }
+  if (process.argv.includes('--talimat')) {
+    talimatYaz();
     return;
   }
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });

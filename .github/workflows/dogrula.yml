@@ -42,3 +42,6 @@ jobs:
 
       - name: Yerel arac koprusunu dene
         run: node araclar/yerel/yerel-araclar.mjs --kendini-dene
+
+      - name: Talimat kancasini bos olayla dene
+        run: echo '{}' | node araclar/yerel/yerel-araclar.mjs --talimat

@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612020337 | AGENTS-en=v202611291330 | README=v202612020324
+Sürümler: KURULUM=v202612022358 | AGENTS-en=v202611291330 | README=v202612022358
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612020337"
+version: "v202612022358"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -48,7 +48,7 @@ version: "v202612020337"
   4. **Trail-Code:** yalnız `trail build` + ajan yüzeyi yerel araç köprüsü (MCP girdisi `yerel-araclar`: `trail` aracı) + proje `AGENTS.md` bölümü kurulur; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `skills/install.sh` açıktan verilen hedef yola kurulur, `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı); ayrı MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca talep anında `context-mode server` alt komutuyla çalışır. Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, stitch, opencut-controller, shadcn MCP). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast.
+  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, stitch, opencut-controller, shadcn MCP). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3, 5); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız etkin platformu hedefleyen bayrakla çalıştırılır; böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
@@ -121,7 +121,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
    - `CLI`: envanterdeki komutu çalıştır, ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
    - `kütüphane`, `site`, `veri`: kurulum yok; Aşama 4'e bırak.
 4. **Chrome DevTools MCP satırı** için önce aşağıdaki **Aşama 3a** uygulanır: Chrome seçimi zorunlu sorudur; seçim yoksa satır kurulmaz ve bu duruma rapora yazılır. Seçim `~/.agents/tarayici.json` içine yazılır (yazım öncesi yedek): (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`), (3) port alanları `chromePortlari`, `kopruBaslangiclari`, `genelKopruPortlari` ve `arkaPlanSekmeleri` (kullanıcı değiştirmek istemedikçe varsayılan), (4) isteğe bağlı `chromeDevtoolsYolu`: kurulu `chrome-devtools-mcp` paketinin giriş dosyası (`npm root -g` ile bulunur); yazılırsa sarmalayıcı paketi doğrudan Node ile başlatır, yazılmazsa kurulu komutu PATH'te ve Windows npm genel dizininde arar, bulamazsa sürümlü npx kullanır. Depodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <etkin platformun kimliği>}}` olur (DSH `dsh`, ZCode `zcode`, Antigravity `antigravity`, OpenCode `opencode`). Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
-5. **Trail-Code satırı** için bkz. §0 (4). Learnings kapsamı aynı `trail init` komutunda seçilir: `--team` (`.trail/` commit'lenir; ekip ve tüm makineler taşır) ya da `--just-me` (git görmez, learnings `~/.trail` içinde kalır). Kullanıcı seçmezse `--team` uygulanır, çünkü learnings böylece tüm platformlar ve makineler arasında taşınır. **Yerel araç köprüsü:** `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; platformun MCP yapılandırmasına `yerel-araclar` girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}` olarak eklenir; ayrı `trail` MCP girdisi varsa kapatılır (tek yüzey).
+5. **Trail-Code satırı** için bkz. §0 (4). Learnings kapsamı aynı `trail init` komutunda seçilir: `--team` (`.trail/` commit'lenir; ekip ve tüm makineler taşır) ya da `--just-me` (git görmez, learnings `~/.trail` içinde kalır). Kullanıcı seçmezse `--team` uygulanır, çünkü learnings böylece tüm platformlar ve makineler arasında taşınır. **Yerel araç köprüsü:** `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; platformun MCP yapılandırmasına `yerel-araclar` girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}` olarak eklenir; ayrı `trail` MCP girdisi varsa kapatılır (tek yüzey). **ZCode talimat kancası:** ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP `instructions`'ı modele iletmez; talimat yalnız `SessionStart` kancasıyla ulaşır. `~/.zcode/cli/config.json` içine (yazım öncesi yedek) `hooks.enabled: true` ve `hooks.events.SessionStart` altına `{matcher: "startup|clear|compact", hooks: [{type: "process", command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs, "--talimat"], timeoutMs: 5000}]}` yazılır; aynı betiği gösteren eski kanca ezilir, eklenti kancalarına dokunulmaz. Talimatın tek kaynağı köprüdür (`TALIMAT`); metin kopyalanmaz, kural dosyasına yazılmaz.
 6. Envanterde kurulum alanı `doğrulanmalı` olan satırı **kurma**; rapora "atlandı" olarak yaz.
 7. Yalnızca resmî dağıtım yöntemini kullan (`npm`, `uv`, `pipx`, `cargo`, `go install`, `git clone`, platformun paket yöneticisi, release ikilisi + sağlama toplamı). İndirilmiş betiği icra etme; istisna yalnız §1'in 3. maddesidir.
 8. Kimlik bilgisi gerektiren satır (jev-ultrafast: `TYPESAFE_API_KEY`; mcp-gsc: OAuth/servis hesabı; ocr: LLM sağlayıcı) için anahtar kullanıcı tarafından `.env` ya da gizli yöneticisine konur; MCP girdisine yalnız ortam değişkeni adıyla gönderilir. Anahtar yoksa satır "kimlik bilgisi yok — atlandı" olarak raporlanır; değer hiçbir zaman rapora, kural dosyasına ya da depoya yazılmaz.
@@ -137,7 +137,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 ### Aşama 3b — Araç sahipliği ve kalıntı temizliği
 
-1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olan kapatılır; aynı olayda iki hook varsa ikincisi kaldırılır.
+1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olan kapatılır; aynı olayda iki hook varsa ikincisi kaldırılır (ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez; talimat kancası kaldırılmaz).
 2. Varsayılan açık küme §0 (7)'deki listedir. Görev aracını açma ve kapama: platformun MCP yapılandırmasındaki ilgili bloğu yorumla veya aç, ajanı yeniden başlat.
 3. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 4. Kalıntı temizliği yalnız §0'daki **silme kuralı** ile: aynı hedefin yedeklerinden en yeni ikisini bırak; `04-alternatifler/` listesindeki araçların MCP girdilerini, hook'larını ve yapılandırma yedeklerini sil. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
@@ -169,7 +169,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Araç sahipliği | her rolde tek sahip, çakışan yok |
 | Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247) |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
-| Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir |
+| Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir; ZCode'da aynı komut talimat kancasını bildirir (yoksa hata verir) ve `echo '{}' \| node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --talimat` çıkış 0 ile geçerli JSON verir |
 | Sürüm denetimi | `node araclar/dogrula.mjs --cevre` hatasız |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
 | Atlanan / hatalı satır | liste halinde |
@@ -179,7 +179,7 @@ Rapor; platform adı, kaynak etiket ve commit SHA, klon zamanı, kurulan `AGENTS
 ## 9. Yeniden çalıştırma ve geri alma
 
 - **Yeniden çalıştırma:** protokol baştan uygulanır; her çalıştırma yeni bir yedek açar; her hedefte en yeni iki yedek kalır (bu çalıştırmanınki + bir önceki), daha eskiler silinir.
-- **Geri alma:** en yeni yedeği, o da bozuksa bir öncekini hedefin üzerine kopyala; envanterdeki adlarla kurulmuş skill dizinlerini ve MCP girişlerini sil. Geri alma sonrası Aşama 5 doğrulamasını tekrar çalıştır.
+- **Geri alma:** en yeni yedeği, o da bozuksa bir öncekini hedefin üzerine kopyala; envanterdeki adlarla kurulmuş skill dizinlerini ve MCP girişlerini sil; ZCode'da köprünün `--talimat` kanca girdisini kaldır. Geri alma sonrası Aşama 5 doğrulamasını tekrar çalıştır.
 
 ## 10. Güvenlik sınırları
 
@@ -209,7 +209,7 @@ Bağlayıcı sınırlar (atlanamaz):
 1) Güncel kararlı sürüm: her araç kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümle kurulur; @latest yüzen ve sürümsüz npx -y / uvx / git+ adresi yok. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi kapalı. MCP command değerleri mutlak yol.
 2) Chrome DevTools MCP: yalnız kullanıcının ayırdığı Chrome (uygulama) kullanılır; kişisel Chrome hiç başlatılmaz, bağlanılmaz, kapatılmaz. Tarayıcıyı yalnız tarayici.mjs başlatır (--user-data-dir olmadan, kendi profili); sarmala.mjs yalnız köprüden --browserUrl ile bağlanır. Varsayılan tek paylaşımlı örnek; ayrı örnek için "ac --ayri --sahib <ajan>". Betikler ~/.agents/agents-tr/tarayici/ içine kopyalanır, depo klonuna bağlanmaz. chrome-devtools tüm platformlarda varsayılan açık. Kurulumda Chrome seçimi ZORUNLU SORUDUR (KURULUM.md Aşama 3a): Chrome'ları çalıştırmadan listele, kullanıcıya test Chrome'u ve kişisel Chrome'u seçtir, Chrome for Testing değilse uyar; seçim yoksa dur. Portlar: Chrome 9222–9228, köprüler ajan başına sabit (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247); MCP girdisine o platformun TARAYICI_AJAN kimliği yazılır (dsh / zcode / antigravity / opencode). Her ajan kendi açtığı sayfada çalışır (new_page → pageId → close_page), başka sayfaya dokunmaz.
 3) jev-ultrafast destek güçtür: sabit commit ile kurulur, yalnız BU_CDP_URL ile denetçinin açtığı örneğe bağlanır, varsayılan kapalı, kişisel/gizli veri içeren sayfada kullanılmaz, browser-harness-mcp MCP olarak kaydedilmez.
-4) Trail-Code + ripwire: trail build + proje AGENTS.md bölümü; ajan yüzeyi yerel araç köprüsü (MCP girdisi yerel-araclar: ripwire ve trail araçları; ayrı trail mcp girdisi yok; araclar/yerel/ dizini ~/.agents/agents-tr/yerel/ içine kopyalanır). trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
+4) Trail-Code + ripwire: trail build + proje AGENTS.md bölümü; ajan yüzeyi yerel araç köprüsü (MCP girdisi yerel-araclar: ripwire ve trail araçları; ayrı trail mcp girdisi yok; araclar/yerel/ dizini ~/.agents/agents-tr/yerel/ içine kopyalanır). ZCode'da ek: config.json içine hooks.enabled true + hooks.events.SessionStart → yerel-araclar.mjs --talimat (talimat kancası; ZCode araç şemalarını erteler ve MCP instructions'ı iletmez; eklenti kancalarına dokunulmaz). trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
 5) ripwire: yalnız CLI + beceri; --hook yok; --opencode hedefinde --no-hook-legend-seen; ayrı MCP yok (yüzey: yerel araç köprüsü).
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server". Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla; bayrak yoksa elle MCP girdisi.
@@ -229,7 +229,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202611291351"
+version: "v202612022358"
 ---
 
 # Platform Matrisi
@@ -239,7 +239,7 @@ Kurulum protokolü bu tabloyu okur. Varsayılan olarak ajan yalnız **kendi çal
 | Platform | Tespit işareti | Global kural dosyası | Skill dizini | MCP yapılandırması | Kaynak indeksi hedefi | Doğrulama |
 | --- | --- | --- | --- | --- | --- | --- |
 | DeepSeek Harness | `DSH_HOME` ortam değişkeni ya da `%USERPROFILE%\.dsh\AGENTS.md` dosyası; `dsh` komutu; Web UI oturumunda `DSH_WEB_URL` | `%USERPROFILE%\.dsh\AGENTS.md` (`DSH_HOME` doluysa `<DSH_HOME>\AGENTS.md`) — doğrulanmalı: resmî kullanıcı dokümanında `AGENTS.md` kural mekanizması bulunamadı; sistem promptu `persona-prefix`/`persona-suffix` slotlarıyla biçimleniyor | `%USERPROFILE%\.dsh\skills\<ad>\SKILL.md` | `%USERPROFILE%\.dsh\cordis.patch.yml` — global Cordis katmanı, satır başına `@deepseek-ai/dsh-mcp-client` eklentisi (`serverName`, `transport`, `command`, `args`, `env`). Kurulu 0.1.2-rc.1 araç şemalarını her istekte tam gönderir; resmî dokümandaki `toolLoading: on-demand` alanı bu sürümde yok (2026-11-29'da kurulu pakette doğrulandı) | `skill: agents-tr-kaynaklar` → `%USERPROFILE%\.dsh\skills\agents-tr-kaynaklar\SKILL.md` | `Test-Path "$env:USERPROFILE\.dsh\AGENTS.md"`; `dsh --version`; MCP araçları `mcp__<sunucu>__<araç>` adıyla görünür |
-| ZCode | `%USERPROFILE%\.zcode\AGENTS.md` ya da `%USERPROFILE%\.zcode\cli\config.json` (masaüstü yükleyiciyle kurulur; komut satırı kurulumu ve `zcode` komutu yoktur) | `%USERPROFILE%\.zcode\AGENTS.md` (kullanıcı global talimatı; çalışma alanı `AGENTS.md` dosyasından önce eklenir) | `%USERPROFILE%\.zcode\skills\<ad>\SKILL.md` | `%USERPROFILE%\.zcode\cli\config.json` (ayrıca `%USERPROFILE%\.agents\mcp.json` ve çalışma alanı `.zcode\config.json` okunur) | `skill: agents-tr-kaynaklar` → `%USERPROFILE%\.zcode\skills\agents-tr-kaynaklar\SKILL.md` | `Test-Path "$env:USERPROFILE\.zcode\cli\config.json"` |
+| ZCode | `%USERPROFILE%\.zcode\AGENTS.md` ya da `%USERPROFILE%\.zcode\cli\config.json` (masaüstü yükleyiciyle kurulur; komut satırı kurulumu ve `zcode` komutu yoktur) | `%USERPROFILE%\.zcode\AGENTS.md` (kullanıcı global talimatı; çalışma alanı `AGENTS.md` dosyasından önce eklenir) | `%USERPROFILE%\.zcode\skills\<ad>\SKILL.md` | `%USERPROFILE%\.zcode\cli\config.json` (ayrıca `%USERPROFILE%\.agents\mcp.json` ve çalışma alanı `.zcode\config.json` okunur). Araç şemalarını erteler (bağlamda yalnız adlar; ToolSearch ile yüklenir) ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); **kancalar** aynı dosyanın kök `hooks` alanında (`enabled: true` gerektirir; `events.SessionStart` altında köprü talimat kancası — [KURULUM.md](KURULUM.md) Aşama 3) | `skill: agents-tr-kaynaklar` → `%USERPROFILE%\.zcode\skills\agents-tr-kaynaklar\SKILL.md` | `Test-Path "$env:USERPROFILE\.zcode\cli\config.json"` |
 | Google Antigravity | `%LOCALAPPDATA%\Programs\antigravity` ya da `%APPDATA%\Antigravity` dizini; `%USERPROFILE%\.gemini\antigravity`, `.gemini\antigravity-cli` veya `.gemini\antigravity-ide`; `agy` komutu (CLI adı `agy`'dur, `antigravity` değil) | `%USERPROFILE%\.gemini\AGENTS.md` (eşdeğerleri `%USERPROFILE%\.gemini\config\AGENTS.md` ve `%USERPROFILE%\.gemini\GEMINI.md`) | `%USERPROFILE%\.gemini\config\skills\<ad>\SKILL.md`; CLI ayrıca `%USERPROFILE%\.gemini\skills` ve `%USERPROFILE%\.gemini\antigravity-cli\skills` okur | `%USERPROFILE%\.gemini\config\mcp_config.json` — `mcpServers` haritası; yerel sunucu `command`, uzak sunucu `serverUrl` | `kural dizini: agents-tr-kaynaklar.md` → `%USERPROFILE%\.gemini\config\rules\agents-tr-kaynaklar.md` (frontmatter `trigger` zorunlu) | `Test-Path "$env:USERPROFILE\.gemini\config\mcp_config.json"`; `agy --version` |
 | OpenCode | `%USERPROFILE%\.config\opencode\opencode.jsonc`; `opencode` komutu; `%USERPROFILE%\.opencode` yalnız çalışma zamanı önbelleğidir, tek başına işaret sayılmaz | `%USERPROFILE%\.config\opencode\AGENTS.md` | `%USERPROFILE%\.config\opencode\skills\<ad>\SKILL.md` (geri düşüş: `%USERPROFILE%\.claude\skills`, `%USERPROFILE%\.agents\skills`) | `%USERPROFILE%\.config\opencode\opencode.json` veya `opencode.jsonc` içindeki kök `mcp` nesnesi (`type: "local"` / `"remote"`) | `skill: agents-tr-kaynaklar` → `%USERPROFILE%\.config\opencode\skills\agents-tr-kaynaklar\SKILL.md` | `opencode --version`; `Select-String -Path "$env:USERPROFILE\.config\opencode\opencode.jsonc" -Pattern '"mcp"'` |
 | VS Code (Copilot) | `code` komutu; `%USERPROFILE%\.vscode\extensions` altında Copilot eklentisi; `%APPDATA%\Code\User\settings.json` | `%USERPROFILE%\.copilot\instructions\AGENTS.md` (kullanıcı talimat klasörü; çalışma alanında `AGENTS.md` veya `.github\copilot-instructions.md`) | `%USERPROFILE%\.copilot\skills\<ad>\SKILL.md` (çalışma alanı: `.github\skills`, `.claude\skills`, `.agents\skills`) | `%APPDATA%\Code\User\mcp.json` — `servers` nesnesi; Komut Paleti → `MCP: Add Server` → Global → Copilot Global | `kural dizini: agents-tr-kaynaklar.md` → `%USERPROFILE%\.copilot\instructions\agents-tr-kaynaklar.md` | `code --list-extensions` çıktısında `copilot`; `Test-Path "$env:APPDATA\Code\User\mcp.json"` |
@@ -419,7 +419,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612020324"
+version: "v202612022358"
 ---
 
 # Kurulum Envanteri
@@ -494,7 +494,7 @@ Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağla
 | 64 | Google Stitch | https://stitch.withgoogle.com/ | MCP | **Varsayılan açık.** Uzak sunucu `https://stitch.googleapis.com/mcp`: ZCode `{type: http, url, headers}`, Antigravity `{serverUrl, headers}`, OpenCode `{type: remote, url, headers}`. Anahtar Stitch uygulamasında üretilir ve `X-Goog-Api-Key` üstbilgiyle gönderilir; değer kullanıcı tarafından yapılandırmaya yazılır ya da `{env:AD}` şablonuyla ortam değişkeninden okunur, depoya girmez. Resmî doküman sayfası bulunamadı; üstbilgi biçimi topluluk forumlarından (2026-11-29). Şemadaki `$ref` içeriği bazı istemcilerde çözümlenemiyor | MCP listesinde stitch (21 araç) · proje ya da tasarım sistemi listesi döner |
 | 65 | opencut-controller | https://github.com/JXUE0/opencut-controller | MCP | **Varsayılan açık.** Sürümlü: `npm i -g opencut-controller@1.31.0` (MIT, Node ≥ 20; OpenCut topluluk paketi) + MCP girdisi `{command: <node mutlak yolu>, args: [<npm genel kökü>/opencut-controller/dist/index.js]}` (paketin `bin` alanı `dist/index.mjs` diyor; pakette yalnız `dist/index.js` var). OpenCut'un yamalı eski sürümü (`OpenCut-app/opencut-classic`) yerelde çalışırken Playwright ile editöre bağlanır | `tools/list` 161 araç döndürür · OpenCut editörü açıkken `project_list` yanıt verir |
 | 66 | shadcn MCP | https://ui.shadcn.com/docs/mcp | MCP | **Varsayılan açık.** Sürümlü: `cmd /c npx -y shadcn@4.23.1 mcp` (resmî komut `npx shadcn@latest mcp`; sürüm sabitlenir). Projenin `components.json` dosyasindeki kayıtları tarar, arar ve doğal dille bileşen kurar; ek kayıtlar `@ad` sözdizimiyle tanımlanır | `tools/list` 7 araç döndürür (get_project_registries, list_items_in_registries, search_items_in_registries, view_items_in_registries, get_item_examples_from_registries, get_add_command_for_items, get_audit_checklist; 4.23.1, 2026-11-29) · `get_project_registries` kayıtları listeler |
-| 67 | Yerel araç köprüsü | (bu depo) | MCP | **Varsayılan açık.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir; tetikleyici MCP talimatında yaşar, anayasa araç adı taşımaz. `RIPWIRE_BIN`/`TRAIL_BIN` ikili yolunu geçersiz kılar; code-mode modülü `araclar.mjs` aynı işlevleri betik içinde verir | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · gerçek projede `ripwire` (kod_ara) ve `trail` (kontrol) yanıt verir · MCP listesinde `yerel-araclar` (3 araç) |
+| 67 | Yerel araç köprüsü | (bu depo) | MCP | **Varsayılan açık.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir; tetikleyici tek kaynak köprü talimatında yaşar (`TALIMAT`): şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`yerel-araclar.mjs --talimat`; `hooks.enabled: true`; araç şemaları ertelenir ve `instructions` iletilmez), anayasa araç adı taşımaz. `RIPWIRE_BIN`/`TRAIL_BIN` ikili yolunu geçersiz kılar; code-mode modülü `araclar.mjs` aynı işlevleri betik içinde verir | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · gerçek projede `ripwire` (kod_ara) ve `trail` (kontrol) yanıt verir · MCP listesinde `yerel-araclar` (3 araç); ZCode'da `node araclar/dogrula.mjs --cevre` talimat kancasını bildirir |
 
 ## Doğrulama Yöntemi
 
@@ -510,7 +510,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612020324"
+version: "v202612022358"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -538,7 +538,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 | Olay | Sahip | Kural |
 | --- | --- | --- |
-| SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire, Trail-Code ve context-mode'un SessionStart kancası kaldırılır |
+| UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
 
 İşlevi hook'a bağlı olan görev araçları (ör. plannotator'ın plan çıkış hook'u) kendi olaylarını kurulumunda belirtir ve yalnız etkin platforma kurulur.
 
@@ -570,7 +571,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Çakışma kuralları
 
-1. Aynı olayda iki hook varsa biri kaldırılır.
+1. Aynı olayda iki hook varsa biri kaldırılır; ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez.
 2. Aynı soruya iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz.
 3. Kurulumcu config'e yazmadan önce yedek alır, idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
 4. Sağlık sessiz kalamaz: kopuk MCP, ölü süreç ve port çakışması raporda görünür.
@@ -585,6 +586,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.
 - Yerel araç köprüsü tek yüzeydir: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`) ≈ 3 KB şema; ripwire ve Trail'in ayrı MCP girdileri kaldırıldı; code-mode modülü (`araclar.mjs`) katalog maliyeti taşımaz.
+- Tetikleyici tek kaynak köprü talimatıdır (`TALIMAT`): şemayı tam gönderen platformda (DSH) MCP `instructions` ve araç açıklamaları görünür; ZCode'da şemalar ertelenir ve `instructions` iletilmez, talimat `SessionStart` kancasıyla (`--talimat`, `hooks.enabled: true`) modele ulaşır; Antigravity ve OpenCode'da taşıyıcı doğrulanmalı.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/hafiza-politikasi.md
@@ -1569,7 +1571,18 @@ import { fileURLToPath } from 'node:url';
 import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Kod değişikliğine başlamadan `ripwire` (eylem: kod_ara) ile doğru dosyaları bul; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır. Kullanıcı düzeltmesi, elenen yol ya da güç karar anlarında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.';
+// Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.';
+// ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
+const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).';
+
+// Modül yolu çalışma anında çözülür: kopya ~/.agents/agents-tr/yerel/ altında olduğundan sabit yol yazılamaz.
+export function talimatMetni({ kanca = false } = {}) {
+  const modul = new URL('./araclar.mjs', import.meta.url).href;
+  const satirlar = [TALIMAT, 'Code-mode: aynı işlevler `' + modul + '` modülünde (kodAra, etki, testSec, kapi, oneri, harita, cagri, kontrol, notYaz); betik içinde çağır, çıktıyı betikte filtrele.'];
+  if (kanca) satirlar.push(KANCA_TALIMAT);
+  return satirlar.join('\n');
+}
 
 export const ARACLAR = Object.freeze([
   {
@@ -1629,7 +1642,7 @@ async function isle(mesaj) {
       protocolVersion: params && typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18',
       capabilities: { tools: {} },
       serverInfo: { name: 'agents-tr-yerel-araclar', version: SURUM },
-      instructions: TALIMAT
+      instructions: talimatMetni()
     };
   }
   if (method === 'ping') return {};
@@ -1657,9 +1670,28 @@ function kendiniDene() {
   yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd() });
 }
 
+// SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.
+async function talimatYaz() {
+  let ham = '';
+  process.stdin.setEncoding('utf8');
+  for await (const parca of process.stdin) ham += parca;
+  let girdi = {};
+  try {
+    girdi = ham.trim() ? JSON.parse(ham.trim()) : {};
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] kanca girdisi JSON değil, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+  }
+  const olay = typeof (girdi && girdi.hook_event_name) === 'string' ? girdi.hook_event_name : 'SessionStart';
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: olay, additionalContext: talimatMetni({ kanca: true }) } }) + '\n');
+}
+
 function ana() {
   if (process.argv.includes('--kendini-dene')) {
     kendiniDene();
+    return;
+  }
+  if (process.argv.includes('--talimat')) {
+    talimatYaz();
     return;
   }
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
