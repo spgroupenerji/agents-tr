@@ -16,6 +16,10 @@ GEMINI.md
 .ripwire_arch_baseline
 .ignore
 
+# Trail-Code grafiği ve öğrenmeleri (proje kökünde üretilir, git dışı; bu depoda trail init yasak)
+/graft/
+/.trail/
+
 # İzlenmeyen kullanıcı defterleri (araştırma notları; kural ve denetim kapsamı dışında)
 /md/
 
