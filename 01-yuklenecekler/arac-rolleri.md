@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612020239"
+version: "v202612020324"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -12,8 +12,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Rol | Sahip | Benzersiz kanıt | Sınır |
 | --- | --- | --- | --- |
 | Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı (`query-docs` `version` parametresiyle) | Sürümsüz "en yeni" bilgi kanıt sayılmaz |
-| Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | Yalnız CLI + beceri; hook ve MCP yok |
-| Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın) |
+| Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | Yalnız CLI + beceri + yerel araç köprüsü yüzeyi (`ripwire` aracı); hook yok |
+| Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın); ajan yüzeyi yerel araç köprüsü (`trail` aracı) |
 | Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sabit 2.1.0; Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
 | Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Hook olarak kurulmaz; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
@@ -74,3 +74,4 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); kurulum raporu kurulu beceri sayısını ve yinelenen adları listeler.
+- Yerel araç köprüsü tek yüzeydir: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`) ≈ 3 KB şema; ripwire ve Trail'in ayrı MCP girdileri kaldırıldı; code-mode modülü (`araclar.mjs`) katalog maliyeti taşımaz.

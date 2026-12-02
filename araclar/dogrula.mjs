@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename, isAbsolute } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
@@ -238,6 +238,12 @@ function cevreDenetle() {
         tarayiciKatmaniKurulu = true;
         const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
         if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
+      }
+      if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
+        const { args } = komutVeArgumanlar(tanim);
+        const yol = args[0] || '';
+        if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
+        else console.log('Yerel araç köprüsü: ' + yol);
       }
       const bulgular = surumsuzBulgular(tanim);
       if (!bulgular.length) continue;

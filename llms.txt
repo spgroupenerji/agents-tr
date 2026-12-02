@@ -43,6 +43,9 @@
 - [araclar/tarayici/tarayici.ps1](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ps1): Windows giriş noktası (ince sarmalayıcı)
 - [araclar/tarayici/tarayici.sh](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.sh): macOS/Linux giriş noktası (ince sarmalayıcı)
 - [araclar/tarayici/tarayici.ornek.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.ornek.json): Tek tarayıcı yapılandırma örneği (~/.agents/tarayici.json)
+- [araclar/yerel/yerel-araclar.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/yerel-araclar.mjs): Yerel araç köprüsü MCP sunucusu: yerel_durum, ripwire, trail
+- [araclar/yerel/yerel-cekirdek.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/yerel-cekirdek.mjs): Yerel araç çekirdeği: komut çözümü, doğrulama, kaba çıktı
+- [araclar/yerel/araclar.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/araclar.mjs): Code-mode modülü: aynı işlevler betik içinde
 
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
 

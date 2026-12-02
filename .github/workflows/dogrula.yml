@@ -39,3 +39,6 @@ jobs:
 
       - name: Araclari test et
         run: node --test "araclar/test/*.test.mjs"
+
+      - name: Yerel arac koprusunu dene
+        run: node araclar/yerel/yerel-araclar.mjs --kendini-dene

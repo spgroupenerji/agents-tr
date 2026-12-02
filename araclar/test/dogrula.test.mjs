@@ -96,3 +96,16 @@ test('ortam denetimi: tarayıcı katmanı kuruluysa tarayici.json ve ayrılan Ch
   assert.equal(tam.kod, 0, tam.cikti);
   assert.match(tam.cikti, /Tarayıcı: ayrılan Chrome .*; Chrome portları 9222-9228; köprü başlangıçları dsh=9232, zcode=9236, antigravity=9240, opencode=9244; genel köprü 9248-9260/);
 });
+
+test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) => {
+  const girdi = (yol) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [yol] } } } });
+  const tam = cevreDenetimi(t, { '.zcode/cli/config.json': girdi('C:\\kalici\\yerel\\yerel-araclar.mjs') });
+  assert.doesNotMatch(tam.cikti, /yerel-araclar girdisi/);
+  assert.match(tam.cikti, /Yerel araç köprüsü: C:\\kalici\\yerel\\yerel-araclar\.mjs/);
+  const goreli = cevreDenetimi(t, { '.zcode/cli/config.json': girdi('yerel/yerel-araclar.mjs') });
+  assert.equal(goreli.kod, 1);
+  assert.match(goreli.cikti, /yerel-araclar girdisi/);
+  const yanlis = cevreDenetimi(t, { '.zcode/cli/config.json': girdi('C:\\kalici\\yerel\\baska.mjs') });
+  assert.equal(yanlis.kod, 1);
+  assert.match(yanlis.cikti, /yerel-araclar girdisi/);
+});

@@ -24,7 +24,10 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/tarayici/tarayici.mjs', aciklama: 'Denetçi komut satırı: ac, kapat, durum' },
   { yol: 'araclar/tarayici/tarayici.ps1', aciklama: 'Windows giriş noktası (ince sarmalayıcı)' },
   { yol: 'araclar/tarayici/tarayici.sh', aciklama: 'macOS/Linux giriş noktası (ince sarmalayıcı)' },
-  { yol: 'araclar/tarayici/tarayici.ornek.json', aciklama: 'Tek tarayıcı yapılandırma örneği (~/.agents/tarayici.json)' }
+  { yol: 'araclar/tarayici/tarayici.ornek.json', aciklama: 'Tek tarayıcı yapılandırma örneği (~/.agents/tarayici.json)' },
+  { yol: 'araclar/yerel/yerel-araclar.mjs', aciklama: 'Yerel araç köprüsü MCP sunucusu: yerel_durum, ripwire, trail' },
+  { yol: 'araclar/yerel/yerel-cekirdek.mjs', aciklama: 'Yerel araç çekirdeği: komut çözümü, doğrulama, kaba çıktı' },
+  { yol: 'araclar/yerel/araclar.mjs', aciklama: 'Code-mode modülü: aynı işlevler betik içinde' }
 ];
 
 // İndekste listelenecek ek depo dosyaları (tam paketi şişirmeden ham erişim için).

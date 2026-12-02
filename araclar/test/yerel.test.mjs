@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { aracKomutu, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import * as modul from '../yerel/araclar.mjs';
+
+const KOK = fileURLToPath(new URL('../..', import.meta.url));
+
+function geciciDizin(t) {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'yerel-test-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  return dizin;
+}
+
+// Sahte çalıştırıcı: verilen yanıtları sırayla döndürür, çağrılan komutları kaydeder.
+function sahte(yanitlar = [{}], { yol = '/sahte', yok = [] } = {}) {
+  const komutlar = [];
+  let sira = 0;
+  return {
+    komutlar,
+    bul: (ad) => (yok.includes(ad) ? null : { ad, komut: yol + '/' + ad, on: [], yol: yol + '/' + ad }),
+    calistir: async (komut, argumanlar) => {
+      komutlar.push([komut, ...argumanlar]);
+      const yanit = yanitlar[Math.min(sira, yanitlar.length - 1)];
+      sira++;
+      if (yanit.hata) throw yanit.hata;
+      return { kod: yanit.kod || 0, cikti: yanit.cikti || '' };
+    }
+  };
+}
+
+test('aracKomutu: .mjs dosyası Node ile, npm .cmd kısayolu işaret ettiği JS ile çalıştırılır', (t) => {
+  const dizin = geciciDizin(t);
+  const mjs = path.join(dizin, 'arac.mjs');
+  fs.writeFileSync(mjs, 'console.log(1);');
+  const sarmalayici = aracKomutu('trail', { env: { TRAIL_BIN: mjs }, platform: 'win32' });
+  assert.equal(sarmalayici.komut, process.execPath);
+  assert.deepEqual(sarmalayici.on, [mjs]);
+  const shim = path.join(dizin, 'arac.cmd');
+  fs.writeFileSync(shim, '@ECHO off\r\n"%_prog%"  "%dp0%\\node_modules\\arac\\build\\cli.js" %*\r\n');
+  const kisa = aracKomutu('trail', { env: { TRAIL_BIN: shim }, platform: 'win32' });
+  assert.equal(kisa.komut, process.execPath);
+  assert.ok(kisa.on[0].endsWith(path.join('node_modules', 'arac', 'build', 'cli.js')));
+  assert.equal(aracKomutu('ripwire', { env: {}, platform: 'linux', varMi: () => false }), null);
+});
+
+test('kisalt: sınırın altındaki çıktı aynen kalır, üstündeki ortadan kısaltılır', () => {
+  assert.equal(kisalt('kısa'), 'kısa');
+  const uzun = 'a'.repeat(30000);
+  const sonuc = kisalt(uzun);
+  assert.ok(sonuc.length < uzun.length);
+  assert.match(sonuc, /kısaltıldı: 30000 karakter/);
+  assert.ok(sonuc.startsWith('a'));
+});
+
+test('ripwire kod_ara: dizin ilk argüman, görev --for ile geçirilir, çıktı döner', async () => {
+  const s = sahte([{ cikti: 'dosya.js:1' }]);
+  const araclar = yerelAraclar(s);
+  const sonuc = await araclar.ripwire({ eylem: 'kod_ara', gorev: 'oturum açma', dizin: os.tmpdir() });
+  assert.deepEqual(s.komutlar, [['/sahte/ripwire', os.tmpdir(), '--for=oturum açma']]);
+  assert.equal(sonuc.kod, 0);
+  assert.equal(sonuc.cikti, 'dosya.js:1');
+});
+
+test('ripwire etki ve test_sec: sembol ve dosya listesi doğrulanır', async () => {
+  const s = sahte([{ cikti: 'etki' }, { cikti: 'testler' }]);
+  const araclar = yerelAraclar(s);
+  await araclar.ripwire({ eylem: 'etki', sembol: 'Sinif.metot', dizin: os.tmpdir() });
+  await araclar.ripwire({ eylem: 'test_sec', dosyalar: ['a.js', 'b/c.ts'], dizin: os.tmpdir() });
+  assert.deepEqual(s.komutlar[0], ['/sahte/ripwire', os.tmpdir(), '--impact=Sinif.metot']);
+  assert.deepEqual(s.komutlar[1], ['/sahte/ripwire', os.tmpdir(), '--affected=a.js,b/c.ts']);
+  await assert.rejects(araclar.ripwire({ eylem: 'etki', sembol: '-x', dizin: os.tmpdir() }), /sembol.*geçersiz/);
+  await assert.rejects(araclar.ripwire({ eylem: 'test_sec', dosyalar: [], dizin: os.tmpdir() }), /en az bir dosya/);
+});
+
+test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar verilirse --test-gate=liste', async () => {
+  const s = sahte([{ kod: 4, cikti: 'kapsanmayan etki' }]);
+  const araclar = yerelAraclar(s);
+  const sonuc = await araclar.ripwire({ eylem: 'kapi', dizin: os.tmpdir() });
+  assert.equal(sonuc.kod, 4);
+  assert.match(sonuc.cikti, /kapsanmayan etki/);
+  const s2 = sahte([{ cikti: 'ok' }]);
+  await yerelAraclar(s2).ripwire({ eylem: 'kapi', dosyalar: ['a.js'], dizin: os.tmpdir() });
+  assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', os.tmpdir(), '--test-gate=a.js']);
+});
+
+test('trail: harita grafik yoksa bir kez inşa eder, cagri/kontrol/not doğru argümanlarla çalışır', async () => {
+  const s = sahte([{ kod: 1, cikti: 'code map not built; run trail build' }, { cikti: 'insa' }, { cikti: '{"dirs":[]}' }]);
+  const araclar = yerelAraclar(s);
+  const harita = await araclar.trail({ eylem: 'harita', dizin: os.tmpdir() });
+  assert.equal(harita.cikti, '{"dirs":[]}');
+  assert.deepEqual(s.komutlar.map((k) => k.slice(1)), [['map', '--json', os.tmpdir()], ['build', os.tmpdir()], ['map', '--json', os.tmpdir()]]);
+  const s2 = sahte([{ cikti: '[]' }]);
+  await yerelAraclar(s2).trail({ eylem: 'cagri', sembol: 'Foo', yon: 'out', derinlik: 2, dizin: os.tmpdir() });
+  assert.deepEqual(s2.komutlar[0], ['/sahte/trail', 'callers', 'Foo', '--json', '--direction', 'out', '--depth', '2', os.tmpdir()]);
+  const s3 = sahte([{ cikti: '[]' }]);
+  await yerelAraclar(s3).trail({ eylem: 'kontrol', dizin: os.tmpdir() });
+  assert.deepEqual(s3.komutlar[0], ['/sahte/trail', 'check', '--json', os.tmpdir()]);
+  const s4 = sahte([{ cikti: 'yazildi' }]);
+  await yerelAraclar(s4).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
+  assert.deepEqual(s4.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
+});
+
+test('yerelAraclar: araç yoksa açıklayıcı hata, geçersiz eylem ve dizin reddedilir', async () => {
+  const yok = yerelAraclar({ bul: () => null, calistir: async () => ({ kod: 0, cikti: '' }) });
+  await assert.rejects(yok.ripwire({ eylem: 'kod_ara', gorev: 'x', dizin: os.tmpdir() }), /ripwire bulunamadı/);
+  const s = sahte();
+  const araclar = yerelAraclar(s);
+  await assert.rejects(araclar.ripwire({ eylem: 'yok', dizin: os.tmpdir() }), /eylemi geçersiz/);
+  await assert.rejects(araclar.trail({ eylem: 'not', baslik: 'a', metin: 'b', dizin: 'gorel' }), /mutlak yol/);
+  await assert.rejects(araclar.trail({ eylem: 'not', baslik: 'a', metin: 'b', dizin: path.join(os.tmpdir(), 'yok-boyle-dizin') }), /dizin olmalı/);
+});
+
+test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildirir', async () => {
+  const s = sahte([{ cikti: 'ripwire 0.7.0 (Release)\nayrıntı' }, { cikti: '0.30.5' }]);
+  const sonuc = await yerelAraclar(s).durum();
+  assert.equal(sonuc.ripwire.bulundu, true);
+  assert.equal(sonuc.ripwire.surum, 'ripwire 0.7.0 (Release)');
+  assert.equal(sonuc.trail.surum, '0.30.5');
+  const yok = await yerelAraclar({ bul: () => null }).durum();
+  assert.equal(yok.ripwire.bulundu, false);
+});
+
+test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı döner', async () => {
+  const uzun = 'x'.repeat(20000);
+  const s = sahte([{ cikti: uzun }, { cikti: uzun }]);
+  const araclar = yerelAraclar(s);
+  const kisa = await araclar.ripwire({ eylem: 'kod_ara', gorev: 'x', dizin: os.tmpdir() });
+  assert.ok(kisa.cikti.length < 14000);
+  const tam = await araclar.ripwire({ eylem: 'kod_ara', gorev: 'x', dizin: os.tmpdir(), tam: true });
+  assert.equal(tam.cikti, uzun);
+});
+
+test('code-mode modülü: aynı sekiz eylemi fonksiyon olarak sunar', () => {
+  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'harita', 'cagri', 'kontrol', 'notYaz']) {
+    assert.equal(typeof modul[ad], 'function', 'modülde eksik: ' + ad);
+  }
+});
+
+// MCP protokolü: süreç başlatılır, initialize ve tools/list el sıkışması yeni satır ayrımlı JSON ile doğrulanır; çağrılar sahte araçlarla yapılır.
+test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
+  const dizin = geciciDizin(t);
+  const sahteRipwire = path.join(dizin, 'sahte-ripwire.mjs');
+  fs.writeFileSync(sahteRipwire, 'console.log(JSON.stringify({ ok: true, args: process.argv.slice(2) }));\n');
+  const cocuk = spawn(process.execPath, [path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs')], {
+    env: { ...process.env, RIPWIRE_BIN: sahteRipwire, TRAIL_BIN: path.join(dizin, 'yok.mjs') },
+    stdio: ['pipe', 'pipe', 'pipe']
+  });
+  t.after(() => cocuk.kill());
+  const satirlar = [];
+  let tampon = '';
+  cocuk.stdout.setEncoding('utf8');
+  cocuk.stdout.on('data', (parca) => {
+    tampon += parca;
+    let i;
+    while ((i = tampon.indexOf('\n')) >= 0) {
+      satirlar.push(JSON.parse(tampon.slice(0, i)));
+      tampon = tampon.slice(i + 1);
+    }
+  });
+  const bekle = async (kosul, mesaj) => {
+    for (let i = 0; i < 100; i++) {
+      if (kosul()) return;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    throw new Error('zaman aşımı: ' + mesaj);
+  };
+  const gonder = (mesaj) => cocuk.stdin.write(JSON.stringify(mesaj) + '\n');
+  gonder({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } } });
+  await bekle(() => satirlar.length >= 1, 'initialize yanıtı');
+  assert.equal(satirlar[0].id, 1);
+  assert.match(satirlar[0].result.instructions, /ripwire/);
+  gonder({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  await bekle(() => satirlar.some((s) => s.id === 2), 'tools/list yanıtı');
+  const liste = satirlar.find((s) => s.id === 2).result.tools.map((a) => a.name);
+  assert.deepEqual(liste, ['yerel_durum', 'ripwire', 'trail']);
+  gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ripwire', arguments: { eylem: 'kod_ara', gorev: 'x', dizin: dizin } } });
+  await bekle(() => satirlar.some((s) => s.id === 3), 'tools/call yanıtı');
+  const cagri = satirlar.find((s) => s.id === 3).result;
+  assert.equal(cagri.isError, undefined);
+  assert.match(cagri.content[0].text, /"ok":true/);
+  gonder({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'trail', arguments: { eylem: 'harita', dizin: dizin } } });
+  await bekle(() => satirlar.some((s) => s.id === 4), 'hata yanıtı');
+  const hata = satirlar.find((s) => s.id === 4).result;
+  assert.equal(hata.isError, true);
+  assert.match(hata.content[0].text, /trail bulunamadı/);
+});
+
+test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili durumunu yazar', async () => {
+  const sonuc = await new Promise((cozum, reddet) => {
+    const cocuk = spawn(process.execPath, [path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs'), '--kendini-dene'], { env: { ...process.env, RIPWIRE_BIN: '', TRAIL_BIN: '' } });
+    let cikti = '';
+    cocuk.stdout.setEncoding('utf8');
+    cocuk.stdout.on('data', (p) => (cikti += p));
+    cocuk.on('exit', (kod) => (kod === 0 ? cozum(cikti) : reddet(new Error('çıkış kodu: ' + kod + ' ' + cikti))));
+  });
+  const veri = JSON.parse(sonuc);
+  assert.deepEqual(veri.araclar, ['yerel_durum', 'ripwire', 'trail']);
+  assert.equal(typeof veri.ripwire, 'boolean');
+});
