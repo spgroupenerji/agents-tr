@@ -46,7 +46,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`README.md`](README.md) | v202612020324 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202611291330 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202611291330 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
-| [`KURULUM.md`](KURULUM.md) | v202612020324 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612020337 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202611291351 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202611290303 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, inceleme ve güvenlik, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu, kullanıcı araçları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202611290207 | Zorunlu kataloğun sade bağlantı listesi |

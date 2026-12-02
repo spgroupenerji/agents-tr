@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612020324"
+version: "v202612020337"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -148,7 +148,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Araç sahipliği | her rolde tek sahip, çakışan yok |
 | Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247) |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
-| Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok |
+| Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir |
 | Sürüm denetimi | `node araclar/dogrula.mjs --cevre` hatasız |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
 | Atlanan / hatalı satır | liste halinde |

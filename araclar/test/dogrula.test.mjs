@@ -30,7 +30,8 @@ function blok({ id, ad, komut, args, argsListesi = [], ekler = [], yorumlu = fal
 
 const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 9222, ust: 9228 } };
 const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'C:\\\\node.exe'", args: "['C:\\\\kalici\\\\sarmala.mjs']", ekler, yorumlu });
-const zcodeConfig = (env) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: ['C:\\\\kalici\\\\sarmala.mjs'], env } } } });
+const zcodeConfig = (env) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: ['C:\\\\kalici\\\\sarmala.mjs'], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: ['C:\\\\kalici\\\\yerel-araclar.mjs'] } } } });
+const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'C:\\\\node.exe'", args: "['C:\\\\kalici\\\\yerel-araclar.mjs']" });
 
 test('ortam denetimi: DSH yamasında sürümsüz paket hatadır', (t) => {
   const yama = ['- insert:', blok({ id: 'mcp-context7', ad: 'context7', komut: 'npx', args: "['-y', '@upstash/context7-mcp']" }), blok({ id: 'mcp-ornek', ad: 'ornek', komut: 'uvx', args: "['--from', 'ornek-paket', 'ornek']" })].join('\n') + '\n';
@@ -42,10 +43,10 @@ test('ortam denetimi: DSH yamasında sürümsüz paket hatadır', (t) => {
 });
 
 test('ortam denetimi: sabit sürümlü DSH girdisi ve yorum satırı blok geçer', (t) => {
-  const yama = ['- insert:', blok({ id: 'mcp-context7', ad: 'context7', komut: 'npx', args: "['-y', '@upstash/context7-mcp@4.9.1']" }), blok({ id: 'mcp-ornek', ad: 'ornek', komut: "'C:\\Users\\ornek\\node.exe'", args: '', argsListesi: ['C:\\paket\\cli.mjs', 'server'] }), blok({ id: 'mcp-kapali', ad: 'kapali', komut: 'cmd', args: "['/c', 'ornek']", yorumlu: true })].join('\n') + '\n';
+  const yama = ['- insert:', blok({ id: 'mcp-context7', ad: 'context7', komut: 'npx', args: "['-y', '@upstash/context7-mcp@4.9.1']" }), blok({ id: 'mcp-ornek', ad: 'ornek', komut: "'C:\\Users\\ornek\\node.exe'", args: '', argsListesi: ['C:\\paket\\cli.mjs', 'server'] }), blok({ id: 'mcp-kapali', ad: 'kapali', komut: 'cmd', args: "['/c', 'ornek']", yorumlu: true }), yerelAraclarBlok()].join('\n') + '\n';
   const sonuc = cevreDenetimi(t, { '.dsh/cordis.patch.yml': yama });
   assert.equal(sonuc.kod, 0, sonuc.cikti);
-  assert.match(sonuc.cikti, /DeepSeek Harness: 2 etkin \(context7, ornek\), 1 kapalı \(kapali\)/);
+  assert.match(sonuc.cikti, /DeepSeek Harness: 3 etkin \(context7, ornek, yerel-araclar\), 1 kapalı \(kapali\)/);
 });
 
 test('ortam denetimi: ZCode girdisinde tanınmayan alan sunucuyu düşürür, hatadır', (t) => {
@@ -71,13 +72,13 @@ test('ortam denetimi: chrome-devtools girdisinde ajan kimliği platforma göre z
 
 test('ortam denetimi: DSH yamasındaki TARAYICI_AJAN okunur, eksikse hata verilir; yorumlu girdi denetlenmez', (t) => {
   const dosyalar = { '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG) };
-  const tam = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([['env:', 8], ['TARAYICI_AJAN: dsh', 10]])].join('\n') + '\n' });
+  const tam = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([['env:', 8], ['TARAYICI_AJAN: dsh', 10]]), yerelAraclarBlok()].join('\n') + '\n' });
   assert.equal(tam.kod, 0, tam.cikti);
   assert.doesNotMatch(tam.cikti, /DeepSeek Harness: chrome-devtools girdisinde/);
-  const eksik = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([])].join('\n') + '\n' });
+  const eksik = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([]), yerelAraclarBlok()].join('\n') + '\n' });
   assert.equal(eksik.kod, 1);
   assert.match(eksik.cikti, /DeepSeek Harness: chrome-devtools girdisinde TARAYICI_AJAN=\(yok\); beklenen: dsh/);
-  const kapali = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([], true)].join('\n') + '\n' });
+  const kapali = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([], true), yerelAraclarBlok()].join('\n') + '\n' });
   assert.equal(kapali.kod, 0, kapali.cikti);
 });
 
@@ -108,4 +109,13 @@ test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) 
   const yanlis = cevreDenetimi(t, { '.zcode/cli/config.json': girdi('C:\\kalici\\yerel\\baska.mjs') });
   assert.equal(yanlis.kod, 1);
   assert.match(yanlis.cikti, /yerel-araclar girdisi/);
+});
+
+test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {
+  const config = { mcp: { servers: { context7: { type: 'stdio', command: 'node', args: ['C:\\x\\cli.mjs'] } } } };
+  const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': JSON.stringify(config) });
+  assert.equal(sonuc.kod, 1);
+  assert.match(sonuc.cikti, /ZCode: yerel-araclar girdisi yok/);
+  const dsh = cevreDenetimi(t, { '.dsh/cordis.patch.yml': ['- insert:', blok({ id: 'mcp-ornek', ad: 'ornek', komut: 'uvx', args: "['--from', 'ornek-paket', 'ornek']" })].join('\n') + '\n' });
+  assert.match(dsh.cikti, /DeepSeek Harness: yerel-araclar girdisi yok/);
 });

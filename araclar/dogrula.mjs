@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
+import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
@@ -225,33 +226,36 @@ function cevreDenetle() {
   let tarayiciKatmaniKurulu = false;
 
   function girdileriYaz(platform, girdiler) {
+    let yerelAraclarVar = false;
     if (!girdiler.length) {
       console.log(platform + ': MCP girdisi yok');
-      return;
-    }
-    const kapali = girdiler.filter(([, tanim]) => tanim.disabled === true || tanim.enabled === false).map(([ad]) => ad);
-    const etik = girdiler.filter(([ad]) => !kapali.includes(ad)).map(([ad]) => ad);
-    console.log(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
-    for (const [ad, tanim] of girdiler) {
-      if (KAPSAM_DISI_MCP.includes(ad)) console.log('UYARI ' + platform + ': kapsam dışı araç kalıntısı: ' + ad);
-      if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
-        tarayiciKatmaniKurulu = true;
-        const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
-        if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
+    } else {
+      const kapali = girdiler.filter(([, tanim]) => tanim.disabled === true || tanim.enabled === false).map(([ad]) => ad);
+      const etik = girdiler.filter(([ad]) => !kapali.includes(ad)).map(([ad]) => ad);
+      console.log(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
+      for (const [ad, tanim] of girdiler) {
+        if (KAPSAM_DISI_MCP.includes(ad)) console.log('UYARI ' + platform + ': kapsam dışı araç kalıntısı: ' + ad);
+        if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
+          tarayiciKatmaniKurulu = true;
+          const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
+          if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
+        }
+        if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
+          yerelAraclarVar = true;
+          const { args } = komutVeArgumanlar(tanim);
+          const yol = args[0] || '';
+          if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
+          else console.log('Yerel araç köprüsü: ' + yol);
+        }
+        const bulgular = surumsuzBulgular(tanim);
+        if (!bulgular.length) continue;
+        if (/plugins[\\/]/.test(JSON.stringify(tanim))) console.log('UYARI ' + platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
+        else for (const b of bulgular) hata(platform + ': sürümsüz paket: ' + ad + ' -> ' + b);
       }
-      if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
-        const { args } = komutVeArgumanlar(tanim);
-        const yol = args[0] || '';
-        if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
-        else console.log('Yerel araç köprüsü: ' + yol);
-      }
-      const bulgular = surumsuzBulgular(tanim);
-      if (!bulgular.length) continue;
-      if (/plugins[\\/]/.test(JSON.stringify(tanim))) console.log('UYARI ' + platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
-      else for (const b of bulgular) hata(platform + ': sürümsüz paket: ' + ad + ' -> ' + b);
+      const tekrar = girdiler.map(([ad]) => ad).filter((ad, i, t) => t.indexOf(ad) !== i);
+      if (tekrar.length) hata(platform + ': aynı MCP sunucusu iki kez tanımlı: ' + [...new Set(tekrar)].join(', '));
     }
-    const tekrar = girdiler.map(([ad]) => ad).filter((ad, i, t) => t.indexOf(ad) !== i);
-    if (tekrar.length) hata(platform + ': aynı MCP sunucusu iki kez tanımlı: ' + [...new Set(tekrar)].join(', '));
+    if (!yerelAraclarVar) hata(platform + ': yerel-araclar girdisi yok; KURULUM Aşama 3 ile yerel araç köprüsü kurulmalı');
   }
 
   function jsonOku(yol) {
@@ -315,6 +319,17 @@ function cevreDenetle() {
         hata('Tarayıcı: tarayici.json geçersiz: ' + e.message);
       }
     }
+  }
+  // Yerel araç ikilileri: bilgi satırı; eksiklik Aşama 5'te köprünün --kendini-dene çıktısıyla birlikte raporlanır.
+  for (const ad of ['ripwire', 'trail']) {
+    let arac = null;
+    try {
+      arac = aracKomutu(ad);
+    } catch (e) {
+      console.log('Yerel araç ' + ad + ': ' + (e instanceof Error ? e.message : String(e)));
+      continue;
+    }
+    console.log('Yerel araç ' + ad + ': ' + (arac ? 'bulundu (' + arac.yol + ')' : 'bulunamadı (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ')'));
   }
   console.log('Ortam denetimi bitti.');
 }
