@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612030515 | AGENTS-en=v202612030531 | README=v202612030554
+Sürümler: KURULUM=v202612030515 | AGENTS-en=v202612030531 | README=v202612030623
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -420,28 +420,30 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030554"
+version: "v202612030623"
 ---
 
 # Kurulum Envanteri
 
-Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağlantının türünü, platformdan bağımsız kurulum yöntemini ve kurulum sonrası doğrulama ölçütünü tanımlar. Sıra numaraları kurulum satırı kimliğidir; katalog [README.md](README.md) ve [linkler.md](linkler.md) alan başlıklarına göre sıralanır, envanter satırları bu numaralarla sabit kalır. Sayılar sabit değildir: kurulum ve doğrulama, beceri/bağlantı sayılarını envanter satırlarından ve depo dizinlerinden çalışma anında türetir. Kurulum komutlarındaki sürümler, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümdür: yüzen `@latest`, sürümsüz `npx -y`/`uvx` ve sürümsüz `git+` adresi kullanılmaz; CLI ve MCP satırlarında çözülen sürüm komuta yazılır, `git clone` ile alınan becerilerde klonlanan commit kayda geçer. **Sürüm ilkesi — her zaman en güncel kararlı:** araç her kurulduğunda ya da güncellendiğinde resmî kaynaktan (npm, PyPI, GitHub release) o anki en güncel kararlı sürüm çözülür, kurulan sürüm raporlanır ve envanter satırı tazelenir; kanıt ve geri alma ancak çözülmüş sürüm numarasıyla mümkündür. Bilinen sorun notu taşıyan satır, sorunadan etkilenmeyen en güncel sürümü alır (ör. serena 2.1.0, #2285 kapanmadan 2.1.1'e geçilmez; ripwire macOS Intel 0.6.1). Bu ilke ajanın kendi araç kataloğuna özgüdür; geliştirilen projenin kodu ve bağımlılıkları anayasa 2.4'ü izler: var olanda projenin sürümü geçer, yükseltme yalnız istendiğinde ayrı iştir. **Varsayılan açık** satırlar her oturumda yüklenir; **görev aracı** satırlarının MCP girdisi kurulumda kapalı yazılır ve yalnız ilgili görevde açılır; ofis grubu (MarkItDown, Docling MCP, OfficeCLI) ve görsel/veri grubu (Inkscape MCP, Krita MCP, mcp-for-blender, geo-optimizer, mcp-gsc) kodlama ile sıkça birlikte kullanıldığı için şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) varsayılan açık yazılır, şemaları her istekte tam gönderen platformda (DSH) görsel/veri grubu kapalı yazılır. `--ai claude`, `--target codex` gibi platform adları `<etkin ajan>` ile değiştirilir.
+Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağlantının türünü, platformdan bağımsız kurulum yöntemini ve kurulum sonrası doğrulama ölçütünü tanımlar. Sıra numaraları kurulum satırı kimliğidir; katalog [README.md](README.md) ve [linkler.md](linkler.md) kullanım sıklığı gruplarına göre sıralanır, envanter satırları bu numaralarla sabit kalır. Sayılar sabit değildir: kurulum ve doğrulama, beceri/bağlantı sayılarını envanter satırlarından ve depo dizinlerinden çalışma anında türetir. Kurulum komutlarındaki sürümler, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümdür: yüzen `@latest`, sürümsüz `npx -y`/`uvx` ve sürümsüz `git+` adresi kullanılmaz; CLI ve MCP satırlarında çözülen sürüm komuta yazılır, `git clone` ile alınan becerilerde klonlanan commit kayda geçer. **Sürüm ilkesi — her zaman en güncel kararlı:** araç her kurulduğunda ya da güncellendiğinde resmî kaynaktan (npm, PyPI, GitHub release) o anki en güncel kararlı sürüm çözülür, kurulan sürüm raporlanır ve envanter satırı tazelenir; kanıt ve geri alma ancak çözülmüş sürüm numarasıyla mümkündür. Bilinen sorun notu taşıyan satır, sorunadan etkilenmeyen en güncel sürümü alır (ör. serena 2.1.0, #2285 kapanmadan 2.1.1'e geçilmez; ripwire macOS Intel 0.6.1). Bu ilke ajanın kendi araç kataloğuna özgüdür; geliştirilen projenin kodu ve bağımlılıkları anayasa 2.4'ü izler: var olanda projenin sürümü geçer, yükseltme yalnız istendiğinde ayrı iştir. **Varsayılan açık** satırlar her oturumda yüklenir; **görev aracı** satırlarının MCP girdisi kurulumda kapalı yazılır ve yalnız ilgili görevde açılır; ofis grubu (MarkItDown, Docling MCP, OfficeCLI) ve görsel/veri grubu (Inkscape MCP, Krita MCP, mcp-for-blender, geo-optimizer, mcp-gsc) kodlama ile sıkça birlikte kullanıldığı için şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) varsayılan açık yazılır, şemaları her istekte tam gönderen platformda (DSH) görsel/veri grubu kapalı yazılır. `--ai claude`, `--target codex` gibi platform adları `<etkin ajan>` ile değiştirilir.
 
 ## Kullanım Profili
 
-Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında sık, ara sıra ya da nadiren kullanıldığını gösterir. Sınıflandırma başlangıçtır ve kullanıcı tarafından düzeltilir; envanter satır numaraları kurulum kimliğidir. "Sık" her oturumda, "ara sıra" görev geldiğinde, "nadiren" yalnız özel projede açılır.
+Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında sık, ara sıra ya da nadiren kullanıldığını gösterir. Sınıflandırma kullanıcı verisidir (2026-12-03); envanter satır numaraları kurulum kimliğidir. "Sık" her oturumda, "ara sıra" görev geldiğinde, "nadiren" yalnız özel projede açılır. Tarım ve Enerji satırları alan özelinde başlangıç sınıflandırmasıdır ve kullanıcı tarafından düzeltilir.
 
 | Alan | Sık | Ara sıra | Nadiren |
 | --- | --- | --- | --- |
-| Kod ve ajan altyapısı | context7, serena, ripwire, Trail-Code, context-mode, chrome-devtools, yerel araç köprüsü | modern-web-guidance, plannotator, open-code-review | rea, leanrea, replica-skill, jev-ultrafast |
+| Kod ve ajan altyapısı | context7, serena, ripwire, Trail-Code, modern-web-guidance, context-mode, chrome-devtools, plannotator, open-code-review, jev-ultrafast, yerel araç köprüsü | — | — |
 | Oyun geliştirme | — | — | awesome-gamedev-agent-skills |
 | Ofis ve belge | docling, officecli, markitdown, obsidian | — | — |
-| Tasarım ve arayüz | stitch, shadcn, impeccable | ui-ux-pro-max, taste-skill, color-expert, design-auditor, hallmark, canvas-ui, astryx, motion-design-skill | awesome-design-md, scroll-craft, 10k-websites |
-| Video ve hareket | hyperframes, opencut-controller, gsap | kalem, brag, anything2explainer, remotion | hyperframes-studio, lemo-opuscar, OpenMontage |
-| 3B ve uygulama | inkscape, krita | mcp-for-blender, blender-skills | img2threejs, teardown |
-| Tersine mühendislik ve güvenlik | — | strix, rea | leanrea, replica-skill, vibesec |
-| İçerik, arama ve SEO | — | Agent-Reach, geo-optimizer, mcp-gsc | open-seo, seo-expert |
-| Metin temizliği | turkish-anti-ai, humanizer | watermarks-remover | — |
+| Tasarım ve arayüz | ui-ux-pro-max, impeccable, awesome-design-md, taste-skill, emilkowalski, 10k-websites, hallmark, color-expert, design-auditor | — | unslop, scroll-craft, canvas-ui, astryx, stitch, shadcn |
+| Hareket ve animasyon | gsap, motion | — | motion-design-skill |
+| Video üretim ve kurgu | hyperframes, remotion | — | hyperframes-studio, anything2explainer, kalem, brag, OpenMontage, opencut-controller, lemo-opuscar |
+| 3B modelleme ve simülatör | — | — | img2threejs, teardown |
+| Uygulama araçları | — | — | inkscape, krita, mcp-for-blender, blender-skills |
+| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill |
+| İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
+| Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
 | Tarım (başlangıç) | docling, officecli, markitdown, obsidian | chrome-devtools, Agent-Reach, geo-optimizer, mcp-gsc | inkscape, krita, mcp-for-blender, blender-skills, img2threejs, teardown |
 | Enerji (başlangıç) | docling, officecli, markitdown | chrome-devtools, Agent-Reach, mcp-gsc, geo-optimizer | inkscape, krita, mcp-for-blender, blender-skills, img2threejs, teardown |
 
