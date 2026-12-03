@@ -1,13 +1,11 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030336"
+version: "v202612030418"
 ---
 
 # Bağlantılar
 
 > Açıklamalı belge: [README.md](README.md).
-
-## 1. Kod Zekâsı ve Hafıza Alternatifleri
 
 - https://github.com/nikolai-vysotskyi/trace-mcp
 - https://github.com/thedotmack/claude-mem
@@ -16,4 +14,6 @@ version: "v202612030336"
 - https://github.com/Graphify-Labs/graphify
 - https://github.com/anthropics/skills/tree/main/skills/frontend-design
 - https://github.com/nateherkai/herk-edit-kit
+- https://github.com/cth9191/animate
 - https://github.com/SHADOWPR0/beautiful_prose
+- https://github.com/obra/superpowers

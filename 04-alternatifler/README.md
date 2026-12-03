@@ -1,6 +1,6 @@
 ---
-description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, tasarım, video ve metin alternatifleri."
-version: "v202612030336"
+description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
+version: "v202612030418"
 ---
 
 # Alternatifler
@@ -21,7 +21,12 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 
 - https://github.com/anthropics/skills/tree/main/skills/frontend-design - Anthropic'in `frontend-design` becerisi: arayüz tasarımı kuralları ve estetik kararlar; `anthropics/skills` deposunda (eski `anthropics/claude-code` yolu 2026-11-28'de 404 veriyordu, kaynak taşınmış). 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` ile `anthropics/skills` deposu alınıp `skills/frontend-design/` klasörü beceri dizinine kopyalanır.
 - https://github.com/nateherkai/herk-edit-kit - Codex veya Claude Code ile video, Reels ve YouTube Shorts kurgusu; HyperFrames + GSAP tabanlı, 15 beceri ve 406 motion-graphics kartı. 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `npm ci` + `npm run setup` ile `.agents/skills/` altındaki beceriler beceri dizinine kopyalanır.
+- https://github.com/cth9191/animate - Claude Code için her stilde (kesme kâğıt, çapraz tarama, riso, eskiz defteri, matematik, piksel, izometrik) prosedürel canvas animasyonu: hikâye, görünüm ve storyboard onaylarıyla tek dosya videolar üretir; 7 yerleşik stil ve referanstan eşlenen özel stil, beat eşlemeli müzik ve ürün ekran görüntüleri (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `/plugin marketplace add cth9191/animate` + `/plugin install animate@animate` veya klonlayıp `plugins/animate/skills/animate/` klasörünü kopyalayarak kurulur; önkoşul `npm i -g playwright` + `npx playwright install chromium`.
 
 ## 3. Metin ve İçerik Alternatifleri
 
 - https://github.com/SHADOWPR0/beautiful_prose - İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı.
+
+## 4. Yöntem ve Metodoloji Alternatifleri
+
+- https://github.com/obra/superpowers - Ajanı beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı: TDD, kod incelemesi, hata ayıklama ve plan yürütme rolleri Matt Pocock koleksiyonuyla çakışıyordu; ZCode'da `superpowers@claude-plugins-official` eklentisi kapatıldı ve `~/.agents/skills` altındaki kopyaları kaldırıldı. İhtiyaç halinde `npx skills add obra/superpowers` veya Claude Code'da `/plugin marketplace add obra/superpowers-marketplace` ile kurulur.

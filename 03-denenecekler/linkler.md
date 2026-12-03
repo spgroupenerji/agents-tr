@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030341"
+version: "v202612030418"
 ---
 
 # Bağlantılar
@@ -28,7 +28,6 @@ version: "v202612030341"
 - https://github.com/multica-ai/andrej-karpathy-skills
 - https://github.com/Mahanaicoach/google-maps-scraper-kit
 - https://github.com/vercel-labs/skills
-- https://github.com/mattpocock/skills
 - https://github.com/affaan-m/ecc
 - https://github.com/promptfoo/promptfoo
 - https://github.com/hardikpandya/stop-slop

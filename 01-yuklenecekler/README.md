@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030336"
+version: "v202612030418"
 ---
 
 # Ajan Araçları Kataloğu
@@ -18,7 +18,7 @@ version: "v202612030336"
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills - 79 oyun geliştirme becerisi ve bir yönlendirici: Godot, Unity, Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame ve Roblox için motor-tespitli beceri seti; isteği motor parmak izinden (`project.godot`, `Assets/`+`ProjectVersion.txt`, `*.uproject`, `package.json`, `Cargo.toml`, `game.project`) tanır ve yalnız gereken 2-3 beceriyi yükler. 15 disiplin, 9 tür, 5 iş akışı becerisi ve `gamedev-router` içerir; 366 kör testte doğru becerinin %98,7 yüklendiğini iddia eder (üretici ölçümü, Apache-2.0).
 
 ## Yöntem, mimari ve inceleme
-- https://github.com/obra/superpowers - Ajanı hemen koda daldırmayıp beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi.
+- https://github.com/mattpocock/skills - Matt Pocock'un günlük mühendislik akışından derlediği 40 becerilik koleksiyon: grill ve grilling ile gereksinim netleştirme, alan sözlüğü ve ADR, TDD, kod incelemesi, triage, spec/bilet akışı ve prototip üretimi; `in-progress/` altındaki ikisi deneysel (MIT).
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; yetenek kataloğu depodaki `README.md` dosyasındadır.
 - https://github.com/DietrichGebert/ponytail - Ajanı "odadaki en tembel kıdemli geliştirici" gibi düşündürerek üçüncü parti paket ve aşırı mühendislik yerine en küçük çözümü seçtiren YAGNI becerisi.
 - https://github.com/tt-a1i/simplify-codebase - Kod tabanındaki gereksiz soyutlama ve karmaşıklığı davranışı bozmadan kanıtlayıp temizleyen analiz becerisi.
@@ -26,11 +26,13 @@ version: "v202612030336"
 - https://github.com/alibaba/open-code-review - Deterministik kurallar ile LLM ajanını birleştirerek satır bazlı hata ve güvenlik açığı (NPE, thread-safety, XSS, SQL injection) tespit eden inceleme aracı.
 - https://github.com/backnotprop/plannotator - Plan, belge ve diff'leri tarayıcıda satır satır işaretleyip geri bildirimi ajana tek tıkla gönderen yerel inceleme yüzeyi; DSH, Claude Code, Codex, OpenCode ve Gemini CLI eklentileriyle plan çıkışında otomatik açılır, Apache-2.0/MIT.
 
-## Tersine mühendislik ve güvenlik
+## Tersine mühendislik
 - https://github.com/morluto/rea - İkili dosya, uygulama ve çalışma zamanı davranışını yerelde analiz eden, Ghidra/JADX/apktool/binwalk gibi araçları tek MCP altında toplayan tersine mühendislik sunucusu.
 - https://github.com/aicodeking/leanrea - REA'nın MCP katmanını atıp 8 KB'lık tek `SKILL.md` ile ajana hedef türüne göre en hızlı komutu (otool, jadx, binwalk vb.) seçtiren alternatif.
-- https://github.com/usestrix/strix - Açık kaynak yapay zekâ sızma testi aracı; uygulamanın açıklarını bulup düzeltmeye yardım eder. Ajan becerisi paketi: depodaki `skills/` altındaki 9 beceri (api-security-testing, application-security-testing, ci-security-scanning-with-strix, find-security-vulnerabilities-in-code, fix-security-vulnerabilities-with-strix, managed-pentesting-with-strix, owasp-top-10-testing, penetration-testing-with-strix, web-app-penetration-testing) ajan skill dizinine kopyalanır.
 - https://github.com/Jakeschincariol/replica-skill - Herhangi bir uygulamayı tersine mühendislikle klonlayıp yeniden kuran, hatalarını ayıklayan on bir ücretsiz Claude becerisi.
+
+## Güvenlik
+- https://github.com/usestrix/strix - Açık kaynak yapay zekâ sızma testi aracı; uygulamanın açıklarını bulup düzeltmeye yardım eder. Ajan becerisi paketi: depodaki `skills/` altındaki 9 beceri (api-security-testing, application-security-testing, ci-security-scanning-with-strix, find-security-vulnerabilities-in-code, fix-security-vulnerabilities-with-strix, managed-pentesting-with-strix, owasp-top-10-testing, penetration-testing-with-strix, web-app-penetration-testing) ajan skill dizinine kopyalanır.
 - https://github.com/BehiSecc/VibeSec-Skill - Web uygulamalarında güvenli kod yazımı için "bug hunter" bakışı kazandıran beceri: erişim kontrolü ve IDOR, XSS, CSRF, istemci tarafı secret sızıntısı, açık yönlendirme, SSRF, güvensiz dosya yükleme, SQL enjeksiyonu, XXE, yol geçişi ve JWT güvenliğini atlatma teknikleriyle birlikte kapsar; Apache-2.0 lisanslı tek `SKILL.md` dosyası.
 
 ## Tarayıcı ve ajan altyapısı
@@ -55,6 +57,8 @@ version: "v202612030336"
 ## Arayüz ve görsel üretim
 - https://github.com/DavidHDev/canvas-ui - Canlı DOM'u canvas dokusuna çevirip akışkan simülasyon, gölgelendirici ve cam/kırılma efektleri uygulayan 35 bileşenlik WebGL/WebGPU kütüphanesi.
 - https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta).
+
+## Uygulama araçları
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
 - https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider.
@@ -68,7 +72,6 @@ version: "v202612030336"
 ## Video üretim ve kurgu
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır.
 - https://github.com/omergocmen/anything2explainer - Herhangi bir konuyu seslendirmeli, altyazılı ve bölüm çubuklu kara tuval animasyon anlatım videosuna çeviren Claude Code/Codex becerisi.
-- https://github.com/cth9191/animate - Her stilde (piksel sanatı, kesme kâğıt vb.) prosedürel animasyon: hikâye, görsel ve storyboard kontrolleri içeren tek dosya canvas videoları.
 - https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT).
 - https://github.com/latent-spaces/brag - Bir projeyi tek komutla kısa, paylaşılabilir bir lansman videosuna çeviren ajan becerisi: hikâyeyi, tonu ve gösterilecek anları kendisi kurar, üretimi Hyperframes'e devreder; proje kodunu doğrudan okur, canlı URL veya ekran görüntüsü istemez ve `brag-output/` altında plan, kompozisyon brifi, paylaşım metni ve `brag.mp4` üretir. `brag-slim` varyantı Hyperframes ve paketlenmiş varlık olmadan tek dosyayla aynı işi yapar (MIT; Node 22+, FFmpeg ve `npx hyperframes` gerekir).
 - https://github.com/heygen-com/hyperframes - HTML, CSS ve medyayı deterministik MP4'e çeviren açık kaynak çatı; CLI, ajan becerileri ve barındırılan iş akışları için tasarlandı.

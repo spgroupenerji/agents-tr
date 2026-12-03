@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030336"
+version: "v202612030418"
 ---
 
 # Bağlantılar
@@ -13,7 +13,7 @@ version: "v202612030336"
 - https://github.com/trailhq/Trail-Code
 - https://github.com/GoogleChrome/modern-web-guidance
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills
-- https://github.com/obra/superpowers
+- https://github.com/mattpocock/skills
 - https://github.com/spgroupenerji/skills
 - https://github.com/DietrichGebert/ponytail
 - https://github.com/tt-a1i/simplify-codebase
@@ -22,8 +22,8 @@ version: "v202612030336"
 - https://github.com/backnotprop/plannotator
 - https://github.com/morluto/rea
 - https://github.com/aicodeking/leanrea
-- https://github.com/usestrix/strix
 - https://github.com/Jakeschincariol/replica-skill
+- https://github.com/usestrix/strix
 - https://github.com/BehiSecc/VibeSec-Skill
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
 - https://github.com/mksglu/context-mode
@@ -50,7 +50,6 @@ version: "v202612030336"
 - https://github.com/motiondivision/motion
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio
 - https://github.com/omergocmen/anything2explainer
-- https://github.com/cth9191/animate
 - https://github.com/leodavincs/kalem
 - https://github.com/latent-spaces/brag
 - https://github.com/heygen-com/hyperframes
