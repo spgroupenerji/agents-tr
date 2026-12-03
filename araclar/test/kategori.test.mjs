@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const BETIK = join(dirname(fileURLToPath(import.meta.url)), '..', 'kategori.mjs');
+
+function ortam() {
+  const ev = mkdtempSync(join(tmpdir(), 'kategori-test-'));
+  const yaz = (goreli, icerik) => {
+    mkdirSync(join(ev, goreli, '..'), { recursive: true });
+    writeFileSync(join(ev, goreli), icerik, 'utf8');
+  };
+  mkdirSync(join(ev, '.agents', 'skills', 'geo-optimizer'), { recursive: true });
+  writeFileSync(join(ev, '.agents', 'skills', 'geo-optimizer', 'SKILL.md'), '---\nname: geo-optimizer\n---\n');
+  mkdirSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert'), { recursive: true });
+  writeFileSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert', 'SKILL.md'), '---\nname: seo-expert\n---\n');
+  yaz('.zcode/cli/config.json', JSON.stringify({ mcp: { servers: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true }, serena: {} } } }));
+  yaz('.config/opencode/opencode.jsonc', JSON.stringify({ mcp: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true } } }));
+  yaz('.gemini/config/mcp_config.json', JSON.stringify({ mcpServers: { 'geo-mcp': { disabled: false }, 'mcp-gsc': { disabled: false } } }));
+  yaz('.dsh/cordis.patch.yml', '- insert:\n    - id: mcp-docling\n      name: \'@x\'\n      config:\n        serverName: docling\n    # - id: mcp-geo-optimizer\n    #   name: \'@x\'\n    #   config:\n    #     serverName: geo-optimizer\n    # - id: mcp-mcp-gsc\n    #   name: \'@x\'\n    #   config:\n    #     serverName: mcp-gsc\n');
+  return ev;
+}
+
+function calistir(ev, args) {
+  return execFileSync(process.execPath, [BETIK, ...args], { env: { ...process.env, KATEGORI_EV: ev }, encoding: 'utf8' });
+}
+
+test('kategori durum yedi kategoriyi listeler', () => {
+  const ev = ortam();
+  const cikti = calistir(ev, ['durum', '--json']);
+  const rapor = JSON.parse(cikti);
+  assert.equal(rapor.length, 7);
+  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo', 'oyun', 'gorsel-3b', 'ofis', 'cekirdek']);
+  rmSync(ev, { recursive: true, force: true });
+});
+
+test('kategori ac/kapat MCP, beceri ve WorkBuddy durumunu birlikte değiştirir', () => {
+  const ev = ortam();
+  calistir(ev, ['ac', 'seo']);
+  const zcode = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
+  const antigravity = JSON.parse(readFileSync(join(ev, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers;
+  assert.equal(zcode['geo-mcp'].enabled, true);
+  assert.equal(antigravity['geo-mcp'].disabled, false);
+  assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+serverName: geo-optimizer$/m);
+  assert.ok(existsSync(join(ev, '.agents', 'skills', 'seo-expert', 'SKILL.md')));
+  assert.ok(existsSync(join(ev, '.workbuddy', 'skills', 'seo-expert')));
+
+  calistir(ev, ['kapat', 'seo']);
+  const zcode2 = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
+  const antigravity2 = JSON.parse(readFileSync(join(ev, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers;
+  assert.equal(zcode2['geo-mcp'].enabled, false);
+  assert.equal(antigravity2['geo-mcp'].disabled, true);
+  assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+# serverName: geo-optimizer$/m);
+  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo', 'geo-optimizer', 'SKILL.md')));
+  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert', 'SKILL.md')));
+  assert.equal(readdirSync(join(ev, '.workbuddy', 'skills')).length, 0);
+  const durum = JSON.parse(readFileSync(join(ev, '.agents', 'kategori-durum.json'), 'utf8'));
+  assert.equal(durum.seo.durum, 'pasif');
+  rmSync(ev, { recursive: true, force: true });
+});
+
+test('kategori --dry-run yazmaz', () => {
+  const ev = ortam();
+  const once = readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8');
+  calistir(ev, ['ac', 'seo', '--dry-run']);
+  assert.equal(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8'), once);
+  assert.ok(!existsSync(join(ev, '.agents', 'skills', 'seo-expert')));
+  rmSync(ev, { recursive: true, force: true });
+});
+
+test('cekirdek kapatılamaz', () => {
+  const ev = ortam();
+  assert.throws(() => calistir(ev, ['kapat', 'cekirdek']), /çekirdek kategorisi kapatılamaz/);
+  rmSync(ev, { recursive: true, force: true });
+});

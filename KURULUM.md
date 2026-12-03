@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612032153"
+version: "v202612032207"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -121,6 +121,13 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 3. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 4. Kalıntı temizliği yalnız §0'daki **silme kuralı** ile: aynı hedefin yedeklerinden en yeni ikisini bırak; `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını ve yapılandırma yedeklerini sil. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
 
+### Aşama 3c — Kategori durumu
+
+1. `araclar/kategori.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
+2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: pasif kategoriler (video, tersine-muhendislik, seo, oyun, gorsel-3b) MCP kapalı ve becerileri `~/.agents/skills-packs/<kategori>/` altında; ofis ve çekirdek açık.
+3. Kullanıcı "video araçlarını aktif et" derse `ac video`, "pasife al" derse `kapat video`; durum `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
+4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede de aynı üç yüzeyi (MCP, beceri kökü, durum) güncelle.
+
 ## 7. Aşama 4 — Kaynak indeksi
 
 1. `kütüphane`, `site` ve `veri` türündeki bağlantıları platformun global referans biçimine yaz.
@@ -149,6 +156,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247) |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
 | Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir; ZCode'da aynı komut talimat kancasını bildirir (yoksa hata verir) ve `echo '{}' \| node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --talimat` çıkış 0 ile geçerli JSON verir |
+| Kategori durumu | `node ~/.agents/agents-tr/kategori.mjs durum` varsayılanlarla uyumlu; pasif kategoride MCP kapalı ve beceri pakette; `dogrula --cevre` kategori kayması bildirmez |
 | Yapılandırma denetimi | `node araclar/dogrula.mjs --cevre` hatasız; köprü kopyası hash'i, beceri sayısı/yinelenen ad, anayasa boyutu ve `--agent` kuralı dâhil |
 | Canlı MCP | `node araclar/dogrula.mjs --canli --json` çıkış 0; eksik ikili uyarı, çalışan sunucudaki hata çıkış 1 |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |

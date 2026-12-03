@@ -39,7 +39,7 @@ const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
-const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], hatalar, uyarilar: [] };
+const rapor = { platformlar: [], tarayici: null, beceri: [], kategoriler: [], kopru: [], canli: [], hatalar, uyarilar: [] };
 const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
 const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -411,6 +411,24 @@ async function cevreDenetle() {
     }
   }
 
+  // Kategori durumu: pasif kategoride aktif beceri/MCP, aktif kategoride paketlenmiş beceri kayma sayılır.
+  function kategoriDenetle() {
+    const betik = join(KOK, 'araclar', 'kategori.mjs');
+    if (!existsSync(betik)) return;
+    let liste;
+    try {
+      liste = JSON.parse(execFileSync(process.execPath, [betik, 'durum', '--json'], { encoding: 'utf8', env: process.env }));
+    } catch (e) { uyar('Kategori: durum okunamadı: ' + String(e)); return; }
+    rapor.kategoriler = liste;
+    for (const k of liste) {
+      if (!k.kayit) continue;
+      const acikMcp = k.mcp.filter((m) => m.durum === 'acik').length;
+      if (k.kayit === 'pasif' && (k.beceri.aktif > 0 || acikMcp > 0)) uyar('Kategori: ' + k.kategori + ' pasif kayıtlı ama ' + k.beceri.aktif + ' aktif beceri, ' + acikMcp + ' açık MCP var');
+      if (k.kayit === 'aktif' && k.beceri.aktif === 0 && k.beceri.paket > 0) uyar('Kategori: ' + k.kategori + ' aktif kayıtlı ama beceriler pakette');
+    }
+    yaz('Kategori: ' + liste.map((k) => k.kategori + '=' + (k.kayit || k.cikarim)).join(', '));
+  }
+
   // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
   function kopruHashDenetle() {
     const kok = join(ev, '.agents', 'agents-tr');
@@ -570,6 +588,7 @@ async function cevreDenetle() {
   }
   beceriRaporu();
   beceriCogaltmaDenetle();
+  kategoriDenetle();
   kopruHashDenetle();
   if (process.argv.includes('--canli')) await canliDenetle();
   yaz('Ortam denetimi bitti.');
