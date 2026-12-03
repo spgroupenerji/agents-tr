@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kullanım sıklığı sırasındaki sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030804"
+version: "v202612030810"
 ---
 
 # Bağlantılar
@@ -24,14 +24,11 @@ version: "v202612030804"
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
 - https://github.com/mksglu/context-mode
 - https://github.com/browser-use/jev-ultrafast
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - https://github.com/pbakaus/impeccable
 - https://github.com/VoltAgent/awesome-design-md
-- https://github.com/Leonxlnx/taste-skill
 - https://github.com/emilkowalski/skills
 - https://github.com/nutlope/hallmark
 - https://github.com/meodai/skill.color-expert
-- https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md
 - https://github.com/greensock/gsap-skills
 - https://github.com/motiondivision/motion
 - https://github.com/microsoft/markitdown

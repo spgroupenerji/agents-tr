@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030804"
+version: "v202612030810"
 ---
 
 # Ajan Araçları Kataloğu
@@ -39,14 +39,11 @@ version: "v202612030804"
 - [Yerel araç köprüsü](arac-rolleri.md) - ripwire ve Trail-Code'u tek MCP yüzeyinde toplayan sıfır bağımlılıklı yerel köprü: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`), code-mode modülü (`araclar.mjs`) ve ZCode talimat kancası (`--talimat`).
 
 ### Tasarım ve arayüz
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill - 79 aranabilir arayüz stili, renk paleti ve tipografi kuralıyla ajanın profesyonel tasarım sistemleri üretmesini sağlayan beceri.
 - https://github.com/pbakaus/impeccable - Ajanın ürettiği jenerik "AI slop" tasarımı 62 deterministik dedektör kuralıyla yakalayan, tarayıcıda canlı yineleme yaptıran tasarım kılavuzu.
 - https://github.com/VoltAgent/awesome-design-md - Apple, Stripe gibi markaların tasarım dillerini `DESIGN.md` olarak toplayan arşiv; projeye bırakıldığında ajan o standartta arayüz üretir.
-- https://github.com/Leonxlnx/taste-skill - Kodlama ajanına sanat yönetimi, referans görsel ve tarayıcı kontrolü kazandırarak jenerik AI sayfası yerine özgün arayüz ürettiren beceri.
 - https://github.com/emilkowalski/skills - Vercel ve Linear deneyimine dayanan tasarım ve animasyon becerileri; easing, gölge ve native his kararlarını iyileştirir.
 - https://github.com/nutlope/hallmark - Together AI'nin tasarım becerisi: 50 temalı malzeme kataloğundan üç tema seçip sayfayı ziyaretçinin işine göre kurar, sonucu gerçek tarayıcıda makine üretimi izlerine karşı lint eder.
 - https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası; Claude Code, Codex, Cursor ve Copilot ile çalışır.
-- https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md - Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri.
 
 ### Hareket ve animasyon
 - https://github.com/greensock/gsap-skills - GSAP'in resmî AI becerileri; zaman çizelgesi ve animasyonu doğru API ile kullandırır.

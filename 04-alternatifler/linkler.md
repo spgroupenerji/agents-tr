@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030804"
+version: "v202612030810"
 ---
 
 # Bağlantılar
@@ -22,5 +22,8 @@ version: "v202612030804"
 - https://github.com/LottieFiles/motion-design-skill
 - https://stitch.withgoogle.com/
 - https://ui.shadcn.com/docs/mcp
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- https://github.com/Leonxlnx/taste-skill
+- https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/obra/superpowers

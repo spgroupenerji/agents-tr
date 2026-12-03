@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
-version: "v202612030804"
+version: "v202612030810"
 ---
 
 # Alternatifler
@@ -29,6 +29,9 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 - https://github.com/LottieFiles/motion-design-skill - Zamanlama, easing, koreografi ve Disney'in 12 animasyon prensibini ajanlara aktaran evrensel prensip deposu. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add LottieFiles/motion-design-skill`.
 - https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde uzak MCP uç noktası `stitch.googleapis.com/mcp` ve `X-Goog-Api-Key` kullanıcı tarafından yapılandırılır.
 - https://ui.shadcn.com/docs/mcp - shadcn CLI'nin MCP sunucusu: projenin bileşen kayıtlarını tarar, arar ve doğal dille bileşen kurar (7 araç). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `cmd /c npx -y shadcn@4.23.1 mcp`.
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill - 79 aranabilir arayüz stili, renk paleti ve tipografi kuralıyla ajanın profesyonel tasarım sistemleri üretmesini sağlayan beceri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g ui-ux-pro-max-cli@2.15.0` + `uipro init --ai <etkin ajan>` ya da `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`.
+- https://github.com/Leonxlnx/taste-skill - Kodlama ajanına sanat yönetimi, referans görsel ve tarayıcı kontrolü kazandırarak jenerik AI sayfası yerine özgün arayüz ürettiren beceri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` ya da `/plugin marketplace add Leonxlnx/taste-skill`.
+- https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md - Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx @borghei/claude-skills add design-auditor` ya da `/plugin marketplace add borghei/Claude-Skills`.
 
 ## 3. Metin ve İçerik Alternatifleri
 
