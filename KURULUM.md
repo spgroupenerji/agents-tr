@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612040223"
+version: "v202612040234"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -185,7 +185,7 @@ Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur:
 Depo: https://github.com/spgroupenerji/agents-tr
 Sürüm: uzak depodaki en yeni vYYYYMMDDHHMM etiketi (ben ayrıca sürüm vermediysem)
 
-Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine etiketli klonla (ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
+Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine tam klonla (sparse/partial yok; `git clone --depth 1 --branch <etiket>`; ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
 
 Sıra:
 1) Önkoşulları denetle (Node >= 22.13, git; satırlara göre uv, Python, ayrılmış Chrome).
@@ -207,7 +207,7 @@ Bağlayıcı sınırlar (atlanamaz):
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere; envanterde olmayan kullanıcı kayıtları yedek sonrası silinir; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Kategori durumu: kategoriler.md oku; pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) becerilerini ~/.agents/skills-packs/<kategori>/ altına kur, MCP girdilerini kapalı yaz; ofis ve çekirdek açık; hyperframes/remotion çekirdekte aktif. araclar/kategori.mjs ve kategoriler.md → ~/.agents/agents-tr/; araclar/kategori/SKILL.md → kanonik kategori-yonetimi; node ~/.agents/agents-tr/kategori.mjs varsayilan çalıştır. Antigravity'de context-mode kapalı tutulur.
 13) Harici dizin yok: MCP command/args, köprü ve kategori betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz; beceri yalnız kanonik ~/.agents/skills veya ~/.agents/skills-packs/<kategori>/ altında durur; proje içine kurulum yapılmaz.
-14) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız), node ~/.agents/agents-tr/kategori.mjs durum ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener.
+14) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız), node ~/.agents/agents-tr/kategori.mjs durum ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener. Klon tam mı: dogrula klon bütünlüğü denetimi eksik dosyada hata verir; kısmi/sparse klon temiz sayılmaz.
 
 Raporu Türkçe ver: tespit edilen platform, kullanılan etiket ve commit, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi ve her satırın yöntem kaynağı. Rapor secret, token veya kişisel veri içermesin.
 ```

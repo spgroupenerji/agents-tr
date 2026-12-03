@@ -56,6 +56,16 @@ function tara(dir) {
 }
 tara('');
 
+// Klon bütünlüğü: izlenen her dosya çalışma ağacında var mı; kısmi/sparse klon eksik dosyayla yakalanır.
+function klonButunlugu() {
+  if (!existsSync(join(KOK, '.git'))) return;
+  let liste;
+  try { liste = execFileSync('git', ['ls-files', '--cached'], { cwd: KOK, encoding: 'utf8' }); } catch { return; }
+  const eksik = liste.split(/\r?\n/).map((s) => s.trim()).filter((p) => p && !existsSync(join(KOK, p)));
+  if (eksik.length) hata('Klon eksik dosya (' + eksik.length + '): ' + eksik.slice(0, 5).join(', '));
+}
+klonButunlugu();
+
 const readme = oku('README.md');
 const satirlar = readme.split(/\r?\n/);
 
