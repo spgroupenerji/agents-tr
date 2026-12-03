@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030827"
+version: "v202612030834"
 ---
 
 # Ajan Araçları Kataloğu
@@ -82,9 +82,7 @@ version: "v202612030827"
 
 ### Uygulama araçları
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
-- https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
 - https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
-- https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT).
 
 ### Video, 3B ve simülasyon
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır.

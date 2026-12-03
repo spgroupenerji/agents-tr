@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030820"
+version: "v202612030834"
 ---
 
 # Bağlantılar
@@ -48,6 +48,9 @@ version: "v202612030820"
 - https://github.com/Anil-matcha/Open-Generative-AI
 - https://github.com/Channel-Wise/outreach-wise
 - https://github.com/JXUE0/opencut-controller
+- https://github.com/edithatogo/krita-cli
+- https://github.com/arjun988/blender-skills
+- https://github.com/Acly/krita-ai-diffusion
 - https://lenis.dev/
 - https://spline.design/
 - https://pagespeed.web.dev/

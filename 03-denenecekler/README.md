@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612030820"
+version: "v202612030834"
 ---
 
 # Denemediklerim
@@ -57,6 +57,9 @@ version: "v202612030820"
 - https://github.com/Anil-matcha/Open-Generative-AI - 800+ modelle (Flux, Midjourney, Kling, Sora, Veo) çalışan, kendi sunucunda barındırılan AI görsel/video stüdyosu; içerik filtresi yok (JavaScript, MIT; henüz denenmedi).
 - https://github.com/Channel-Wise/outreach-wise - Kendi sunucunda çalışan minimal soğuk e-posta aracı: Google Sheets girdi, Gmail çıktı (Python, MIT; düşük benimsenme, ~12 yıldız; henüz denenmedi).
 - https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g opencut-controller@1.31.0` ve MCP girdisi `{command: <node mutlak yolu>, args: [<npm genel kökü>/opencut-controller/dist/index.js]}`.
+- https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `uv tool install krita-cli==1.0.1` ve MCP girdisi `{command: <krita-cli Python yolu>, args: [-m, krita_mcp.server], env: {KRITA_URL: <krita köprü adresi; varsayılan 127.0.0.1:5678>}}`.
+- https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `.claude/skills/` altındaki beceri klasörlerini skill dizinine kopyala; önkoşul envanterdeki mcp-for-blender (#52).
+- https://github.com/Acly/krita-ai-diffusion - Krita içinde üretken yapay zekâ ile görsel üretme, inpaint/outpaint ve canlı boyama eklentisi: Flux 2, Z-Image, Stable Diffusion ve düzenleme modelleri, ControlNet, IP-Adapter, bölge istemleri ve iş kuyruğu; yerel ComfyUI arka ucu veya bulut, Krita 5.2+, GPL-3.0. Kurulum: release ZIP'ini Krita'da Tools ▸ Scripts ▸ Import Python Plugin from File ile yükle, yeniden başlat, Settings ▸ Dockers ▸ AI Image Generation; yerel üretim için ≥6 GB VRAM önerilir.
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları
 
