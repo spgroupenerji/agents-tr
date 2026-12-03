@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, lstatSync, existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, dirname, basename, isAbsolute, resolve } from 'node:path';
@@ -22,9 +22,12 @@ const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled'
 const ANAYASA_KARAKTER_SINIRI = 24000;
 const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs'];
 const BECERI_KOKLERI = [
-  ['.agents/skills', 'ZCode/DSH/OpenCode'],
-  ['.gemini/config/skills', 'Antigravity'],
-  ['.zcode/skills', 'ZCode ek']
+  ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity)'],
+  ['.gemini/config/skills', 'Antigravity eklenti'],
+  ['.zcode/skills', 'ZCode ek'],
+  ['.dsh/skills', 'DSH ek'],
+  ['.config/opencode/skills', 'OpenCode ek'],
+  ['.qoder/skills', 'Qoder bağlantı']
 ];
 // Sürüme bağlı istisnalar: context-mode 2.2.4 kaynağı antigravity'yi UNSUPPORTED_HOSTS içinde tutuyor (2026-12-03 canlı stdio probe).
 const SUNUCU_AJAN_KURALLARI = {
@@ -366,6 +369,26 @@ async function cevreDenetle() {
     }
   }
 
+  // Kanonik kök tek kaynak: Antigravity'nin kendi dizininde kanonik ad taşıyan gerçek kopya ya da bağlantı uyarıdır; eklenti becerileri korunur.
+  function beceriCogaltmaDenetle() {
+    const kanonikDizin = join(ev, '.agents', 'skills');
+    if (!existsSync(kanonikDizin)) return;
+    const kanonik = new Set(readdirSync(kanonikDizin).filter((ad) => existsSync(join(kanonikDizin, ad, 'SKILL.md'))));
+    const eklentiDizini = join(ev, '.gemini', 'config', 'skills');
+    if (!existsSync(eklentiDizini)) return;
+    const kopya = [];
+    let baglanti = 0;
+    for (const ad of readdirSync(eklentiDizini)) {
+      if (!kanonik.has(ad)) continue;
+      let st;
+      try { st = lstatSync(join(eklentiDizini, ad)); } catch { continue; }
+      if (st.isSymbolicLink()) baglanti++;
+      else kopya.push(ad);
+    }
+    if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri Antigravity dizininde gerçek kopya; tek kök kuralı gereği kanonik ~/.agents/skills kullanılmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
+    if (baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri Antigravity dizininde bağlantı; ikinci dizine bağlantı da kurulmaz');
+  }
+
   // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
   function kopruHashDenetle() {
     const kok = join(ev, '.agents', 'agents-tr');
@@ -524,6 +547,7 @@ async function cevreDenetle() {
     yaz('Yerel araç ' + ad + ': ' + (arac ? 'bulundu (' + arac.yol + ')' : 'bulunamadı (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ')'));
   }
   beceriRaporu();
+  beceriCogaltmaDenetle();
   kopruHashDenetle();
   if (process.argv.includes('--canli')) await canliDenetle();
   yaz('Ortam denetimi bitti.');
