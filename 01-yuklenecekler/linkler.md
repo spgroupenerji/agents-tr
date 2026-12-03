@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kullanım sıklığı sırasındaki sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030623"
+version: "v202612030726"
 ---
 
 # Bağlantılar
@@ -29,7 +29,6 @@ version: "v202612030623"
 - https://github.com/VoltAgent/awesome-design-md
 - https://github.com/Leonxlnx/taste-skill
 - https://github.com/emilkowalski/skills
-- https://github.com/meticsmedia/10k-websites
 - https://github.com/nutlope/hallmark
 - https://github.com/meodai/skill.color-expert
 - https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md
@@ -55,6 +54,7 @@ version: "v202612030623"
 - https://github.com/Jakeschincariol/replica-skill
 - https://github.com/heydamir/unslop
 - https://github.com/nateherkai/scroll-craft
+- https://github.com/meticsmedia/10k-websites
 - https://github.com/DavidHDev/canvas-ui
 - https://github.com/meta/astryx
 - https://github.com/LottieFiles/motion-design-skill
