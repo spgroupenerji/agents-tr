@@ -1,6 +1,6 @@
 ---
 description: "Henüz denenmemiş araç, servis ve kaynak listeleri."
-version: "v202611280400"
+version: "v202612030336"
 ---
 
 # Denemediklerim
@@ -17,6 +17,7 @@ version: "v202611280400"
 - https://github.com/microsoft/TokenEconomizer - Kodlama ajanlarının maliyetini deneyimden öğrenerek düşüren eklenti: mikro-beceriler, kullanılmayan araçları budama ve hata döngüsü müdahalesi; Claude Code, Codex, Copilot CLI, Pi ile deneysel opencode/Cursor/Grok/Hermes/Antigravity destekler; DSH ve ZCode desteklenmediği, Antigravity desteği yalnız deneysel/sınırlı olduğu için aday havuzda (Apache-2.0, Microsoft Research); denenirse zorunlu katalogdaki Trail-Code MCP'sini kapatmaması için `te config set toolprune=propose --global`.
 - https://github.com/DeusData/codebase-memory-mcp - Geliştiriciler ve ajanlar için yerel kod zekâsı: kodu, dokümanları ve altyapıyı kalıcı bir grafikte birleştirir; CBM Lens, MCP araçları, ajan entegrasyonları ve değişime duyarlı test seçimi sunar (MIT).
 - https://github.com/kage-core/Kage - Kodlama ajanları için kalıcı ve doğrulanmış hafıza: kararları, runbook'ları ve hata kök nedenlerini depoda Google Open Knowledge Format'ında düz Markdown olarak tutar, her hatırayı gerçek kodla doğrular ve git üzerinden ekiple paylaşır; MCP sunucusu `npx -y @kage-core/kage-graph-mcp install` ile kurulur (GPL-3.0).
+- https://github.com/garrytan/gstack - Ajan yazımı kodu güvenle teslim etmek için inceleme, QA, yıkıcı komut koruması ve kanıt taşıyan PR akışı; Claude Code ve diğer kodlama ajanları için (TypeScript, MIT, ~143 bin yıldız; henüz denenmedi).
 
 ## 2. Beceri, Prompt ve Hazır Araç Depoları
 
@@ -32,6 +33,10 @@ version: "v202611280400"
 - https://github.com/mattpocock/skills - Matt Pocock'un günlük mühendislik akışından derlediği 38 becerilik koleksiyon; grill ve grilling ile gereksinim netleştirme, alan sözlüğü, TDD, kod incelemesi, triage ve spec/bilet akışlarını kapsar.
 - https://github.com/affaan-m/ecc - Ajan çatısı işletim sistemi: 71 ajan, 314 beceri, hook, kural, hafıza ve AgentShield güvenlik taramasını Claude Code, Codex, OpenCode, Cursor ve Gemini için tek çatıda toplar; `ecc@ecc` eklentisi veya `ecc-universal` npm paketiyle kurulur (henüz denenmedi).
 - https://github.com/promptfoo/promptfoo - LLM istemlerini, ajanları ve RAG'leri test eden; kırmızı takım/sızma testi taraması ve model karşılaştırması yapan açık kaynak CLI; bildirimsel YAML yapılandırması ve CI/CD entegrasyonu sunar (henüz denenmedi).
+- https://github.com/hardikpandya/stop-slop - Düzyazıdaki yapay zekâ izlerini silen tek dosyalık beceri; İngilizce metin için (MIT, ~19 bin yıldız; henüz denenmedi).
+- https://github.com/AgriciDaniel/claude-ads - Claude Code için ücretli medya operasyonları becerisi: 12 reklam platformunda kaynak temelli denetim, deterministik bulgular, sürümlü JSON raporları ve yetki kapılı hesap değişiklikleri (Python, MIT; henüz denenmedi).
+- https://github.com/Leonxlnx/earshot - Kodlama ajanları için ses efekti üreteci: doğal dille istenir, CPU'da kodla ses üretir, ses modeli kullanmaz (Python, MIT; henüz denenmedi).
+- https://github.com/openaccountants/openaccountants - AI için açık vergi becerileri: 190+ ülke ve eyalet için 2.000+ beceri, her rakam kanun kaynağına bağlı; ChatGPT, Claude, Cursor ve MCP istemcilerinde çalışır (AGPL-3.0; henüz denenmedi).
 
 ## 3. Katalog ve Liste Kaynakları
 
@@ -49,6 +54,8 @@ version: "v202611280400"
 - https://mcp.orphex.co/?utm_source=orphex.co&utm_medium=referral - Dijital pazarlama bütçe ve teklif yönetimini Claude, ChatGPT ve Copilot üzerinden otomatikleştiren MCP servisi.
 - https://github.com/MG1937/ASC - R8 derleyici optimizasyonunu decompiler ilkesi olarak kullanan hızlı ve hafif Android APK çözücü; ajanlar ve mobil araştırmacılar için tasarlandı, Rust sürümü (rust_ASC) 16 iş parçacığıyla 383 MB'lık APK'yı 4 saniyede açıyor (üretici iddiası).
 - https://github.com/sherlock-project/sherlock - Bir kullanıcı adını 400+ sosyal ağda arayarak hesap izi çıkaran Python OSINT/CTI CLI'ı; Docker, pipx/pip veya uv ile kurulur, bulunan hesapları dosyaya yazar (MIT).
+- https://github.com/Anil-matcha/Open-Generative-AI - 800+ modelle (Flux, Midjourney, Kling, Sora, Veo) çalışan, kendi sunucunda barındırılan AI görsel/video stüdyosu; içerik filtresi yok (JavaScript, MIT; henüz denenmedi).
+- https://github.com/Channel-Wise/outreach-wise - Kendi sunucunda çalışan minimal soğuk e-posta aracı: Google Sheets girdi, Gmail çıktı (Python, MIT; düşük benimsenme, ~12 yıldız; henüz denenmedi).
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları
 

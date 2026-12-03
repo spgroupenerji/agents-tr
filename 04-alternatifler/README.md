@@ -1,6 +1,6 @@
 ---
-description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, tasarım ve video alternatifleri."
-version: "v202611290207"
+description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, tasarım, video ve metin alternatifleri."
+version: "v202612030336"
 ---
 
 # Alternatifler
@@ -21,3 +21,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 
 - https://github.com/anthropics/skills/tree/main/skills/frontend-design - Anthropic'in `frontend-design` becerisi: arayüz tasarımı kuralları ve estetik kararlar; `anthropics/skills` deposunda (eski `anthropics/claude-code` yolu 2026-11-28'de 404 veriyordu, kaynak taşınmış). 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` ile `anthropics/skills` deposu alınıp `skills/frontend-design/` klasörü beceri dizinine kopyalanır.
 - https://github.com/nateherkai/herk-edit-kit - Codex veya Claude Code ile video, Reels ve YouTube Shorts kurgusu; HyperFrames + GSAP tabanlı, 15 beceri ve 406 motion-graphics kartı. 2026-11-29'da zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `npm ci` + `npm run setup` ile `.agents/skills/` altındaki beceriler beceri dizinine kopyalanır.
+
+## 3. Metin ve İçerik Alternatifleri
+
+- https://github.com/SHADOWPR0/beautiful_prose - İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı.

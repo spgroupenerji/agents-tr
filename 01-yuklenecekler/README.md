@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030244"
+version: "v202612030336"
 ---
 
 # Ajan Araçları Kataloğu
@@ -75,6 +75,7 @@ version: "v202612030244"
 - https://github.com/remotion-dev/remotion - React bileşenleriyle programatik video üretme kütüphanesi.
 - https://github.com/calesthio/OpenMontage - Ajanı otonom video stüdyosuna çeviren açık kaynak sistem: Remotion, FFmpeg ve yapay zekâ video/ses modellerini (Veo, Kling, TTS) 12 üretim hattında orkestre eder.
 - https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı.
+- https://github.com/lemomo-ai/lemo-opuscar - Claude Code için kodla film üreten 99 film stili kutusu; her stil bir `STYLE.md` istemi ve tamamen kodla çekilmiş demo filmi içerir, video modeli kullanmaz; beceri `plugin/skills/lemo-opuscar/` klasöründen kopyalanır, ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (dokümanlar CC BY-NC 4.0, demo katkıları CC BY 4.0; çoklu lisans `LICENSES/`).
 
 ## 3B modelleme ve simülatör
 - https://github.com/img2threejs/img2threejs - Referans görseldeki nesneyi fotogrametri veya hazır varlık kullanmadan, kalite kapılı ve animasyona hazır prosedürel Three.js koduyla yeniden inşa eden beceri.
@@ -89,7 +90,7 @@ version: "v202612030244"
 - https://github.com/coddingtonbear/obsidian-local-rest-api - Obsidian kasasını ajanlara açan iki eklentiden biri ("Local REST API with MCP"); SP'in yerel köprü betiği bu eklentinin ve "MCP Connector" eklentisinin HTTP uçlarını MCP stdio'ya çevirir (20 + 64 araç). Yalnız Obsidian açıkken çalışır; belirteç ve sertifika yerelde kalır.
 
 ## Metin ve medya temizliği
-- https://github.com/SHADOWPR0/beautiful_prose - İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir.
+- https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT (commit `2abf2ff`).
 - https://github.com/blader/humanizer - Yapay zekâ yazımının izlerini silen ajan becerisi; Wikipedia'nın "AI yazımı belirtileri" rehberine dayanır, anlamı değiştirmez.
 - https://github.com/guillaumemeyer/watermarks-remover - Çok üreticili AI köken izlerini kaldıran gizlilik odaklı uygulama ve ajan becerisi: görünmez Unicode (A katmanı), yeniden yazımla istatistiksel metin filigranı (B katmanı) ve PNG/JPEG/PDF/DOCX/MP4 gibi dosyalarda C2PA/EXIF/XMP üst verisi; iki beceri (`remove-ai-marks`, `clean-user-facing-text`) ve `127.0.0.1:8765` üzerindeki yerel HTTP hizmetiyle çalışır.
 

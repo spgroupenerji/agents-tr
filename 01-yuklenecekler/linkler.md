@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030244"
+version: "v202612030336"
 ---
 
 # Bağlantılar
@@ -57,6 +57,7 @@ version: "v202612030244"
 - https://github.com/remotion-dev/remotion
 - https://github.com/calesthio/OpenMontage
 - https://github.com/JXUE0/opencut-controller
+- https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/img2threejs/img2threejs
 - https://github.com/ahujasid/mcp-for-blender
 - https://github.com/arjun988/blender-skills
@@ -65,7 +66,7 @@ version: "v202612030244"
 - https://github.com/docling-project/docling-mcp
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/coddingtonbear/obsidian-local-rest-api
-- https://github.com/SHADOWPR0/beautiful_prose
+- https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/blader/humanizer
 - https://github.com/guillaumemeyer/watermarks-remover
 - https://github.com/Panniantong/Agent-Reach
