@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612030921 | AGENTS-en=v202612030531 | README=v202612030921
+Sürümler: KURULUM=v202612030921 | AGENTS-en=v202612030531 | README=v202612030924
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -420,7 +420,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030921"
+version: "v202612030924"
 ---
 
 # Kurulum Envanteri
@@ -441,7 +441,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | Uygulama araçları | — | — | inkscape, mcp-for-blender |
 | Tersine mühendislik ve güvenlik | strix, vibesec | — | leanrea, replica-skill, craft-anything |
 | İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
-| Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
+| Metin ve medya temizliği | turkish-anti-ai, watermarks-remover | — | — |
 | Tarım (başlangıç) | docling, officecli | chrome-devtools, Agent-Reach, geo-optimizer, mcp-gsc | inkscape, mcp-for-blender, img2threejs, teardown |
 | Enerji (başlangıç) | docling, officecli | chrome-devtools, Agent-Reach, mcp-gsc, geo-optimizer | inkscape, mcp-for-blender, img2threejs, teardown |
 
@@ -486,7 +486,6 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 56 | Docling MCP | https://github.com/docling-project/docling-mcp | MCP | **Görev aracı, ofis grubu: MCP girdisi varsayılan açık.** `uv tool install "docling-mcp[local]==3.5.1" --with onnxruntime` (3.5.1; `[local]` rapidocr'ı getirir, `onnxruntime` ayrı gerekir; güncellemede `--with onnxruntime` korunmalı) · MCP girdisi `{command: docling-mcp-server, args: [--transport, stdio], env: {DOCLING_MCP_CONVERSION_MODE: local, DOCLING_MCP_OCR_ENGINE: rapidocr, DOCLING_MCP_OCR_LANG: "iso:tr,iso:en", DOCLING_MCP_DO_TABLE_STRUCTURE: "true", HF_HUB_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1"}}` · DSH `cordis.patch.yml` (`mcp-docling`), OpenCode `opencode.jsonc` ve Antigravity `mcp_config.json` aynı sunucu satırını taşır | `uv tool list` docling-mcp 3.5.1 · MCP'de 21 araç · 15 sayfalık çift sütunlu PDF'te başlık hiyerarşisi ve ~6,8 KB anchor ağacı · taranmış faturada OCR `12.450,75 TL` ve `KDV: 2.241,14 TL` okur · okuma sırası `get_overview_of_document_anchors` → `search_for_text_in_document_anchors` → `get_text_of_document_item_at_anchor` |
 | 57 | OfficeCLI | https://github.com/iOfficeAI/OfficeCLI | MCP | **Görev aracı, ofis grubu: MCP girdisi varsayılan açık.** `npm install -g @officecli/officecli@1.0.163` (tüm platformlar) · macOS: `brew install officecli` · MCP: `{command: <officecli mutlak yolu>, args: [mcp]}` · OpenCode `opencode.jsonc`, DSH `cordis.patch.yml` ve Antigravity `mcp_config.json` aynı stdio girdisini taşır | `officecli --version` (1.0.163) · MCP'de 1 `officecli` aracı, varsayılan açık · docx/xlsx/pptx oku/düzenle ve HTML/PNG render çalışır |
 | 59 | turkish-anti-ai-skill | https://github.com/yucezerey/turkish-anti-ai-skill | skill | Sürümlü: `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit `2abf2ff`) + `SKILL.md`, `references/`, `scripts/`, `dist/`, `LICENSE`, `README.md` iki beceri dizinine kopyalanır: `~/.agents/skills/turkish-anti-ai-skill` ve Antigravity `~/.gemini/config/skills/turkish-anti-ai-skill`; `npx skills add` sürüm çözmediği için tercih edilmez (MIT) | İki dizinde `SKILL.md` ve `name: turkish-anti-ai-skill` · `python -I scripts/detect_tr_ai.py -h` kullanımı yazar · ajan beceri listesinde görünür |
-| 60 | humanizer | https://github.com/blader/humanizer | skill | `npx skills add blader/humanizer --global --agent '*'` · Claude Code: `/plugin marketplace add blader/humanizer` | Skill dizininde `humanizer/SKILL.md` · `npx skills list` |
 | 61 | watermarks-remover | https://github.com/guillaumemeyer/watermarks-remover | skill | `git clone --depth 1 https://github.com/guillaumemeyer/watermarks-remover` + `python3 install_skill.py --skill remove-ai-marks --target <etkin ajan>` ve `--skill clean-user-facing-text --target <etkin ajan>` (Windows'da `py`; macOS/Linux sarmalayıcısı `install-skill.sh`) · hizmet: `python3 service/scripts/server.py --host 127.0.0.1 --port 8765` (Python 3.10+ stdlib) | Skill dizinlerinde `remove-ai-marks/SKILL.md` ve `clean-user-facing-text/SKILL.md` · `GET http://127.0.0.1:8765/health` 200 `{"ok": true}` · istemci `WATERMARKS_SERVICE_URL` ile hizmete bağlanır |
 | 62 | Agent-Reach | https://github.com/Panniantong/Agent-Reach | CLI | `uv tool install agent-reach` (PyPI 0.1.0) veya `pipx install agent-reach` · README kurulumu ajanın `docs/install.md` adımlarını uygulamasıyla yapılır | `agent-reach --help` çalışır · örnek sorgu (Reddit veya X) yanıt döner |
 | 63 | OpenSEO | https://github.com/every-app/open-seo | site | Kurulum yok; kaynak indeksine yazılır · barındırma: Docker Compose veya Cloudflare'e tek komut dağıtım (README Self-Hosting) · beceriler: `npx skills add every-app/open-seo` | Site kendi URL'sinde açılır · self-host'ta ilk ziyaretçi admin hesabını oluşturur |

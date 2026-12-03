@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kullanım sıklığı sırasındaki sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030921"
+version: "v202612030924"
 ---
 
 # Bağlantılar
@@ -34,7 +34,6 @@ version: "v202612030921"
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/obsidianmd/obsidian-skills
 - https://github.com/yucezerey/turkish-anti-ai-skill
-- https://github.com/blader/humanizer
 - https://github.com/guillaumemeyer/watermarks-remover
 - https://github.com/heygen-com/hyperframes
 - https://github.com/remotion-dev/remotion

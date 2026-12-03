@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030921"
+version: "v202612030924"
 ---
 
 # Ajan Araçları Kataloğu
@@ -50,7 +50,6 @@ version: "v202612030921"
 
 ### Metin ve medya temizliği
 - https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT (commit `2abf2ff`).
-- https://github.com/blader/humanizer - Yapay zekâ yazımının izlerini silen ajan becerisi; Wikipedia'nın "AI yazımı belirtileri" rehberine dayanır, anlamı değiştirmez.
 - https://github.com/guillaumemeyer/watermarks-remover - Çok üreticili AI köken izlerini kaldıran gizlilik odaklı uygulama ve ajan becerisi: görünmez Unicode (A katmanı), yeniden yazımla istatistiksel metin filigranı (B katmanı) ve PNG/JPEG/PDF/DOCX/MP4 gibi dosyalarda C2PA/EXIF/XMP üst verisi; iki beceri (`remove-ai-marks`, `clean-user-facing-text`) ve `127.0.0.1:8765` üzerindeki yerel HTTP hizmetiyle çalışır.
 
 ### Video altyapısı

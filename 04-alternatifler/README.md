@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
-version: "v202612030921"
+version: "v202612030924"
 ---
 
 # Alternatifler
@@ -36,6 +36,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 ## 3. Metin ve İçerik Alternatifleri
 
 - https://github.com/SHADOWPR0/beautiful_prose - İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı.
+- https://github.com/blader/humanizer - Yapay zekâ yazımının izlerini silen ajan becerisi; Wikipedia'nın "AI yazımı belirtileri" rehberine dayanır, anlamı değiştirmez. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add blader/humanizer --global --agent '*'` ya da Claude Code'da `/plugin marketplace add blader/humanizer`.
 
 ## 4. Yöntem ve Metodoloji Alternatifleri
 

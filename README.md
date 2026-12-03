@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612030921"
+version: "v202612030924"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -43,22 +43,22 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612030921 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612030924 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612030921 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612022358 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612030921 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kod zekâsı, yöntem, güvenlik, tarayıcı, tasarım, ofis, metin, video altyapısı, içerik/arama/SEO, oyun, tersine mühendislik, uygulama araçları, video/3B/simülasyon |
-| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030921 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612030921 | Kurulum envanteri: envanterdeki bağlantıların türü, güncel kararlı sürüm kurulum yöntemi, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612030924 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kod zekâsı, yöntem, güvenlik, tarayıcı, tasarım, ofis, metin, video altyapısı, içerik/arama/SEO, oyun, tersine mühendislik, uygulama araçları, video/3B/simülasyon |
+| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030924 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612030924 | Kurulum envanteri: envanterdeki bağlantıların türü, güncel kararlı sürüm kurulum yöntemi, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612030921 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611280400 | Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611280400 | Resmî dokümantasyonun sade bağlantı listesi |
 | [`03-denenecekler/`](03-denenecekler/) | v202612030854 | Manuel havuz: denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri; kurulum protokolü bu dizine dokunmaz |
 | [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612030854 | Manuel havuzun sade bağlantı listesi |
-| [`04-alternatifler/`](04-alternatifler/) | v202612030921 | Alternatif araç havuzu: zorunlu katalogdan çıkarılan kod zekâsı, hafıza, yöntem, tasarım, arayüz/görsel üretim, video, ofis/belge ve tersine mühendislik araçları; kurulum protokolü bu dizine dokunmaz |
-| [`04-alternatifler/linkler.md`](04-alternatifler/linkler.md) | v202612030921 | Alternatif havuzun sade bağlantı listesi |
+| [`04-alternatifler/`](04-alternatifler/) | v202612030924 | Alternatif araç havuzu: zorunlu katalogdan çıkarılan kod zekâsı, hafıza, yöntem, tasarım, arayüz/görsel üretim, video, ofis/belge, metin ve tersine mühendislik araçları; kurulum protokolü bu dizine dokunmaz |
+| [`04-alternatifler/linkler.md`](04-alternatifler/linkler.md) | v202612030924 | Alternatif havuzun sade bağlantı listesi |
 
 Katalog tablosu, depodaki her sürümlü belgenin yayın sürümünü listeler; damga belgenin frontmatter'ı, katalog satırı ve aynı adlı release tag'inde birebir aynıdır. Belge, beceri, platform ve bağlantı sayıları sabit değildir; kurulum ve doğrulama sayıları depodaki dosya ve dizinlerden çalışma anında türetir.
 
