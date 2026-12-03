@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612030515"
+version: "v202612030531"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -43,9 +43,9 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612030515 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
-| [`AGENTS-tr.md`](AGENTS-tr.md) | v202611291330 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın |
-| [`AGENTS-en.md`](AGENTS-en.md) | v202611291330 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm |
+| [`README.md`](README.md) | v202612030531 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612030515 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612022358 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612030418 | Zorunlu yüklenen araç kataloğu: metodoloji, kod zekâsı, dokümantasyon, arayüz, tersine mühendislik, güvenlik, uygulama araçları, video, 3B modelleme ve simülatör, filigran temizliği, kaydırmalı web, metin, araştırma, oyun geliştirme, tarayıcı otomasyonu, kullanıcı araçları |

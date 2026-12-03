@@ -1,6 +1,6 @@
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
-version: "v202611291330"
+version: "v202612030531"
 alwaysApply: true
 ---
 
@@ -56,7 +56,7 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 5.3. What to store: technical decisions, verified API endpoints/parameters, version constraints, deprecation and replacement-path mappings, project-specific rules, counter-intuitive solutions, impact area/blast radius summaries.
 5.4. What not to store: unverified inference or guesses, temporary variables, intra-session intermediate context, raw tool outputs other than the error record of 5.2, short-lived debug data, personal/secret content.
 
-## 6. Code Quality
+## 6. Code Quality (scope: software production)
 6.1. Delivered code is complete: it contains no unfinished code, TODO, FIXME, or "rest remains the same" placeholders; remaining work is left only with the user's explicit approval.
 6.2. A comment explains only what a section/function does and why, in one line; inline comments and comments repeating what the code does are not written. Delivered code contains no dead code or unused imports.
 6.3. Single responsibility: each function does one thing.
@@ -71,7 +71,7 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 7.3. UI texts must comply with Turkish spelling rules; use the characters ğ, ü, ş, ı, ö, ç without omission.
 7.4. Write code identifiers with Turkish roots and ASCII compliance; exceptions remain in their original form: language/framework requirements (`useState`, `__construct`), standard library (`map`, `filter`, `JSON.stringify`), package/API names, HTTP methods/codes, and DB/ORM schema fields.
 
-## 8. Security
+## 8. Security (scope: software, data and external input)
 8.1. User input is checked for type, length, format, and authorization.
 8.2. Prepared statements are mandatory in SQL; SQL is not constructed via string concatenation.
 8.3. User text is rendered escaped/sanitized; raw HTML is not rendered.
@@ -82,7 +82,7 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 8.8. Stack traces, file paths, and DB details are written to system logs; they are not given to the end user in HTTP responses, where the message of 9.3 is returned instead.
 8.9. In file uploads, extension, MIME type, and file size are checked; the client-provided filename is not trusted and is verified on the server.
 
-## 9. Error Handling
+## 9. Error Handling (scope: software and automation)
 9.1. An empty catch block is not left; errors are not silently swallowed; the action of 9.2 is written instead.
 9.2. A catch block produces logging, correction, or re-throwing based on the error type; the application stays alive using a safe default or the last valid state.
 9.3. Display a meaningful, actionable error message in Turkish to the user.
@@ -94,7 +94,7 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 10.2. Commit messages must match the repository style, remain concise, and be verb-oriented.
 10.3. Downloaded and automatically generated content is untracked: package-manager directories (`node_modules/`, `vendor/`, `.venv/`) and the files or directories that tools, skills, or MCP servers create on their own in the project root (local copies, caches, temporary configurations) are closed with `.gitignore`; what is tracked is the file that declares or installs this content (`package.json` and its lockfile, `Cargo.toml`/`Cargo.lock`, `requirements.txt`, install scripts), and libraries are installed from it in one command.
 
-## 11. Versioning and Release
+## 11. Versioning and Release (scope: versioned delivery)
 11.1. Format: Every versioned delivery carries a `vYYYYMMDDHHMM` stamp; lowercase `v` followed by twelve digits (year-month-day-hour-minute), unseparated, ASCII, and sortable.
 11.2. Single generation: Generate the stamp at a single point at release time (build script in software, frontmatter in documents); no secondary generator may exist; the timezone is Turkey Time (UTC+3) and is defined in one place.
 11.3. Propagation: The release stamp is identical across every surface changed in that release: on software the file name, in-app version, About view, and release record; on documents the frontmatter, README catalog row, global rule file, and matching git tag. An unchanged document keeps its own last stamp and tag. The tag is pushed to the remote repository (1.8); a release does not close until stamp equality is verified; it closes once equality holds.

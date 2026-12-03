@@ -1,6 +1,6 @@
 ---
 description: "Anayasa: Token Verimliliğini ve Güvenliği Optimize Eden Agresif Kodlama Stratejisi; kararlılık, bağlam mühendisliği, sıfır spagetti/ölü kod, zorunlu araç disiplini."
-version: "v202611291330"
+version: "v202612030531"
 alwaysApply: true
 ---
 
@@ -56,7 +56,7 @@ Akış: Anla → Planla → Haritala → Doğrula → Strateji Seç → Uygula �
 5.3. Saklanacaklar: teknik kararlar, doğrulanmış API uç noktaları/parametreleri, sürüm kısıtları, kullanımdan kaldırma ve yerine geçen yol eşlemesi, projeye özgü kurallar, sezgiye aykırı çözümler, etki alanı/blast radius özetleri.
 5.4. Saklanmayacaklar: doğrulanmamış çıkarım veya tahmin, geçici değişkenler, oturum içi ara bağlam, 5.2'nin hata kaydı dışında ham araç çıktıları, kısa süreli debug verisi, kişisel/secret içerik.
 
-## 6. Kod Kalitesi
+## 6. Kod Kalitesi (kapsam: yazılım üretimi)
 6.1. Teslim edilen kod tamdır: yarım kod, TODO, FIXME ve "gerisi aynı" yer tutucusu içermez; eksik kalan iş yalnız kullanıcının açık onayıyla bırakılır.
 6.2. Yorum yalnız bölümün/fonksiyonun ne ve neden yaptığını tek satırda açıklar; kodun ne yaptığını tekrar eden ve satır içi yorum yazılmaz. Teslim edilen kod ölü kod ve kullanılmayan import içermez.
 6.3. Tek sorumluluk: her fonksiyon tek iş yapar.
@@ -71,7 +71,7 @@ Akış: Anla → Planla → Haritala → Doğrula → Strateji Seç → Uygula �
 7.3. UI metinleri Türkçe imla kurallarına uyar; ğ, ü, ş, ı, ö, ç karakterleri eksiksiz kullanılır.
 7.4. Kod isimleri Türkçe kökenli ve ASCII uyumlu yazılır; istisnalar orijinal kalır: dil/framework zorunlulukları (`useState`, `__construct`), standart kütüphane (`map`, `filter`, `JSON.stringify`), paket/API, HTTP metot/kodları, DB/ORM şema alanları.
 
-## 8. Güvenlik
+## 8. Güvenlik (kapsam: yazılım, veri ve dış girdi)
 8.1. Kullanıcı girdisi tip, uzunluk, format ve yetki açısından denetlenir.
 8.2. SQL'de prepared statement zorunludur; SQL string birleştirmeyle üretilmez.
 8.3. Kullanıcı metni escape/sanitize edilerek render edilir; ham HTML render edilmez.
@@ -82,7 +82,7 @@ Akış: Anla → Planla → Haritala → Doğrula → Strateji Seç → Uygula �
 8.8. Stack trace, dosya yolu ve DB detayı sistem loguna yazılır; HTTP yanıtında son kullanıcıya verilmez, yerine 9.3'teki mesaj döner.
 8.9. Dosya yüklemede uzantı, MIME, boyut kontrol edilir; istemci dosya adına güvenilmez, sunucuda doğrulanır.
 
-## 9. Hata Yönetimi
+## 9. Hata Yönetimi (kapsam: yazılım ve otomasyon)
 9.1. Boş catch bloğu bırakılmaz; hata sessizce yutulmaz; yerine 9.2'deki eylem yazılır.
 9.2. Catch bloğu, hata türüne göre kayıt, düzeltme veya yeniden fırlatma üretir; güvenli varsayılan veya son geçerli durumla uygulama ayakta kalır.
 9.3. Kullanıcıya Türkçe, anlamlı, eyleme geçirilebilir hata mesajı gösterilir.
@@ -94,7 +94,7 @@ Akış: Anla → Planla → Haritala → Doğrula → Strateji Seç → Uygula �
 10.2. Commit mesajı depo üslubuna uygun, kısa ve fiil odaklıdır.
 10.3. İndirilen ve otomatik üretilen içerik takip dışıdır: paket yöneticisi dizinleri (`node_modules/`, `vendor/`, `.venv/`) ve araç, skill veya MCP'lerin proje kök dizininde kendiliğinden oluşturduğu dosya ve dizinler (yerel kopyalar, önbellekler, geçici yapılandırmalar) `.gitignore` ile kapatılır; takip edilen, bu içeriği tanımlayan veya indiren dosyadır (`package.json` ve kilit dosyası, `Cargo.toml`/`Cargo.lock`, `requirements.txt`, kurulum betiği) ve kütüphaneler oradan tek komutla kurulur.
 
-## 11. Sürümleme ve Yayın
+## 11. Sürümleme ve Yayın (kapsam: sürümlenen teslim)
 11.1. Biçim: Her sürümlenen teslim `vYYYYMMDDHHMM` damgası taşır; küçük v ve on iki hane (yıl-ay-gün-saat-dakika), ayırıcısız, ASCII, sıralanabilir.
 11.2. Tek üretim: Damga yayın anında tek noktada üretilir (yazılımda derleme betiği, belgede frontmatter); ikinci üretici yoktur; saat dilimi Türkiye saatidir (UTC+3) ve tek yerde tanımlanır.
 11.3. Yayılım: Yayın damgası o yayında değişen tüm yüzeylerde aynıdır: yazılımda dosya adı, uygulama içi sürüm, Hakkında görünümü ve yayın kaydı; belgede frontmatter, README katalog satırı, global kural dosyası ve eşleşen git tag. Değişmeyen belge kendi son damgasını ve tag'ini korur. Tag uzak depoya itilir (1.8); damga eşitliği doğrulanmadan yayın kapanmaz; eşitlik sağlanınca kapanır.
