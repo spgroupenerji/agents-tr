@@ -1,6 +1,6 @@
 ---
 description: "Henüz denenmemiş araç, servis ve kaynak listeleri."
-version: "v202612030336"
+version: "v202612030341"
 ---
 
 # Denemediklerim
@@ -18,6 +18,7 @@ version: "v202612030336"
 - https://github.com/DeusData/codebase-memory-mcp - Geliştiriciler ve ajanlar için yerel kod zekâsı: kodu, dokümanları ve altyapıyı kalıcı bir grafikte birleştirir; CBM Lens, MCP araçları, ajan entegrasyonları ve değişime duyarlı test seçimi sunar (MIT).
 - https://github.com/kage-core/Kage - Kodlama ajanları için kalıcı ve doğrulanmış hafıza: kararları, runbook'ları ve hata kök nedenlerini depoda Google Open Knowledge Format'ında düz Markdown olarak tutar, her hatırayı gerçek kodla doğrular ve git üzerinden ekiple paylaşır; MCP sunucusu `npx -y @kage-core/kage-graph-mcp install` ile kurulur (GPL-3.0).
 - https://github.com/garrytan/gstack - Ajan yazımı kodu güvenle teslim etmek için inceleme, QA, yıkıcı komut koruması ve kanıt taşıyan PR akışı; Claude Code ve diğer kodlama ajanları için (TypeScript, MIT, ~143 bin yıldız; henüz denenmedi).
+- https://github.com/PaddlePaddle/PaddleOCR - PDF ve görselleri LLM'e hazır yapılandırılmış JSON/Markdown'a çeviren OCR/doküman ayrıştırma araç seti: PP-OCRv6 50 dili (46 Latin alfabesi) tek modelde kapsar, PP-StructureV3 tablo/metin koordinatları ve Markdown üretir, PaddleOCR-VL 0,9B 109 dili destekler; Türkçe kapsamı resmî listede açık değil (doğrulanmalı), resmî MCP yok, PaddlePaddle runtime ister; envanterdeki Docling/RapidOCR ile aynı rolde olduğundan Türkçe taranmış PDF'te karşılaştırma yapılmadan kurulmaz (3.7.0, Apache-2.0; henüz denenmedi).
 
 ## 2. Beceri, Prompt ve Hazır Araç Depoları
 

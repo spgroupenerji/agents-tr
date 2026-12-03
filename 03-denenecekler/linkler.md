@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030336"
+version: "v202612030341"
 ---
 
 # Bağlantılar
@@ -18,6 +18,7 @@ version: "v202612030336"
 - https://github.com/DeusData/codebase-memory-mcp
 - https://github.com/kage-core/Kage
 - https://github.com/garrytan/gstack
+- https://github.com/PaddlePaddle/PaddleOCR
 - https://prompt-motion.com
 - https://smokich.gosem.dev/stil/
 - https://github.com/nidhinjs/prompt-master
