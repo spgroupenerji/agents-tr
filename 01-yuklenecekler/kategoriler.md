@@ -17,7 +17,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 | oyun | pasif | — | audio-design, bevy-*, camera-systems, card-game, defold-*, dialogue-systems, ebitengine-*, fps-shooter, game-*, gamedev-*, godot-*, input-systems, level-design, love2d-*, phaser-*, physics-tuning, pixijs-*, platformer, procedural-gen, puzzle, pygame-*, roblox-*, roguelike, rpg, save-systems, shader-programming, survival-crafting, threejs-*, tower-defense, unity-*, unreal-*, visual-novel | oyun motorları proje içi; beceri paketi 74 beceri |
 | gorsel-3b | pasif | inkscape, blender | — | Inkscape ve Blender uygulamaları |
 | ofis | aktif | docling, officecli | — | Ofis grubu; kapatılabilir |
-| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar | — | Kapatılamaz |
+| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar | kategori-yonetimi | Kapatılamaz |
 
 ## Durum ve kalıcılık
 
@@ -30,4 +30,4 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 
 ## Kategori üyeleri ve envanter
 
-Kategori üyeleri envanter satırlarıyla eşleşir: video 43, 45-48, 50-51, 54; tersine mühendislik 15, 17, 69; SEO 62-66; oyun 6; görsel/3B 35, 52; ofis 56-57. Envanter satırındaki `Konum` değeri değişmez; kategori yalnız etkin/pasif durumunu yönetir.
+Kategori üyeleri envanter satırlarıyla eşleşir: video 43, 45-48, 50-51, 54; tersine mühendislik 15, 17, 69; SEO 62-66; oyun 6; görsel/3B 35, 52; ofis 56-57; kategori yönetimi 70. Envanter satırındaki `Konum` değeri değişmez; kategori yalnız etkin/pasif durumunu yönetir.
