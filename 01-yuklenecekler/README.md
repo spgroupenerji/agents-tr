@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030820"
+version: "v202612030827"
 ---
 
 # Ajan Araçları Kataloğu
@@ -50,6 +50,7 @@ version: "v202612030820"
 ### Ofis ve belge
 - https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.0, MIT); docx/xlsx/html ve hızlı dönüşümde alternatif havuzdaki MarkItDown, büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir; grafik açıklaması varsayılan kapalıdır, 100+ sayfada çıktıyı dosyaya yazıp parça parça oku.
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.162); DSH, OpenCode ve Antigravity'de `officecli mcp` ile tek `officecli` aracı olarak çalışır.
+- https://github.com/obsidianmd/obsidian-skills - Obsidian'ın resmî ajan becerileri: Obsidian Flavored Markdown, Bases, JSON Canvas, CLI, Headless, Defuddle ve Knap için yedi beceri; Claude, ChatGPT/Codex, Antigravity, OpenCode ve Agent Skills destekli istemcilerde çalışır (MIT, 1.2.3).
 
 ### Metin ve medya temizliği
 - https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT (commit `2abf2ff`).

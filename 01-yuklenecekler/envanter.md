@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030820"
+version: "v202612030827"
 ---
 
 # Kurulum Envanteri
@@ -15,7 +15,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | --- | --- | --- | --- |
 | Kod ve ajan altyapısı | context7, serena, ripwire, Trail-Code, modern-web-guidance, context-mode, chrome-devtools, plannotator, open-code-review, jev-ultrafast, yerel araç köprüsü | — | — |
 | Oyun geliştirme | — | — | awesome-gamedev-agent-skills |
-| Ofis ve belge | docling, officecli | — | — |
+| Ofis ve belge | docling, officecli, obsidian-skills | — | — |
 | Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert | — | — |
 | Hareket ve animasyon | motion | — | — |
 | Video, 3B ve simülasyon | hyperframes, remotion | — | hyperframes-studio, anything2explainer, kalem, brag, OpenMontage, lemo-opuscar, img2threejs, teardown |
@@ -80,6 +80,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 65 | mcp-gsc | https://github.com/AminForou/mcp-gsc | MCP | **Görev aracı, görsel/veri grubu: MCP girdisi tembel yükleyen platformda varsayılan açık, DSH'te kapalı.** `uv tool install mcp-search-console==0.4.2` + Google Search Console OAuth ya da servis hesabı JSON'u (`.env` ya da gizli yönetici) · MCP girdisi `{command: <mcp-search-console mutlak yolu>, args: []}` | MCP listesinde mcp-gsc · GSC sorgu aracı yanıt verir (kimlik bilgisi zorunlu) |
 | 66 | seo-expert | https://github.com/eyaprak/skills/tree/main/seo-expert | skill | `git clone --depth 1 https://github.com/eyaprak/skills` + `seo-expert/` klasörünü (SKILL.md + scripts) skill dizinine kopyala | Skill dizininde `seo-expert/SKILL.md` ve `scripts/quality-gate.mjs` |
 | 67 | Yerel araç köprüsü | (bu depo) | MCP | **Varsayılan açık.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir; tetikleyici tek kaynak köprü talimatında yaşar (`TALIMAT`): şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`yerel-araclar.mjs --talimat`; `hooks.enabled: true`; araç şemaları ertelenir ve `instructions` iletilmez), anayasa araç adı taşımaz. `RIPWIRE_BIN`/`TRAIL_BIN` ikili yolunu geçersiz kılar; code-mode modülü `araclar.mjs` aynı işlevleri betik içinde verir | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · gerçek projede `ripwire` (kod_ara) ve `trail` (kontrol) yanıt verir · MCP listesinde `yerel-araclar` (3 araç); ZCode'da `node araclar/dogrula.mjs --cevre` talimat kancasını bildirir; `node araclar/dogrula.mjs --canli --json` çekirdek MCP'leri canlı dener |
+| 68 | obsidian-skills | https://github.com/obsidianmd/obsidian-skills | skill | Sürümlü: `git clone --depth 1 --branch 1.2.3 https://github.com/obsidianmd/obsidian-skills` (commit `a53f591`) + `plugins/obsidian/skills/` altındaki yedi beceri klasörünü platform skill dizinine kopyala · Claude Code: `/plugin marketplace add obsidianmd/obsidian-skills` + `/plugin install obsidian@obsidian-skills` · Antigravity: `agy plugin install https://github.com/obsidianmd/obsidian-skills` · diğer ajanlar isteğe bağlı `npx skills add obsidianmd/obsidian-skills` | Skill dizininde yedi `SKILL.md` (obsidian-markdown, obsidian-bases, json-canvas, obsidian-cli, obsidian-headless, defuddle, knap) · `npx skills list` çıktısında kaynak obsidianmd/obsidian-skills · MIT · 1.2.3 (2026-11-25) |
 
 ## Doğrulama Yöntemi
 
