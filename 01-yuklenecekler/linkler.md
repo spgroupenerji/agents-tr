@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030418"
+version: "v202612030554"
 ---
 
 # Bağlantılar
@@ -41,12 +41,14 @@ version: "v202612030418"
 - https://github.com/nateherkai/scroll-craft
 - https://github.com/DavidHDev/canvas-ui
 - https://github.com/meta/astryx
-- https://github.com/aravindev/inkscape_mcp
-- https://github.com/edithatogo/krita-cli
+- https://github.com/LottieFiles/motion-design-skill
 - https://stitch.withgoogle.com/
 - https://ui.shadcn.com/docs/mcp
+- https://github.com/aravindev/inkscape_mcp
+- https://github.com/edithatogo/krita-cli
+- https://github.com/ahujasid/mcp-for-blender
+- https://github.com/arjun988/blender-skills
 - https://github.com/greensock/gsap-skills
-- https://github.com/LottieFiles/motion-design-skill
 - https://github.com/motiondivision/motion
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio
 - https://github.com/omergocmen/anything2explainer
@@ -58,8 +60,6 @@ version: "v202612030418"
 - https://github.com/JXUE0/opencut-controller
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/img2threejs/img2threejs
-- https://github.com/ahujasid/mcp-for-blender
-- https://github.com/arjun988/blender-skills
 - https://github.com/elvarofficial/teardown
 - https://github.com/microsoft/markitdown
 - https://github.com/docling-project/docling-mcp

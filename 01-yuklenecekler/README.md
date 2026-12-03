@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030418"
+version: "v202612030554"
 ---
 
 # Ajan Araçları Kataloğu
@@ -15,6 +15,8 @@ version: "v202612030418"
 - https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.0): depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; yalnız CLI + beceri kurulur, hook ve MCP sunucusu kurulmaz (Apache-2.0).
 - https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.30.5): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. MCP 6 araç; PHP ve TypeScript/JavaScript tam destek. Hook'lar yalnız Claude Code, Codex, Pi ve Cursor için olduğundan filoda CLI + MCP + proje `AGENTS.md` bölümü olarak kullanılır (MIT).
 - https://github.com/GoogleChrome/modern-web-guidance - Google Chrome, Microsoft Edge, Mozilla Firefox ve MDN ekiplerinin birlikte yürüttüğü, güncel web platformu uzmanlığını ve Baseline uyumluluk verisini kodlama ajanına taşıyan beceri takımı: `modern-web-guidance` becerisi HTML/CSS/istemci JavaScript işlerinde yerel ve çevrimdışı CLI (`search`, `retrieve`, `legacy-scan`) üzerinden 209 Markdown kılavuzdan ilgiliyi bağlama getirir, `chrome-extensions` becerisi Manifest V3 uzantı üretimini kapsar; Claude Code, Codex, Cursor ve Gemini eklentileri ile `npx skills add` üzerinden kurulur (Apache-2.0).
+
+## Oyun geliştirme
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills - 79 oyun geliştirme becerisi ve bir yönlendirici: Godot, Unity, Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame ve Roblox için motor-tespitli beceri seti; isteği motor parmak izinden (`project.godot`, `Assets/`+`ProjectVersion.txt`, `*.uproject`, `package.json`, `Cargo.toml`, `game.project`) tanır ve yalnız gereken 2-3 beceriyi yükler. 15 disiplin, 9 tür, 5 iş akışı becerisi ve `gamedev-router` içerir; 366 kör testte doğru becerinin %98,7 yüklendiğini iddia eder (üretici ölçümü, Apache-2.0).
 
 ## Yöntem, mimari ve inceleme
@@ -41,7 +43,7 @@ version: "v202612030418"
 - https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için **destekleyici** hızlı otomasyon gücüdür: yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır, varsayılan kapalıdır ve yalnız destekleyici olduğu görevde açılır. Sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için kişisel/gizli veri ve parola içeren sayfada kullanılmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içinde `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 - [Yerel araç köprüsü](arac-rolleri.md) - ripwire ve Trail-Code'u tek MCP yüzeyinde toplayan sıfır bağımlılıklı yerel köprü: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`), code-mode modülü (`araclar.mjs`) ve ZCode talimat kancası (`--talimat`).
 
-## Tasarım becerileri
+## Tasarım ve arayüz
 - https://github.com/nextlevelbuilder/ui-ux-pro-max-skill - 79 aranabilir arayüz stili, renk paleti ve tipografi kuralıyla ajanın profesyonel tasarım sistemleri üretmesini sağlayan beceri.
 - https://github.com/pbakaus/impeccable - Ajanın ürettiği jenerik "AI slop" tasarımı 62 deterministik dedektör kuralıyla yakalayan, tarayıcıda canlı yineleme yaptıran tasarım kılavuzu.
 - https://github.com/VoltAgent/awesome-design-md - Apple, Stripe gibi markaların tasarım dillerini `DESIGN.md` olarak toplayan arşiv; projeye bırakıldığında ajan o standartta arayüz üretir.
@@ -53,20 +55,20 @@ version: "v202612030418"
 - https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md - Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri.
 - https://github.com/heydamir/unslop - Vibecoded/yapay zekâ görünümlü arayüzü slop bulgularından tasarıma çeviren Claude Code/Codex becerisi (Damir Sokolovsky, CC BY 4.0): boşluk, renk, ikon, metin, tipografi, yerleşim, detay, görsel ve hareketi sırayla düzeltir; canlı site görüntüsü ve story videosu için Playwright + Chromium, video için ffmpeg ister.
 - https://github.com/nateherkai/scroll-craft - Kaydırma zaman çizelgesine bağlı premium tanıtım sayfaları üreten ajan becerisi: sekiz birbirini dışlayan sayfa grameri, bağımsız derinlik düzlemleri, zorunlu imza etkileşimi, tek mühendislik zirvesi ve kaydırma karelerini gerçek tarayıcıda doğrulayan kontrol hattı; `plugins/nateherk-design/skills/scroll-craft/` klasörü olduğu gibi kopyalanır.
-
-## Arayüz ve görsel üretim
 - https://github.com/DavidHDev/canvas-ui - Canlı DOM'u canvas dokusuna çevirip akışkan simülasyon, gölgelendirici ve cam/kırılma efektleri uygulayan 35 bileşenlik WebGL/WebGPU kütüphanesi.
 - https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta).
+- https://github.com/LottieFiles/motion-design-skill - Zamanlama, easing, koreografi ve Disney'in 12 animasyon prensibini ajanlara aktaran evrensel prensip deposu.
+- https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider.
+- https://ui.shadcn.com/docs/mcp - shadcn CLI'nin MCP sunucusu: projenin bileşen kayıtlarını tarar, arar ve doğal dille bileşen kurar (7 araç).
 
 ## Uygulama araçları
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
-- https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider.
-- https://ui.shadcn.com/docs/mcp - shadcn CLI'nin MCP sunucusu: projenin bileşen kayıtlarını tarar, arar ve doğal dille bileşen kurar (7 araç).
+- https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
+- https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT).
 
 ## Hareket ve animasyon
 - https://github.com/greensock/gsap-skills - GSAP'in resmî AI becerileri; zaman çizelgesi ve animasyonu doğru API ile kullandırır.
-- https://github.com/LottieFiles/motion-design-skill - Zamanlama, easing, koreografi ve Disney'in 12 animasyon prensibini ajanlara aktaran evrensel prensip deposu.
 - https://github.com/motiondivision/motion - React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion).
 
 ## Video üretim ve kurgu
@@ -82,8 +84,6 @@ version: "v202612030418"
 
 ## 3B modelleme ve simülatör
 - https://github.com/img2threejs/img2threejs - Referans görseldeki nesneyi fotogrametri veya hazır varlık kullanmadan, kalite kapılı ve animasyona hazır prosedürel Three.js koduyla yeniden inşa eden beceri.
-- https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
-- https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT).
 - https://github.com/elvarofficial/teardown - Herhangi bir makineyi (motor, iniş takımı, yürüme mekanizması, pompa, şanzıman) tek çevrimdışı HTML sayfasında çalışan, panelleri aynı modelden beslenen, parçaları sökülebilen ve boşta kendi kendine tur atan 3B simülatöre çeviren; ardından turu kare kare 60 fps videoya ve eşzamanlı prosedürel sese kaydeden Claude Code becerisi.
 
 ## Ofis ve belge
