@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, dirname, basename, isAbsolute, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
@@ -18,8 +19,24 @@ const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph
 const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode'];
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
+const ANAYASA_KARAKTER_SINIRI = 24000;
+const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs'];
+const BECERI_KOKLERI = [
+  ['.agents/skills', 'ZCode/DSH/OpenCode'],
+  ['.gemini/config/skills', 'Antigravity'],
+  ['.zcode/skills', 'ZCode ek']
+];
+// Sürüme bağlı istisnalar: context-mode 2.2.4 kaynağı antigravity'yi UNSUPPORTED_HOSTS içinde tutuyor (2026-12-03 canlı stdio probe).
+const SUNUCU_AJAN_KURALLARI = {
+  'context-mode': { yasak: ['antigravity'], kaynak: 'context-mode 2.2.4 UNSUPPORTED_HOSTS' }
+};
+const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
+const JSON_CIKTISI = process.argv.includes('--json');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
+const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], hatalar, uyarilar: [] };
+const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
+const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
 
 const mdDosyalari = [];
@@ -90,6 +107,8 @@ yapiDenetle();
 
 const tr = oku('AGENTS-tr.md');
 const en = oku('AGENTS-en.md');
+const anayasaKarakter = [...tr].length;
+if (anayasaKarakter > ANAYASA_KARAKTER_SINIRI) hata('AGENTS-tr.md 24.000 kod noktası sınırını aşıyor: ' + anayasaKarakter);
 const trDamga = (tr.match(DAMGA_DESENI) || [])[1];
 const enDamga = (en.match(DAMGA_DESENI) || [])[1];
 if (!trDamga || trDamga !== enDamga) hata('Çeviri damgası kaynakla eşleşmiyor: ' + trDamga + ' -> ' + enDamga);
@@ -134,8 +153,9 @@ if (eksikLlmsKaynak.length === 0) {
 }
 
 // Ortam denetimi: filo platformlarının MCP girdileri ve hook'ları depo sınırlarına karşı ölçülür; yalnız okunur.
-function cevreDenetle() {
+async function cevreDenetle() {
   const ev = homedir();
+  const canliAdaylari = [];
 
   // Tanımlı bir girdinin komutunu ve tüm argümanlarını tek düzeye indirir (OpenCode'da komut dizi olabilir).
   function komutVeArgumanlar(tanim) {
@@ -143,6 +163,16 @@ function cevreDenetle() {
     return {
       komut: String(komutDizisi[0] || (tanim && tanim.command) || '').split(/[\\/]/).pop(),
       args: [...komutDizisi.slice(1), ...(Array.isArray(tanim && tanim.args) ? tanim.args.map(String) : [])]
+    };
+  }
+
+  // Canlı deneme için tam komutu, argümanları ve girdiye özgü ortamı verir.
+  function calistirmaBilgisi(tanim) {
+    const dizi = Array.isArray(tanim && tanim.command) ? tanim.command.map(String) : [];
+    return {
+      komut: dizi.length ? dizi[0] : String((tanim && tanim.command) || ''),
+      args: [...dizi.slice(1), ...(Array.isArray(tanim && tanim.args) ? tanim.args.map(String) : [])],
+      env: (tanim && tanim.env) || {}
     };
   }
 
@@ -227,14 +257,19 @@ function cevreDenetle() {
 
   function girdileriYaz(platform, girdiler) {
     let yerelAraclarVar = false;
+    const kayit = { platform, etkin: [], kapali: [], sunucular: [] };
     if (!girdiler.length) {
-      console.log(platform + ': MCP girdisi yok');
+      yaz(platform + ': MCP girdisi yok');
     } else {
       const kapali = girdiler.filter(([, tanim]) => tanim.disabled === true || tanim.enabled === false).map(([ad]) => ad);
       const etik = girdiler.filter(([ad]) => !kapali.includes(ad)).map(([ad]) => ad);
-      console.log(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
+      kayit.etkin = etik;
+      kayit.kapali = kapali;
+      yaz(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
       for (const [ad, tanim] of girdiler) {
-        if (KAPSAM_DISI_MCP.includes(ad)) console.log('UYARI ' + platform + ': kapsam dışı araç kalıntısı: ' + ad);
+        if (KAPSAM_DISI_MCP.includes(ad)) uyar(platform + ': kapsam dışı araç kalıntısı: ' + ad);
+        const { komut, args, env } = calistirmaBilgisi(tanim);
+        kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args });
         if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
           tarayiciKatmaniKurulu = true;
           const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
@@ -242,19 +277,27 @@ function cevreDenetle() {
         }
         if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
           yerelAraclarVar = true;
-          const { args } = komutVeArgumanlar(tanim);
           const yol = args[0] || '';
           if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
-          else console.log('Yerel araç köprüsü: ' + yol);
+          else yaz('Yerel araç köprüsü: ' + yol);
         }
+        const ajanIndeks = args.indexOf('--agent');
+        if (ajanIndeks >= 0) {
+          const ajan = args[ajanIndeks + 1];
+          if (!ajan || ajan.startsWith('-')) hata(platform + ': ' + ad + ' için --agent değeri eksik');
+          else if (SUNUCU_AJAN_KURALLARI[ad] && SUNUCU_AJAN_KURALLARI[ad].yasak.includes(ajan)) hata(platform + ': ' + ad + ' için --agent ' + ajan + ' desteklenmiyor (' + SUNUCU_AJAN_KURALLARI[ad].kaynak + ')');
+        }
+        if (ad === 'rea' && !kapali.includes(ad)) uyar(platform + ': rea görev aracı olarak kapalı olmalı');
+        if (!kapali.includes(ad) && CANLI_SUNUCULAR.includes(ad)) canliAdaylari.push({ platform, ad, komut, args, env });
         const bulgular = surumsuzBulgular(tanim);
         if (!bulgular.length) continue;
-        if (/plugins[\\/]/.test(JSON.stringify(tanim))) console.log('UYARI ' + platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
+        if (/plugins[\\/]/.test(JSON.stringify(tanim))) uyar(platform + ': eklenti kaynaklı sunucu, sürüm eklentiye ait: ' + ad + ' (' + bulgular.join(', ') + ')');
         else for (const b of bulgular) hata(platform + ': sürümsüz paket: ' + ad + ' -> ' + b);
       }
       const tekrar = girdiler.map(([ad]) => ad).filter((ad, i, t) => t.indexOf(ad) !== i);
       if (tekrar.length) hata(platform + ': aynı MCP sunucusu iki kez tanımlı: ' + [...new Set(tekrar)].join(', '));
     }
+    rapor.platformlar.push(kayit);
     if (!yerelAraclarVar) hata(platform + ': yerel-araclar girdisi yok; KURULUM Aşama 3 ile yerel araç köprüsü kurulmalı');
   }
 
@@ -281,11 +324,139 @@ function cevreDenetle() {
       return;
     }
     const betik = betikBul(kanca.args);
-    console.log('Yerel araç köprüsü talimat kancası: ' + betik + ' --talimat');
+    yaz('Yerel araç köprüsü talimat kancası: ' + betik + ' --talimat');
     if (typeof kanca.command !== 'string' || !isAbsolute(kanca.command)) hata('ZCode: talimat kancası command mutlak yol olmalı: ' + (kanca.command || '(yok)'));
     const kopru = ham(v).find(([ad]) => ad === 'yerel-araclar');
     const kopruBetigi = kopru ? komutVeArgumanlar(kopru[1]).args[0] : '';
     if (kopruBetigi && resolve(betik).toLowerCase() !== resolve(kopruBetigi).toLowerCase()) hata('ZCode: talimat kancası MCP girdisiyle aynı kalıcı kopyayı göstermeli: ' + betik);
+  }
+
+  // Beceri köklerini sayar; yinelenen adları raporlar (arac-rolleri.md yüzey bütçesi).
+  function beceriRaporu() {
+    for (const [goreli, kapsam] of BECERI_KOKLERI) {
+      const dizin = join(ev, goreli);
+      const kayit = { kok: goreli, kapsam, sayi: 0, benzersiz: 0, yinelenen: [] };
+      if (existsSync(dizin)) {
+        const adlar = [];
+        const gorulen = new Set();
+        const gez = (d) => {
+          let gercek;
+          try { gercek = realpathSync(d); } catch { return; }
+          if (gorulen.has(gercek)) return;
+          gorulen.add(gercek);
+          let ogeler;
+          try { ogeler = readdirSync(d); } catch (e) { uyar('Beceri: ' + goreli + ' okunamadı: ' + (e instanceof Error ? e.message : String(e))); return; }
+          for (const ad of ogeler) {
+            const p = join(d, ad);
+            let st;
+            try { st = statSync(p); } catch { continue; }
+            if (st.isDirectory()) gez(p);
+            else if (ad === 'SKILL.md') adlar.push(basename(d));
+          }
+        };
+        gez(dizin);
+        const sayim = new Map();
+        for (const ad of adlar) sayim.set(ad, (sayim.get(ad) || 0) + 1);
+        kayit.sayi = adlar.length;
+        kayit.benzersiz = sayim.size;
+        kayit.yinelenen = [...sayim].filter(([, n]) => n > 1).map(([ad, n]) => ad + '(' + n + ')');
+      }
+      rapor.beceri.push(kayit);
+      yaz('Beceri: ' + kapsam + ' ' + goreli + ' -> ' + kayit.sayi + (kayit.yinelenen.length ? ' (yinelenen: ' + kayit.yinelenen.join(', ') + ')' : ''));
+    }
+  }
+
+  // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
+  function kopruHashDenetle() {
+    const kok = join(ev, '.agents', 'agents-tr');
+    for (const goreli of KOPRU_DOSYALARI) {
+      const depoYolu = join(KOK, 'araclar', goreli);
+      const canliYolu = join(kok, goreli);
+      if (!existsSync(canliYolu)) {
+        rapor.kopru.push({ dosya: goreli, durum: 'yok' });
+        uyar('Köprü kopyası bulunamadı: ' + canliYolu);
+        continue;
+      }
+      const depoHash = createHash('sha256').update(readFileSync(depoYolu)).digest('hex');
+      const canliHash = createHash('sha256').update(readFileSync(canliYolu)).digest('hex');
+      if (depoHash !== canliHash) {
+        rapor.kopru.push({ dosya: goreli, durum: 'farkli', depo: depoHash.slice(0, 12), canli: canliHash.slice(0, 12) });
+        hata('Köprü kopyası depoyla aynı değil: ' + goreli);
+      } else {
+        rapor.kopru.push({ dosya: goreli, durum: 'ayni' });
+      }
+    }
+  }
+
+  // MCP sunucusunu kısa süreli başlatır: initialize + tools/list; iki çekirdekte bir de ucuz çağrı.
+  function mcpDene({ platform, ad, komut, args, env }) {
+    return new Promise((cozum) => {
+      let bitti = false;
+      let zaman = null;
+      let cocuk = null;
+      const bitir = (sonuc) => {
+        if (bitti) return;
+        bitti = true;
+        if (zaman) clearTimeout(zaman);
+        try { if (cocuk) cocuk.kill(); } catch { /* süreç kapanmış olabilir */ }
+        cozum({ platform, ad, ...sonuc });
+      };
+      if (!komut) { bitir({ durum: 'atlandi', neden: 'komut yok' }); return; }
+      try {
+        const kisaYol = process.platform === 'win32' && /\.(cmd|bat)$/i.test(komut);
+        cocuk = kisaYol
+          ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', komut, ...args], { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+          : spawn(komut, args, { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+      } catch (e) { bitir({ durum: 'atlandi', neden: e instanceof Error ? e.message : String(e) }); return; }
+      let tampon = '';
+      let hataMetni = '';
+      const gonder = (nesne) => { try { cocuk.stdin.write(JSON.stringify(nesne) + '\n'); } catch { /* kapanmış olabilir */ } };
+      zaman = setTimeout(() => bitir({ durum: 'zamanAsimi', mesaj: 'yanıt yok' }), 20000);
+      cocuk.on('error', (e) => bitir({ durum: 'atlandi', neden: e.message }));
+      cocuk.on('close', () => { if (!bitti) bitir({ durum: 'atlandi', neden: 'süreç yanıt vermeden kapandı' }); });
+      cocuk.stderr.on('data', (d) => { hataMetni = (hataMetni + d).slice(-1500); });
+      cocuk.stdout.on('data', (d) => {
+        tampon += d;
+        let i;
+        while ((i = tampon.indexOf('\n')) >= 0) {
+          const satir = tampon.slice(0, i).trim();
+          tampon = tampon.slice(i + 1);
+          if (!satir) continue;
+          let m;
+          try { m = JSON.parse(satir); } catch { continue; }
+          if (m.id === 1) {
+            if (m.error) { bitir({ durum: 'hata', mesaj: 'initialize: ' + JSON.stringify(m.error).slice(0, 300) }); return; }
+            gonder({ jsonrpc: '2.0', method: 'notifications/initialized' });
+            gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+          } else if (m.id === 2) {
+            if (m.error) { bitir({ durum: 'hata', mesaj: 'tools/list: ' + JSON.stringify(m.error).slice(0, 300) }); return; }
+            const araclar = m.result && Array.isArray(m.result.tools) ? m.result.tools.map((t) => t.name) : [];
+            if (ad === 'context-mode') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ctx_execute', arguments: { language: 'shell', code: 'echo ok' } } });
+            else if (ad === 'yerel-araclar') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'yerel_durum', arguments: {} } });
+            else bitir({ durum: 'ok', araclar: araclar.length });
+          } else if (m.id === 3) {
+            const metin = m.result && m.result.content && m.result.content[0] ? String(m.result.content[0].text).slice(0, 200) : '';
+            if (m.error || (m.result && m.result.isError)) bitir({ durum: 'hata', mesaj: (m.error ? JSON.stringify(m.error) : metin) || 'isError' });
+            else bitir({ durum: 'ok', yanit: metin });
+          }
+        }
+      });
+      gonder({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'dogrula', version: '1' } } });
+    });
+  }
+
+  async function canliDenetle() {
+    const gorulen = new Set();
+    for (const aday of canliAdaylari) {
+      const anahtar = aday.platform + '|' + aday.ad;
+      if (gorulen.has(anahtar)) continue;
+      gorulen.add(anahtar);
+      const sonuc = await mcpDene(aday);
+      rapor.canli.push(sonuc);
+      if (sonuc.durum === 'ok') yaz('Canlı MCP: ' + aday.platform + ' ' + aday.ad + ' -> ok' + (sonuc.araclar !== undefined ? ' (' + sonuc.araclar + ' araç)' : ''));
+      else if (sonuc.durum === 'atlandi') uyar('Canlı MCP atlandı: ' + aday.platform + ' ' + aday.ad + ' (' + (sonuc.neden || 'ikili yok') + ')');
+      else hata('Canlı MCP: ' + aday.platform + ' ' + aday.ad + ' -> ' + sonuc.durum + (sonuc.mesaj ? ': ' + sonuc.mesaj : ''));
+    }
   }
 
   // OpenCode'ta sunucular `mcp.servers` altında ya da doğrudan `mcp` altında adla anahtarlanır.
@@ -308,7 +479,7 @@ function cevreDenetle() {
   for (const [platform, yollar, cikar, ek] of platformlar) {
     const yol = yollar.find((y) => existsSync(y));
     if (!yol) {
-      console.log(platform + ': yapılandırma yok');
+      yaz(platform + ': yapılandırma yok');
       continue;
     }
     if (!cikar) {
@@ -333,7 +504,8 @@ function cevreDenetle() {
         const config = configDogrula(JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')));
         if (existsSync(config.uygulama)) {
           const kopru = Object.entries(config.kopruBaslangiclari).map(([ajan, bas]) => ajan + '=' + bas).join(', ');
-          console.log('Tarayıcı: ayrılan Chrome ' + config.uygulama + '; Chrome portları ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust + '; köprü başlangıçları ' + kopru + '; genel köprü ' + config.genelKopruPortlari.alt + '-' + config.genelKopruPortlari.ust);
+          rapor.tarayici = { durum: 'ok', uygulama: config.uygulama, chromePortlari: config.chromePortlari, genelKopruPortlari: config.genelKopruPortlari };
+          yaz('Tarayıcı: ayrılan Chrome ' + config.uygulama + '; Chrome portları ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust + '; köprü başlangıçları ' + kopru + '; genel köprü ' + config.genelKopruPortlari.alt + '-' + config.genelKopruPortlari.ust);
         } else hata('Tarayıcı: ayrılan Chrome bulunamadı: ' + config.uygulama);
       } catch (e) {
         hata('Tarayıcı: tarayici.json geçersiz: ' + e.message);
@@ -346,19 +518,24 @@ function cevreDenetle() {
     try {
       arac = aracKomutu(ad);
     } catch (e) {
-      console.log('Yerel araç ' + ad + ': ' + (e instanceof Error ? e.message : String(e)));
+      yaz('Yerel araç ' + ad + ': ' + (e instanceof Error ? e.message : String(e)));
       continue;
     }
-    console.log('Yerel araç ' + ad + ': ' + (arac ? 'bulundu (' + arac.yol + ')' : 'bulunamadı (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ')'));
+    yaz('Yerel araç ' + ad + ': ' + (arac ? 'bulundu (' + arac.yol + ')' : 'bulunamadı (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ')'));
   }
-  console.log('Ortam denetimi bitti.');
+  beceriRaporu();
+  kopruHashDenetle();
+  if (process.argv.includes('--canli')) await canliDenetle();
+  yaz('Ortam denetimi bitti.');
 }
 
-if (process.argv.includes('--cevre')) cevreDenetle();
+if (process.argv.includes('--cevre') || process.argv.includes('--canli')) await cevreDenetle();
 
-if (hatalar.length) {
+if (JSON_CIKTISI) {
+  console.log(JSON.stringify(rapor, null, 2));
+} else if (hatalar.length) {
   console.error('Doğrulama başarısız (' + hatalar.length + '):');
   for (const h of hatalar) console.error(' - ' + h);
-  process.exit(1);
 }
-console.log('Doğrulama geçti: ' + mdDosyalari.length + ' belge; damga, katalog, tag, TR-EN paritesi, yapı tablosu, bağlantı ve araç adı denetimi temiz');
+if (hatalar.length) process.exit(1);
+if (!JSON_CIKTISI) console.log('Doğrulama geçti: ' + mdDosyalari.length + ' belge; damga, katalog, tag, TR-EN paritesi, yapı tablosu, bağlantı ve araç adı denetimi temiz; anayasa ' + anayasaKarakter + '/' + ANAYASA_KARAKTER_SINIRI + ' kod noktası');

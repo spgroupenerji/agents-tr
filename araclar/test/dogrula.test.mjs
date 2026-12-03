@@ -15,14 +15,14 @@ const NODE_YOLU = path.join(DISK_KOKU, 'node.exe');
 const desen = (metin) => new RegExp(metin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
 // Geçici bir ev dizinine verilen yapılandırma dosyaları yazılır ve ortam denetimi çalıştırılır; sonucu çıkış kodu ve ham çıktıdır.
-function cevreDenetimi(t, dosyalar) {
+function cevreDenetimi(t, dosyalar, bayraklar = ['--cevre']) {
   const ev = fs.mkdtempSync(path.join(os.tmpdir(), 'dogrula-test-'));
   t.after(() => fs.rmSync(ev, { recursive: true, force: true }));
   for (const [yol, metin] of Object.entries(dosyalar)) {
     fs.mkdirSync(path.dirname(path.join(ev, yol)), { recursive: true });
     fs.writeFileSync(path.join(ev, yol), metin);
   }
-  const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs'), '--cevre'], { cwd: KOK, env: { ...process.env, [EV_ANAHTARI]: ev }, encoding: 'utf8' });
+  const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs'), ...bayraklar], { cwd: KOK, env: { ...process.env, [EV_ANAHTARI]: ev }, encoding: 'utf8' });
   return { kod: sonuc.status, cikti: (sonuc.stdout + sonuc.stderr).replace(/\r/g, '') };
 }
 
@@ -145,4 +145,71 @@ test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {
   assert.match(sonuc.cikti, /ZCode: yerel-araclar girdisi yok/);
   const dsh = cevreDenetimi(t, { '.dsh/cordis.patch.yml': ['- insert:', blok({ id: 'mcp-ornek', ad: 'ornek', komut: 'uvx', args: "['--from', 'ornek-paket', 'ornek']" })].join('\n') + '\n' });
   assert.match(dsh.cikti, /DeepSeek Harness: yerel-araclar girdisi yok/);
+});
+
+const minimalZcode = (ekSunucular = {}) => JSON.stringify({
+  mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] }, ...ekSunucular } },
+  hooks: TALIMAT_KANCASI
+});
+
+const antigravityContextMode = (ajan) => JSON.stringify({
+  mcpServers: {
+    'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] },
+    'context-mode': { command: NODE_YOLU, args: [kalici('cli.mjs'), 'server', '--agent', ajan] }
+  }
+});
+
+// Sahte MCP sunucusu: initialize, tools/list ve ctx_execute çağrısına yanıt verir; `basarili=false` hata döndürür.
+function sahteMcp(basarili) {
+  const cagri = basarili
+    ? "y({jsonrpc:'2.0',id:3,result:{content:[{type:'text',text:'ok'}]}});"
+    : "y({jsonrpc:'2.0',id:3,result:{isError:true,content:[{type:'text',text:'patladi'}]}});";
+  return [
+    "let b='';",
+    "const y=(o)=>process.stdout.write(JSON.stringify(o)+'\\n');",
+    "process.stdin.on('data',(d)=>{b+=d;let i;while((i=b.indexOf('\\n'))>=0){const s=b.slice(0,i);b=b.slice(i+1);if(!s.trim())continue;const m=JSON.parse(s);",
+    "if(m.id===1)y({jsonrpc:'2.0',id:1,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'sahte',version:'0'}}});",
+    "else if(m.id===2)y({jsonrpc:'2.0',id:2,result:{tools:[{name:'ctx_execute',inputSchema:{type:'object'}}]}});",
+    "else if(m.id===3)" + cagri + "}});"
+  ].join('');
+}
+
+test('ortam denetimi: context-mode için desteklenmeyen --agent hatadır', (t) => {
+  const kotu = cevreDenetimi(t, { '.gemini/config/mcp_config.json': antigravityContextMode('antigravity') });
+  assert.equal(kotu.kod, 1);
+  assert.match(kotu.cikti, /Antigravity: context-mode için --agent antigravity desteklenmiyor \(context-mode 2\.2\.4 UNSUPPORTED_HOSTS\)/);
+  const iyi = cevreDenetimi(t, { '.gemini/config/mcp_config.json': antigravityContextMode('zcode') });
+  assert.equal(iyi.kod, 0, iyi.cikti);
+});
+
+test('ortam denetimi: --json makine okunur rapor verir ve beceri sayısını taşır', (t) => {
+  const sonuc = cevreDenetimi(t, {
+    '.zcode/cli/config.json': minimalZcode(),
+    '.agents/skills/aaa/SKILL.md': '',
+    '.agents/skills/bbb/SKILL.md': ''
+  }, ['--cevre', '--json']);
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  const rapor = JSON.parse(sonuc.cikti);
+  assert.ok(Array.isArray(rapor.platformlar));
+  assert.equal(rapor.platformlar[0].platform, 'ZCode');
+  assert.equal(rapor.beceri.find((b) => b.kok === '.agents/skills').sayi, 2);
+  assert.equal(rapor.hatalar.length, 0);
+});
+
+test('ortam denetimi: --canli MCP el sıkışmasını dener ve hatayı yakalar', (t) => {
+  const config = (script) => JSON.stringify({
+    mcp: { servers: {
+      'context-mode': { type: 'stdio', command: process.execPath, args: ['-e', script] },
+      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] }
+    } },
+    hooks: TALIMAT_KANCASI
+  });
+  const basarili = cevreDenetimi(t, { '.zcode/cli/config.json': config(sahteMcp(true)) }, ['--canli', '--json']);
+  assert.equal(basarili.kod, 0, basarili.cikti);
+  const basariliRapor = JSON.parse(basarili.cikti);
+  assert.equal(basariliRapor.canli.find((c) => c.ad === 'context-mode').durum, 'ok');
+  const bozuk = cevreDenetimi(t, { '.zcode/cli/config.json': config(sahteMcp(false)) }, ['--canli', '--json']);
+  assert.equal(bozuk.kod, 1, bozuk.cikti);
+  const bozukRapor = JSON.parse(bozuk.cikti);
+  assert.ok(bozukRapor.hatalar.some((h) => h.includes('context-mode')));
 });
