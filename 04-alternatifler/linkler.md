@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030810"
+version: "v202612030820"
 ---
 
 # Bağlantılar
@@ -27,3 +27,5 @@ version: "v202612030810"
 - https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/obra/superpowers
+- https://github.com/microsoft/markitdown
+- https://github.com/coddingtonbear/obsidian-local-rest-api

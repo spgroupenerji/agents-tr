@@ -1,6 +1,6 @@
 ---
-description: "Henüz denenmemiş araç, servis ve kaynak listeleri."
-version: "v202612030418"
+description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
+version: "v202612030820"
 ---
 
 # Denemediklerim
@@ -56,6 +56,7 @@ version: "v202612030418"
 - https://github.com/sherlock-project/sherlock - Bir kullanıcı adını 400+ sosyal ağda arayarak hesap izi çıkaran Python OSINT/CTI CLI'ı; Docker, pipx/pip veya uv ile kurulur, bulunan hesapları dosyaya yazar (MIT).
 - https://github.com/Anil-matcha/Open-Generative-AI - 800+ modelle (Flux, Midjourney, Kling, Sora, Veo) çalışan, kendi sunucunda barındırılan AI görsel/video stüdyosu; içerik filtresi yok (JavaScript, MIT; henüz denenmedi).
 - https://github.com/Channel-Wise/outreach-wise - Kendi sunucunda çalışan minimal soğuk e-posta aracı: Google Sheets girdi, Gmail çıktı (Python, MIT; düşük benimsenme, ~12 yıldız; henüz denenmedi).
+- https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g opencut-controller@1.31.0` ve MCP girdisi `{command: <node mutlak yolu>, args: [<npm genel kökü>/opencut-controller/dist/index.js]}`.
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları
 
@@ -63,6 +64,8 @@ version: "v202612030418"
 - https://spline.design/ - Tarayıcıda çalışan ücretsiz 3B tasarım aracı; ekip ve ajanlar aynı sahnede modelleme, animasyon ve etkileşimli 3B çıktı üretir.
 - https://pagespeed.web.dev/ - Google PageSpeed Insights: sayfa hızı ve Core Web Vitals ölçümü; laboratuvar ve gerçek kullanıcı verisini birlikte verir.
 - https://svgl.app/ - Popüler marka ve teknolojilerin logolarını SVG olarak arayıp kopyalamayı sağlayan logo kütüphanesi; açık ve koyu tema sürümleri vardır.
+- https://github.com/greensock/gsap-skills - GSAP'in resmî AI becerileri; zaman çizelgesi ve animasyonu doğru API ile kullandırır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add greensock/gsap-skills` ya da `/plugin marketplace add greensock/gsap-skills`.
+- https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g @astryxdesign/cli` (0.7.17; Node 22.13+) + proje içi `npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex`.
 
 ## 6. API Tersine Mühendislik ve Site→API Araçları
 

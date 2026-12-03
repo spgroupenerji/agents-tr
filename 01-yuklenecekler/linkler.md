@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kullanım sıklığı sırasındaki sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030810"
+version: "v202612030820"
 ---
 
 # Bağlantılar
@@ -29,12 +29,9 @@ version: "v202612030810"
 - https://github.com/emilkowalski/skills
 - https://github.com/nutlope/hallmark
 - https://github.com/meodai/skill.color-expert
-- https://github.com/greensock/gsap-skills
 - https://github.com/motiondivision/motion
-- https://github.com/microsoft/markitdown
 - https://github.com/docling-project/docling-mcp
 - https://github.com/iOfficeAI/OfficeCLI
-- https://github.com/coddingtonbear/obsidian-local-rest-api
 - https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/blader/humanizer
 - https://github.com/guillaumemeyer/watermarks-remover
@@ -49,7 +46,6 @@ version: "v202612030810"
 - https://github.com/morluto/rea
 - https://github.com/aicodeking/leanrea
 - https://github.com/Jakeschincariol/replica-skill
-- https://github.com/meta/astryx
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/edithatogo/krita-cli
 - https://github.com/ahujasid/mcp-for-blender
@@ -59,7 +55,6 @@ version: "v202612030810"
 - https://github.com/leodavincs/kalem
 - https://github.com/latent-spaces/brag
 - https://github.com/calesthio/OpenMontage
-- https://github.com/JXUE0/opencut-controller
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/img2threejs/img2threejs
 - https://github.com/elvarofficial/teardown

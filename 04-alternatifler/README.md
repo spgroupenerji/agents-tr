@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
-version: "v202612030810"
+version: "v202612030820"
 ---
 
 # Alternatifler
@@ -40,3 +40,8 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 ## 4. Yöntem ve Metodoloji Alternatifleri
 
 - https://github.com/obra/superpowers - Ajanı beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı: TDD, kod incelemesi, hata ayıklama ve plan yürütme rolleri Matt Pocock koleksiyonuyla çakışıyordu; ZCode'da `superpowers@claude-plugins-official` eklentisi kapatıldı ve `~/.agents/skills` altındaki kopyaları kaldırıldı. İhtiyaç halinde `npx skills add obra/superpowers` veya Claude Code'da `/plugin marketplace add obra/superpowers-marketplace` ile kurulur.
+
+## 5. Ofis ve Belge Alternatifleri
+
+- https://github.com/microsoft/markitdown - Dosya ve ofis belgelerini Markdown'a çevirerek okuma token maliyetini düşüren resmî Microsoft aracı. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `uv tool install 'markitdown[all]'`, MCP için `uv tool install markitdown-mcp` + `{command: <markitdown-mcp mutlak yolu>}`.
+- https://github.com/coddingtonbear/obsidian-local-rest-api - Obsidian kasasını ajanlara açan iki eklentiden biri ("Local REST API with MCP"); SP'in yerel köprü betiği bu eklentinin ve "MCP Connector" eklentisinin HTTP uçlarını MCP stdio'ya çevirir (20 + 64 araç). Yalnız Obsidian açıkken çalışır; belirteç ve sertifika yerelde kalır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `obsidian-sp` deposundaki `araclar/obsidian_mcp_kopru.py` köprüsü kullanılır.

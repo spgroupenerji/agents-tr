@@ -1,13 +1,12 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030810"
+version: "v202612030820"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Kullanıcı araçları (Obsidian köprüsü, opencut-controller) [envanter.md](envanter.md)'de **varsayılan açık** yazılır; kimlik bilgisi gerektiren satırda anahtar kullanıcı tarafından yerleştirilir
 > Kullanım sıklığı: **sık** her oturumda, **ara sıra** görev geldiğinde, **nadir** yalnız özel projede açılır. Sıralama bu profili izler; kurulum satırı kimlikleri [envanter.md](envanter.md)'de sabittir.
 
 ## Sık kullanılanlar
@@ -46,14 +45,11 @@ version: "v202612030810"
 - https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası; Claude Code, Codex, Cursor ve Copilot ile çalışır.
 
 ### Hareket ve animasyon
-- https://github.com/greensock/gsap-skills - GSAP'in resmî AI becerileri; zaman çizelgesi ve animasyonu doğru API ile kullandırır.
 - https://github.com/motiondivision/motion - React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion).
 
 ### Ofis ve belge
-- https://github.com/microsoft/markitdown - Dosya ve ofis belgelerini Markdown'a çevirerek okuma token maliyetini düşüren resmî Microsoft aracı.
-- https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.0, MIT); docx/xlsx/html ve hızlı dönüşümde MarkItDown, büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir; grafik açıklaması varsayılan kapalıdır, 100+ sayfada çıktıyı dosyaya yazıp parça parça oku.
+- https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.0, MIT); docx/xlsx/html ve hızlı dönüşümde alternatif havuzdaki MarkItDown, büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir; grafik açıklaması varsayılan kapalıdır, 100+ sayfada çıktıyı dosyaya yazıp parça parça oku.
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.162); DSH, OpenCode ve Antigravity'de `officecli mcp` ile tek `officecli` aracı olarak çalışır.
-- https://github.com/coddingtonbear/obsidian-local-rest-api - Obsidian kasasını ajanlara açan iki eklentiden biri ("Local REST API with MCP"); SP'in yerel köprü betiği bu eklentinin ve "MCP Connector" eklentisinin HTTP uçlarını MCP stdio'ya çevirir (20 + 64 araç). Yalnız Obsidian açıkken çalışır; belirteç ve sertifika yerelde kalır.
 
 ### Metin ve medya temizliği
 - https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT (commit `2abf2ff`).
@@ -84,7 +80,6 @@ version: "v202612030810"
 - https://github.com/Jakeschincariol/replica-skill - Herhangi bir uygulamayı tersine mühendislikle klonlayıp yeniden kuran, hatalarını ayıklayan on bir ücretsiz Claude becerisi.
 
 ### Uygulama araçları
-- https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta).
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
 - https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
@@ -96,7 +91,6 @@ version: "v202612030810"
 - https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT).
 - https://github.com/latent-spaces/brag - Bir projeyi tek komutla kısa, paylaşılabilir bir lansman videosuna çeviren ajan becerisi: hikâyeyi, tonu ve gösterilecek anları kendisi kurar, üretimi Hyperframes'e devreder; proje kodunu doğrudan okur, canlı URL veya ekran görüntüsü istemez ve `brag-output/` altında plan, kompozisyon brifi, paylaşım metni ve `brag.mp4` üretir. `brag-slim` varyantı Hyperframes ve paketlenmiş varlık olmadan tek dosyayla aynı işi yapar (MIT; Node 22+, FFmpeg ve `npx hyperframes` gerekir).
 - https://github.com/calesthio/OpenMontage - Ajanı otonom video stüdyosuna çeviren açık kaynak sistem: Remotion, FFmpeg ve yapay zekâ video/ses modellerini (Veo, Kling, TTS) 12 üretim hattında orkestre eder.
-- https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı.
 - https://github.com/lemomo-ai/lemo-opuscar - Claude Code için kodla film üreten 99 film stili kutusu; her stil bir `STYLE.md` istemi ve tamamen kodla çekilmiş demo filmi içerir, video modeli kullanmaz; beceri `plugin/skills/lemo-opuscar/` klasöründen kopyalanır, ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (dokümanlar CC BY-NC 4.0, demo katkıları CC BY 4.0; çoklu lisans `LICENSES/`).
 - https://github.com/img2threejs/img2threejs - Referans görseldeki nesneyi fotogrametri veya hazır varlık kullanmadan, kalite kapılı ve animasyona hazır prosedürel Three.js koduyla yeniden inşa eden beceri.
 - https://github.com/elvarofficial/teardown - Herhangi bir makineyi (motor, iniş takımı, yürüme mekanizması, pompa, şanzıman) tek çevrimdışı HTML sayfasında çalışan, panelleri aynı modelden beslenen, parçaları sökülebilen ve boşta kendi kendine tur atan 3B simülatöre çeviren; ardından turu kare kare 60 fps videoya ve eşzamanlı prosedürel sese kaydeden Claude Code becerisi.

@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030418"
+version: "v202612030820"
 ---
 
 # Bağlantılar
@@ -47,9 +47,12 @@ version: "v202612030418"
 - https://github.com/sherlock-project/sherlock
 - https://github.com/Anil-matcha/Open-Generative-AI
 - https://github.com/Channel-Wise/outreach-wise
+- https://github.com/JXUE0/opencut-controller
 - https://lenis.dev/
 - https://spline.design/
 - https://pagespeed.web.dev/
 - https://svgl.app/
+- https://github.com/greensock/gsap-skills
+- https://github.com/meta/astryx
 - https://github.com/kalil0321/reverse-api-engineer
 - https://github.com/goodnight000/api-anything
