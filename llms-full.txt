@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612040215 | AGENTS-en=v202612030531 | README=v202612040215
+Sürümler: KURULUM=v202612040223 | AGENTS-en=v202612030531 | README=v202612040223
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612040215"
+version: "v202612040223"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -226,11 +226,14 @@ Bağlayıcı sınırlar (atlanamaz):
 9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli). Görev anında açılır: Craft Anything ve görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc) her platformda kapalı yazılır; jev-ultrafast chrome-devtools destek görevinde kullanılır. Ad normalleştirmeleri: godot-export-game, vibesec.
 10) 03-denenecekler/ ve 04-alternatifler/ kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere; envanterde olmayan kullanıcı kayıtları yedek sonrası silinir; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
+12) Kategori durumu: kategoriler.md oku; pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) becerilerini ~/.agents/skills-packs/<kategori>/ altına kur, MCP girdilerini kapalı yaz; ofis ve çekirdek açık; hyperframes/remotion çekirdekte aktif. araclar/kategori.mjs ve kategoriler.md → ~/.agents/agents-tr/; araclar/kategori/SKILL.md → kanonik kategori-yonetimi; node ~/.agents/agents-tr/kategori.mjs varsayilan çalıştır. Antigravity'de context-mode kapalı tutulur.
+13) Harici dizin yok: MCP command/args, köprü ve kategori betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz; beceri yalnız kanonik ~/.agents/skills veya ~/.agents/skills-packs/<kategori>/ altında durur; proje içine kurulum yapılmaz.
+14) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız), node ~/.agents/agents-tr/kategori.mjs durum ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener.
 
 Raporu Türkçe ver: tespit edilen platform, kullanılan etiket ve commit, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi ve her satırın yöntem kaynağı. Rapor secret, token veya kişisel veri içermesin.
 ```
 
-İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, yedekleme ve raporlama.
+İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, kategori durumu, harici dizin yasağı, yedekleme, kanıt komutları ve raporlama.
 
 ================================================================================
 DOSYA: platformlar.md

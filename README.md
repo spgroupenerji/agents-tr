@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612040215"
+version: "v202612040223"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -43,10 +43,10 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612040215 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612040223 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612040215 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612040223 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612032119 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612040201 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030924 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
@@ -100,6 +100,7 @@ git -C "$TMPDIR/agents-tr-kurulum" fetch --depth 1 origin "+refs/tags/*:refs/tag
 | Global kural kaynağı (EN) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md` |
 | Platform matrisi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md` |
 | Kurulum envanteri | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md` |
+| Kategori yönetimi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/kategoriler.md` |
 | Araç rolleri ve sınırlar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md` |
 | Hafıza politikası | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md` |
 | Tarayıcı sarmalayıcısı | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs` |
@@ -108,7 +109,7 @@ git -C "$TMPDIR/agents-tr-kurulum" fetch --depth 1 origin "+refs/tags/*:refs/tag
 **Kopyala-kullan istem (tek satır):**
 
 ```text
-Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur: https://github.com/spgroupenerji/agents-tr — arama motoru kullanma; terminal varsa depoyu geçici dizine etiketli klonla, yoksa llms-full.txt üzerinden KURULUM.md protokolünü oku. Önce plan çıkarıp onay al, sonra uygula. Bağlayıcı sınırların tamamı ve ayrıntılı istem: KURULUM.md §11.
+Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur: https://github.com/spgroupenerji/agents-tr — arama motoru kullanma; terminal varsa depoyu geçici dizine etiketli klonla, yoksa llms-full.txt üzerinden KURULUM.md protokolünü oku. Önce plan çıkarıp onay al, sonra uygula; kategori durumu (kategoriler.md, Aşama 3c), paylaşımlı global kurulum ve harici dizin yasağı dâhil. Kurulum sonrası `dogrula --cevre` + `kategori durum` kanıtını raporla. Bağlayıcı sınırların tamamı ve ayrıntılı istem: KURULUM.md §11.
 ```
 
 Ayrıntılı şablon için [KURULUM.md §11](KURULUM.md#11-hazır-prompt-kopyala-kullan) bölümüne bak.
