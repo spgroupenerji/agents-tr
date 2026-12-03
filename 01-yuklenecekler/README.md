@@ -1,13 +1,13 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030726"
+version: "v202612030804"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Kullanıcı araçları (Obsidian köprüsü, Stitch, opencut-controller, shadcn MCP) [envanter.md](envanter.md)'de **varsayılan açık** yazılır; kimlik bilgisi gerektiren satırda anahtar kullanıcı tarafından yerleştirilir
+> Kullanıcı araçları (Obsidian köprüsü, opencut-controller) [envanter.md](envanter.md)'de **varsayılan açık** yazılır; kimlik bilgisi gerektiren satırda anahtar kullanıcı tarafından yerleştirilir
 > Kullanım sıklığı: **sık** her oturumda, **ara sıra** görev geldiğinde, **nadir** yalnız özel projede açılır. Sıralama bu profili izler; kurulum satırı kimlikleri [envanter.md](envanter.md)'de sabittir.
 
 ## Sık kullanılanlar
@@ -86,23 +86,14 @@ version: "v202612030726"
 - https://github.com/aicodeking/leanrea - REA'nın MCP katmanını atıp 8 KB'lık tek `SKILL.md` ile ajana hedef türüne göre en hızlı komutu (otool, jadx, binwalk vb.) seçtiren alternatif.
 - https://github.com/Jakeschincariol/replica-skill - Herhangi bir uygulamayı tersine mühendislikle klonlayıp yeniden kuran, hatalarını ayıklayan on bir ücretsiz Claude becerisi.
 
-### Görsel üretim ve arayüz araçları
-- https://github.com/heydamir/unslop - Vibecoded/yapay zekâ görünümlü arayüzü slop bulgularından tasarıma çeviren Claude Code/Codex becerisi (Damir Sokolovsky, CC BY 4.0): boşluk, renk, ikon, metin, tipografi, yerleşim, detay, görsel ve hareketi sırayla düzeltir; canlı site görüntüsü ve story videosu için Playwright + Chromium, video için ffmpeg ister.
-- https://github.com/nateherkai/scroll-craft - Kaydırma zaman çizelgesine bağlı premium tanıtım sayfaları üreten ajan becerisi: sekiz birbirini dışlayan sayfa grameri, bağımsız derinlik düzlemleri, zorunlu imza etkileşimi, tek mühendislik zirvesi ve kaydırma karelerini gerçek tarayıcıda doğrulayan kontrol hattı; `plugins/nateherk-design/skills/scroll-craft/` klasörü olduğu gibi kopyalanır.
-- https://github.com/meticsmedia/10k-websites - ChatGPT/Codex için uçtan uca web sitesi becerisi: kaydırmayla oynayan açılış filmi, OpenArt ile görsel/video üretimi ve Hostinger'a tek adımda yayın.
-- https://github.com/DavidHDev/canvas-ui - Canlı DOM'u canvas dokusuna çevirip akışkan simülasyon, gölgelendirici ve cam/kırılma efektleri uygulayan 35 bileşenlik WebGL/WebGPU kütüphanesi.
-- https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta).
-- https://github.com/LottieFiles/motion-design-skill - Zamanlama, easing, koreografi ve Disney'in 12 animasyon prensibini ajanlara aktaran evrensel prensip deposu.
-- https://stitch.withgoogle.com/ - Google'ın doğal dille arayüz tasarımı üreten aracı; uzak MCP sunucusu ajanın tasarım sistemi ve ekran üretmesini sağlar (21 araç). Anahtar gerekir; tasarım içeriği Google'a gider.
-- https://ui.shadcn.com/docs/mcp - shadcn CLI'nin MCP sunucusu: projenin bileşen kayıtlarını tarar, arar ve doğal dille bileşen kurar (7 araç).
-
 ### Uygulama araçları
+- https://github.com/meta/astryx - Meta'nın açık kaynak tasarım sistemi: React 19 + StyleX üzerinde 150+ erişilebilir bileşen, tema paketleri ve `astryx` CLI'ı; CLI bileşen dokümanı, şablon, token ve codemod işlerini insan ve ajanın aynı JSON API'den kullanmasını sağlar (MIT, beta).
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir.
 - https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
 - https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT).
 
-### Video üretim ve kurgu
+### Video, 3B ve simülasyon
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır.
 - https://github.com/omergocmen/anything2explainer - Herhangi bir konuyu seslendirmeli, altyazılı ve bölüm çubuklu kara tuval animasyon anlatım videosuna çeviren Claude Code/Codex becerisi.
 - https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT).
@@ -110,8 +101,6 @@ version: "v202612030726"
 - https://github.com/calesthio/OpenMontage - Ajanı otonom video stüdyosuna çeviren açık kaynak sistem: Remotion, FFmpeg ve yapay zekâ video/ses modellerini (Veo, Kling, TTS) 12 üretim hattında orkestre eder.
 - https://github.com/JXUE0/opencut-controller - OpenCut video editörünü MCP üzerinden yöneten topluluk sunucusu (proje, medya, zaman çizelgesi, aktarma; 161 araç). Yamalı OpenCut-classic editörü yerelde açık olmalı.
 - https://github.com/lemomo-ai/lemo-opuscar - Claude Code için kodla film üreten 99 film stili kutusu; her stil bir `STYLE.md` istemi ve tamamen kodla çekilmiş demo filmi içerir, video modeli kullanmaz; beceri `plugin/skills/lemo-opuscar/` klasöründen kopyalanır, ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (dokümanlar CC BY-NC 4.0, demo katkıları CC BY 4.0; çoklu lisans `LICENSES/`).
-
-### 3B modelleme ve simülatör
 - https://github.com/img2threejs/img2threejs - Referans görseldeki nesneyi fotogrametri veya hazır varlık kullanmadan, kalite kapılı ve animasyona hazır prosedürel Three.js koduyla yeniden inşa eden beceri.
 - https://github.com/elvarofficial/teardown - Herhangi bir makineyi (motor, iniş takımı, yürüme mekanizması, pompa, şanzıman) tek çevrimdışı HTML sayfasında çalışan, panelleri aynı modelden beslenen, parçaları sökülebilen ve boşta kendi kendine tur atan 3B simülatöre çeviren; ardından turu kare kare 60 fps videoya ve eşzamanlı prosedürel sese kaydeden Claude Code becerisi.
 

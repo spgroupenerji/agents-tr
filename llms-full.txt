@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612030515 | AGENTS-en=v202612030531 | README=v202612030726
+Sürümler: KURULUM=v202612030804 | AGENTS-en=v202612030531 | README=v202612030804
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612030515"
+version: "v202612030804"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -48,7 +48,7 @@ version: "v202612030515"
   4. **Trail-Code:** yalnız `trail build` + ajan yüzeyi yerel araç köprüsü (MCP girdisi `yerel-araclar`: `trail` aracı) + proje `AGENTS.md` bölümü kurulur; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `skills/install.sh` açıktan verilen hedef yola kurulur, `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı); ayrı MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca talep anında `context-mode server` alt komutuyla çalışır. Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, stitch, opencut-controller, shadcn MCP). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3, 5); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
+  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, opencut-controller). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3, 5); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız etkin platformu hedefleyen bayrakla çalıştırılır; böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
@@ -215,7 +215,7 @@ Bağlayıcı sınırlar (atlanamaz):
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server". Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla; bayrak yoksa elle MCP girdisi.
 8) Beceri tek dizin (ZCode/DSH/OpenCode: ~/.agents/skills; Antigravity: ~/.gemini/config/skills). Global kural dosyasına yalnız AGENTS-en.md birebir.
-9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, stitch, opencut-controller, shadcn MCP). Görev anında açılır: rea ve jev-ultrafast her platformda kapalı; görsel/veri grubu yalnız şemaları her istekte tam gönderen platformda (DSH) kapalı yazılır. Ad normalleştirmeleri: godot-export-game, vibesec.
+9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli, markitdown-mcp), görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) ve kullanıcı araçları (Obsidian MCP köprüsü, opencut-controller). Görev anında açılır: rea ve jev-ultrafast her platformda kapalı; görsel/veri grubu yalnız şemaları her istekte tam gönderen platformda (DSH) kapalı yazılır. Ad normalleştirmeleri: godot-export-game, vibesec.
 10) 03-denenecekler/ ve 04-alternatifler/ okunmaz, değiştirilmez, kurulmaz; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 04-alternatifler adlarıyla eşleşen öğelere; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 
@@ -420,7 +420,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030726"
+version: "v202612030804"
 ---
 
 # Kurulum Envanteri
@@ -429,18 +429,17 @@ Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağla
 
 ## Kullanım Profili
 
-Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında sık, ara sıra ya da nadiren kullanıldığını gösterir. Sınıflandırma kullanıcı verisidir (2026-12-03); envanter satır numaraları kurulum kimliğidir. "Sık" her oturumda, "ara sıra" görev geldiğinde, "nadiren" yalnız özel projede açılır. Tarım ve Enerji satırları alan özelinde başlangıç sınıflandırmasıdır ve kullanıcı tarafından düzeltilir.
+Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında sık, ara sıra ya da nadiren kullanıldığını gösterir. Sınıflandırma kullanıcı verisidir (2026-12-03); envanter satır numaraları kurulum kimliğidir, çıkarılan satırın numarası başka araca verilmez. "Sık" her oturumda, "ara sıra" görev geldiğinde, "nadiren" yalnız özel projede açılır. Tarım ve Enerji satırları alan özelinde başlangıç sınıflandırmasıdır ve kullanıcı tarafından düzeltilir.
 
 | Alan | Sık | Ara sıra | Nadiren |
 | --- | --- | --- | --- |
 | Kod ve ajan altyapısı | context7, serena, ripwire, Trail-Code, modern-web-guidance, context-mode, chrome-devtools, plannotator, open-code-review, jev-ultrafast, yerel araç köprüsü | — | — |
 | Oyun geliştirme | — | — | awesome-gamedev-agent-skills |
 | Ofis ve belge | docling, officecli, markitdown, obsidian | — | — |
-| Tasarım ve arayüz | ui-ux-pro-max, impeccable, awesome-design-md, taste-skill, emilkowalski, hallmark, color-expert, design-auditor | — | unslop, scroll-craft, 10k-websites, canvas-ui, astryx, stitch, shadcn |
-| Hareket ve animasyon | gsap, motion | — | motion-design-skill |
-| Video üretim ve kurgu | hyperframes, remotion | — | hyperframes-studio, anything2explainer, kalem, brag, OpenMontage, opencut-controller, lemo-opuscar |
-| 3B modelleme ve simülatör | — | — | img2threejs, teardown |
-| Uygulama araçları | — | — | inkscape, krita, mcp-for-blender, blender-skills |
+| Tasarım ve arayüz | ui-ux-pro-max, impeccable, awesome-design-md, taste-skill, emilkowalski, hallmark, color-expert, design-auditor | — | — |
+| Hareket ve animasyon | gsap, motion | — | — |
+| Video, 3B ve simülasyon | hyperframes, remotion | — | hyperframes-studio, anything2explainer, kalem, brag, OpenMontage, opencut-controller, lemo-opuscar, img2threejs, teardown |
+| Uygulama araçları | — | — | astryx, inkscape, krita, mcp-for-blender, blender-skills |
 | Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill |
 | İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
 | Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
@@ -475,20 +474,13 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 24 | awesome-design-md | https://github.com/VoltAgent/awesome-design-md | veri | `git clone --depth 1 https://github.com/VoltAgent/awesome-design-md` + seçilen marka klasöründeki `design-md/` altından `DESIGN.md` dosyasını proje köküne kopyala · global kurulum yok | `design-md/` altında 84 DESIGN.md (README rozeti) · API ağaç toplamı 173 dosya |
 | 25 | taste-skill | https://github.com/Leonxlnx/taste-skill | skill | `npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend` · veya `/plugin marketplace add Leonxlnx/taste-skill` | Ajan beceri listesinde taste-skill · skill dizininde `SKILL.md` |
 | 26 | emilkowalski/skills | https://github.com/emilkowalski/skills | skill | `npx skills add emilkowalski/skills` (README npx skills kurulumunu belgeler) · alternatif: clone + `skills/` altındaki tüm becerileri kopyala | Skill dizininde tüm beceriler (ör. animate, apple-design, mobile-native …) · `npx skills list` |
-| 27 | 10k-websites | https://github.com/meticsmedia/10k-websites | skill | Release ZIP'ini (`10k-websites.zip`) Codex sohbetine sürükle + "Install this skill" · genel: clone + `skills/10k-websites/` klasörünü skill dizinine kopyala | Skill dizininde `10k-websites/SKILL.md` · Codex beceri listesinde 10k-websites |
 | 28 | hallmark | https://github.com/nutlope/hallmark | skill | `npx skills add nutlope/hallmark` · veya `/plugin marketplace add nutlope/hallmark` · CLI: `npm i -g hallmark` | Skill dizininde `hallmark/SKILL.md` (npm 5.0.2) · `npx skills list` |
 | 29 | color-expert | https://github.com/meodai/skill.color-expert | skill | `npx skills add meodai/skill.color-expert` (README birincil yöntem) · alternatif: clone + `color-expert` adıyla symlink | Skill dizininde `color-expert/SKILL.md` · ajan beceri listesinde color-expert |
 | 30 | design-auditor | https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md | skill | `npx @borghei/claude-skills add design-auditor` (npm 0.2.0) · veya `/plugin marketplace add borghei/Claude-Skills` | Skill dizininde `design-auditor/SKILL.md` (depo yolu `engineering/design-auditor/`, API 200) |
-| 31 | unslop | https://github.com/heydamir/unslop | skill | `git clone --depth 1 https://github.com/heydamir/unslop` + `skills/unslop/` klasörünü skill dizinine kopyala · canlı site görüntüsü/story videosu için `npm install -D playwright` + `npx playwright install chromium` (video için ffmpeg) | Skill dizininde `unslop/SKILL.md` · ajan beceri listesinde unslop · Claude Code `/unslop`, Codex `$unslop` ile çağrılır |
-| 32 | scroll-craft | https://github.com/nateherkai/scroll-craft | skill | `git clone --depth 1 https://github.com/nateherkai/scroll-craft` + `plugins/nateherk-design/skills/scroll-craft/` klasörünü (SKILL.md, engine, references, scripts, templates) skill dizinine kopyala + `npm i playwright-core` · önkoşul: Node 18+, tam ffmpeg (libwebp), Chrome | `node scripts/doctor.mjs` geçer (ffmpeg 588 filtre, libwebp, playwright-core, Chrome) · `node scripts/workspace.mjs --ensure` çalışma alanını ve boş `FINGERPRINTS.md` kaydını kurar |
-| 33 | Canvas UI | https://github.com/DavidHDev/canvas-ui | kütüphane | proje içi: `npx shadcn@latest init` sonra `npx shadcn@latest add @canvas-ui/liquid-react` · global kurulum yok (kaynak indeksine yazılır) | `components/canvasui/` altında bileşen dosyası oluşur · proje derlemesi geçer |
 | 34 | Astryx | https://github.com/meta/astryx | CLI | `npm i -g @astryxdesign/cli` (0.7.17; Node 22.13+) · proje içi: `npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex` ve `npm install -D @astryxdesign/cli` · global kurulum ajan metnini de kurar | `astryx --version` (0.7.17) · `astryx manifest --json` komut/API envanteri döner · `astryx search button` bileşen sonucu verir · `.agents/skills/astryx/SKILL.md` (astryx-managed) mevcut · npm'de SLSA provenance + imza var |
 | 35 | Inkscape MCP | https://github.com/aravindev/inkscape_mcp | MCP | **Görev aracı, görsel/veri grubu: MCP girdisi tembel yükleyen platformda varsayılan açık, DSH'te kapalı.** `uv tool install inkscape-mcp==2.0.0` · MCP girdisi `{command: <inkscape-mcp mutlak yolu>, args: [--mode, stdio]}`; `INKSCAPE_BIN` Windows'ta `C:\Program Files\Inkscape\bin\inkscape.exe`, macOS/Linux'ta boş bırakılır (uygulama `/Applications/Inkscape.app/Contents/MacOS/inkscape`, `/usr/bin`, `/usr/local/bin`, snap ve flatpak yollarını kendisi arar) · DSH `mcp-inkscape`, OpenCode/Antigravity `inkscape` | `inkscape-mcp --help` · MCP'de 8 araç · `inkscape_system diagnostics` `all_passed=true` · Windows'ta canlı köprü için dbus-daemon (MSYS2) gerekir; headless + PNG dışa aktarma çalışır |
 | 36 | Krita MCP | https://github.com/edithatogo/krita-cli | MCP | **Görev aracı, görsel/veri grubu: MCP girdisi tembel yükleyen platformda varsayılan açık, DSH'te kapalı.** `uv tool install krita-cli==1.0.1` · `krita-plugin/kritamcp` + `kritamcp.desktop` → Windows `%APPDATA%\krita\pykrita`, macOS `~/Library/Application Support/krita/pykrita`, Linux `~/.local/share/krita/pykrita` · Krita → Configure Krita → Python Plugin Manager → "Krita MCP Bridge" etkinleştir · MCP girdisi `{command: <krita-cli aracının Python yolu; "uv tool dir" ile bulunur>, args: [-m, krita_mcp.server], env: {KRITA_URL: http://127.0.0.1:5678}}` | `krita --help` · MCP'de 44 araç (server 4.2.1) · Krita açıkken `krita_health` ve `http://127.0.0.1:5678/health` yanıt verir · `krita_get_canvas` PNG döndürür |
-| 37 | Google Stitch | https://stitch.withgoogle.com/ | MCP | **Varsayılan açık.** Uzak sunucu `https://stitch.googleapis.com/mcp`: ZCode `{type: http, url, headers}`, Antigravity `{serverUrl, headers}`, OpenCode `{type: remote, url, headers}`. Anahtar Stitch uygulamasında üretilir ve `X-Goog-Api-Key` üstbilgiyle gönderilir; değer kullanıcı tarafından yapılandırmaya yazılır ya da `{env:AD}` şablonuyla ortam değişkeninden okunur, depoya girmez. Resmî doküman sayfası bulunamadı; üstbilgi biçimi topluluk forumlarından (2026-11-29). Şemadaki `$ref` içeriği bazı istemcilerde çözümlenemiyor | MCP listesinde stitch (21 araç) · proje ya da tasarım sistemi listesi döner |
-| 38 | shadcn MCP | https://ui.shadcn.com/docs/mcp | MCP | **Varsayılan açık.** Sürümlü: `cmd /c npx -y shadcn@4.23.1 mcp` (resmî komut `npx shadcn@latest mcp`; sürüm sabitlenir). Projenin `components.json` dosyasindeki kayıtları tarar, arar ve doğal dille bileşen kurar; ek kayıtlar `@ad` sözdizimiyle tanımlanır | `tools/list` 7 araç döndürür (get_project_registries, list_items_in_registries, search_items_in_registries, view_items_in_registries, get_item_examples_from_registries, get_add_command_for_items, get_audit_checklist; 4.23.1, 2026-11-29) · `get_project_registries` kayıtları listeler |
 | 39 | GSAP skills | https://github.com/greensock/gsap-skills | skill | `npx skills add https://github.com/greensock/gsap-skills` · Claude Code: `/plugin marketplace add greensock/gsap-skills` | Skill dizininde tüm beceriler (ör. gsap-core, gsap-scrolltrigger, gsap-react …) · `npx skills list` |
-| 40 | motion-design-skill | https://github.com/LottieFiles/motion-design-skill | skill | `npx skills add LottieFiles/motion-design-skill` (README'de belgelenmiş) | Skill dizininde `motion-design/SKILL.md` · `npx skills list` |
 | 41 | Motion | https://github.com/motiondivision/motion | kütüphane | proje içi: `npm i motion` (14.9.0) · global kurulum yok (kaynak indeksine yazılır) · beceri ve MCP: `npx motion-ai` | `package.json` bağımlılığında motion görünür · `motion/react` içe aktarımı derlenir |
 | 42 | hyperframes-studio | https://github.com/eyaprak/skills/tree/main/hyperframes-studio | skill | `git clone --depth 1 https://github.com/eyaprak/skills` + `hyperframes-studio/` klasörünü (SKILL.md + templates) skill dizinine kopyala | Skill dizininde `hyperframes-studio/SKILL.md` ve `assets/templates/{hook,shorts,slidedeck}` |
 | 43 | anything2explainer | https://github.com/omergocmen/anything2explainer | skill | `git clone --depth 1` + `SKILL.md`, `template/`, `reference/`, `examples/` klasörlerini skill dizinine kopyala · bağımlılık: `pip install edge-tts numpy pillow scipy` | Skill dizininde `SKILL.md` ve `template/` · proje şablonunda `npm install` çalışır |
@@ -531,7 +523,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612030515"
+version: "v202612030804"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -551,9 +543,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Varsayılan kapalı; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
 | Not kasası erişimi | Obsidian MCP köprüsü (`obsidian-rest`, `obsidian-connector`) | Kasada arama, okuma, yazma (20 + 64 araç) | Yalnız Obsidian açıkken; belirteç ve sertifika yerelde kalır; kasa içeriği karar kanıtı sayılmaz |
-| Arayüz tasarımı üretimi | stitch | Doğal dilden ekran ve tasarım sistemi (21 araç) | Uzak sunucu; tasarım içeriği Google'a gider; anahtar kullanıcıda |
 | Video kurgu denetimi | opencut-controller | OpenCut projesi, medya, zaman çizelgesi, aktarma (161 araç) | Yamalı OpenCut-classic editörü yerelde açık olmalı |
-| Bileşen kaydı | shadcn MCP | Kayıt tarama, arama, kurma komutu (7 araç) | Kaynak projenin `components.json` dosyası; kurulum yalnız proje düzeyinde |
 
 ## Olay sahipliği (hook)
 

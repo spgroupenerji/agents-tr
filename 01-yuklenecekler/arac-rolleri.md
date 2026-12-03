@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612030515"
+version: "v202612030804"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -20,9 +20,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Varsayılan kapalı; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
 | Not kasası erişimi | Obsidian MCP köprüsü (`obsidian-rest`, `obsidian-connector`) | Kasada arama, okuma, yazma (20 + 64 araç) | Yalnız Obsidian açıkken; belirteç ve sertifika yerelde kalır; kasa içeriği karar kanıtı sayılmaz |
-| Arayüz tasarımı üretimi | stitch | Doğal dilden ekran ve tasarım sistemi (21 araç) | Uzak sunucu; tasarım içeriği Google'a gider; anahtar kullanıcıda |
 | Video kurgu denetimi | opencut-controller | OpenCut projesi, medya, zaman çizelgesi, aktarma (161 araç) | Yamalı OpenCut-classic editörü yerelde açık olmalı |
-| Bileşen kaydı | shadcn MCP | Kayıt tarama, arama, kurma komutu (7 araç) | Kaynak projenin `components.json` dosyası; kurulum yalnız proje düzeyinde |
 
 ## Olay sahipliği (hook)
 

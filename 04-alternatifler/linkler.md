@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030418"
+version: "v202612030804"
 ---
 
 # Bağlantılar
@@ -15,5 +15,12 @@ version: "v202612030418"
 - https://github.com/anthropics/skills/tree/main/skills/frontend-design
 - https://github.com/nateherkai/herk-edit-kit
 - https://github.com/cth9191/animate
+- https://github.com/heydamir/unslop
+- https://github.com/nateherkai/scroll-craft
+- https://github.com/meticsmedia/10k-websites
+- https://github.com/DavidHDev/canvas-ui
+- https://github.com/LottieFiles/motion-design-skill
+- https://stitch.withgoogle.com/
+- https://ui.shadcn.com/docs/mcp
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/obra/superpowers
