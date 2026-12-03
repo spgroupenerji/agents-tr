@@ -82,6 +82,11 @@ function beceriAdlari() {
   return [...adlar].sort();
 }
 
+function paketBul(ad) {
+  for (const dizin of packDizinleri()) if (existsSync(join(dizin, ad, 'SKILL.md'))) return dizin;
+  return null;
+}
+
 function kategoriBecerileri(kategori, adlar) {
   return adlar.filter((ad) => kategori.beceri.some((desen) => desenEsle(desen, ad)));
 }
@@ -207,7 +212,9 @@ function durumYaz(kayit) {
 }
 
 function kategoriBul(ad) {
-  const kategori = kategoriOku().find((k) => k.ad === ad);
+  const ALIASLAR = { seo: 'seo-geo', 'tersine': 'tersine-muhendislik', 'video-uygulama': 'video' };
+  const hedef = ALIASLAR[ad] || ad;
+  const kategori = kategoriOku().find((k) => k.ad === hedef);
   if (!kategori) throw new Error('kategori bulunamadı: ' + (ad || '(boş)') + '; geçerli: ' + kategoriOku().map((k) => k.ad).join(', '));
   return kategori;
 }
@@ -221,8 +228,9 @@ function ac(kategori) {
   for (const ad of uyeler) {
     const aktifYol = join(AKTIF, ad);
     if (existsSync(aktifYol)) { wb.push({ ad, durum: wbEkle(ad) }); continue; }
-    const durum = beceriTasi(ad, join(PAKET, kategori.ad), AKTIF);
-    if (durum === 'tasindi' || (DRY && existsSync(join(PAKET, kategori.ad, ad)))) wb.push({ ad, durum: wbEkle(ad) });
+    const kaynak = paketBul(ad);
+    const durum = kaynak ? beceriTasi(ad, kaynak, AKTIF) : 'yok';
+    if (durum === 'tasindi' || (DRY && kaynak)) wb.push({ ad, durum: wbEkle(ad) });
     beceri.push({ ad, durum });
   }
   return { kategori: kategori.ad, islem: 'ac', mcp, beceri, wb };
@@ -251,7 +259,7 @@ function durum() {
   for (const kategori of kategoriler) {
     const uyeler = kategoriBecerileri(kategori, adlar);
     const aktif = uyeler.filter((ad) => existsSync(join(AKTIF, ad))).length;
-    const paket = uyeler.filter((ad) => existsSync(join(PAKET, kategori.ad, ad))).length;
+    const paket = uyeler.filter((ad) => paketBul(ad)).length;
     const mcp = [];
     for (const alias of kategori.mcp) {
       for (const platform of PLATFORMLAR) {
@@ -291,16 +299,18 @@ try {
   if (EYLEM === 'durum') {
     yaz(durum());
   } else if (EYLEM === 'varsayilan') {
+    const kategoriler = kategoriOku();
     const kayit = durumOku();
     const sonuclar = [];
-    for (const kategori of kategoriOku()) {
+    for (const kategori of kategoriler) {
       const r = kategori.varsayilan === 'pasif' ? kapat(kategori) : ac(kategori);
       kayit[kategori.ad] = { durum: kategori.varsayilan, guncelleme: new Date().toISOString(), beceri: r.beceri.length, mcp: r.mcp.length };
       sonuclar.push(r);
     }
+    const gecerli = new Set(kategoriler.map((k) => k.ad));
+    for (const anahtar of Object.keys(kayit)) if (!gecerli.has(anahtar)) delete kayit[anahtar];
     durumYaz(kayit);
-    if (JSON_CIKTI) console.log(JSON.stringify(sonuclar, null, 2));
-    else { for (const r of sonuclar) yaz(r); console.log('Varsayılan durum uygulandı' + (DRY ? ' (dry-run).' : '. MCP değişiklikleri için ajanı yeniden başlatın.')); }
+    if (JSON_CIKTI) console.log(JSON.stringify(sonuclar, null, 2));    else { for (const r of sonuclar) yaz(r); console.log('Varsayılan durum uygulandı' + (DRY ? ' (dry-run).' : '. MCP değişiklikleri için ajanı yeniden başlatın.')); }
   } else {
     const kategori = kategoriBul(KATEGORI_ARG);
     const r = EYLEM === 'ac' ? ac(kategori) : kapat(kategori);

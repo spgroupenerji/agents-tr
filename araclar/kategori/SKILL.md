@@ -1,7 +1,7 @@
 ---
 name: kategori-yonetimi
-version: "v202612032207"
-description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo, oyun, gorsel-3b. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
+version: "v202612040201"
+description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
 ---
 
 # Kategori Yönetimi
@@ -20,13 +20,12 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 
 | Kategori | Varsayılan | İçerik |
 | --- | --- | --- |
-| video | pasif | hyperframes, brag, anything2explainer, img2threejs, lemo-opuscar, teardown ve ilgili beceriler |
+| video | pasif | brag, anything2explainer, img2threejs, lemo-opuscar, teardown ve ilgili üretim becerileri; inkscape, blender MCP |
 | tersine-muhendislik | pasif | leanrea, replica-*, reverse-any-video; craft-anything MCP |
-| seo | pasif | geo-mcp, mcp-gsc; geo-optimizer, seo-expert |
+| seo-geo | pasif | geo-mcp, mcp-gsc; geo-optimizer, seo-expert |
 | oyun | pasif | 74 oyun geliştirme becerisi (Godot, Unity, Unreal, Roblox, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame) |
-| gorsel-3b | pasif | inkscape, blender MCP |
 | ofis | aktif | docling, officecli |
-| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar; kapatılamaz |
+| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar; hyperframes ve remotion video altyapısı; kapatılamaz |
 
 ## Kurallar
 

@@ -29,12 +29,12 @@ function calistir(ev, args) {
   return execFileSync(process.execPath, [BETIK, ...args], { env: { ...process.env, KATEGORI_EV: ev }, encoding: 'utf8' });
 }
 
-test('kategori durum yedi kategoriyi listeler', () => {
+test('kategori durum altı kategoriyi listeler', () => {
   const ev = ortam();
   const cikti = calistir(ev, ['durum', '--json']);
   const rapor = JSON.parse(cikti);
-  assert.equal(rapor.length, 7);
-  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo', 'oyun', 'gorsel-3b', 'ofis', 'cekirdek']);
+  assert.equal(rapor.length, 6);
+  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo-geo', 'oyun', 'ofis', 'cekirdek']);
   rmSync(ev, { recursive: true, force: true });
 });
 
@@ -49,17 +49,17 @@ test('kategori ac/kapat MCP, beceri ve WorkBuddy durumunu birlikte değiştirir'
   assert.ok(existsSync(join(ev, '.agents', 'skills', 'seo-expert', 'SKILL.md')));
   assert.ok(existsSync(join(ev, '.workbuddy', 'skills', 'seo-expert')));
 
-  calistir(ev, ['kapat', 'seo']);
+  calistir(ev, ['kapat', 'seo-geo']);
   const zcode2 = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
   const antigravity2 = JSON.parse(readFileSync(join(ev, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers;
   assert.equal(zcode2['geo-mcp'].enabled, false);
   assert.equal(antigravity2['geo-mcp'].disabled, true);
   assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+# serverName: geo-optimizer$/m);
-  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo', 'geo-optimizer', 'SKILL.md')));
-  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert', 'SKILL.md')));
+  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo-geo', 'geo-optimizer', 'SKILL.md')));
+  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo-geo', 'seo-expert', 'SKILL.md')));
   assert.equal(readdirSync(join(ev, '.workbuddy', 'skills')).length, 0);
   const durum = JSON.parse(readFileSync(join(ev, '.agents', 'kategori-durum.json'), 'utf8'));
-  assert.equal(durum.seo.durum, 'pasif');
+  assert.equal(durum['seo-geo'].durum, 'pasif');
   rmSync(ev, { recursive: true, force: true });
 });
 
