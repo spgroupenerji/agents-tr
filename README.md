@@ -54,6 +54,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612032207 | Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun ve görsel/3B; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612032153 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
+| [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612032207 | Kategori yönetimi becerisi: pasif araç kategorilerini aç/kapat komutları ve kalıcı durum |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611280400 | Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611280400 | Resmî dokümantasyonun sade bağlantı listesi |
 | [`03-denenecekler/`](03-denenecekler/) | v202612030854 | Manuel havuz: denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri; kurulum protokolü bu dizine dokunmaz |
@@ -157,6 +158,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/envanter.md` | Kurulum envanteri: her bağlantının türü, kurulum yöntemi ve doğrulaması |
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
+| `01-yuklenecekler/kategoriler.md` | Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B; aç/kapat komutları ve kalıcı durum |
 | `02-dokumantasyon/README.md` | Ajan ve araç dokümantasyonu (açıklamalı) |
 | `02-dokumantasyon/linkler.md` | Dokümantasyonun sade bağlantı listesi |
 | `03-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
@@ -169,6 +171,8 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
+| `araclar/kategori.mjs` | Pasif araç kategorilerini açıp kapatan betik: MCP, beceri kökü ve durum dosyası |
+| `araclar/kategori/SKILL.md` | Kategori yönetimi becerisi; kanonik köke `kategori-yonetimi` olarak kurulur |
 | `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |
 | `araclar/yerel/` | Yerel araç köprüsü: MCP sunucusu (`yerel-araclar.mjs`; `--talimat` ile SessionStart talimat kancası), çekirdek (`yerel-cekirdek.mjs`) ve code-mode modülü (`araclar.mjs`) |
 | `araclar/test/` | `node --test` sınları: denetçi, köprü, yerel araç köprüsü, gerçek ortam, sarmalayıcı, llms, ortam denetimi |

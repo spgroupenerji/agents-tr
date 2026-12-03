@@ -1,5 +1,6 @@
 ---
 name: kategori-yonetimi
+version: "v202612032207"
 description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo, oyun, gorsel-3b. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
 ---
 
