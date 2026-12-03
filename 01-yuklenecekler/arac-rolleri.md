@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612030940"
+version: "v202612032153"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -54,6 +54,13 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 3. "Böyle karar verilmişti" iddiası yalnız learning ile kanıtlanır; ham oturum geçmişi ve serbest not kanıt sayılmaz.
 4. Commit'ten önce `trail check` çalıştırılır; çakışmada karar düzeltilir ya da commit mesajında gerekçesi yazılır.
 5. Aynı bilgi iki yere elle kopyalanmaz. Ayrıntı: [hafiza-politikasi.md](hafiza-politikasi.md).
+
+## Yüzey önceliği ve beceri paketi
+
+1. **Çalıştırılabilir yüzey önce:** aracın npm/uv/pipx/ikili/MCP biçimi varsa kullanıcı düzeyinde bir kez kurulur (`%APPDATA%\npm`, `~/.local/bin`, `~/.agents/agents-tr`); platforma yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması yazılır. Aynı araç için ikinci bir çalıştırılabilir yüzey (ayrı MCP, hook, kopya) açılmaz.
+2. **Skill sınırı:** skill, çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışı bilgisini taşıyan araç içindir; MCP/CLI'ı saran skill kurulmaz. Skill yalnız kanonik `~/.agents/skills` köküne kurulur.
+3. **Beceri paketi:** etkin olmayan harici beceri setleri `~/.agents/skills-packs/<paket>/` altında tutulur; etkin köke yalnız seçili beceriler kopyalanır. ripwire paketi: etkin `ripwire-quality-bar` ve `ripwire-change-check`; diğer 15 beceri `~/.agents/skills-packs/ripwire/` altında.
+4. **Trail/ripwire/serena:** serena MCP (sembol/düzenleme), Trail CLI + köprü `trail` (çağrı grafiği/learnings), ripwire CLI + köprü `ripwire` (dosya keşfi/etki/test kapısı). Hook yok; çakışma skill ile değil, tek yüzey ve rol tablosuyla çözülür. Zorunlu skill senaryosu yoktur.
 
 ## Çakışma kuralları
 
