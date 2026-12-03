@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030834"
+version: "v202612030841"
 ---
 
 # Kurulum Envanteri
@@ -16,8 +16,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | Kod ve ajan altyapısı | context7, serena, ripwire, Trail-Code, modern-web-guidance, context-mode, chrome-devtools, plannotator, open-code-review, jev-ultrafast, yerel araç köprüsü | — | — |
 | Oyun geliştirme | — | — | awesome-gamedev-agent-skills |
 | Ofis ve belge | docling, officecli, obsidian-skills | — | — |
-| Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert | — | — |
-| Hareket ve animasyon | motion | — | — |
+| Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert, motion | — | — |
 | Video, 3B ve simülasyon | hyperframes, remotion | — | hyperframes-studio, anything2explainer, kalem, brag, OpenMontage, lemo-opuscar, img2threejs, teardown |
 | Uygulama araçları | — | — | inkscape, mcp-for-blender |
 | Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill |

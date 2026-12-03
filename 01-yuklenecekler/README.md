@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030834"
+version: "v202612030841"
 ---
 
 # Ajan Araçları Kataloğu
@@ -11,14 +11,12 @@ version: "v202612030834"
 
 ## Sık kullanılanlar
 
-### Kod zekâsı ve geliştirme
+### Kod zekâsı, yöntem ve inceleme
 - https://github.com/upstash/context7 - Kütüphane ve framework dokümantasyonunu sürüm bazlı MCP üzerinden vererek uydurma API kullanımını engelleyen platform.
 - https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti (sabit 2.1.0); 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0-or-later çekirdek, SolidLSP MIT).
 - https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.0): depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; yalnız CLI + beceri kurulur, hook ve MCP sunucusu kurulmaz (Apache-2.0).
 - https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.30.5): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. MCP 6 araç; PHP ve TypeScript/JavaScript tam destek. Hook'lar yalnız Claude Code, Codex, Pi ve Cursor için olduğundan filoda CLI + MCP + proje `AGENTS.md` bölümü olarak kullanılır (MIT).
 - https://github.com/GoogleChrome/modern-web-guidance - Google Chrome, Microsoft Edge, Mozilla Firefox ve MDN ekiplerinin birlikte yürüttüğü, güncel web platformu uzmanlığını ve Baseline uyumluluk verisini kodlama ajanına taşıyan beceri takımı: `modern-web-guidance` becerisi HTML/CSS/istemci JavaScript işlerinde yerel ve çevrimdışı CLI (`search`, `retrieve`, `legacy-scan`) üzerinden 209 Markdown kılavuzdan ilgiliyi bağlama getirir, `chrome-extensions` becerisi Manifest V3 uzantı üretimini kapsar; Claude Code, Codex, Cursor ve Gemini eklentileri ile `npx skills add` üzerinden kurulur (Apache-2.0).
-
-### Yöntem, mimari ve inceleme
 - https://github.com/mattpocock/skills - Matt Pocock'un günlük mühendislik akışından derlediği 40 becerilik koleksiyon: grill ve grilling ile gereksinim netleştirme, alan sözlüğü ve ADR, TDD, kod incelemesi, triage, spec/bilet akışı ve prototip üretimi; `in-progress/` altındaki ikisi deneysel (MIT).
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; yetenek kataloğu depodaki `README.md` dosyasındadır.
 - https://github.com/DietrichGebert/ponytail - Ajanı "odadaki en tembel kıdemli geliştirici" gibi düşündürerek üçüncü parti paket ve aşırı mühendislik yerine en küçük çözümü seçtiren YAGNI becerisi.
@@ -43,8 +41,6 @@ version: "v202612030834"
 - https://github.com/emilkowalski/skills - Vercel ve Linear deneyimine dayanan tasarım ve animasyon becerileri; easing, gölge ve native his kararlarını iyileştirir.
 - https://github.com/nutlope/hallmark - Together AI'nin tasarım becerisi: 50 temalı malzeme kataloğundan üç tema seçip sayfayı ziyaretçinin işine göre kurar, sonucu gerçek tarayıcıda makine üretimi izlerine karşı lint eder.
 - https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası; Claude Code, Codex, Cursor ve Copilot ile çalışır.
-
-### Hareket ve animasyon
 - https://github.com/motiondivision/motion - React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion).
 
 ### Ofis ve belge
