@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030841"
+version: "v202612030854"
 ---
 
 # Ajan Araçları Kataloğu
@@ -81,9 +81,7 @@ version: "v202612030841"
 - https://github.com/ahujasid/mcp-for-blender - Blender'ı MCP üzerinden ajana bağlayan sunucu ve eklenti: istemli 3B modelleme, sahne kurma ve manipülasyon (eski adı blender-mcp).
 
 ### Video, 3B ve simülasyon
-- https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır.
 - https://github.com/omergocmen/anything2explainer - Herhangi bir konuyu seslendirmeli, altyazılı ve bölüm çubuklu kara tuval animasyon anlatım videosuna çeviren Claude Code/Codex becerisi.
-- https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT).
 - https://github.com/latent-spaces/brag - Bir projeyi tek komutla kısa, paylaşılabilir bir lansman videosuna çeviren ajan becerisi: hikâyeyi, tonu ve gösterilecek anları kendisi kurar, üretimi Hyperframes'e devreder; proje kodunu doğrudan okur, canlı URL veya ekran görüntüsü istemez ve `brag-output/` altında plan, kompozisyon brifi, paylaşım metni ve `brag.mp4` üretir. `brag-slim` varyantı Hyperframes ve paketlenmiş varlık olmadan tek dosyayla aynı işi yapar (MIT; Node 22+, FFmpeg ve `npx hyperframes` gerekir).
 - https://github.com/calesthio/OpenMontage - Ajanı otonom video stüdyosuna çeviren açık kaynak sistem: Remotion, FFmpeg ve yapay zekâ video/ses modellerini (Veo, Kling, TTS) 12 üretim hattında orkestre eder.
 - https://github.com/lemomo-ai/lemo-opuscar - Claude Code için kodla film üreten 99 film stili kutusu; her stil bir `STYLE.md` istemi ve tamamen kodla çekilmiş demo filmi içerir, video modeli kullanmaz; beceri `plugin/skills/lemo-opuscar/` klasöründen kopyalanır, ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (dokümanlar CC BY-NC 4.0, demo katkıları CC BY 4.0; çoklu lisans `LICENSES/`).

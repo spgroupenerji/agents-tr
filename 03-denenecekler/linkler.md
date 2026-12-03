@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030834"
+version: "v202612030854"
 ---
 
 # Bağlantılar
@@ -51,6 +51,8 @@ version: "v202612030834"
 - https://github.com/edithatogo/krita-cli
 - https://github.com/arjun988/blender-skills
 - https://github.com/Acly/krita-ai-diffusion
+- https://github.com/eyaprak/skills/tree/main/hyperframes-studio
+- https://github.com/leodavincs/kalem
 - https://lenis.dev/
 - https://spline.design/
 - https://pagespeed.web.dev/

@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612030834"
+version: "v202612030854"
 ---
 
 # Denemediklerim
@@ -60,6 +60,8 @@ version: "v202612030834"
 - https://github.com/edithatogo/krita-cli - Krita'yı 44 MCP aracıyla boyama, katman, seçim ve filtre işlerine açan CLI + pykrita eklentisi (krita-cli 1.0.1, MCP 4.2.1, MIT); eklenti `%APPDATA%\krita\pykrita` altına kopyalanır ve "Krita MCP Bridge" etkinleştirilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `uv tool install krita-cli==1.0.1` ve MCP girdisi `{command: <krita-cli Python yolu>, args: [-m, krita_mcp.server], env: {KRITA_URL: <krita köprü adresi; varsayılan 127.0.0.1:5678>}}`.
 - https://github.com/arjun988/blender-skills - Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `.claude/skills/` altındaki beceri klasörlerini skill dizinine kopyala; önkoşul envanterdeki mcp-for-blender (#52).
 - https://github.com/Acly/krita-ai-diffusion - Krita içinde üretken yapay zekâ ile görsel üretme, inpaint/outpaint ve canlı boyama eklentisi: Flux 2, Z-Image, Stable Diffusion ve düzenleme modelleri, ControlNet, IP-Adapter, bölge istemleri ve iş kuyruğu; yerel ComfyUI arka ucu veya bulut, Krita 5.2+, GPL-3.0. Kurulum: release ZIP'ini Krita'da Tools ▸ Scripts ▸ Import Python Plugin from File ile yükle, yeniden başlat, Settings ▸ Dockers ▸ AI Image Generation; yerel üretim için ≥6 GB VRAM önerilir.
+- https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <eyaprak/skills>` + `hyperframes-studio/` klasörünü skill dizinine kopyala.
+- https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <leodavincs/kalem>` + depo içeriğini ve iki `SKILL.md` dosyasını beceri dizinlerine kopyala; önkoşul Node 20+, Python 3, ffmpeg, Chrome.
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları
 
