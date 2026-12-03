@@ -376,6 +376,10 @@ async function cevreDenetle() {
     const kanonikDizin = join(ev, '.agents', 'skills');
     if (!existsSync(kanonikDizin)) return;
     const kanonik = new Set(readdirSync(kanonikDizin).filter((ad) => existsSync(join(kanonikDizin, ad, 'SKILL.md'))));
+    const kanonikKok = kanonikDizin.replace(/\\/g, '/').toLowerCase() + '/';
+    const kanonikMi = (p) => {
+      try { return realpathSync(p).replace(/\\/g, '/').toLowerCase().startsWith(kanonikKok); } catch { return false; }
+    };
     const kurallar = [
       { goreli: '.gemini/config/skills', ad: 'Antigravity', baglantiBeklenir: false },
       { goreli: '.qoder/skills', ad: 'Qoder', baglantiBeklenir: false },
@@ -388,10 +392,19 @@ async function cevreDenetle() {
       let baglanti = 0;
       for (const ad of readdirSync(dizin)) {
         if (!kanonik.has(ad)) continue;
+        const yol = join(dizin, ad);
         let st;
-        try { st = lstatSync(join(dizin, ad)); } catch { continue; }
-        if (st.isSymbolicLink()) baglanti++;
-        else kopya.push(ad);
+        try { st = lstatSync(yol); } catch { continue; }
+        // Junction de bağlantıdır: gerçek yol giriş yolundan farklıysa içerik kopyalanmamıştır.
+        let gercek = yol;
+        try { gercek = realpathSync(yol); } catch { /* kırık bağlantı */ }
+        const bagli = st.isSymbolicLink() || gercek.toLowerCase() !== yol.toLowerCase();
+        if (bagli) {
+          // Kanonik köke giden bağlantı yinelenmedir; dış kaynağa giden bağlantı platforma özel kaynaktır.
+          if (kanonikMi(yol)) baglanti++;
+          continue;
+        }
+        kopya.push(ad);
       }
       if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri ' + kural.ad + ' dizininde gerçek kopya; tek kök kuralı gereği gerçek kopya yalnız kanonik ~/.agents/skills altında olmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
       if (!kural.baglantiBeklenir && baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri ' + kural.ad + ' dizininde gereksiz bağlantı; platform kanonik kökü doğrudan okuyor');
