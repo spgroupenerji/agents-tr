@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612030834 | AGENTS-en=v202612030531 | README=v202612030854
+Sürümler: KURULUM=v202612030903 | AGENTS-en=v202612030531 | README=v202612030903
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612030834"
+version: "v202612030903"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -48,7 +48,7 @@ version: "v202612030834"
   4. **Trail-Code:** yalnız `trail build` + ajan yüzeyi yerel araç köprüsü (MCP girdisi `yerel-araclar`: `trail` aracı) + proje `AGENTS.md` bölümü kurulur; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `skills/install.sh` açıktan verilen hedef yola kurulur, `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı); ayrı MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca talep anında `context-mode server` alt komutuyla çalışır. Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3, 5); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
+  7. **Araç sahipliği ve varsayılan küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). Varsayılan açık: context7, serena, ripwire (CLI), Trail-Code, context-mode, chrome-devtools, **yerel araç köprüsü** (`yerel-araclar`; ripwire ve Trail'in tek ajan yüzeyi), ofis grubu (docling, officecli), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc). Ölçüt platformun araç şemalarını nasıl yüklediğidir ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md), yüzey ölçütü): şemaları tembel yükleyen platformda (ZCode, Antigravity, OpenCode) yalnız ad listesi 4 KB'ı aşan sunucu kapalı yazılır; şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1) yalnız çekirdek ve ofis grubu açık, görsel/veri grubu kapalı yazılır. Her platformda görev anında açılır, kurulumda kapalı yazılır: rea (263 araç, 344 KB şema), jev-ultrafast, Craft Anything (320 araç). **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3, 5); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız etkin platformu hedefleyen bayrakla çalıştırılır; böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
@@ -215,7 +215,7 @@ Bağlayıcı sınırlar (atlanamaz):
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server". Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla; bayrak yoksa elle MCP girdisi.
 8) Beceri tek dizin (ZCode/DSH/OpenCode: ~/.agents/skills; Antigravity: ~/.gemini/config/skills). Global kural dosyasına yalnız AGENTS-en.md birebir.
-9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc). Görev anında açılır: rea ve jev-ultrafast her platformda kapalı; görsel/veri grubu yalnız şemaları her istekte tam gönderen platformda (DSH) kapalı yazılır. Ad normalleştirmeleri: godot-export-game, vibesec.
+9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc). Görev anında açılır: rea, jev-ultrafast ve Craft Anything her platformda kapalı; görsel/veri grubu yalnız şemaları her istekte tam gönderen platformda (DSH) kapalı yazılır. Ad normalleştirmeleri: godot-export-game, vibesec.
 10) 03-denenecekler/ ve 04-alternatifler/ okunmaz, değiştirilmez, kurulmaz; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 04-alternatifler adlarıyla eşleşen öğelere; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 
@@ -420,7 +420,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030854"
+version: "v202612030903"
 ---
 
 # Kurulum Envanteri
@@ -439,7 +439,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert, motion | — | — |
 | Video, 3B ve simülasyon | hyperframes, remotion | — | anything2explainer, brag, OpenMontage, lemo-opuscar, img2threejs, teardown |
 | Uygulama araçları | — | — | inkscape, mcp-for-blender |
-| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill |
+| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill, craft-anything |
 | İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
 | Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
 | Tarım (başlangıç) | docling, officecli | chrome-devtools, Agent-Reach, geo-optimizer, mcp-gsc | inkscape, mcp-for-blender, img2threejs, teardown |
@@ -496,6 +496,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 66 | seo-expert | https://github.com/eyaprak/skills/tree/main/seo-expert | skill | `git clone --depth 1 https://github.com/eyaprak/skills` + `seo-expert/` klasörünü (SKILL.md + scripts) skill dizinine kopyala | Skill dizininde `seo-expert/SKILL.md` ve `scripts/quality-gate.mjs` |
 | 67 | Yerel araç köprüsü | (bu depo) | MCP | **Varsayılan açık.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir; tetikleyici tek kaynak köprü talimatında yaşar (`TALIMAT`): şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`yerel-araclar.mjs --talimat`; `hooks.enabled: true`; araç şemaları ertelenir ve `instructions` iletilmez), anayasa araç adı taşımaz. `RIPWIRE_BIN`/`TRAIL_BIN` ikili yolunu geçersiz kılar; code-mode modülü `araclar.mjs` aynı işlevleri betik içinde verir | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · gerçek projede `ripwire` (kod_ara) ve `trail` (kontrol) yanıt verir · MCP listesinde `yerel-araclar` (3 araç); ZCode'da `node araclar/dogrula.mjs --cevre` talimat kancasını bildirir; `node araclar/dogrula.mjs --canli --json` çekirdek MCP'leri canlı dener |
 | 68 | obsidian-skills | https://github.com/obsidianmd/obsidian-skills | skill | Sürümlü: `git clone --depth 1 --branch 1.2.3 https://github.com/obsidianmd/obsidian-skills` (commit `a53f591`) + `plugins/obsidian/skills/` altındaki yedi beceri klasörünü platform skill dizinine kopyala · Claude Code: `/plugin marketplace add obsidianmd/obsidian-skills` + `/plugin install obsidian@obsidian-skills` · Antigravity: `agy plugin install https://github.com/obsidianmd/obsidian-skills` · diğer ajanlar isteğe bağlı `npx skills add obsidianmd/obsidian-skills` | Skill dizininde yedi `SKILL.md` (obsidian-markdown, obsidian-bases, json-canvas, obsidian-cli, obsidian-headless, defuddle, knap) · `npx skills list` çıktısında kaynak obsidianmd/obsidian-skills · MIT · 1.2.3 (2026-11-25) |
+| 69 | Craft Anything | https://github.com/storytold/craft-anything | CLI | **Görev aracı: MCP girdisi varsayılan kapalı; yalnız tersine mühendislik görevinde açılır.** Sürümlü: GitHub release `v0.6.1` (imzalı Windows x64/arm64 MSI veya portable zip, macOS universal DMG, Linux AppImage/deb/rpm/tar.gz, FreeBSD tar.gz; dosya adı sürüm taşır) · kaynaktan: `git clone --depth 1 --branch v0.6.1` + `cargo install --path apps/craft-anything-cli` (Rust 1.97+) · MCP: `craft-anything-cli mcp` (AppImage'da `<AppImage> --cli mcp`) · `craft-anything-cli setup` kodlama ajanı uygulamalarına bağlar | `craft-anything-cli --version` (0.6.1) · `craft-anything-cli doctor` kurulumu, ajanları ve motorları denetler · `craft-anything-cli commands` 320 aracı araç setine göre listeler · MCP istemcisinde araçlar görünür · erken alfa (2026-12-02 güncel) |
 
 ## Doğrulama Yöntemi
 
@@ -511,7 +512,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612030834"
+version: "v202612030903"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -578,7 +579,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Yüzey ölçütü şemanın boyutudur, araç sayısı değil (2026-11-29 ölçümü). Çekirdek + ofis grubunun tam şeması ≈ 77 KB (chrome-devtools 32 KB, docling 23 KB, context-mode 7 KB, context7 5 KB, serena 5 KB, officecli 5 KB; Trail-Code 6 araç), ad listesi ≈ 2,5 KB (≈ 650 token).
 - Tembel yükleyen platformda (ZCode, Antigravity, OpenCode) görsel/veri grubu da varsayılan açıktır: inkscape 8 araç 14 KB, blender 10 araç 19 KB, geo-mcp 12 araç 9 KB, mcp-gsc 21 araç 20 KB (tam şema ≈ 62 KB, ad listesi ≈ 3 KB ≈ 760 token, süreç belleği ≈ 450 MB).
 - Şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1; `toolLoading: on-demand` alanı bu sürümde yok) görsel/veri grubu kapalı yazılır.
-- Yalnız görev anında açılır: rea (263 araç, 344 KB şema ≈ 88 bin token, ad listesi 9 KB), jev-ultrafast.
+- Yalnız görev anında açılır: rea (263 araç, 344 KB şema ≈ 88 bin token, ad listesi 9 KB), jev-ultrafast, Craft Anything (320 araç).
 - Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır; köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri de denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.

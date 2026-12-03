@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612030854"
+version: "v202612030903"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -43,15 +43,15 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612030854 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612030903 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612030834 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612030903 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612022358 | Platform kurulum matrisi: tespit işareti, global kural dosyası, skill dizini, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612030854 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kod zekâsı, yöntem, güvenlik, tarayıcı, tasarım, ofis, metin, video altyapısı, içerik/arama/SEO, oyun, tersine mühendislik, uygulama araçları, video/3B/simülasyon |
-| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030854 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612030854 | Kurulum envanteri: envanterdeki bağlantıların türü, güncel kararlı sürüm kurulum yöntemi, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612030834 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612030903 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kod zekâsı, yöntem, güvenlik, tarayıcı, tasarım, ofis, metin, video altyapısı, içerik/arama/SEO, oyun, tersine mühendislik, uygulama araçları, video/3B/simülasyon |
+| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030903 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612030903 | Kurulum envanteri: envanterdeki bağlantıların türü, güncel kararlı sürüm kurulum yöntemi, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612030903 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202611280400 | Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611280400 | Resmî dokümantasyonun sade bağlantı listesi |

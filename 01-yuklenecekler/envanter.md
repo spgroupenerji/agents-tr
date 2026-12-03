@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030854"
+version: "v202612030903"
 ---
 
 # Kurulum Envanteri
@@ -19,7 +19,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert, motion | — | — |
 | Video, 3B ve simülasyon | hyperframes, remotion | — | anything2explainer, brag, OpenMontage, lemo-opuscar, img2threejs, teardown |
 | Uygulama araçları | — | — | inkscape, mcp-for-blender |
-| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill |
+| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill, craft-anything |
 | İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
 | Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
 | Tarım (başlangıç) | docling, officecli | chrome-devtools, Agent-Reach, geo-optimizer, mcp-gsc | inkscape, mcp-for-blender, img2threejs, teardown |
@@ -76,6 +76,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 66 | seo-expert | https://github.com/eyaprak/skills/tree/main/seo-expert | skill | `git clone --depth 1 https://github.com/eyaprak/skills` + `seo-expert/` klasörünü (SKILL.md + scripts) skill dizinine kopyala | Skill dizininde `seo-expert/SKILL.md` ve `scripts/quality-gate.mjs` |
 | 67 | Yerel araç köprüsü | (bu depo) | MCP | **Varsayılan açık.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir; tetikleyici tek kaynak köprü talimatında yaşar (`TALIMAT`): şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`yerel-araclar.mjs --talimat`; `hooks.enabled: true`; araç şemaları ertelenir ve `instructions` iletilmez), anayasa araç adı taşımaz. `RIPWIRE_BIN`/`TRAIL_BIN` ikili yolunu geçersiz kılar; code-mode modülü `araclar.mjs` aynı işlevleri betik içinde verir | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · gerçek projede `ripwire` (kod_ara) ve `trail` (kontrol) yanıt verir · MCP listesinde `yerel-araclar` (3 araç); ZCode'da `node araclar/dogrula.mjs --cevre` talimat kancasını bildirir; `node araclar/dogrula.mjs --canli --json` çekirdek MCP'leri canlı dener |
 | 68 | obsidian-skills | https://github.com/obsidianmd/obsidian-skills | skill | Sürümlü: `git clone --depth 1 --branch 1.2.3 https://github.com/obsidianmd/obsidian-skills` (commit `a53f591`) + `plugins/obsidian/skills/` altındaki yedi beceri klasörünü platform skill dizinine kopyala · Claude Code: `/plugin marketplace add obsidianmd/obsidian-skills` + `/plugin install obsidian@obsidian-skills` · Antigravity: `agy plugin install https://github.com/obsidianmd/obsidian-skills` · diğer ajanlar isteğe bağlı `npx skills add obsidianmd/obsidian-skills` | Skill dizininde yedi `SKILL.md` (obsidian-markdown, obsidian-bases, json-canvas, obsidian-cli, obsidian-headless, defuddle, knap) · `npx skills list` çıktısında kaynak obsidianmd/obsidian-skills · MIT · 1.2.3 (2026-11-25) |
+| 69 | Craft Anything | https://github.com/storytold/craft-anything | CLI | **Görev aracı: MCP girdisi varsayılan kapalı; yalnız tersine mühendislik görevinde açılır.** Sürümlü: GitHub release `v0.6.1` (imzalı Windows x64/arm64 MSI veya portable zip, macOS universal DMG, Linux AppImage/deb/rpm/tar.gz, FreeBSD tar.gz; dosya adı sürüm taşır) · kaynaktan: `git clone --depth 1 --branch v0.6.1` + `cargo install --path apps/craft-anything-cli` (Rust 1.97+) · MCP: `craft-anything-cli mcp` (AppImage'da `<AppImage> --cli mcp`) · `craft-anything-cli setup` kodlama ajanı uygulamalarına bağlar | `craft-anything-cli --version` (0.6.1) · `craft-anything-cli doctor` kurulumu, ajanları ve motorları denetler · `craft-anything-cli commands` 320 aracı araç setine göre listeler · MCP istemcisinde araçlar görünür · erken alfa (2026-12-02 güncel) |
 
 ## Doğrulama Yöntemi
 

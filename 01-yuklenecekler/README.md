@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030854"
+version: "v202612030903"
 ---
 
 # Ajan Araçları Kataloğu
@@ -75,6 +75,7 @@ version: "v202612030854"
 - https://github.com/morluto/rea - İkili dosya, uygulama ve çalışma zamanı davranışını yerelde analiz eden, Ghidra/JADX/apktool/binwalk gibi araçları tek MCP altında toplayan tersine mühendislik sunucusu.
 - https://github.com/aicodeking/leanrea - REA'nın MCP katmanını atıp 8 KB'lık tek `SKILL.md` ile ajana hedef türüne göre en hızlı komutu (otool, jadx, binwalk vb.) seçtiren alternatif.
 - https://github.com/Jakeschincariol/replica-skill - Herhangi bir uygulamayı tersine mühendislikle klonlayıp yeniden kuran, hatalarını ayıklayan on bir ücretsiz Claude becerisi.
+- https://github.com/storytold/craft-anything - Yazılımın nasıl çalıştığını gerçek inceleme araçlarıyla anlayıp ajanla kendi sürümünü kuran açık kaynak Rust motoru: web sitesi, masaüstü/mobil uygulama, oyun ve dosya analizi; 320 araç CLI ve MCP olarak, kanıt ve benzerlik kontrolleriyle (Apache-2.0, erken alfa).
 
 ### Uygulama araçları
 - https://github.com/aravindev/inkscape_mcp - Inkscape'i canlı veya headless süren 8 araçlı MCP sunucusu (2.0.0, MIT): SVG/vektör düzenleme, boolean, analiz, extension ve PNG rasterize; Windows'ta canlı köprü için dbus-daemon gerekir, headless + PNG denetimi hazırdır.
