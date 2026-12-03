@@ -72,6 +72,18 @@ test('kategori --dry-run yazmaz', () => {
   rmSync(ev, { recursive: true, force: true });
 });
 
+test('cekirdek Antigravity context-mode sunucusunu açmaz', () => {
+  const ev = ortam();
+  const dosya = join(ev, '.gemini/config/mcp_config.json');
+  const c = JSON.parse(readFileSync(dosya, 'utf8'));
+  c.mcpServers['context-mode'] = { command: 'node', args: ['cli.mjs', 'server'], disabled: true };
+  writeFileSync(dosya, JSON.stringify(c));
+  calistir(ev, ['ac', 'cekirdek']);
+  const sonra = JSON.parse(readFileSync(dosya, 'utf8')).mcpServers['context-mode'];
+  assert.equal(sonra.disabled, true);
+  rmSync(ev, { recursive: true, force: true });
+});
+
 test('cekirdek kapatılamaz', () => {
   const ev = ortam();
   assert.throws(() => calistir(ev, ['kapat', 'cekirdek']), /çekirdek kategorisi kapatılamaz/);

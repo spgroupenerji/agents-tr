@@ -27,6 +27,8 @@ const PLATFORMLAR = [
   { ad: 'antigravity', dosya: join(EV, '.gemini', 'config', 'mcp_config.json'), tip: 'json', kok: (c) => c.mcpServers, alan: 'disabled', ters: true },
   { ad: 'dsh', dosya: join(EV, '.dsh', 'cordis.patch.yml'), tip: 'yaml' }
 ];
+// context-mode 2.2.4 Antigravity'yi UNSUPPORTED_HOSTS içinde tutar; çekirdek aç/kapat bu platformda sunucuyu açmaz.
+const MCP_PLATFORM_ISTISNALARI = { 'context-mode': ['antigravity'] };
 
 function damga() {
   const d = new Date(Date.now() + 3 * 60 * 60 * 1000);
@@ -166,7 +168,13 @@ function dshDurum(alias) {
 
 function mcpAyar(alias, aktif) {
   const sonuc = [];
-  for (const platform of PLATFORMLAR) sonuc.push(platform.tip === 'yaml' ? dshAyar(alias, aktif) : jsonAyar(platform, alias, aktif));
+  for (const platform of PLATFORMLAR) {
+    if (aktif && (MCP_PLATFORM_ISTISNALARI[alias] || []).includes(platform.ad)) {
+      sonuc.push({ platform: platform.ad, sunucu: alias, durum: 'platform-desteklemiyor' });
+      continue;
+    }
+    sonuc.push(platform.tip === 'yaml' ? dshAyar(alias, aktif) : jsonAyar(platform, alias, aktif));
+  }
   return sonuc;
 }
 

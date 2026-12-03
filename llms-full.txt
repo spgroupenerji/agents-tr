@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612040201 | AGENTS-en=v202612030531 | README=v202612040201
+Sürümler: KURULUM=v202612040215 | AGENTS-en=v202612030531 | README=v202612040215
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -21,7 +21,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612040201"
+version: "v202612040215"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -145,7 +145,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3c — Kategori durumu
 
 1. `araclar/kategori.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
-2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) MCP kapalı ve becerileri `~/.agents/skills-packs/<kategori>/` altında; ofis ve çekirdek açık. Hyperframes ve Remotion video altyapısı çekirdekte aktiftir.
+2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) MCP kapalı ve becerileri `~/.agents/skills-packs/<kategori>/` altında; ofis ve çekirdek açık. Hyperframes ve Remotion video altyapısı çekirdekte aktiftir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
 3. Kullanıcı "video araçlarını aktif et" derse `ac video`, "pasife al" derse `kapat video`; durum `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede de aynı üç yüzeyi (MCP, beceri kökü, durum) güncelle.
 

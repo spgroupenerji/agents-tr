@@ -1,6 +1,6 @@
 ---
 description: "Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun ve görsel/3B; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi."
-version: "v202612040201"
+version: "v202612040215"
 ---
 
 # Araç Kategorileri
@@ -23,6 +23,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 - Durum kaynağı `~/.agents/kategori-durum.json`: her kategori için `durum` (`aktif`/`pasif`), `guncelleme` ve son işlemde taşınan beceri/MCP sayısı.
 - MCP kapalılığı platform sözlüğüne göre yazılır: ZCode/OpenCode `enabled: false`, Antigravity `disabled: true`, DSH bloğu yorum satırı. Açma tersini uygular; DSH'de blok yorumdan çıkarılır.
 - Beceri taşıma tek kopyadır: pasif kategori becerileri `~/.agents/skills-packs/<kategori>/` altında durur; açınca kanonik `~/.agents/skills` köküne taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır. Gerçek kopya oluşturulmaz.
+- Antigravity'de `context-mode` sunucusu 2.2.4 sürümünde desteklenmez; çekirdek kategori bu platformda sunucuyu açmaz, kapalı tutar. Diğer platformlarda çekirdekle açılır.
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kapatma da aynı yolu izler.
 - Pasif kategorinin CLI aracı kurulu kalır (paylaşımlı ikili); kategori becerisi ve MCP yüzeyi olmadığı için ajan onu kendiliğinden kullanmaz. Açmadan çağrılmaz.
 - Kategori birden çok platformda aynı anda uygulanır; bir platformda MCP sunucusu yoksa yalnız beceri tarafı uygulanır ve bu durum raporda görünür.

@@ -1,6 +1,6 @@
 ---
 name: kategori-yonetimi
-version: "v202612040201"
+version: "v202612040215"
 description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
 ---
 
@@ -33,5 +33,6 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 - Pasif kategorinin CLI aracı kurulu kalsa da çağrılmaz; önce kategori açılır.
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kullanıcıya yeniden başlatma gereğini söyle.
 - Beceri taşıma gerçek kopya üretmez; tek kopya paket ile kanonik kök arasında taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır.
+- Antigravity'de `context-mode` 2.2.4 desteklenmez; `ac cekirdek` bu sunucuyu Antigravity'de açmaz, kapalı tutar.
 - Çekirdek kategori kapatılmaz; ofis kapatılabilir.
 - Kategori tanımı ve üyeleri `~/.agents/agents-tr/kategoriler.md` dosyasındadır; envanter satır numaralarıyla eşleşir.

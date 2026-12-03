@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612040201"
+version: "v202612040215"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -124,7 +124,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3c — Kategori durumu
 
 1. `araclar/kategori.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
-2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) MCP kapalı ve becerileri `~/.agents/skills-packs/<kategori>/` altında; ofis ve çekirdek açık. Hyperframes ve Remotion video altyapısı çekirdekte aktiftir.
+2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) MCP kapalı ve becerileri `~/.agents/skills-packs/<kategori>/` altında; ofis ve çekirdek açık. Hyperframes ve Remotion video altyapısı çekirdekte aktiftir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
 3. Kullanıcı "video araçlarını aktif et" derse `ac video`, "pasife al" derse `kapat video`; durum `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede de aynı üç yüzeyi (MCP, beceri kökü, durum) güncelle.
 
