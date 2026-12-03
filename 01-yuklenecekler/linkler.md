@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kullanım sıklığı sırasındaki sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030903"
+version: "v202612030921"
 ---
 
 # Bağlantılar
@@ -44,7 +44,6 @@ version: "v202612030903"
 - https://github.com/AminForou/mcp-gsc
 - https://github.com/eyaprak/skills/tree/main/seo-expert
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills
-- https://github.com/morluto/rea
 - https://github.com/aicodeking/leanrea
 - https://github.com/Jakeschincariol/replica-skill
 - https://github.com/storytold/craft-anything

@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612030820"
+version: "v202612030921"
 ---
 
 # Bağlantılar
@@ -29,3 +29,4 @@ version: "v202612030820"
 - https://github.com/obra/superpowers
 - https://github.com/microsoft/markitdown
 - https://github.com/coddingtonbear/obsidian-local-rest-api
+- https://github.com/morluto/rea

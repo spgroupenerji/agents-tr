@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612030913"
+version: "v202612030921"
 ---
 
 # Kurulum Envanteri
@@ -19,7 +19,7 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | Tasarım ve arayüz | impeccable, awesome-design-md, emilkowalski, hallmark, color-expert, motion | — | — |
 | Video, 3B ve simülasyon | hyperframes, remotion | — | anything2explainer, brag, OpenMontage, lemo-opuscar, img2threejs, teardown |
 | Uygulama araçları | — | — | inkscape, mcp-for-blender |
-| Tersine mühendislik ve güvenlik | strix, vibesec | — | rea, leanrea, replica-skill, craft-anything |
+| Tersine mühendislik ve güvenlik | strix, vibesec | — | leanrea, replica-skill, craft-anything |
 | İçerik, arama ve SEO | — | Agent-Reach, open-seo, geo-optimizer, mcp-gsc, seo-expert | — |
 | Metin ve medya temizliği | turkish-anti-ai, humanizer, watermarks-remover | — | — |
 | Tarım (başlangıç) | docling, officecli | chrome-devtools, Agent-Reach, geo-optimizer, mcp-gsc | inkscape, mcp-for-blender, img2threejs, teardown |
@@ -40,7 +40,6 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 | 11 | be-ambitious | https://github.com/DannyMac180/skills/tree/main/be-ambitious | skill | `git clone --depth 1 https://github.com/DannyMac180/skills` + `be-ambitious/` klasörünü platform skill dizinine kopyala | Skill dizininde `be-ambitious/SKILL.md` (yol GitHub API ile 200 döndü) |
 | 12 | open-code-review (ocr) | https://github.com/alibaba/open-code-review | CLI | `npm i -g @alibaba-group/open-code-review` (1.14.4) · alternatif `install.sh` veya release ikilisi · ardından `ocr config provider` ve `ocr config model` | `ocr --version` çalışır · `ocr config model` LLM yapılandırmasını gösterir |
 | 13 | Plannotator | https://github.com/backnotprop/plannotator | CLI | Windows: yükleyici betiği yalnız kullanıcı onayıyla (`irm https://plannotator.ai/install.ps1 -OutFile $env:TEMP\plannotator-install.ps1` + `& $env:TEMP\plannotator-install.ps1 -NonInteractive`; algılanan ajanlara hook, skill ve komut yazar) · macOS/Linux: release ikilisi (`plannotator-darwin-arm64\|x64`, `plannotator-linux-arm64\|x64`) `~/.local/bin` içine · DSH: Plugins sayfasından `@plannotator/dsh` veya `dsh plugin --profile <profil> add @plannotator/dsh` · OpenCode: `opencode.json` içindeki `plugin` dizisine `@plannotator/opencode@0.29.7` (2026-11-29 doğrulandı) · Claude Code: `/plugin marketplace add backnotprop/plannotator` + `/plugin install plannotator@plannotator` | `plannotator --version` (0.29.7) · skill dizininde `plannotator/SKILL.md` · DSH profilinde `@plannotator/dsh` bağımlılığı · OpenCode plugin listesinde `@plannotator/opencode` · Gemini `settings.json` içinde `BeforeTool` `exit_plan_mode` hook'u |
-| 14 | REA | https://github.com/morluto/rea | MCP | **Görev aracı: MCP girdisi her platformda varsayılan kapalı.** Kurulu 6.10.1 sürümü 263 araç taşır; şeması 344 KB (≈ 88 bin token), ad listesi 9 KB (2026-11-29 ölçümü). `npm i -g rea-agents@6.10.1` + MCP girdisi elle yazılır (`rea-agents setup` yalnız etkin platformu hedefleyen bayrakla çalıştırılır) | `rea-agents --version` (6.10.1) · MCP listesinde rea, varsayılan kapalı |
 | 15 | leanrea | https://github.com/aicodeking/leanrea | skill | `npx skills add aicodeking/leanrea -g` (`-g` kullanıcı düzeyi; `-a '*'` tüm ajanlar) | `npx skills list` çıktısında leanrea · skill dizininde `leanrea/SKILL.md` |
 | 16 | Strix | https://github.com/usestrix/strix | CLI | `pipx install strix-agent` (PyPI 1.7.0) veya README'deki `curl` kurulum betiği (`https://strix.ai/install`) + `git clone --depth 1 https://github.com/usestrix/strix` ve `skills/` altındaki tüm ajan becerilerini skill dizinine kopyala | `strix --version` çalışır · skill dizininde tüm `SKILL.md` dosyaları (ör. api-security-testing, application-security-testing, ci-security-scanning-with-strix, find-security-vulnerabilities-in-code, fix-security-vulnerabilities-with-strix, managed-pentesting-with-strix, owasp-top-10-testing, penetration-testing-with-strix, web-app-penetration-testing |
 | 17 | replica-skill | https://github.com/Jakeschincariol/replica-skill | skill | `git clone --depth 1 https://github.com/Jakeschincariol/replica-skill` + kökteki tüm beceri klasörlerini skill dizinine kopyala · veya `/plugin marketplace add Jakeschincariol/replica-skill` | Skill dizininde tüm `SKILL.md` dosyaları (ör. replica-recon, replica-build …) |

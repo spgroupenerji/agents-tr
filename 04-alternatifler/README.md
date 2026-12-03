@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
-version: "v202612030820"
+version: "v202612030921"
 ---
 
 # Alternatifler
@@ -45,3 +45,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 
 - https://github.com/microsoft/markitdown - Dosya ve ofis belgelerini Markdown'a çevirerek okuma token maliyetini düşüren resmî Microsoft aracı. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `uv tool install 'markitdown[all]'`, MCP için `uv tool install markitdown-mcp` + `{command: <markitdown-mcp mutlak yolu>}`.
 - https://github.com/coddingtonbear/obsidian-local-rest-api - Obsidian kasasını ajanlara açan iki eklentiden biri ("Local REST API with MCP"); SP'in yerel köprü betiği bu eklentinin ve "MCP Connector" eklentisinin HTTP uçlarını MCP stdio'ya çevirir (20 + 64 araç). Yalnız Obsidian açıkken çalışır; belirteç ve sertifika yerelde kalır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `obsidian-sp` deposundaki `araclar/obsidian_mcp_kopru.py` köprüsü kullanılır.
+
+## 6. Tersine Mühendislik Alternatifleri
+
+- https://github.com/morluto/rea - İkili dosya, uygulama ve çalışma zamanı davranışını yerelde analiz eden, Ghidra/JADX/apktool/binwalk gibi araçları tek MCP altında toplayan tersine mühendislik sunucusu. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g rea-agents@6.10.1` + MCP girdisi elle yazılır (`rea-agents setup` yalnız etkin platformu hedefleyen bayrakla çalıştırılır); 263 araç, 344 KB şema (≈ 88 bin token), ad listesi 9 KB.
