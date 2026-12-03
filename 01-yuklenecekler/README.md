@@ -1,13 +1,13 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612030924"
+version: "v202612032119"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Kullanım sıklığı: **sık** her oturumda, **ara sıra** görev geldiğinde, **nadir** yalnız özel projede açılır. Sıralama bu profili izler; kurulum satırı kimlikleri [envanter.md](envanter.md)'de sabittir.
+> Kullanım sıklığı: **sık** her oturumda, **ara sıra** görev geldiğinde, **nadir** yalnız özel projede açılır. Sıralama bu profili izler; kurulum satırı kimlikleri [envanter.md](envanter.md)'de sabittir. Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** ve **Araçlar** (MCP, CLI, kütüphane, site, veri).
 
 ## Sık kullanılanlar
 

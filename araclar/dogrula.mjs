@@ -22,12 +22,14 @@ const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled'
 const ANAYASA_KARAKTER_SINIRI = 24000;
 const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs'];
 const BECERI_KOKLERI = [
-  ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity)'],
+  ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity/Qoder)'],
   ['.gemini/config/skills', 'Antigravity eklenti'],
   ['.zcode/skills', 'ZCode ek'],
   ['.dsh/skills', 'DSH ek'],
   ['.config/opencode/skills', 'OpenCode ek'],
-  ['.qoder/skills', 'Qoder bağlantı']
+  ['.qoder/skills', 'Qoder uyumluluk'],
+  ['.workbuddy/skills', 'WorkBuddy bağlantı'],
+  ['.codebuddy/skills', 'WorkBuddy eski CLI']
 ];
 // Sürüme bağlı istisnalar: context-mode 2.2.4 kaynağı antigravity'yi UNSUPPORTED_HOSTS içinde tutuyor (2026-12-03 canlı stdio probe).
 const SUNUCU_AJAN_KURALLARI = {
@@ -369,24 +371,31 @@ async function cevreDenetle() {
     }
   }
 
-  // Kanonik kök tek kaynak: Antigravity'nin kendi dizininde kanonik ad taşıyan gerçek kopya ya da bağlantı uyarıdır; eklenti becerileri korunur.
+  // Kanonik kök tek kaynak: kanonik kökü okumayan platformda bağlantı beklenir, okuyan platformda kopya da bağlantı da gereksizdir.
   function beceriCogaltmaDenetle() {
     const kanonikDizin = join(ev, '.agents', 'skills');
     if (!existsSync(kanonikDizin)) return;
     const kanonik = new Set(readdirSync(kanonikDizin).filter((ad) => existsSync(join(kanonikDizin, ad, 'SKILL.md'))));
-    const eklentiDizini = join(ev, '.gemini', 'config', 'skills');
-    if (!existsSync(eklentiDizini)) return;
-    const kopya = [];
-    let baglanti = 0;
-    for (const ad of readdirSync(eklentiDizini)) {
-      if (!kanonik.has(ad)) continue;
-      let st;
-      try { st = lstatSync(join(eklentiDizini, ad)); } catch { continue; }
-      if (st.isSymbolicLink()) baglanti++;
-      else kopya.push(ad);
+    const kurallar = [
+      { goreli: '.gemini/config/skills', ad: 'Antigravity', baglantiBeklenir: false },
+      { goreli: '.qoder/skills', ad: 'Qoder', baglantiBeklenir: false },
+      { goreli: '.workbuddy/skills', ad: 'WorkBuddy', baglantiBeklenir: true }
+    ];
+    for (const kural of kurallar) {
+      const dizin = join(ev, kural.goreli);
+      if (!existsSync(dizin)) continue;
+      const kopya = [];
+      let baglanti = 0;
+      for (const ad of readdirSync(dizin)) {
+        if (!kanonik.has(ad)) continue;
+        let st;
+        try { st = lstatSync(join(dizin, ad)); } catch { continue; }
+        if (st.isSymbolicLink()) baglanti++;
+        else kopya.push(ad);
+      }
+      if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri ' + kural.ad + ' dizininde gerçek kopya; tek kök kuralı gereği gerçek kopya yalnız kanonik ~/.agents/skills altında olmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
+      if (!kural.baglantiBeklenir && baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri ' + kural.ad + ' dizininde gereksiz bağlantı; platform kanonik kökü doğrudan okuyor');
     }
-    if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri Antigravity dizininde gerçek kopya; tek kök kuralı gereği kanonik ~/.agents/skills kullanılmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
-    if (baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri Antigravity dizininde bağlantı; ikinci dizine bağlantı da kurulmaz');
   }
 
   // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.

@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612031943"
+version: "v202612032119"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -31,7 +31,7 @@ version: "v202612031943"
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
-  11. **Beceri tek kök:** dört platform da global `~/.agents/skills` kökünü okur (ZCode, DSH ve OpenCode belgelenmiş; Antigravity dil sunucusu 2026-12-03 günlüğünde bu kökü taradı). Beceriler yalnız buraya kurulur. `~/.gemini/config/skills` yalnız Antigravity eklentilerinin kendi becerileri içindir; kanonik beceri oraya kopyalanmaz ya da bağlantılanmaz. `~/.zcode/skills`, `~/.dsh/skills` ve `~/.config/opencode/skills` yalnız platforma özel beceri içindir. Platform dizinlerinde kalan yinelenen kanonik kopya ve bağlantılar kaldırılır; eklenti becerileri korunur.
+  11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). Beceriler yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur.
   12. **Global kural dosyası:** yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
   13. **Kapsam dışı:** `03-denenecekler/` ve `04-alternatifler/` kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; envanterde `doğrulanmalı` satırları kurulmaz.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
@@ -193,7 +193,7 @@ Bağlayıcı sınırlar (atlanamaz):
 5) ripwire: yalnız CLI + beceri; --hook yok; --opencode hedefinde --no-hook-legend-seen; ayrı MCP yok (yüzey: yerel araç köprüsü).
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server". Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
-8) Beceri tek kök: dört platform da ~/.agents/skills okur; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
+8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli). Görev anında açılır: Craft Anything ve görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc) her platformda kapalı yazılır; jev-ultrafast chrome-devtools destek görevinde kullanılır. Ad normalleştirmeleri: godot-export-game, vibesec.
 10) 03-denenecekler/ ve 04-alternatifler/ kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere; envanterde olmayan kullanıcı kayıtları yedek sonrası silinir; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
