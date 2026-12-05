@@ -1,6 +1,6 @@
 ---
 description: "Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B ve kod görev araçları; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi."
-version: "v202612060200"
+version: "v202612060257"
 ---
 
 # Araç Kategorileri
@@ -13,7 +13,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 | --- | --- | --- | --- | --- |
 | video | pasif | inkscape, blender | anything2explainer, brag, brag-slim, hyperframes-studio, img2threejs, lemo-opuscar, remotion-to-hyperframes, teardown | Video üretim ve uygulama araçları; hyperframes ve remotion altyapısı aktiftir |
 | tersine-muhendislik | pasif | craft-anything | leanrea, replica-*, reverse-any-video | craft-anything CLI paylaşımlı; MCP yalnız yapılandırılmış platformda açılır |
-| seo-geo | pasif | geo-mcp, geo-optimizer, mcp-gsc | geo-optimizer, seo-expert | SEO ve GEO; Agent-Reach ve open-seo paylaşımlı |
+| seo-geo | pasif | geo-mcp, geo-optimizer, mcp-gsc | geo-optimizer, seo-expert | SEO ve GEO; Agent-Reach paylaşımlı |
 | oyun | pasif | — | audio-design, bevy-*, camera-systems, card-game, defold-*, dialogue-systems, ebitengine-*, fps-shooter, game-*, gamedev-*, godot-*, input-systems, level-design, love2d-*, phaser-*, physics-tuning, pixijs-*, platformer, procedural-gen, puzzle, pygame-*, roblox-*, roguelike, rpg, save-systems, shader-programming, survival-crafting, threejs-*, tower-defense, unity-*, unreal-*, visual-novel | oyun motorları proje içi; beceri paketi 74 beceri |
 | ofis | aktif | docling, officecli | — | Ofis grubu; kapatılabilir |
 | cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar | hyperframes, hyperframes-cli, hyperframes-registry, media-use, kategori-yonetimi | Kapatılamaz; video altyapısı (hyperframes, remotion) aktiftir |

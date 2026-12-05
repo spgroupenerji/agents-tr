@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612030854"
+version: "v202612060257"
 ---
 
 # Denemediklerim
@@ -62,6 +62,7 @@ version: "v202612030854"
 - https://github.com/Acly/krita-ai-diffusion - Krita içinde üretken yapay zekâ ile görsel üretme, inpaint/outpaint ve canlı boyama eklentisi: Flux 2, Z-Image, Stable Diffusion ve düzenleme modelleri, ControlNet, IP-Adapter, bölge istemleri ve iş kuyruğu; yerel ComfyUI arka ucu veya bulut, Krita 5.2+, GPL-3.0. Kurulum: release ZIP'ini Krita'da Tools ▸ Scripts ▸ Import Python Plugin from File ile yükle, yeniden başlat, Settings ▸ Dockers ▸ AI Image Generation; yerel üretim için ≥6 GB VRAM önerilir.
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio - HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <eyaprak/skills>` + `hyperframes-studio/` klasörünü skill dizinine kopyala.
 - https://github.com/leodavincs/kalem - Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <leodavincs/kalem>` + depo içeriğini ve iki `SKILL.md` dosyasını beceri dizinlerine kopyala; önkoşul Node 20+, Python 3, ffmpeg, Chrome.
+- https://github.com/every-app/open-seo - Semrush ve Ahrefs'e açık kaynak alternatif; anahtar kelime araştırması, site denetimi ve geri bağlantı analizi. 2026-12-06'da zorunlu katalogdan çıkarıldı: barındırma gerektiren site; ihtiyaç halinde Docker Compose veya Cloudflare'e tek komut dağıtım (README Self-Hosting), beceriler `npx skills add every-app/open-seo`.
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları
 
