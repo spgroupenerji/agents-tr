@@ -1,7 +1,7 @@
 ---
 name: kategori-yonetimi
-version: "v202612051847"
-description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun, kod-gorev. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
+version: "v202612060200"
+description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun, kod-gorev. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır. Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde önce kod-gorev kategorisini aç."
 ---
 
 # Kategori Yönetimi
@@ -26,12 +26,13 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 | oyun | pasif | 74 oyun geliştirme becerisi (Godot, Unity, Unreal, Roblox, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame) |
 | ofis | aktif | docling, officecli |
 | cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar; hyperframes ve remotion video altyapısı; kapatılamaz |
-| kod-gorev | pasif | serena (sembol/LSP düzenleme); ihtiyaç anında açılır |
+| kod-gorev | pasif | serena (sembol/LSP düzenleme); sembol/LSP işi geldiğinde açılır |
 
 ## Kurallar
 
 - Kullanıcı "video araçlarını aktif et" derse `ac video`, "video araçlarını pasife al" derse `kapat video` çalıştır; kategori adını kullanıcının söylediği alandan eşle.
 - Pasif kategorinin CLI aracı kurulu kalsa da çağrılmaz; önce kategori açılır.
+- Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde `ac kod-gorev` çalıştır; serena kategori açılmadan çağrılmaz.
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kullanıcıya yeniden başlatma gereğini söyle.
 - Beceri taşıma gerçek kopya üretmez; tek kopya paket ile kanonik kök arasında taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır.
 - Antigravity'de `context-mode` 2.2.4 desteklenmez; `ac cekirdek` bu sunucuyu Antigravity'de açmaz, kapalı tutar.

@@ -1,6 +1,6 @@
 ---
 description: "Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B ve kod görev araçları; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi."
-version: "v202612051847"
+version: "v202612060200"
 ---
 
 # Araç Kategorileri
@@ -17,7 +17,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 | oyun | pasif | — | audio-design, bevy-*, camera-systems, card-game, defold-*, dialogue-systems, ebitengine-*, fps-shooter, game-*, gamedev-*, godot-*, input-systems, level-design, love2d-*, phaser-*, physics-tuning, pixijs-*, platformer, procedural-gen, puzzle, pygame-*, roblox-*, roguelike, rpg, save-systems, shader-programming, survival-crafting, threejs-*, tower-defense, unity-*, unreal-*, visual-novel | oyun motorları proje içi; beceri paketi 74 beceri |
 | ofis | aktif | docling, officecli | — | Ofis grubu; kapatılabilir |
 | cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar | hyperframes, hyperframes-cli, hyperframes-registry, media-use, kategori-yonetimi | Kapatılamaz; video altyapısı (hyperframes, remotion) aktiftir |
-| kod-gorev | pasif | serena | — | Sembol/LSP düzenleme; ihtiyaç anında açılır, varsayılan çağrı hedefi değildir |
+| kod-gorev | pasif | serena | — | Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde açılır ve serena kullanılır; varsayılan çağrı hedefi değildir |
 
 ## Durum ve kalıcılık
 
@@ -28,6 +28,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 - Antigravity'de `context-mode` sunucusu 2.2.4 sürümünde desteklenmez; çekirdek kategori bu platformda sunucuyu açmaz, kapalı tutar. Diğer platformlarda çekirdekle açılır.
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kapatma da aynı yolu izler.
 - Pasif kategorinin CLI aracı kurulu kalır (paylaşımlı ikili); kategori becerisi ve MCP yüzeyi olmadığı için ajan onu kendiliğinden kullanmaz. Açmadan çağrılmaz.
+- Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde `ac kod-gorev` çalıştırılır; serena pasif kategoride çağrılmaz.
 - Kategori birden çok platformda aynı anda uygulanır; bir platformda MCP sunucusu yoksa yalnız beceri tarafı uygulanır ve bu durum raporda görünür.
 
 ## Kategori üyeleri ve envanter
