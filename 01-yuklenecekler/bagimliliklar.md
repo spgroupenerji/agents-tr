@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612051718"
+version: "v202612051724"
 ---
 
 # Kurulum Bağımlılıkları
@@ -18,7 +18,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
 | Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
 
-FFmpeg, seçilen satırlardan bağımsız olarak her kurulumda bulunur ve eksikse kurulur. `make` yalnız OpenMontage satırı için gerekir; Blender, Krita, Inkscape ve CMake gibi uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir; parola, token ve `.env` içeriği komutlara yazılmaz.
+FFmpeg, seçilen satırlardan bağımsız olarak her kurulumda bulunur ve eksikse kurulur. `make` yalnız OpenMontage satırı için gerekir; Blender, Krita, Inkscape ve CMake gibi uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir. OpenMontage kurulumu ölçülen ~0,9 GB yer kaplar (venv ~0,4 GB, remotion bağımlılıkları ~0,3 GB); video ve 3B araçları model ve önbelleklerle büyüdüğü için en az 2 GB boş disk önerilir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 

@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612051718 | AGENTS-en=v202612030531 | README=v202612051718
+Sürümler: KURULUM=v202612051718 | AGENTS-en=v202612030531 | README=v202612051724
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -534,7 +534,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612051718"
+version: "v202612051724"
 ---
 
 # Kurulum Bağımlılıkları
@@ -552,7 +552,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
 | Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
 
-FFmpeg, seçilen satırlardan bağımsız olarak her kurulumda bulunur ve eksikse kurulur. `make` yalnız OpenMontage satırı için gerekir; Blender, Krita, Inkscape ve CMake gibi uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir; parola, token ve `.env` içeriği komutlara yazılmaz.
+FFmpeg, seçilen satırlardan bağımsız olarak her kurulumda bulunur ve eksikse kurulur. `make` yalnız OpenMontage satırı için gerekir; Blender, Krita, Inkscape ve CMake gibi uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir. OpenMontage kurulumu ölçülen ~0,9 GB yer kaplar (venv ~0,4 GB, remotion bağımlılıkları ~0,3 GB); video ve 3B araçları model ve önbelleklerle büyüdüğü için en az 2 GB boş disk önerilir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 
