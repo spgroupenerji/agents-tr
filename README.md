@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612060115"
+version: "v202612060135"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -11,14 +11,18 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 Depo, ajanı her platformda en yüksek verimle çalıştıracak **tek birleşimi** kurar:
 
-| Katman | Sahip | Ne sağlar |
-| --- | --- | --- |
-| Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı |
-| Dosya keşfi ve kalite kapısı | ripwire (CLI + beceri; ajan yüzeyi: yerel araç köprüsü) | Doğru dosyalar, etki alanı, test seçimi, kalite kapıları |
-| Sembol grafiği ve öğrenme | Trail-Code (CLI; ajan yüzeyi: yerel araç köprüsü) | Çağrı grafiği, depo haritası, koda bağlı karar kayıtları (learnings), `trail check` |
-| Sembol ve düzenleme | serena | LSP referansı ve güvenli düzenleme; **görev aracı** (`kod-gorev`), varsayılan çağrı hedefi değildir |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; yalnız büyük dış çıktı/log için |
-| Tarayıcı | Chrome DevTools MCP (+ destek: jev-ultrafast) | Yalnız kullanıcının ayırdığı Chrome; kişisel Chrome'a dokunulmaz; ertelenen platformlarda varsayılan açık, DSH tam şemada görev aracı |
+| Repo | Varsayılan aktif | Tür | Kurulum | Rol |
+| --- | --- | --- | --- | --- |
+| [upstash/context7](https://github.com/upstash/context7) | Evet | MCP (uzak ya da yerel) | ZCode: eklenti pazarından `context7`; diğer platformlar: MCP girdisi `https://mcp.context7.com/mcp` ya da yerel `@upstash/context7-mcp@<sürüm>` | Kullanılan sürümün resmî dokümanı |
+| [redhat-et/ripwire](https://github.com/redhat-et/ripwire) | Evet | CLI + beceri | Sürümlü release ikilisi (Windows/macOS/Linux); beceri `ripwire-quality-bar` ve `ripwire-change-check` → `~/.agents/skills`; ayrı MCP girdisi yok | Doğru dosyalar, etki alanı, test seçimi, kalite kapıları |
+| [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) | Evet | CLI (npm paketi) | `npm i -g @trailhq/trail-code@<sürüm>`; `trail telemetry disable`; kod deposunda `trail init --no-global --no-mcp --no-hooks --team`; ayrı `trail mcp` girdisi yok | Çağrı grafiği, depo haritası, koda bağlı kararlar (learnings), `trail check` |
+| [oraios/serena](https://github.com/oraios/serena) | Hayır — görev aracı (`kod-gorev`) | MCP (uv tool) | `uv tool install -p 3.13 serena-agent==<sürüm>` + MCP girdisi `start-mcp-server --context <ajan> --project-from-cwd`; `web_dashboard: false` | LSP referansı ve güvenli düzenleme; varsayılan çağrı hedefi değildir |
+| [mksglu/context-mode](https://github.com/mksglu/context-mode) | Evet — yalnız büyük dış çıktı | MCP (npm paketi) | `npm i -g context-mode@<sürüm>` + MCP girdisi `server --agent <ajan>`; hook olarak kurulmaz | Büyük çıktıyı bağlam dışına taşır |
+| [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Evet; DSH tam şemada görev aracı | MCP (npm + sarmalayıcı) | `npm i -g chrome-devtools-mcp@<sürüm>` + `araclar/tarayici/` → `~/.agents/agents-tr/tarayici/`; MCP girdisi `sarmala.mjs`; ayrılan Chrome `~/.agents/tarayici.json` | Yalnız kullanıcının ayırdığı Chrome'da tarayıcı denetimi; kişisel Chrome'a dokunulmaz |
+| [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast) | Hayır — chrome-devtools destek aracı | CLI (uv tool, `git+commit`) | `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@<commit>"` | chrome-devtools görevinde destek |
+| [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP (sıfır bağımlılık, kopya) | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail` kaba araçları |
+
+`<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. Serena'nın `kod-gorev` kategorisi ve DSH tam şema varsayılanı [kategoriler.md](01-yuklenecekler/kategoriler.md) ile yönetilir; jev her platformda kapalıdır.
 
 Yerel araç köprüsü (`yerel_durum`, `ripwire`, `trail` MCP araçları ve `araclar.mjs` code-mode modülü) ripwire ile Trail'in tek ajan yüzeyidir; tetikleyiciler köprü talimatında yaşar (`TALIMAT`), anayasa araç adı taşımaz. Talimat şemayı tam gönderen platformda MCP `instructions` ile, ZCode'da ise `SessionStart` kancasıyla (`--talimat`) modele ulaşır: ZCode araç şemalarını erteler ve `instructions`'ı iletmez.
 
@@ -43,7 +47,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612060115 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612060135 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060112 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060112 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612060014 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
