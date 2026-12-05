@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612060200"
+version: "v202612060204"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -47,14 +47,14 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612060200 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612060204 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612060014 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612032119 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612051847 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030924 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612051847 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060204 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612051724 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
 | [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612060200 | Pasif araç kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı ve platform yapılandırma etkisi; hyperframes/remotion altyapısı aktif |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612060144 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |

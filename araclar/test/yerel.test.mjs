@@ -231,6 +231,8 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   for (const an of ['kod_ara', 'etki', 'kapi', 'kontrol', 'not', 'harita', 'cagri']) assert.ok(metin.includes(an), 'eksik karar anı: ' + an);
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
   assert.match(metin, /Read ile oku/);
+  assert.match(metin, /ac kod-gorev/);
+  assert.match(metin, /serena/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
   assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
