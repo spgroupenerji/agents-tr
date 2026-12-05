@@ -164,19 +164,37 @@ test('sonOturumBul: dizin eşleşen en son oturumu bulur', async (t) => {
   assert.equal(oturum.id, 'b');
 });
 
-test('kapanisMetni: ölçüm satırını ve sapma uyarılarını verir', () => {
+test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', () => {
   const metin = kapanisMetni({ id: 'sess_x', title: 'Görev' }, {
     araclar: { Bash: { cagri: 10, hata: 0 }, Read: { cagri: 2, hata: 0 }, Edit: { cagri: 1, hata: 1 } },
     bash: { toplam: 10, okuma: 6, arama: 2 },
+    editNedenleri: { okunmadi: 1, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 },
     token: { turn: 1, modelIstegi: 120, aracCagrisi: 13, girdi: 1000000, cacheOkuma: 990000 },
     compaction: { toplam: 0 }
   });
   assert.match(metin, /KAPANIŞ ÖLÇÜMÜ/);
-  assert.match(metin, /araç çağrısı/);
-  assert.match(metin, /cache/);
+  assert.match(metin, /\| Araç \| Çağrı \| Tespit \|/);
+  assert.match(metin, /\| serena \| 0 \| kullanılmadı \|/);
+  assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| \*\*kaçırıldı\*\* \|/);
+  assert.match(metin, /\| context7 \/ context-mode \| 0 \/ 0 \| sorgu yok; eşik altı \|/);
+  assert.match(metin, /\| Bash \| 10 \| 6 okuma, 2 arama; \*\*Read yerine\*\* \|/);
+  assert.match(metin, /\| Read \/ Edit \/ Write \| 2 \/ 1 \/ 0 \| 1 hata; okunmadı 1 \|/);
+  assert.match(metin, /\*\*Toplam:\*\* 13 araç çağrısı \| 1 turn \| 120 model isteği \| 1,00M girdi \(%99,0 cache\) \| 0 compaction/);
   assert.match(metin, /Uyarı:.*köprü/);
   assert.match(metin, /Bash'te yoğun/);
   assert.match(metin, /compaction yok/);
+});
+
+test('kapanisMetni: tablo dışı araçları Diğer satırında toplar', () => {
+  const metin = kapanisMetni({ id: 'sess_y' }, {
+    araclar: { Bash: { cagri: 1, hata: 0 }, 'mcp__docling__x': { cagri: 2, hata: 1 } },
+    bash: { toplam: 1, okuma: 1, arama: 0 },
+    token: { turn: 0, modelIstegi: 0, aracCagrisi: 3, girdi: 0, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\| Diğer \| 2 \| mcp__docling__x 2 \|/);
+  assert.match(metin, /\*\*Toplam:\*\* 3 araç çağrısı/);
+  assert.doesNotMatch(metin, /Uyarı:.*compaction/);
 });
 
 test('raporMetni: platform özetlerini tek metinde birleştirir', () => {

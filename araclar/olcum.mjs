@@ -202,30 +202,62 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
   }
 }
 
-// Kapanış raporunun ölçüm satırı: araç çağrısı, turn, model isteği, token/cache ve compaction.
+// Kapanış raporunun 3. maddesi: araç başına çağrı/tespit tablosu ve tek satır toplam.
 // Uyarılar yalnız ölçülen sapmaları söyler; görev yargısı ajanındır.
 export function kapanisMetni(oturum, sonuc) {
   const t = sonuc.token || {};
   const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
-  const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1) : '0.0';
-  const araclar = Object.entries(sonuc.araclar || {}).sort((a, b) => b[1].cagri - a[1].cagri).slice(0, 8).map(([ad, o]) => ad + ' ' + o.cagri + (o.hata ? ' (hata ' + o.hata + ')' : '')).join(', ') || 'yok';
-  const cekirdek = ['serena', 'yerel-araclar', 'context7', 'context-mode'].map((ad) => {
-    const n = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase().includes(ad)).reduce((s, [, o]) => s + sayi(o.cagri), 0);
-    return ad + ':' + n;
-  }).join(' ');
+  const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1).replace('.', ',') : '0,0';
+  const a = sonuc.araclar || {};
+  const topla = (kosul) => Object.entries(a).filter(([ad]) => kosul(ad.toLowerCase())).reduce((s, [, o]) => ({ cagri: s.cagri + sayi(o.cagri), hata: s.hata + sayi(o.hata) }), { cagri: 0, hata: 0 });
+  const serena = topla((ad) => ad.includes('serena'));
+  const kopru = topla((ad) => ad.includes('yerel-araclar'));
+  const context7 = topla((ad) => ad.includes('context7'));
+  const contextMode = topla((ad) => ad.includes('context-mode'));
+  const chrome = topla((ad) => ad.includes('chrome'));
+  const bashArac = topla((ad) => ad === 'bash');
+  const read = topla((ad) => ad === 'read');
+  const edit = topla((ad) => ad === 'edit');
+  const write = topla((ad) => ad === 'write');
+  const beceri = topla((ad) => ad === 'skill' || ad === 'toolsearch');
+  const bilinen = (ad) => ad.includes('serena') || ad.includes('yerel-araclar') || ad.includes('context7') || ad.includes('context-mode') || ad.includes('chrome') || ['bash', 'read', 'edit', 'write', 'skill', 'toolsearch'].includes(ad);
+  const digerler = Object.entries(a).filter(([ad]) => !bilinen(ad.toLowerCase()));
+  const digerCagri = digerler.reduce((s, [, o]) => s + sayi(o.cagri), 0);
+  const hataEki = (o) => o.hata ? o.hata + ' hata' : '';
+  const neden = sonuc.editNedenleri || {};
+  const editEki = [hataEki(edit)];
+  if (sayi(neden.okunmadi)) editEki.push('okunmadı ' + sayi(neden.okunmadi));
+  if (sayi(neden.degisti)) editEki.push('değişti ' + sayi(neden.degisti));
+  const bashOkuma = sonuc.bash ? sayi(sonuc.bash.okuma) : 0;
+  const bashArama = sonuc.bash ? sayi(sonuc.bash.arama) : 0;
+  const bashEki = [];
+  if (bashOkuma || bashArama) bashEki.push(bashOkuma + ' okuma, ' + bashArama + ' arama');
+  if (bashOkuma + bashArama > read.cagri) bashEki.push('**Read yerine**');
   const satirlar = [
     'KAPANIŞ ÖLÇÜMÜ — 3. NASIL GELDİM?',
     'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ')',
-    'Ölçüm: ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction',
-    'Araçlar: ' + araclar,
-    'Çekirdek: ' + cekirdek
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |'
   ];
-  if (sonuc.bash && sonuc.bash.toplam > 0) satirlar.push('Bash: ' + sonuc.bash.toplam + ' (okuma ' + sonuc.bash.okuma + ', arama ' + sonuc.bash.arama + ')');
+  const satir = (ad, cagri, tespit) => satirlar.push('| ' + ad + ' | ' + cagri + ' | ' + (tespit.filter(Boolean).join('; ') || (cagri ? '—' : 'kullanılmadı')) + ' |');
+  satir('serena', serena.cagri, [hataEki(serena)]);
+  satir('ripwire/trail (köprü)', kopru.cagri, [kopru.cagri ? hataEki(kopru) : '**kaçırıldı**']);
+  satir('context7 / context-mode', context7.cagri + ' / ' + contextMode.cagri, [
+    context7.cagri ? (hataEki(context7) || 'sorgu') : 'sorgu yok',
+    contextMode.cagri ? (hataEki(contextMode) || 'büyük çıktı') : 'eşik altı'
+  ]);
+  satir('Chrome DevTools', chrome.cagri, [hataEki(chrome)]);
+  satir('Bash', bashArac.cagri, bashEki);
+  satir('Read / Edit / Write', [read.cagri, edit.cagri, write.cagri].join(' / '), editEki);
+  satir('Skill / ToolSearch', beceri.cagri, []);
+  if (digerCagri) {
+    const adlar = digerler.sort((x, y) => y[1].cagri - x[1].cagri).slice(0, 3).map(([ad, o]) => ad + ' ' + o.cagri).join(', ');
+    satir('Diğer', digerCagri, [adlar]);
+  }
+  satirlar.push('**Toplam:** ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction');
   const uyarilar = [];
-  const kopru = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase().includes('yerel-araclar')).reduce((s, [, o]) => s + sayi(o.cagri), 0);
-  if (kopru === 0) uyarilar.push('köprü (ripwire/trail) 0');
-  const read = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase() === 'read').reduce((s, [, o]) => s + sayi(o.cagri), 0);
-  if (sonuc.bash && (sonuc.bash.okuma + sonuc.bash.arama) > read) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
+  if (kopru.cagri === 0) uyarilar.push('köprü (ripwire/trail) 0');
+  if (bashOkuma + bashArama > read.cagri) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
   if (sayi(t.modelIstegi) >= UZUN_TUR_ISTEK && sayi((sonuc.compaction || {}).toplam) === 0) uyarilar.push('uzun tur, compaction yok; dur/handoff');
   if (uyarilar.length) satirlar.push('Uyarı: ' + uyarilar.join('; '));
   return satirlar.join('\n');

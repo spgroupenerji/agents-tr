@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612051847 | AGENTS-en=v202612052150 | README=v202612052150
+Sürümler: KURULUM=v202612051847 | AGENTS-en=v202612051919 | README=v202612051919
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -326,7 +326,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md
 ================================================================================
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
-version: "v202612052150"
+version: "v202612051919"
 alwaysApply: true
 ---
 
@@ -355,7 +355,7 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 - Attempt flow: if the same error survives 2 consecutive attempts, the final attempt is made in a clean context (a 4.9 subagent or a new session); only the 4.9 handoff definition (goal, scope, constraints, acceptance criteria), the root-cause evidence or hypothesis, and the error signal are carried; if that also fails, the blocker is reported with the evidence and hypothesis obtained.
 2.6. Implement: Proceed in vertical slices; complete the smallest independent end-to-end working piece first, then expand. Perform the requested change within the requested scope (1.7, 1.8); when the existing structure allows it, choose the path in the order of 1.1. Write new code in the current idiom; move existing working code only on a verified deprecation, removal, or security cause. Follow the code rules (§6, §8, §9); produce the diff per 6.7.
 2.7. Prove: Completion is not claimed without evidence; completion is written with build/test/lint evidence. A fix opens with the signal that reproduces the error and ends when the same command turns green; for an error that cannot be reproduced, code is not changed and the evidence and attempts obtained are reported. Discover the test framework from the README, manifest, or CI. State any unrunnable verification along with its reason and command. Scan edge cases: empty/null, boundary values, concurrency, network failure, malicious input, scale, backward compatibility. In a critical operation, the evidence includes 9.5. For non-code output, verify the core question, missing parts, contradictions, and removable sentences.
-2.8. Close: Complete the delivery per 6.1–6.2; update the structural code analysis tool after changes; summarize persistent decisions into the persistent memory tool; write to memory only the records permitted by 5.2–5.4. At close, write the tools and configuration used in one line; give the opportunity records (1.7) here, one line each. The close report follows this order and is at most 12 lines: **What I need from you** (if any, a single action/decision; otherwise `None`), **Goal met?** (Yes/Partly/No), **How I got here** (one-sentence evidence; if measured, tool calls, turns, model requests, input tokens/cache and compaction on the same item as one line), **What went wrong** (missing data, unreachable source, assumption). One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagram when process or architecture requires it.
+2.8. Close: Complete the delivery per 6.1–6.2; update the structural code analysis tool after changes; summarize persistent decisions into the persistent memory tool; write to memory only the records permitted by 5.2–5.4. At close, write the tools and configuration used in one line; give the opportunity records (1.7) here, one line each. The close report follows this order and is at most 12 lines: **What I need from you** (if any, a single action/decision; otherwise `None`), **Goal met?** (Yes/Partly/No), **How I got here** (one-sentence evidence; if measured, a **Tool | Calls | Finding** table below it — one tool per row, followed by a single totals line: tool calls, turns, model requests, input tokens/cache, compaction; the table is at most 8 rows and does not count toward the 12-line cap), **What went wrong** (missing data, unreachable source, assumption). One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagram when process or architecture requires it.
 
 ## 3. Risk Classes and Ceremony Dose
 3.1. Simple: 1–2 files, no service/workflow change, and no touch on the areas of 3.3. Path: recall (5.1), inventory at name and role level (4.1), map (4.10), a 1–3 item plan (2.2), minimal diff (6.7), a single round of code verification; documentation verification (2.4) when a version-sensitive choice exists; economy is governed by 3.4.
@@ -619,7 +619,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612052150"
+version: "v202612051919"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -670,7 +670,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 - `araclar/olcum.mjs` platform oturum kayıtlarını **salt okunur** okur: ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi) ve dört platformun ortak köprü JSONL kaydı. Mesaj içeriği okunmaz; yalnız çağrı, hata, bayt ve token toplamı raporlanır.
 - Ajan döngüsünde çağrılmaz; haftalık ya da CI'da çalışır. Eşikler ölçümle belirlenir: Edit hata oranı, Bash okuma payı, ≥100 istekli turn, zirve bağlam, compaction.
-- Kapanış: `--kapanis` son oturumun araç çağrısı, turn, model isteği, token/cache ve compaction satırını; köprü, Bash okuma/arama ve uzun tur sapma uyarılarını verir. Çıktı, kapanış raporunun **3. maddesine** (Nasıl geldim?) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
+- Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı, kaçırılan köprü) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction) verir; köprü, Bash okuma/arama ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **3. maddesine** (Nasıl geldim?) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
 - Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar; dört platformda ortak kayıttır.
 
 ## Bellek kuralları
