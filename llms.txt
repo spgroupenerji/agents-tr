@@ -35,7 +35,6 @@
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri
 - [01-yuklenecekler/arac-rolleri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md): Tek sahip kuralları, bellek kuralları ve yüzey bütçesi
 - [01-yuklenecekler/hafiza-politikasi.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md): Trail learnings karar katmanı ve hafıza kuralları
-- [02-dokumantasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-dokumantasyon/linkler.md): Platform ve araç resmî dokümantasyonu bağlantı listesi
 - [araclar/tarayici/sarmala.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs): Chrome DevTools MCP zorunlu sarmalayıcısı
 - [araclar/tarayici/cekirdek.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/cekirdek.mjs): Denetçi çekirdeği: ayrılan Chrome'u başlatır, bulur, kiralar, kapatır
 - [araclar/tarayici/kopru.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/kopru.mjs): Gecikmeli köprü: ilk araç çağrısında tarayıcıya bağlanır

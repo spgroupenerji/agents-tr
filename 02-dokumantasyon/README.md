@@ -1,13 +1,11 @@
 ---
-description: "Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon bağlantıları."
-version: "v202611280400"
+description: "Ajan platformları ve araçlar için resmî dokümantasyon bağlantıları (insan referansı)."
+version: "v202612051655"
 ---
 
 # Dokümantasyon
 
-> Sade bağlantı listesi: [linkler.md](linkler.md)
-
-Kurulum protokolü sırasıyla platformun güncel kurulum becerisine, sonra bu dizindeki resmî dokümanlara başvurur. Filo platformları için Context7 kimlikleri `platformlar.md` içindedir.
+Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; bu dizin insan referansıdır, ajan paketine dâhil edilmez. Filo platformları için Context7 kimlikleri `platformlar.md` içindedir.
 
 ## 1. Filo Platformları
 

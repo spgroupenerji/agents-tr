@@ -1,11 +1,11 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612051638"
+version: "v202612051655"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
 
-SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; yardımcı belgeler konu adlı dizinlerde (`01-yuklenecekler/`, `02-dokumantasyon/`, `03-denenecekler/`, `04-alternatifler/`) sürümlenir. `docs/` kullanıcının not defteri, karar kayıtları (`kararlar/`) ve mühendislik becerisi yapılandırmasıdır (`agents/`); damga denetimi kapsamı dışındadır. İzlenmeyen `md/` dizini kullanıcının araştırma defteridir (`.gitignore` kapsamında, denetim dışı). Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
+SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; yardımcı belgeler `01-yuklenecekler/` ve `02-dokumantasyon/` dizinlerinde sürümlenir. `docs/` kullanıcının not defteri, karar kayıtları (`kararlar/`) ve mühendislik becerisi yapılandırmasıdır (`agents/`); damga denetimi kapsamı dışındadır. İzlenmeyen `md/` dizini kullanıcının araştırma defteridir (`.gitignore` kapsamında, denetim dışı). Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
 
 ## Hedef ve Birleşim
 
@@ -43,10 +43,10 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612051638 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612051655 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612040234 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612051655 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612032119 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612040201 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030924 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
@@ -55,12 +55,11 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612032153 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612040215 | Kategori yönetimi becerisi: pasif araç kategorilerini aç/kapat komutları ve kalıcı durum |
-| [`02-dokumantasyon/`](02-dokumantasyon/) | v202611280400 | Ajan platformları ve kurulumda başvurulan araçlar için resmî dokümantasyon: DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
-| [`02-dokumantasyon/linkler.md`](02-dokumantasyon/linkler.md) | v202611280400 | Resmî dokümantasyonun sade bağlantı listesi |
-| [`03-denenecekler/`](03-denenecekler/) | v202612030854 | Manuel havuz: denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri; kurulum protokolü bu dizine dokunmaz |
-| [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612030854 | Manuel havuzun sade bağlantı listesi |
-| [`04-alternatifler/`](04-alternatifler/) | v202612030924 | Alternatif araç havuzu: zorunlu katalogdan çıkarılan kod zekâsı, hafıza, yöntem, tasarım, arayüz/görsel üretim, video, ofis/belge, metin ve tersine mühendislik araçları; kurulum protokolü bu dizine dokunmaz |
-| [`04-alternatifler/linkler.md`](04-alternatifler/linkler.md) | v202612030924 | Alternatif havuzun sade bağlantı listesi |
+| [`02-dokumantasyon/`](02-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
+| [`03-denenecekler/`](03-denenecekler/) | v202612030854 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; kurulum kapsamı dışında |
+| [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612030854 | Aynı havuzun bağlantı listesi |
+| [`04-alternatifler/`](04-alternatifler/) | v202612030924 | Kullanıcı referans havuzu: alternatif araçlar; kurulum kapsamı dışında |
+| [`04-alternatifler/linkler.md`](04-alternatifler/linkler.md) | v202612030924 | Aynı havuzun bağlantı listesi |
 
 Katalog tablosu, depodaki her sürümlü belgenin yayın sürümünü listeler; damga belgenin frontmatter'ı, katalog satırı ve aynı adlı release tag'inde birebir aynıdır. Belge, beceri, platform ve bağlantı sayıları sabit değildir; kurulum ve doğrulama sayıları depodaki dosya ve dizinlerden çalışma anında türetir.
 
@@ -160,8 +159,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
 | `01-yuklenecekler/kategoriler.md` | Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B; aç/kapat komutları ve kalıcı durum |
-| `02-dokumantasyon/README.md` | Ajan ve araç dokümantasyonu (açıklamalı) |
-| `02-dokumantasyon/linkler.md` | Dokümantasyonun sade bağlantı listesi |
+| `02-dokumantasyon/README.md` | Ajan ve araç dokümantasyonu (açıklamalı, insan referansı) |
 | `03-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `03-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |
 | `04-alternatifler/README.md` | Zorunlu katalogdan çıkarılan alternatif araçlar (açıklamalı) |
@@ -244,7 +242,15 @@ node araclar/llms-uret.mjs --site _site
 
 ## Lisans
 
-- Depo içeriği SP GROUP ENERJİ SAN. VE TİC. LTD. ŞTİ. bünyesinde geliştirilmiştir.
+- Depo içeriği SP GROUP ENERJİ SAN. VE TİC. LTD. ŞTİ. bünyesinde geliştirilmiştir; aksi belirtilmedikçe tüm hakları saklıdır.
+
+## Sorumluluk Reddi
+
+- Depo içeriği ve betikler "olduğu gibi" sunulur; belirli bir amaca uygunluk, kesintisizlik veya hatasızlık garantisi verilmez.
+- Depoda adı geçen üçüncü taraf araç, beceri, MCP sunucusu ve paketler kendi sahiplerinin lisans ve kullanım koşullarına tabidir; kurulum ve kullanım öncesi bu koşulların incelenmesi kullanıcının sorumluluğundadır.
+- Kurulum ve kullanım kullanıcının kendi sorumluluğundadır. SP GROUP; üçüncü taraf araçların davranışından, güvenlik açıklarından, veri işlemesinden, lisans uyumsuzluğundan, veri kaybından veya iş kesintisinden doğan doğrudan ya da dolaylı zarardan sorumlu tutulamaz.
+- Ajan çıktıları hatalı veya eksik olabilir; üretim ortamına almadan önce doğrulanması gerekir.
+- Bu metin hukuki danışmanlık değildir; gerektiğinde uzman görüşü alınmalıdır.
 
 ---
 

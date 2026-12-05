@@ -17,7 +17,6 @@ export const PAKET_DOSYALARI = [
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri' },
   { yol: '01-yuklenecekler/arac-rolleri.md', aciklama: 'Tek sahip kuralları, bellek kuralları ve yüzey bütçesi' },
   { yol: '01-yuklenecekler/hafiza-politikasi.md', aciklama: 'Trail learnings karar katmanı ve hafıza kuralları' },
-  { yol: '02-dokumantasyon/linkler.md', aciklama: 'Platform ve araç resmî dokümantasyonu bağlantı listesi' },
   { yol: 'araclar/tarayici/sarmala.mjs', aciklama: 'Chrome DevTools MCP zorunlu sarmalayıcısı' },
   { yol: 'araclar/tarayici/cekirdek.mjs', aciklama: 'Denetçi çekirdeği: ayrılan Chrome\u0027u başlatır, bulur, kiralar, kapatır' },
   { yol: 'araclar/tarayici/kopru.mjs', aciklama: 'Gecikmeli köprü: ilk araç çağrısında tarayıcıya bağlanır' },
