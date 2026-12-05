@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612051919"
+version: "v202612060014"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -25,7 +25,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Olay | Sahip | Kural |
 | --- | --- | --- |
 | SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire, Trail-Code ve context-mode'un SessionStart kancası kaldırılır |
-| UserPromptSubmit, PreToolUse, PostToolUse, Stop | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| UserPromptSubmit, PreToolUse, PostToolUse | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| Stop | kapanış denetçisi (`araclar/kapanis-denetle.mjs`; yalnız Antigravity) | Son `PLANNER_RESPONSE`'u §2.8 biçimine göre denetler; `executionNum` ≥ 10 olan karmaşık kapanışta uymayan raporu bir kez geri iter; `continuationActive` ve basit yanıt durdurulmaz. Diğer platformlarda taşıyıcı doğrulanmadı |
 
 İşlevi hook'a bağlı olan görev araçları (ör. plannotator'ın plan çıkış hook'u) kendi olaylarını kurulumunda belirtir ve yalnız etkin platforma kurulur.
 
@@ -53,6 +54,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Ajan döngüsünde çağrılmaz; haftalık ya da CI'da çalışır. Eşikler ölçümle belirlenir: Edit hata oranı, Bash okuma payı, ≥100 istekli turn, zirve bağlam, compaction.
 - Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı, kaçırılan köprü) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction) verir; köprü, Bash okuma/arama ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **3. maddesine** (Nasıl geldim?) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
 - Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar; dört platformda ortak kayıttır.
+- Kapanış denetçisi her kararı `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazar (oturum, `executionNum`, karar, neden, satır; rapor metni yazılmaz). Antigravity Stop kancası `~/.gemini/config/hooks.json` içindedir; ZCode, OpenCode ve DSH'de kapanış taşıyıcısı yoktur.
 
 ## Bellek kuralları
 

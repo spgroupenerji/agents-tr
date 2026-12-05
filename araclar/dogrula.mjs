@@ -328,6 +328,22 @@ async function cevreDenetle() {
     }
   }
 
+  // Antigravity kapanış kancası: global hooks.json (veya settings.json) içinde Stop → kapanis-denetle.mjs.
+  const antigravityVar = ['.gemini/antigravity', '.gemini/antigravity-cli', '.gemini/antigravity-ide'].some((d) => existsSync(join(ev, d)));
+  if (antigravityVar) {
+    const kapanisKancasi = (nesne) => {
+      if (!nesne || typeof nesne !== 'object') return false;
+      if (Array.isArray(nesne.Stop) && nesne.Stop.some((e) => JSON.stringify(e).includes('kapanis-denetle.mjs'))) return true;
+      return Object.values(nesne).some(kapanisKancasi);
+    };
+    const kancaVar = [join(ev, '.gemini', 'config', 'hooks.json'), join(ev, '.gemini', 'settings.json')].some((dosya) => {
+      const okunan = jsonOku(dosya);
+      return okunan && !okunan.hata && kapanisKancasi(okunan.veri);
+    });
+    if (!kancaVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+    if (!existsSync(join(ev, '.agents', 'agents-tr', 'kapanis-denetle.mjs'))) hata('Kapanış denetçisi kopyası yok: ~/.agents/agents-tr/kapanis-denetle.mjs');
+  }
+
   // ZCode araç şemalarını erteler ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü): köprünün talimatı SessionStart kancasıyla taşınır; kancanın betiği MCP girdisiyle aynı kalıcı kopyadır.
   function zcodeTalimatKancasiDenetle(v) {
     const hooks = v.hooks && typeof v.hooks === 'object' ? v.hooks : {};

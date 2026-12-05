@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { kararVer, raporDenetle, saySatir, sonRaporuBul, tabloDenetle } from '../kapanis-denetle.mjs';
+
+const UYUMLU = [
+  '**Sizden beklenen:** Yok',
+  '**Hedef bitti mi?** Evet',
+  '**Nasıl geldim?** Testler ve ölçüm geçti.',
+  '| Araç | Çağrı | Tespit |',
+  '| --- | --- | --- |',
+  '| Bash | 3 | — |',
+  '**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction',
+  '**Ters giden:** Yok'
+].join('\n');
+
+const UYUMLU_EN = [
+  '**What I need from you:** None',
+  '**Goal met?** Yes',
+  '**How I got here:** Tests passed.',
+  '**What went wrong:** None'
+].join('\n');
+
+const UYUMSUZ = [
+  'İstenen tüm kurulumlar tamamlanıp push edildi.',
+  'Web tasarım ve mimari dosyaları güncellendi; şablonlar Tailwind ölçeğine geçirildi.',
+  'Kapsam dışı beceriler korundu; görsel tedarik akışı sadeleştirildi.',
+  'Katalog ve makine kopyaları eşitlendi; doğrulama arka planda çalıştı.',
+  'GitNexus, trail check ve trail build sonuçları alındı.',
+  'Frontmatter, LF ve diff kontrolleri temiz çıktı.',
+  'Etiketler yerelde hazır; API üzerinden oluşturulamadı.',
+  'Commit ve tag push edildi; çıkış kodları sıfır.',
+  'Fırsat: üç açıklama alanı 480 karakter önerisinin üzerinde.',
+  '**Senden gereken:** GitHub üzerindeki 4 triage etiketini oluşturmak için PAT 403 döndü.',
+  '**Hedef karşılandı mı?** Evet (etiketlerin API üzerinden oluşturulması dışında).',
+  '**Nasıl ulaştım:** test_gorsel_tedarik.py 31/31, GitNexus ve trail çıktıları, git push.',
+  '**Fırsat notu:** Üç açıklama alanı 480 karakter önerisinin üzerinde; sonraki bakımda kısaltılabilir.',
+  '📝 Saved just for you · stays on this machine, out of the repo'
+].join('\n');
+
+test('raporDenetle: dört bölüm, tablo ve toplam satırı geçer', () => {
+  const sonuc = raporDenetle(UYUMLU);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+  assert.equal(sonuc.tablo.var, true);
+  assert.equal(sonuc.tablo.toplam, true);
+  assert.equal(sonuc.tablo.satir, 1);
+  assert.ok(sonuc.satir <= 12);
+});
+
+test('raporDenetle: İngilizce etiketler de geçer', () => {
+  const sonuc = raporDenetle(UYUMLU_EN);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+});
+
+test('raporDenetle: Antigravity özeti bölüm adları ve satır sınırından düşer', () => {
+  const sonuc = raporDenetle(UYUMSUZ);
+  assert.equal(sonuc.gecerli, false);
+  assert.ok(sonuc.nedenler.includes('eksik bölüm: sizden beklenen'));
+  assert.ok(sonuc.nedenler.includes('eksik bölüm: ters giden'));
+  assert.ok(sonuc.nedenler.some((n) => n.startsWith('tablo dışı ')));
+});
+
+test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
+  const sirasiz = [
+    '**Hedef bitti mi?** Evet',
+    '**Sizden beklenen:** Yok',
+    '**Nasıl geldim?** Testler geçti.',
+    '**Ters giden:** Yok'
+  ].join('\n');
+  assert.ok(raporDenetle(sirasiz).nedenler.includes('bölüm sırası yanlış'));
+  const toplamsiz = UYUMLU.replace('**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction', '');
+  assert.ok(raporDenetle(toplamsiz).nedenler.includes('ölçüm tablosunda toplam satırı yok'));
+});
+
+test('tabloDenetle: sekizden fazla veri satırı sınırı aşar', () => {
+  const satirlar = ['| Araç | Çağrı | Tespit |', '| --- | --- | --- |'];
+  for (let i = 0; i < 9; i++) satirlar.push('| araç' + i + ' | 1 | — |');
+  satirlar.push('**Toplam:** 9');
+  const sonuc = tabloDenetle(satirlar.join('\n'));
+  assert.equal(sonuc.var, true);
+  assert.equal(sonuc.toplam, true);
+  assert.equal(sonuc.satir, 9);
+});
+
+test('saySatir: tablo ve toplam satırı sayılmaz', () => {
+  assert.equal(saySatir(UYUMLU), 4);
+});
+
+test('sonRaporuBul: son boş olmayan PLANNER_RESPONSE okunur', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const dosya = path.join(dizin, 'transcript.jsonl');
+  fs.writeFileSync(dosya, [
+    JSON.stringify({ type: 'GENERIC', source: 'MODEL', content: 'araç çıktısı' }),
+    JSON.stringify({ type: 'PLANNER_RESPONSE', source: 'MODEL', content: '' }),
+    JSON.stringify({ type: 'PLANNER_RESPONSE', source: 'MODEL', content: 'son rapor' })
+  ].join('\n'));
+  assert.equal(sonRaporuBul(dosya), 'son rapor');
+  assert.equal(sonRaporuBul(path.join(dizin, 'yok.jsonl')), null);
+});
+
+test('kararVer: basit oturum ve devam eden tur durdurulmaz', () => {
+  const girdi = { hookEventName: 'Stop', executionNum: 50, continuationActive: false };
+  assert.equal(kararVer({ ...girdi, executionNum: 3 }, { oku: () => UYUMSUZ }).karar, 'allow');
+  assert.equal(kararVer({ ...girdi, continuationActive: true }, { oku: () => UYUMSUZ }).karar, 'allow');
+  assert.equal(kararVer(girdi, { oku: () => null }).karar, 'allow');
+});
+
+test('kararVer: karmaşık oturumda uyumsuz raporu bir kez geri iter', () => {
+  const girdi = { hookEventName: 'Stop', executionNum: 50, continuationActive: false };
+  const kotu = kararVer(girdi, { oku: () => UYUMSUZ });
+  assert.equal(kotu.karar, 'continue');
+  assert.match(kotu.reason, /§2\.8/);
+  assert.match(kotu.reason, /Kısmen/);
+  assert.equal(kararVer(girdi, { oku: () => UYUMLU }).karar, 'allow');
+});

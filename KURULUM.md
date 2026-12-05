@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612051847"
+version: "v202612060014"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -129,6 +129,23 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 3. Kullanıcı "video araçlarını aktif et" derse `ac video`, "pasife al" derse `kapat video`; durum `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede de aynı üç yüzeyi (MCP, beceri kökü, durum) güncelle.
 
+### Aşama 3d — Kapanış denetimi (Antigravity)
+
+1. `araclar/kapanis-denetle.mjs` dosyasını `~/.agents/agents-tr/` içine kopyala.
+2. Antigravity global kanca dosyası `~/.gemini/config/hooks.json` (yoksa oluştur, varsa yedekle) içine şu **Stop** girdisini idempotent yaz; aynı betiği gösteren eski girdiyi ez:
+   ```json
+   {
+     "agents-tr-kapanis": {
+       "Stop": [
+         { "type": "command", "command": "\"<node mutlak yolu>\" \"<kalıcı yol>/kapanis-denetle.mjs\"" }
+       ]
+     }
+   }
+   ```
+3. Denetçiyi doğrula: `node --check ~/.agents/agents-tr/kapanis-denetle.mjs` çıkış 0; `printf '%s' '{"hookEventName":"Stop","executionNum":0}' | node ~/.agents/agents-tr/kapanis-denetle.mjs` çıktısı `{"decision":"allow"}`.
+4. Kanca yalnız **karmaşık kapanışta** (`executionNum` ≥ 10) devreye girer; `continuationActive` true ise durdurulmaz. Uymayan raporu bir kez §2.8 biçimine geri iter; basit yanıtı bölmez.
+5. Antigravity dışındaki platformlarda (ZCode, OpenCode, DSH) kapanış denetimi yoktur; bu durum Aşama 5 raporuna "taşıyıcı doğrulanmadı" olarak yazılır.
+
 ## 7. Aşama 4 — Kaynak indeksi
 
 1. `kütüphane`, `site` ve `veri` türündeki bağlantıları platformun global referans biçimine yaz.
@@ -158,6 +175,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
 | Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı listeler; MCP listesinde `yerel-araclar` etkin (3 araç); ayrı `trail` girdisi yok; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir; ZCode'da aynı komut talimat kancasını bildirir (yoksa hata verir) ve `echo '{}' \| node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --talimat` çıkış 0 ile geçerli JSON verir |
 | Kategori durumu | `node ~/.agents/agents-tr/kategori.mjs durum` varsayılanlarla uyumlu; pasif kategoride MCP kapalı ve beceri pakette; `dogrula --cevre` kategori kayması bildirmez |
+| Kapanış kancası | Antigravity `~/.gemini/config/hooks.json` içinde `kapanis-denetle.mjs` Stop girdisi var; `node --check` çıkış 0; denetçi uyumsuz örnekte `decision: continue`, uyumlu örnekte `allow` verir |
 | Yapılandırma denetimi | `node araclar/dogrula.mjs --cevre` hatasız; köprü kopyası hash'i, beceri sayısı/yinelenen ad, anayasa boyutu ve `--agent` kuralı dâhil |
 | Canlı MCP | `node araclar/dogrula.mjs --canli --json` çıkış 0; eksik ikili uyarı, çalışan sunucudaki hata çıkış 1 |
 | Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
