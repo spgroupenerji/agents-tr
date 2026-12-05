@@ -16,6 +16,11 @@ export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullan
 const GUN_MS = 24 * 60 * 60 * 1000;
 const BUYUK_ISTEK_TOKEN = 200000;
 const UZUN_TUR_ISTEK = 100;
+const KOD_UZANTILARI = new Set([
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.php', '.py', '.rb', '.go', '.rs',
+  '.java', '.kt', '.kts', '.cs', '.cpp', '.cc', '.c', '.h', '.hpp', '.swift', '.sql',
+  '.sh', '.bash', '.ps1', '.html', '.css', '.scss', '.less', '.vue', '.svelte', '.astro'
+]);
 const ARAC_ESLEME = Object.freeze({
   bash: 'Bash', edit: 'Edit', read: 'Read', write: 'Write', grep: 'Grep', glob: 'Glob',
   webfetch: 'WebFetch', websearch: 'WebSearch', task: 'Task', todowrite: 'TodoWrite'
@@ -42,6 +47,12 @@ export function komutSinifi(komut) {
   if (/(^|\s)(cat|type|head|tail|more|less|bat|get-content|gc|sed\s+-n)\b/i.test(metin)) return 'okuma';
   if (/(^|\s)(grep|rg|ripgrep|findstr|select-string|find|fd|dir\s+\/s|ls\s|get-childitem|gci)\b/i.test(metin)) return 'arama';
   return 'diger';
+}
+
+// Kod dosyası düzenlemesi köprü ihtiyacının ölçütüdür; belge düzenlemesi köprü 0'ını sapma yapmaz.
+function kodDosyasiMi(yol) {
+  const m = String(yol || '').toLowerCase().match(/(\.[^./\\]+)$/);
+  return m ? KOD_UZANTILARI.has(m[1]) : false;
 }
 
 export function editNedeni(mesaj) {
@@ -123,6 +134,14 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
     const turn = db.prepare('select count(*) turn, sum(input_tokens) gin, sum(output_tokens) gout, sum(reasoning_tokens) greason, sum(cache_read_input_tokens) gcache, sum(model_request_count) mreq, sum(tool_call_count) tc from turn_usage where ' + aracWhere).get(...aracParams) || {};
     const uzun = db.prepare('select count(*) n from turn_usage where ' + aracWhere + ' and model_request_count >= ?').get(...aracParams, UZUN_TUR_ISTEK).n;
     const istek = db.prepare('select count(*) n, max(input_tokens) enBuyuk, avg(input_tokens) ortalama, sum(cache_read_input_tokens) gcache from model_usage where ' + aracWhere).get(...aracParams) || {};
+    const kodDosyalari = new Set();
+    for (const r of db.prepare('select data from part where ' + partWhere + " and json_extract(data, '$.type') = 'tool' and json_extract(data, '$.tool') in ('Edit', 'Write')").all(...partParams)) {
+      let p;
+      try { p = JSON.parse(r.data); } catch { continue; }
+      const girdi = p && p.state && p.state.input ? p.state.input : {};
+      const yol = girdi.file_path || girdi.filePath || '';
+      if (kodDosyasiMi(yol)) kodDosyalari.add(String(yol).toLowerCase());
+    }
     const compaction = { toplam: 0, otomatik: 0, manuel: 0, enBuyukOncesi: 0, enKucukSonrasi: 0 };
     for (const r of db.prepare('select json_extract(data, \'$.auto\') auto, count(*) n, max(json_extract(data, \'$.preCompactTokenCount\')) once, min(json_extract(data, \'$.postCompactTokenCount\')) sonra from part where ' + partWhere + ' and json_extract(data, \'$.type\') = \'compaction\' group by auto').all(...partParams)) {
       const n = sayi(r.n);
@@ -138,6 +157,7 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
       araclar,
       editNedenleri,
       bash,
+      kodDuzenleme: kodDosyalari.size,
       token: {
         turn: sayi(turn.turn),
         modelIstegi: sayi(turn.mreq),
@@ -203,7 +223,7 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
 }
 
 // Kapanış raporunun 3. maddesi: araç başına çağrı/tespit tablosu ve tek satır toplam.
-// Uyarılar yalnız ölçülen sapmaları söyler; görev yargısı ajanındır.
+// Uyarılar yalnız ölçülen sapmaları söyler; kod dosyası düzenlenmediyse köprü 0'ı sapma sayılmaz.
 export function kapanisMetni(oturum, sonuc) {
   const t = sonuc.token || {};
   const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
@@ -225,6 +245,9 @@ export function kapanisMetni(oturum, sonuc) {
   const digerCagri = digerler.reduce((s, [, o]) => s + sayi(o.cagri), 0);
   const hataEki = (o) => o.hata ? o.hata + ' hata' : '';
   const neden = sonuc.editNedenleri || {};
+  const kodDurumu = sonuc.kodDuzenleme === undefined ? 'bilinmiyor' : (sayi(sonuc.kodDuzenleme) > 0 ? 'var' : 'yok');
+  const serenaTespit = serena.cagri ? [hataEki(serena)] : [kodDurumu === 'yok' ? 'görev aracı; bu oturumda gerekmedi' : kodDurumu === 'var' ? 'görev aracı; çağrılmadı' : ''];
+  const kopruTespit = kopru.cagri ? [hataEki(kopru)] : [kodDurumu === 'yok' ? 'kod değişikliği yok; gerekmedi' : '**kaçırıldı**'];
   const editEki = [hataEki(edit)];
   if (sayi(neden.okunmadi)) editEki.push('okunmadı ' + sayi(neden.okunmadi));
   if (sayi(neden.degisti)) editEki.push('değişti ' + sayi(neden.degisti));
@@ -240,8 +263,8 @@ export function kapanisMetni(oturum, sonuc) {
     '| --- | --- | --- |'
   ];
   const satir = (ad, cagri, tespit) => satirlar.push('| ' + ad + ' | ' + cagri + ' | ' + (tespit.filter(Boolean).join('; ') || (cagri ? '—' : 'kullanılmadı')) + ' |');
-  satir('serena', serena.cagri, [hataEki(serena)]);
-  satir('ripwire/trail (köprü)', kopru.cagri, [kopru.cagri ? hataEki(kopru) : '**kaçırıldı**']);
+  satir('serena', serena.cagri, serenaTespit);
+  satir('ripwire/trail (köprü)', kopru.cagri, kopruTespit);
   satir('context7 / context-mode', context7.cagri + ' / ' + contextMode.cagri, [
     context7.cagri ? (hataEki(context7) || 'sorgu') : 'sorgu yok',
     contextMode.cagri ? (hataEki(contextMode) || 'büyük çıktı') : 'eşik altı'
@@ -256,7 +279,7 @@ export function kapanisMetni(oturum, sonuc) {
   }
   satirlar.push('**Toplam:** ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction');
   const uyarilar = [];
-  if (kopru.cagri === 0) uyarilar.push('köprü (ripwire/trail) 0');
+  if (kopru.cagri === 0 && kodDurumu !== 'yok') uyarilar.push('köprü (ripwire/trail) 0');
   if (bashOkuma + bashArama > read.cagri) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
   if (sayi(t.modelIstegi) >= UZUN_TUR_ISTEK && sayi((sonuc.compaction || {}).toplam) === 0) uyarilar.push('uzun tur, compaction yok; dur/handoff');
   if (uyarilar.length) satirlar.push('Uyarı: ' + uyarilar.join('; '));

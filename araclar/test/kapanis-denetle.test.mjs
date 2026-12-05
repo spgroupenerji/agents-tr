@@ -62,6 +62,13 @@ test('raporDenetle: Antigravity özeti bölüm adları ve satır sınırından d
   assert.ok(sonuc.nedenler.some((n) => n.startsWith('tablo dışı ')));
 });
 
+test('raporDenetle: satır içi başlıklar reddedilir', () => {
+  const satirIci = 'Rapor: **Nasıl geldim?** Testler geçti. **Ters giden:** Yok. **Hedef bitti mi?** Evet. **Sizden beklenen:** Yok.';
+  const sonuc = raporDenetle(satirIci);
+  assert.equal(sonuc.gecerli, false);
+  assert.equal(sonuc.nedenler.filter((n) => n.startsWith('bölüm başlığı satır başında değil')).length, 4);
+});
+
 test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
   const sirasiz = [
     '**Ters giden:** Yok',

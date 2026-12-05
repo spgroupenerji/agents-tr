@@ -49,6 +49,8 @@ test('zcodeOku: araç, edit nedeni, Bash sınıfı, token ve compaction özetini
   const part = db.prepare('insert into part values (?, ?)');
   part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'cat a.txt' }, output: 'a' } }));
   part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'git status' }, output: 'b' } }));
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Edit', state: { input: { file_path: 'C:/proje/a.mjs' } } }));
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Write', state: { input: { file_path: 'C:/proje/README.md' } } }));
   part.run(simdi, JSON.stringify({ type: 'compaction', auto: false, preCompactTokenCount: 600000, postCompactTokenCount: 5000 }));
   db.close();
 
@@ -60,6 +62,7 @@ test('zcodeOku: araç, edit nedeni, Bash sınıfı, token ve compaction özetini
   assert.equal(sonuc.bash.toplam, 2);
   assert.equal(sonuc.bash.okuma, 1);
   assert.equal(sonuc.bash.diger, 1);
+  assert.equal(sonuc.kodDuzenleme, 1);
   assert.equal(sonuc.token.turn, 1);
   assert.equal(sonuc.token.modelIstegi, 2);
   assert.equal(sonuc.token.enBuyukIstek, 1000);
@@ -168,6 +171,7 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
   const metin = kapanisMetni({ id: 'sess_x', title: 'Görev' }, {
     araclar: { Bash: { cagri: 10, hata: 0 }, Read: { cagri: 2, hata: 0 }, Edit: { cagri: 1, hata: 1 } },
     bash: { toplam: 10, okuma: 6, arama: 2 },
+    kodDuzenleme: 1,
     editNedenleri: { okunmadi: 1, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 },
     token: { turn: 1, modelIstegi: 120, aracCagrisi: 13, girdi: 1000000, cacheOkuma: 990000 },
     compaction: { toplam: 0 }
@@ -175,7 +179,7 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
   assert.match(metin, /KAPANIŞ ÖLÇÜMÜ/);
   assert.match(metin, /1\. NASIL GELDİM/);
   assert.match(metin, /\| Araç \| Çağrı \| Tespit \|/);
-  assert.match(metin, /\| serena \| 0 \| kullanılmadı \|/);
+  assert.match(metin, /\| serena \| 0 \| görev aracı; çağrılmadı \|/);
   assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| \*\*kaçırıldı\*\* \|/);
   assert.match(metin, /\| context7 \/ context-mode \| 0 \/ 0 \| sorgu yok; eşik altı \|/);
   assert.match(metin, /\| Bash \| 10 \| 6 okuma, 2 arama; \*\*Read yerine\*\* \|/);
@@ -184,6 +188,19 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
   assert.match(metin, /Uyarı:.*köprü/);
   assert.match(metin, /Bash'te yoğun/);
   assert.match(metin, /compaction yok/);
+});
+
+test('kapanisMetni: kod değişikliği yokken serena ve köprüyü sapma saymaz', () => {
+  const metin = kapanisMetni({ id: 'sess_z' }, {
+    araclar: { Bash: { cagri: 2, hata: 0 }, Edit: { cagri: 1, hata: 0 } },
+    bash: { toplam: 2, okuma: 1, arama: 0 },
+    kodDuzenleme: 0,
+    token: { turn: 1, modelIstegi: 2, aracCagrisi: 3, girdi: 100, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\| serena \| 0 \| görev aracı; bu oturumda gerekmedi \|/);
+  assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| kod değişikliği yok; gerekmedi \|/);
+  assert.doesNotMatch(metin, /Uyarı:.*köprü/);
 });
 
 test('kapanisMetni: tablo dışı araçları Diğer satırında toplar', () => {

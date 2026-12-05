@@ -53,6 +53,14 @@ export function tabloDenetle(metin) {
   return { var: true, toplam, satir: veri };
 }
 
+// Bölüm başlığı satır başında mı: satır içi kalın başlık §2.8 biçimine uymaz.
+export function baslikSatirBasinda(metin, anahtarlar) {
+  return String(metin || '').split(/\r?\n/).some((satir) => {
+    const temiz = satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+    return anahtarlar.some((anahtar) => temiz.startsWith(anahtar));
+  });
+}
+
 // Son model raporunu dört bölümün varlığı, sırası, tablo toplamı ve satır sınırıyla denetler.
 export function raporDenetle(metin) {
   const kucuk = kucult(metin);
@@ -62,7 +70,10 @@ export function raporDenetle(metin) {
     let konum = kucuk.indexOf(tr);
     if (konum < 0) konum = kucuk.indexOf(en);
     if (konum < 0) nedenler.push('eksik bölüm: ' + tr);
-    else konumlar.push(konum);
+    else {
+      konumlar.push(konum);
+      if (!baslikSatirBasinda(metin, [tr, en])) nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+    }
   }
   if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k <= konumlar[i - 1])) {
     nedenler.push('bölüm sırası yanlış');
@@ -96,7 +107,7 @@ export function nedenMetni(denetim) {
   return 'Kapanış raporu §2.8 biçiminde değil (' + denetim.nedenler.join('; ') + '). Şu sırayla ve en çok 12 satırda yeniden yaz: ' +
     '**Nasıl geldim?** (tek cümle; ölçüm varsa Araç|Çağrı|Tespit tablosu + Toplam satırı), **Ters giden**, ' +
     '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`). ' +
-    'Tablo dışındaki satırlar 12\'yi aşmasın.';
+    'Her başlık kendi satırında başlasın; satır içi başlık kullanılmasın. Tablo dışındaki satırlar 12\'yi aşmasın.';
 }
 
 // Stop girdisinden karar üretir: basit oturum, devam eden tur ve okunamayan transcript durdurulmaz.
