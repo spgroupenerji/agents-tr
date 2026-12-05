@@ -63,7 +63,7 @@ test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   assert.deepEqual(config.kopruBaslangiclari, { dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
   assert.deepEqual(config.genelKopruPortlari, { alt: 9248, ust: 9260 });
   assert.equal(config.arkaPlanSekmeleri, true);
-  assert.equal(config.chromeDevtoolsSurum, '1.14.0');
+  assert.equal(config.chromeDevtoolsSurum, '1.15.0');
   assert.equal(config.profilKok, path.join(os.tmpdir(), 'kok', 'tarayici-profiller'));
   assert.equal(config.yasakUygulama, '');
 });
@@ -348,4 +348,42 @@ test('durum: ölü sürece kalan kayıtları budar', async (t) => {
   const sonuc = await k.denetci.durum();
   assert.deepEqual(sonuc, [{ pid: 7001, port: 9222, host: '127.0.0.1', mod: MOD_PAYLASILAN, profil: '', sahipler: [], devtools: true }]);
   assert.equal(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8')).length, 1);
+});
+
+test('kapat: başka kiracı varken --sahib olmadan reddedilir', async (t) => {
+  const k = kurulum(t);
+  const kayit = await k.denetci.ac({ sahip: 'zcode-7001' });
+  k.canlilar.add(7002);
+  await k.denetci.ac({ sahip: 'dsh-7002' });
+  await assert.rejects(k.denetci.kapat({ pid: kayit.pid }), /Başka kiracılar var/);
+  assert.deepEqual(k.durum.sonlandirilan, []);
+});
+
+test('kiraBirak: yalnız bu oturumun kirasını bırakır, tarayıcıyı kapatmaz', async (t) => {
+  const k = kurulum(t);
+  const kayit = await k.denetci.ac({ sahip: 'zcode-7001' });
+  k.canlilar.add(7002);
+  await k.denetci.ac({ sahip: 'dsh-7002' });
+  assert.deepEqual(await k.denetci.kiraBirak({ pid: kayit.pid, sahip: 'zcode-7001' }), { kiraBirakildi: true, kalanKiraci: 1, pid: 7001 });
+  assert.deepEqual(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'))[0].sahipler, ['dsh-7002']);
+  assert.deepEqual(k.durum.sonlandirilan, []);
+});
+
+test('ac: ölü ve eski kira sahiplerini budar, canlıyı korur', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1660, port: 9222, mod: MOD_PAYLASILAN, profil: '', sahipler: ['zcode-1111', 'zcode-2222', 'chrome-devtools'] }]));
+  k.canlilar.add(1660);
+  k.canlilar.add(1111);
+  k.yollar.set(1660, k.ajanUygulama);
+  k.saglikli.set(9222, '127.0.0.1');
+  const sonuc = await k.denetci.ac();
+  assert.deepEqual(sonuc.sahipler, ['zcode-1111']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'))[0].sahipler, ['zcode-1111']);
+});
+
+test('ac --ayri: sahip adı profil dizini için güvenli hale getirilir', async (t) => {
+  const k = kurulum(t);
+  const sonuc = await k.denetci.ac({ ayri: true, sahip: 'zcode:1234' });
+  assert.equal(sonuc.profil, path.join(k.kok, 'tarayici-profiller', 'zcode-1234'));
+  assert.deepEqual(sonuc.sahipler, ['zcode-1234']);
 });

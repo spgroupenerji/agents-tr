@@ -6,6 +6,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
+import { DSH_MINIMAL } from './platform-varsayilanlari.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -436,6 +437,9 @@ async function cevreDenetle() {
       if (k.kayit === 'pasif' && (k.beceri.aktif > 0 || acikMcp > 0)) uyar('Kategori: ' + k.kategori + ' pasif kayıtlı ama ' + k.beceri.aktif + ' aktif beceri, ' + acikMcp + ' açık MCP var');
       if (k.kayit === 'aktif' && k.beceri.aktif === 0 && k.beceri.paket > 0) uyar('Kategori: ' + k.kategori + ' aktif kayıtlı ama beceriler pakette');
     }
+    const dshAcik = [...new Set(liste.flatMap((k) => (k.mcp || []).filter((m) => m.platform === 'dsh' && m.durum === 'acik').map((m) => m.sunucu)))];
+    const fazla = dshAcik.filter((a) => !DSH_MINIMAL.includes(a));
+    if (fazla.length) uyar('DSH: varsayılan dışı açık MCP: ' + fazla.join(', ') + '; tam şema her istekte gönderilir, görev aracını kapatın ya da varsayilan uygulayın');
     yaz('Kategori: ' + liste.map((k) => k.kategori + '=' + (k.kayit || k.cikarim)).join(', '));
   }
 

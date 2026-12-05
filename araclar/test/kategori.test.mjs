@@ -21,7 +21,7 @@ function ortam() {
   yaz('.zcode/cli/config.json', JSON.stringify({ mcp: { servers: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true }, serena: {} } } }));
   yaz('.config/opencode/opencode.jsonc', JSON.stringify({ mcp: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true } } }));
   yaz('.gemini/config/mcp_config.json', JSON.stringify({ mcpServers: { 'geo-mcp': { disabled: false }, 'mcp-gsc': { disabled: false } } }));
-  yaz('.dsh/cordis.patch.yml', '- insert:\n    - id: mcp-docling\n      name: \'@x\'\n      config:\n        serverName: docling\n    # - id: mcp-geo-optimizer\n    #   name: \'@x\'\n    #   config:\n    #     serverName: geo-optimizer\n    # - id: mcp-mcp-gsc\n    #   name: \'@x\'\n    #   config:\n    #     serverName: mcp-gsc\n');
+  yaz('.dsh/cordis.patch.yml', '- insert:\n    - id: mcp-context7\n      name: \'@x\'\n      config:\n        serverName: context7\n    - id: mcp-yerel\n      name: \'@x\'\n      config:\n        serverName: yerel-araclar\n    - id: mcp-serena\n      name: \'@x\'\n      config:\n        serverName: serena\n    - id: mcp-chrome\n      name: \'@x\'\n      config:\n        serverName: chrome-devtools\n    - id: mcp-context-mode\n      name: \'@x\'\n      config:\n        serverName: context-mode\n    - id: mcp-docling\n      name: \'@x\'\n      config:\n        serverName: docling\n    - id: mcp-officecli\n      name: \'@x\'\n      config:\n        serverName: officecli\n    # - id: mcp-geo-optimizer\n    #   name: \'@x\'\n    #   config:\n    #     serverName: geo-optimizer\n    # - id: mcp-mcp-gsc\n    #   name: \'@x\'\n    #   config:\n    #     serverName: mcp-gsc\n');
   return ev;
 }
 
@@ -29,12 +29,12 @@ function calistir(ev, args) {
   return execFileSync(process.execPath, [BETIK, ...args], { env: { ...process.env, KATEGORI_EV: ev }, encoding: 'utf8' });
 }
 
-test('kategori durum altı kategoriyi listeler', () => {
+test('kategori durum yedi kategoriyi listeler', () => {
   const ev = ortam();
   const cikti = calistir(ev, ['durum', '--json']);
   const rapor = JSON.parse(cikti);
-  assert.equal(rapor.length, 6);
-  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo-geo', 'oyun', 'ofis', 'cekirdek']);
+  assert.equal(rapor.length, 7);
+  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo-geo', 'oyun', 'ofis', 'cekirdek', 'kod-gorev']);
   rmSync(ev, { recursive: true, force: true });
 });
 
@@ -87,5 +87,25 @@ test('cekirdek Antigravity context-mode sunucusunu açmaz', () => {
 test('cekirdek kapatılamaz', () => {
   const ev = ortam();
   assert.throws(() => calistir(ev, ['kapat', 'cekirdek']), /çekirdek kategorisi kapatılamaz/);
+  rmSync(ev, { recursive: true, force: true });
+});
+
+test('varsayilan: DSH tam şemada yalnız context7 ve yerel-araclar açar', () => {
+  const ev = ortam();
+  calistir(ev, ['varsayilan']);
+  const yaml = readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8');
+  assert.match(yaml, /^\s+serverName: context7$/m);
+  assert.match(yaml, /^\s+serverName: yerel-araclar$/m);
+  for (const ad of ['serena', 'chrome-devtools', 'context-mode', 'docling', 'officecli']) {
+    assert.match(yaml, new RegExp('^\\s+# serverName: ' + ad + '$', 'm'), ad + ' kapanmadı');
+  }
+  rmSync(ev, { recursive: true, force: true });
+});
+
+test('ac kod-gorev: DSH varsayılanı kapalı olsa da açıkça açılır', () => {
+  const ev = ortam();
+  calistir(ev, ['varsayilan']);
+  calistir(ev, ['ac', 'kod-gorev']);
+  assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+serverName: serena$/m);
   rmSync(ev, { recursive: true, force: true });
 });

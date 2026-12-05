@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612051724"
+version: "v202612051847"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -16,9 +16,9 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **tek birleşimi
 | Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı |
 | Dosya keşfi ve kalite kapısı | ripwire (CLI + beceri; ajan yüzeyi: yerel araç köprüsü) | Doğru dosyalar, etki alanı, test seçimi, kalite kapıları |
 | Sembol grafiği ve öğrenme | Trail-Code (CLI; ajan yüzeyi: yerel araç köprüsü) | Çağrı grafiği, depo haritası, koda bağlı karar kayıtları (learnings), `trail check` |
-| Sembol ve düzenleme | serena | LSP referansı ve güvenli düzenleme |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır |
-| Tarayıcı | Chrome DevTools MCP (+ destek: jev-ultrafast) | Yalnız kullanıcının ayırdığı Chrome; kişisel Chrome'a dokunulmaz |
+| Sembol ve düzenleme | serena | LSP referansı ve güvenli düzenleme; **görev aracı** (`kod-gorev`), varsayılan çağrı hedefi değildir |
+| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; yalnız büyük dış çıktı/log için |
+| Tarayıcı | Chrome DevTools MCP (+ destek: jev-ultrafast) | Yalnız kullanıcının ayırdığı Chrome; kişisel Chrome'a dokunulmaz; ertelenen platformlarda varsayılan açık, DSH tam şemada görev aracı |
 
 Yerel araç köprüsü (`yerel_durum`, `ripwire`, `trail` MCP araçları ve `araclar.mjs` code-mode modülü) ripwire ile Trail'in tek ajan yüzeyidir; tetikleyiciler köprü talimatında yaşar (`TALIMAT`), anayasa araç adı taşımaz. Talimat şemayı tam gönderen platformda MCP `instructions` ile, ZCode'da ise `SessionStart` kancasıyla (`--talimat`) modele ulaşır: ZCode araç şemalarını erteler ve `instructions`'ı iletmez.
 
@@ -43,19 +43,19 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612051724 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612051847 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612030531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612030531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612051718 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612051847 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612032119 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612040201 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612051847 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612030924 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612040234 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612051847 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612051724 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612040215 | Pasif araç kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi; hyperframes/remotion altyapısı aktif |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612032153 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612051847 | Pasif araç kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı ve platform yapılandırma etkisi; hyperframes/remotion altyapısı aktif |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612051847 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
-| [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612040215 | Kategori yönetimi becerisi: pasif araç kategorilerini aç/kapat komutları ve kalıcı durum |
+| [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612051847 | Kategori yönetimi becerisi: pasif araç kategorilerini (kod görev dahil) aç/kapat komutları ve kalıcı durum |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`03-denenecekler/`](03-denenecekler/) | v202612030854 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; kurulum kapsamı dışında |
 | [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612030854 | Aynı havuzun bağlantı listesi |
@@ -160,7 +160,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/bagimliliklar.md` | Kurulum bağımlılıkları ve platform başına kurulum komutları |
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
-| `01-yuklenecekler/kategoriler.md` | Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B; aç/kapat komutları ve kalıcı durum |
+| `01-yuklenecekler/kategoriler.md` | Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B ve kod görev; aç/kapat komutları ve kalıcı durum |
 | `02-dokumantasyon/README.md` | Ajan ve araç dokümantasyonu (açıklamalı, insan referansı) |
 | `03-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `03-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |
@@ -174,9 +174,11 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
 | `araclar/kategori.mjs` | Pasif araç kategorilerini açıp kapatan betik: MCP, beceri kökü ve durum dosyası |
 | `araclar/kategori/SKILL.md` | Kategori yönetimi becerisi; kanonik köke `kategori-yonetimi` olarak kurulur |
+| `araclar/platform-varsayilanlari.mjs` | Platform varsayılan seti: DSH tam şemada yalnız `context7` + `yerel-araclar` |
+| `araclar/olcum.mjs` | Platform oturum kayıtlarından araç, hata, bağlam ve token özeti (salt okunur) |
 | `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |
 | `araclar/yerel/` | Yerel araç köprüsü: MCP sunucusu (`yerel-araclar.mjs`; `--talimat` ile SessionStart talimat kancası), çekirdek (`yerel-cekirdek.mjs`) ve code-mode modülü (`araclar.mjs`) |
-| `araclar/test/` | `node --test` sınları: denetçi, köprü, yerel araç köprüsü, gerçek ortam, sarmalayıcı, llms, ortam denetimi |
+| `araclar/test/` | `node --test` sınları: denetçi, köprü, yerel araç köprüsü, gerçek ortam, sarmalayıcı, llms, ölçüm, platform varsayılanı ve ortam denetimi |
 | `docs/` | Kullanıcının not defteri, karar kayıtları (`kararlar/`) ve mühendislik becerisi yapılandırması (`agents/`); damga denetimi dışında |
 | `md/` | İzlenmeyen kullanıcı araştırma defteri; kural ve denetim kapsamı dışında |
 | `.gitattributes` | LF satır sonu politikası |
@@ -231,6 +233,18 @@ node araclar/llms-uret.mjs
 node araclar/llms-uret.mjs --denetle
 node araclar/llms-uret.mjs --site _site
 ```
+
+## Kullanım Ölçümü
+
+Platform oturum kayıtlarından araç, hata, bağlam ve token özeti çıkarılır; kaynaklar salt okunur açılır, mesaj içeriği okunmaz:
+
+```bash
+node araclar/olcum.mjs --gun 7
+node araclar/olcum.mjs --gun 7 --json
+node araclar/olcum.mjs --gun 7 --platform zcode
+```
+
+ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi) ve dört platformun ortak köprü JSONL kaydı okunur. Ajan bu betiği döngüde çağırmaz; haftalık ya da CI'da çalıştırır. Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
 
 ## Sürümleme ve Bakım
 

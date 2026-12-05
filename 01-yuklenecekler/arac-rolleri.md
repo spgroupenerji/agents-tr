@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612032153"
+version: "v202612051847"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -14,10 +14,10 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı (`query-docs` `version` parametresiyle) | Sürümsüz "en yeni" bilgi kanıt sayılmaz |
 | Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | Yalnız CLI + beceri + yerel araç köprüsü yüzeyi (`ripwire` aracı); hook yok |
 | Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın); ajan yüzeyi yerel araç köprüsü (`trail` aracı) |
-| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sabit 2.1.0; Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Hook olarak kurulmaz; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
+| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | **Görev aracı** (`kod-gorev`, pasif): yalnız sembol/LSP işinde açılır; ZCode'da REPL yüzeyi nedeniyle varsayılan çağrı değildir; Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
+| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Yalnız büyük dış çıktı/log için; sık kullanım hedefi değildir; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
-| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; **varsayılan açık**, ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz |
+| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; ertelenen platformlarda varsayılan açık, DSH tam şemada görev aracı; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Chrome DevTools destek görevinde kullanılır; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
 
 ## Olay sahipliği (hook)
@@ -47,6 +47,12 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 - Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır. Ayrılan Chrome 9222–9228 aralığını kullanır, köprüler ajan başına sabit aralıktadır (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247; MCP girdisinde `env.TARAYICI_AJAN`). Eşzamanlı ajanlar aynı profili paylaşır; her ajan yalnız kendi `new_page` ile açtığı sayfada (`pageId`) çalışır, başka sayfaya dokunmaz; kullanıcının elle açtığı örnek kapatılmaz.
 - Görev araçları kapalıyken hiçbir süreç tüketmez.
 
+## Ölçüm
+
+- `araclar/olcum.mjs` platform oturum kayıtlarını **salt okunur** okur: ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi) ve dört platformun ortak köprü JSONL kaydı. Mesaj içeriği okunmaz; yalnız çağrı, hata, bayt ve token toplamı raporlanır.
+- Ajan döngüsünde çağrılmaz; haftalık ya da CI'da çalışır. Eşikler ölçümle belirlenir: Edit hata oranı, Bash okuma payı, ≥100 istekli turn, zirve bağlam, compaction.
+- Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar; dört platformda ortak kayıttır.
+
 ## Bellek kuralları
 
 1. Kaydedilen anlar: kullanıcı ajanı düzelttiğinde; bir yol denendi ve elendiğinde; yeniden keşfedilmesi zahmetli bir karar verildiğinde. Ajan `trail note --title "<karar>"` yazar (metin stdin'de; **Decided**, **Tried and ruled out**, **Watch out** bölümleriyle).
@@ -73,7 +79,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 - Yüzey ölçütü şemanın boyutudur, araç sayısı değil (2026-11-29 ölçümü). Çekirdek + ofis grubunun tam şeması ≈ 77 KB (chrome-devtools 32 KB, docling 23 KB, context-mode 7 KB, context7 5 KB, serena 5 KB, officecli 5 KB; Trail-Code 6 araç), ad listesi ≈ 2,5 KB (≈ 650 token).
 - Görsel/veri grubu görev aracıdır ve her platformda kapalı yazılır; görev anında açılır: inkscape 8 araç 14 KB, blender 10 araç 19 KB, geo-mcp 12 araç 9 KB, mcp-gsc 21 araç 20 KB (tam şema ≈ 62 KB, ad listesi ≈ 3 KB ≈ 760 token, süreç belleği ≈ 450 MB).
-- Şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1; `toolLoading: on-demand` alanı bu sürümde yok) yalnız çekirdek ve ofis grubu açık yazılır.
+- Şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1; `toolLoading: on-demand` alanı bu sürümde yok) varsayılan set ortak paydadır: `context7` + `yerel-araclar`. Chrome, serena, context-mode ve ofis görev anında `ac` ile açılır; diğer platformlarda kategori varsayılanı geçerlidir.
 - Yalnız görev anında açılır: Craft Anything (320 araç), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc); jev-ultrafast chrome-devtools destek görevinde kullanılır.
 - Eklenti pazarları bu bütçenin dışındadır; kodlama profilinde video, masaüstü ve tasarım eklentileri kapalı tutulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket ve yinelenen sunucu hatadır; köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri de denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.

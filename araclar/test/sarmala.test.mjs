@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AJAN_ENV, chromeDevtoolsKomutu, kopruAraligi, komutYoluBul, mcpArgumanlari, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { AJAN_ENV, chromeDevtoolsKomutu, kopruAraligi, komutYoluBul, mcpArgumanlari, sahipAdi, shimIcinScript } from '../tarayici/sarmala.mjs';
 import { configDogrula } from '../tarayici/cekirdek.mjs';
 import { damgaUret } from '../surum.mjs';
 
@@ -36,7 +36,7 @@ test('shimIcinScript: npm kısayolundan JavaScript yolu çıkarılır, çıkmazs
 
 test('chromeDevtoolsKomutu: config yolu önce, kurulu komut sonra, npx sürümlü düşer', (t) => {
   const kok = geciciKok(t);
-  const config = (ek) => ({ chromeDevtoolsSurum: '1.14.0', ...ek });
+  const config = (ek) => ({ chromeDevtoolsSurum: '1.15.0', ...ek });
   const yol = path.join(kok, 'cli.js');
   assert.deepEqual(chromeDevtoolsKomutu(config({ chromeDevtoolsYolu: yol }), { env: { PATH: kok }, kok }), { komut: process.execPath, args: [yol] });
   const kurulu = chromeDevtoolsKomutu(config({}), { env: { PATH: kok }, kok });
@@ -44,7 +44,14 @@ test('chromeDevtoolsKomutu: config yolu önce, kurulu komut sonra, npx sürüml�
   assert.ok(kurulu.komut === process.execPath || /^(npx|cmd)$/.test(path.basename(kurulu.komut)), 'beklenmeyen komut: ' + kurulu.komut);
   assert.ok(kurulu.komut === process.execPath || kurulu.args.includes('-y') || kurulu.args[0] === '/c', 'sürümlü npx ya da kurulu komut argümanı yok');
   const bos = { env: { PATH: '' }, kok, platform: 'linux', varMi: () => false };
-  assert.deepEqual(chromeDevtoolsKomutu(config({}), bos), { komut: 'npx', args: ['-y', 'chrome-devtools-mcp@1.14.0'] });
+  assert.deepEqual(chromeDevtoolsKomutu(config({}), bos), { komut: 'npx', args: ['-y', 'chrome-devtools-mcp@1.15.0'] });
+});
+
+test('sahipAdi: ajan adı dosya sistemi güvenli, PID ekli ve sınırlı uzunlukta olur', () => {
+  assert.equal(sahipAdi('zcode', 1234), 'zcode-1234');
+  assert.equal(sahipAdi('a:b', 7), 'a-b-7');
+  assert.equal(sahipAdi('', 7), 'mcp-7');
+  assert.equal(sahipAdi('x'.repeat(80), 7), 'x'.repeat(48) + '-7');
 });
 
 test('mcpArgumanlari: köprü adresi ve kapalı veri paylaşımı her zaman önce, yinelenen bayrak yok', () => {

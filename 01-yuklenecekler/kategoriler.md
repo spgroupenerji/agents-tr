@@ -1,6 +1,6 @@
 ---
-description: "Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun ve görsel/3B; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi."
-version: "v202612040215"
+description: "Pasif araç kategorileri: video, tersine mühendislik, SEO, oyun, görsel/3B ve kod görev araçları; aç/kapat komutları, kalıcı durum ve platform yapılandırma etkisi."
+version: "v202612051847"
 ---
 
 # Araç Kategorileri
@@ -16,12 +16,14 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 | seo-geo | pasif | geo-mcp, geo-optimizer, mcp-gsc | geo-optimizer, seo-expert | SEO ve GEO; Agent-Reach ve open-seo paylaşımlı |
 | oyun | pasif | — | audio-design, bevy-*, camera-systems, card-game, defold-*, dialogue-systems, ebitengine-*, fps-shooter, game-*, gamedev-*, godot-*, input-systems, level-design, love2d-*, phaser-*, physics-tuning, pixijs-*, platformer, procedural-gen, puzzle, pygame-*, roblox-*, roguelike, rpg, save-systems, shader-programming, survival-crafting, threejs-*, tower-defense, unity-*, unreal-*, visual-novel | oyun motorları proje içi; beceri paketi 74 beceri |
 | ofis | aktif | docling, officecli | — | Ofis grubu; kapatılabilir |
-| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar | hyperframes, hyperframes-cli, hyperframes-registry, media-use, kategori-yonetimi | Kapatılamaz; video altyapısı (hyperframes, remotion) aktiftir |
+| cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar | hyperframes, hyperframes-cli, hyperframes-registry, media-use, kategori-yonetimi | Kapatılamaz; video altyapısı (hyperframes, remotion) aktiftir |
+| kod-gorev | pasif | serena | — | Sembol/LSP düzenleme; ihtiyaç anında açılır, varsayılan çağrı hedefi değildir |
 
 ## Durum ve kalıcılık
 
 - Durum kaynağı `~/.agents/kategori-durum.json`: her kategori için `durum` (`aktif`/`pasif`), `guncelleme` ve son işlemde taşınan beceri/MCP sayısı.
 - MCP kapalılığı platform sözlüğüne göre yazılır: ZCode/OpenCode `enabled: false`, Antigravity `disabled: true`, DSH bloğu yorum satırı. Açma tersini uygular; DSH'de blok yorumdan çıkarılır.
+- Tam şema gönderen platformda (DSH 0.1.2-rc.1) varsayılan set ortak paydadır: `context7` + `yerel-araclar`; diğer sunucular görev anında `ac` ile açılır. Şemayı erteleyen platformlarda kategori varsayılanı geçerlidir.
 - Beceri taşıma tek kopyadır: pasif kategori becerileri `~/.agents/skills-packs/<kategori>/` altında durur; açınca kanonik `~/.agents/skills` köküne taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır. Gerçek kopya oluşturulmaz.
 - Antigravity'de `context-mode` sunucusu 2.2.4 sürümünde desteklenmez; çekirdek kategori bu platformda sunucuyu açmaz, kapalı tutar. Diğer platformlarda çekirdekle açılır.
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kapatma da aynı yolu izler.
@@ -30,4 +32,4 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 
 ## Kategori üyeleri ve envanter
 
-Kategori üyeleri envanter satırlarıyla eşleşir: video 43, 45-48, 50-51, 54; tersine mühendislik 15, 17, 69; SEO-GEO 62-66; oyun 6; ofis 56-57; kategori yönetimi 70. Envanter satırındaki `Konum` değeri değişmez; kategori yalnız etkin/pasif durumunu yönetir. Video altyapısı (hyperframes, remotion) çekirdek kategorisindedir ve pasif video kategorisinden bağımsız olarak aktiftir.
+Kategori üyeleri envanter satırlarıyla eşleşir: video 43, 45-48, 50-51, 54; tersine mühendislik 15, 17, 69; SEO-GEO 62-66; oyun 6; ofis 56-57; kod görev 2; kategori yönetimi 70. Envanter satırındaki `Konum` değeri değişmez; kategori yalnız etkin/pasif durumunu yönetir. Video altyapısı (hyperframes, remotion) çekirdek kategorisindedir ve pasif video kategorisinden bağımsız olarak aktiftir.

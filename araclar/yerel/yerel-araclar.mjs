@@ -1,11 +1,17 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
+export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 // Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.';
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
+  ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
+  ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
+  ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
 const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).';
 
@@ -68,6 +74,22 @@ function yaz(nesne) {
   process.stdout.write(JSON.stringify(nesne) + '\n');
 }
 
+// Ölçüm kaydı yalnız çağrı üst verisidir: araç, eylem, çıkış kodu, çıktı baytı, süre ve platform.
+// Mesaj, dosya içeriği ya da kullanıcı verisi yazılmaz; kayıt yazılamazsa araç çağrısı düşmez.
+function kullanimYaz(kayit) {
+  if (process.env.YEREL_KULLANIM === '0') return;
+  try {
+    fs.mkdirSync(path.dirname(KULLANIM_YOLU), { recursive: true });
+    fs.appendFileSync(KULLANIM_YOLU, JSON.stringify(kayit) + '\n', 'utf8');
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] kullanım kaydı yazılamadı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+  }
+}
+
+function kullanimKaydi(ad, eylem, bas, kod, metin, hata) {
+  return { zaman: new Date().toISOString(), arac: ad, eylem, kod, bayt: Buffer.byteLength(metin, 'utf8'), sureMs: Date.now() - bas, hata, platform: process.env.YEREL_PLATFORM || '', pid: process.pid };
+}
+
 async function isle(mesaj) {
   const { method, params } = mesaj;
   if (method === 'initialize') {
@@ -84,12 +106,16 @@ async function isle(mesaj) {
     const ad = params && params.name;
     const argumanlar = (params && params.arguments) || {};
     if (!ARACLAR.some((a) => a.name === ad)) throw new Error('Bilinmeyen araç: ' + ad);
+    const bas = Date.now();
     try {
       const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
       const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
+      if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };
     } catch (e) {
-      return { content: [{ type: 'text', text: e instanceof Error ? e.message : String(e) }], isError: true };
+      const metin = e instanceof Error ? e.message : String(e);
+      kullanimYaz(kullanimKaydi(ad, argumanlar.eylem || '', bas, -1, metin, true));
+      return { content: [{ type: 'text', text: metin }], isError: true };
     }
   }
   const hata = new Error('Bilinmeyen yöntem: ' + method);

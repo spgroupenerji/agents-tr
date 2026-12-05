@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+// Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti çıkarır.
+// Ajan döngüsünün dışında çalışır; kaynaklar salt okunur açılır, mesaj içeriği okunmaz.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+export const VARSAYILAN_GUN = 7;
+export const ZCODE_DB = path.join(os.homedir(), '.zcode', 'cli', 'db', 'db.sqlite');
+export const OPENCODE_DB = path.join(os.homedir(), '.local', 'share', 'opencode', 'opencode.db');
+export const ANTIGRAVITY_KOK = path.join(os.homedir(), '.gemini', 'antigravity', 'conversations');
+export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
+
+const GUN_MS = 24 * 60 * 60 * 1000;
+const BUYUK_ISTEK_TOKEN = 200000;
+const UZUN_TUR_ISTEK = 100;
+const ARAC_ESLEME = Object.freeze({
+  bash: 'Bash', edit: 'Edit', read: 'Read', write: 'Write', grep: 'Grep', glob: 'Glob',
+  webfetch: 'WebFetch', websearch: 'WebSearch', task: 'Task', todowrite: 'TodoWrite'
+});
+
+function sayi(deger) {
+  return Number.isFinite(Number(deger)) ? Number(deger) : 0;
+}
+
+function kb(bayt) {
+  return Math.round((sayi(bayt) / 1024) * 10) / 10;
+}
+
+// Araç çıktısının bayt cinsinden boyutu; platform kaydı vermediyse metinden hesaplanır.
+function baytHesapla(cikti, verilen) {
+  const b = sayi(verilen);
+  if (b > 0) return b;
+  return Buffer.byteLength(typeof cikti === 'string' ? cikti : '', 'utf8');
+}
+
+export function komutSinifi(komut) {
+  const metin = typeof komut === 'string' ? komut.trim() : '';
+  if (!metin) return 'diger';
+  if (/(^|\s)(cat|type|head|tail|more|less|bat|get-content|gc|sed\s+-n)\b/i.test(metin)) return 'okuma';
+  if (/(^|\s)(grep|rg|ripgrep|findstr|select-string|find|fd|dir\s+\/s|ls\s|get-childitem|gci)\b/i.test(metin)) return 'arama';
+  return 'diger';
+}
+
+export function editNedeni(mesaj) {
+  const m = typeof mesaj === 'string' ? mesaj : '';
+  if (/has not been read yet|not been read/i.test(m)) return 'okunmadi';
+  if (/modified since read|has changed since|changed since read/i.test(m)) return 'degisti';
+  if (/Found \d+ matches|multiple matches|replace_all/i.test(m)) return 'coklu';
+  if (/not found in file|string to replace not found|no match/i.test(m)) return 'bulunamadi';
+  return 'diger';
+}
+
+export function aracAdi(ad) {
+  const anahtar = typeof ad === 'string' ? ad.toLowerCase() : '';
+  if (ARAC_ESLEME[anahtar]) return ARAC_ESLEME[anahtar];
+  if (anahtar.startsWith('mcp__')) return ad;
+  return ad || '?';
+}
+
+async function sqliteAc(yol, { yazma = false } = {}) {
+  let mod;
+  try {
+    mod = await import('node:sqlite');
+  } catch (e) {
+    throw new Error('node:sqlite yüklenemedi (Node 24+ gerekli): ' + (e instanceof Error ? e.message : String(e)));
+  }
+  return new mod.DatabaseSync(yol, { readOnly: !yazma });
+}
+
+function kaynakYok(kaynak, not) {
+  return { durum: 'kaynak-yok', kaynak, not };
+}
+
+function araclarEkle(hedef, ad, kayit) {
+  const anahtar = aracAdi(ad);
+  if (!hedef[anahtar]) hedef[anahtar] = { cagri: 0, hata: 0, retry: 0, bayt: 0, sureMs: 0 };
+  const o = hedef[anahtar];
+  o.cagri += sayi(kayit.cagri);
+  o.hata += sayi(kayit.hata);
+  o.retry += sayi(kayit.retry);
+  o.bayt += sayi(kayit.bayt);
+  o.sureMs += sayi(kayit.sureMs);
+}
+
+export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(dbYolu)) return kaynakYok(dbYolu, 'ZCode veritabanı yok');
+  const kesim = simdi - gun * GUN_MS;
+  let db;
+  try {
+    db = await sqliteAc(dbYolu);
+  } catch (e) {
+    return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) };
+  }
+  try {
+    const araclar = {};
+    for (const r of db.prepare('select tool_name ad, count(*) cagri, sum(case when status != \'completed\' then 1 else 0 end) hata, sum(retry_count) retry, sum(output_bytes) bayt, sum(duration_ms) sure from tool_usage where started_at >= ? group by tool_name order by cagri desc').all(kesim)) {
+      araclarEkle(araclar, r.ad, { cagri: r.cagri, hata: r.hata, retry: r.retry, bayt: r.bayt, sureMs: r.sure });
+    }
+    const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
+    for (const r of db.prepare('select error_message m, count(*) n from tool_usage where started_at >= ? and tool_name = \'Edit\' and status != \'completed\' group by error_message').all(kesim)) {
+      editNedenleri[editNedeni(r.m)] += sayi(r.n);
+    }
+    const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+    for (const r of db.prepare('select data from part where time_created >= ? and json_extract(data, \'$.type\') = \'tool\' and json_extract(data, \'$.tool\') = \'Bash\'').all(kesim)) {
+      let p;
+      try { p = JSON.parse(r.data); } catch { continue; }
+      const komut = p && p.state && p.state.input ? p.state.input.command : '';
+      const sinif = komutSinifi(komut);
+      const bayt = baytHesapla(p && p.state ? p.state.output : '', p && p.state && p.state.metadata && p.state.metadata.serialization ? p.state.metadata.serialization.originalBytes : 0);
+      bash.toplam++;
+      bash[sinif]++;
+      bash.bayt += bayt;
+      if (sinif === 'okuma') bash.okumaBayt += bayt;
+      if (sinif === 'arama') bash.aramaBayt += bayt;
+    }
+    const turn = db.prepare('select count(*) turn, sum(input_tokens) gin, sum(output_tokens) gout, sum(reasoning_tokens) greason, sum(cache_read_input_tokens) gcache, sum(model_request_count) mreq, sum(tool_call_count) tc from turn_usage where started_at >= ?').get(kesim) || {};
+    const uzun = db.prepare('select count(*) n from turn_usage where started_at >= ? and model_request_count >= ?').get(kesim, UZUN_TUR_ISTEK).n;
+    const istek = db.prepare('select count(*) n, max(input_tokens) enBuyuk, avg(input_tokens) ortalama, sum(cache_read_input_tokens) gcache from model_usage where started_at >= ?').get(kesim) || {};
+    const compaction = { toplam: 0, otomatik: 0, manuel: 0, enBuyukOncesi: 0, enKucukSonrasi: 0 };
+    for (const r of db.prepare('select json_extract(data, \'$.auto\') auto, count(*) n, max(json_extract(data, \'$.preCompactTokenCount\')) once, min(json_extract(data, \'$.postCompactTokenCount\')) sonra from part where time_created >= ? and json_extract(data, \'$.type\') = \'compaction\' group by auto').all(kesim)) {
+      const n = sayi(r.n);
+      compaction.toplam += n;
+      if (sayi(r.auto) === 1) compaction.otomatik += n; else compaction.manuel += n;
+      compaction.enBuyukOncesi = Math.max(compaction.enBuyukOncesi, sayi(r.once));
+      const sonra = sayi(r.sonra);
+      if (sonra > 0) compaction.enKucukSonrasi = compaction.enKucukSonrasi ? Math.min(compaction.enKucukSonrasi, sonra) : sonra;
+    }
+    return {
+      durum: 'ok',
+      kaynak: dbYolu,
+      araclar,
+      editNedenleri,
+      bash,
+      token: {
+        turn: sayi(turn.turn),
+        modelIstegi: sayi(turn.mreq),
+        aracCagrisi: sayi(turn.tc),
+        girdi: sayi(turn.gin),
+        cikti: sayi(turn.gout),
+        reasoning: sayi(turn.greason),
+        cacheOkuma: sayi(turn.gcache),
+        uzunTurn: sayi(uzun),
+        enBuyukIstek: sayi(istek.enBuyuk),
+        ortalamaIstek: Math.round(sayi(istek.ortalama))
+      },
+      compaction
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(dbYolu)) return kaynakYok(dbYolu, 'OpenCode veritabanı yok');
+  const kesim = simdi - gun * GUN_MS;
+  let db;
+  try {
+    db = await sqliteAc(dbYolu);
+  } catch (e) {
+    return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) };
+  }
+  try {
+    const araclar = {};
+    const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
+    const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+    for (const r of db.prepare('select data from part where time_created >= ? and json_extract(data, \'$.type\') = \'tool\'').all(kesim)) {
+      let p;
+      try { p = JSON.parse(r.data); } catch { continue; }
+      const ad = p && p.tool ? p.tool : '?';
+      const durum = p && p.state && p.state.status ? p.state.status : '';
+      const hata = durum !== 'completed';
+      const cikti = p && p.state ? p.state.output : '';
+      const bayt = baytHesapla(cikti);
+      araclarEkle(araclar, ad, { cagri: 1, hata: hata ? 1 : 0, bayt });
+      if (ad.toLowerCase() === 'edit' && hata) editNedenleri[editNedeni((p.state && (p.state.error || p.state.output)) || '')]++;
+      if (ad.toLowerCase() === 'bash') {
+        const komut = p && p.state && p.state.input ? p.state.input.command : '';
+        const sinif = komutSinifi(komut);
+        bash.toplam++;
+        bash[sinif]++;
+        bash.bayt += bayt;
+        if (sinif === 'okuma') bash.okumaBayt += bayt;
+        if (sinif === 'arama') bash.aramaBayt += bayt;
+      }
+    }
+    const token = { istekSayisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, enBuyukIstek: 0, buyukIstek: 0, ortalamaIstek: 0 };
+    for (const r of db.prepare('select data from message where json_extract(data, \'$.role\') = \'assistant\' and json_extract(data, \'$.time.created\') >= ?').all(kesim)) {
+      let m;
+      try { m = JSON.parse(r.data); } catch { continue; }
+      const t = m && m.tokens ? m.tokens : {};
+      const girdi = sayi(t.input);
+      token.istekSayisi++;
+      token.girdi += girdi;
+      token.cikti += sayi(t.output);
+      token.reasoning += sayi(t.reasoning);
+      token.cacheOkuma += sayi(t.cache && t.cache.read);
+      token.enBuyukIstek = Math.max(token.enBuyukIstek, girdi);
+      if (girdi >= BUYUK_ISTEK_TOKEN) token.buyukIstek++;
+    }
+    token.ortalamaIstek = token.istekSayisi ? Math.round(token.girdi / token.istekSayisi) : 0;
+    const compaction = db.prepare('select count(*) n from part where time_created >= ? and json_extract(data, \'$.type\') = \'compaction\'').get(kesim).n;
+    return { durum: 'ok', kaynak: dbYolu, araclar, editNedenleri, bash, token, compaction: { toplam: sayi(compaction) } };
+  } finally {
+    db.close();
+  }
+}
+
+// Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adı ve token ayrıştırılamaz, adım sayısı raporlanır.
+export async function antigravityOku(kok = ANTIGRAVITY_KOK, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(kok)) return kaynakYok(kok, 'Antigravity konuşma dizini yok');
+  const kesim = simdi - gun * GUN_MS;
+  const dosyalar = fs.readdirSync(kok).filter((ad) => ad.endsWith('.db')).map((ad) => path.join(kok, ad)).filter((yol) => {
+    try { return fs.statSync(yol).mtimeMs >= kesim; } catch { return false; }
+  });
+  const sonuc = { durum: 'kismi', kaynak: kok, konusma: dosyalar.length, step: 0, stepTipleri: {}, not: 'Protobuf adımlar: araç adı ve token ayrıştırılamıyor; yalnız adım sayısı.' };
+  for (const yol of dosyalar) {
+    let db;
+    try { db = await sqliteAc(yol); } catch { continue; }
+    try {
+      sonuc.step += sayi((db.prepare('select count(*) n from steps').get() || {}).n);
+      for (const r of db.prepare('select step_type tip, count(*) n from steps group by step_type').all()) {
+        const anahtar = String(sayi(r.tip));
+        sonuc.stepTipleri[anahtar] = (sonuc.stepTipleri[anahtar] || 0) + sayi(r.n);
+      }
+    } catch {
+      // Bozuk ya da farklı şemalı konuşma dosyası ölçümü düşürmez.
+    } finally {
+      db.close();
+    }
+  }
+  return sonuc;
+}
+
+export function kopruOku(logYolu = KOPRU_LOG, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(logYolu)) return kaynakYok(logYolu, 'Köprü kullanım kaydı yok');
+  const kesim = simdi - gun * GUN_MS;
+  const araclar = {};
+  let toplam = 0;
+  let hata = 0;
+  for (const satir of fs.readFileSync(logYolu, 'utf8').split(/\r?\n/)) {
+    if (!satir.trim()) continue;
+    let k;
+    try { k = JSON.parse(satir); } catch { continue; }
+    const zaman = Date.parse(k.zaman || '');
+    if (!Number.isFinite(zaman) || zaman < kesim) continue;
+    const ad = (k.arac || '?') + (k.eylem ? '/' + k.eylem : '');
+    if (!araclar[ad]) araclar[ad] = { cagri: 0, hata: 0, bayt: 0, sureMs: 0 };
+    const o = araclar[ad];
+    o.cagri++;
+    o.bayt += sayi(k.bayt);
+    o.sureMs += sayi(k.sureMs);
+    if (k.hata === true || sayi(k.kod) !== 0) { o.hata++; hata++; }
+    toplam++;
+  }
+  return { durum: 'ok', kaynak: logYolu, toplam, hata, araclar };
+}
+
+export function raporMetni(rapor) {
+  const satirlar = [];
+  satirlar.push('Ölçüm — son ' + rapor.gun + ' gün');
+  for (const [ad, p] of Object.entries(rapor.platformlar)) {
+    if (p.durum !== 'ok' && p.durum !== 'kismi') {
+      satirlar.push(ad + ': ' + p.durum + (p.not ? ' (' + p.not + ')' : ''));
+      continue;
+    }
+    satirlar.push('');
+    satirlar.push(ad + ' — ' + p.durum);
+    if (p.token && p.token.turn !== undefined) {
+      const t = p.token;
+      const cachePay = t.girdi ? Math.round((100 * t.cacheOkuma) / t.girdi) : 0;
+      satirlar.push('  turn ' + t.turn + ' | model isteği ' + t.modelIstegi + ' | uzun turn ' + t.uzunTurn + ' | token girdi ' + Math.round(t.girdi / 1000000) + 'M (cache %' + cachePay + '), çıktı ' + Math.round(t.cikti / 1000) + 'K, reasoning ' + Math.round(t.reasoning / 1000) + 'K');
+      satirlar.push('  en büyük istek ' + t.enBuyukIstek + ' | ortalama ' + t.ortalamaIstek);
+    }
+    else if (p.token && p.token.istekSayisi !== undefined) {
+      const t = p.token;
+      if (t.istekSayisi === 0) {
+        satirlar.push('  son ' + rapor.gun + ' günde kayıt yok');
+      } else {
+        const cachePay = t.girdi ? Math.round((100 * t.cacheOkuma) / t.girdi) : 0;
+        satirlar.push('  istek ' + t.istekSayisi + ' | büyük istek ' + t.buyukIstek + ' | girdi ' + Math.round(t.girdi / 1000000) + 'M (cache %' + cachePay + '), çıktı ' + Math.round(t.cikti / 1000) + 'K, reasoning ' + Math.round(t.reasoning / 1000) + 'K');
+        satirlar.push('  en büyük istek ' + t.enBuyukIstek + ' | ortalama ' + t.ortalamaIstek);
+      }
+    }
+    if (p.araclar) {
+      const en = Object.entries(p.araclar).sort((a, b) => b[1].cagri - a[1].cagri).slice(0, 8);
+      satirlar.push('  araçlar: ' + en.map(([a, o]) => a + ' ' + o.cagri + (o.hata ? ' (hata ' + o.hata + ')' : '')).join(', '));
+    }
+    if (p.editNedenleri) {
+      const e = p.editNedenleri;
+      if (e.okunmadi + e.degisti + e.coklu + e.bulunamadi + e.diger > 0) satirlar.push('  edit nedenleri: okunmadı ' + e.okunmadi + ', değişti ' + e.degisti + ', çoklu ' + e.coklu + ', bulunamadı ' + e.bulunamadi + ', diğer ' + e.diger);
+    }
+    if (p.bash && p.bash.toplam > 0) satirlar.push('  bash: ' + p.bash.toplam + ' (okuma ' + p.bash.okuma + ', arama ' + p.bash.arama + ', diğer ' + p.bash.diger + '), çıktı ' + kb(p.bash.bayt) + ' KB');
+    if (p.compaction) satirlar.push('  compaction: ' + p.compaction.toplam + (p.compaction.otomatik !== undefined ? ' (otomatik ' + p.compaction.otomatik + ', manuel ' + p.compaction.manuel + ')' : ''));
+    if (p.step !== undefined) satirlar.push('  konuşma ' + p.konusma + ' | step ' + p.step + (p.not ? ' | ' + p.not : ''));
+    if (p.toplam !== undefined) satirlar.push('  çağrı ' + p.toplam + ' | hata ' + p.hata + ' | ' + Object.entries(p.araclar).map(([a, o]) => a + ' ' + o.cagri).join(', '));
+  }
+  return satirlar.join('\n');
+}
+
+async function ana() {
+  const { values } = parseArgs({
+    options: {
+      gun: { type: 'string', default: String(VARSAYILAN_GUN) },
+      platform: { type: 'string', default: 'hepsi' },
+      json: { type: 'boolean', default: false },
+      'zcode-db': { type: 'string', default: ZCODE_DB },
+      'opencode-db': { type: 'string', default: OPENCODE_DB },
+      'antigravity-kok': { type: 'string', default: ANTIGRAVITY_KOK },
+      'kopru-log': { type: 'string', default: KOPRU_LOG },
+      yardim: { type: 'boolean', default: false }
+    }
+  });
+  if (values.yardim) {
+    console.log('Kullanım: node araclar/olcum.mjs [--gun 7] [--platform hepsi|zcode|opencode|antigravity|kopru] [--json]');
+    return;
+  }
+  const gun = Math.max(0, Number(values.gun) || VARSAYILAN_GUN);
+  const istenen = String(values.platform || 'hepsi');
+  const platformlar = {};
+  if (istenen === 'hepsi' || istenen === 'zcode') platformlar.zcode = await zcodeOku(values['zcode-db'], gun);
+  if (istenen === 'hepsi' || istenen === 'opencode') platformlar.opencode = await opencodeOku(values['opencode-db'], gun);
+  if (istenen === 'hepsi' || istenen === 'antigravity') platformlar.antigravity = await antigravityOku(values['antigravity-kok'], gun);
+  if (istenen === 'hepsi' || istenen === 'kopru' || istenen === 'dsh') platformlar.kopru = kopruOku(values['kopru-log'], gun);
+  const rapor = { gun, olcumZamani: new Date().toISOString(), platformlar };
+  if (values.json) console.log(JSON.stringify(rapor, null, 2));
+  else console.log(raporMetni(rapor));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+  ana().catch((e) => {
+    console.error('Ölçüm hatası: ' + (e instanceof Error ? e.message : String(e)));
+    process.exit(1);
+  });
+}

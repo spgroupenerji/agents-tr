@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { antigravityOku, editNedeni, komutSinifi, kopruOku, opencodeOku, raporMetni, zcodeOku } from '../olcum.mjs';
+
+function gecici(t) {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'olcum-test-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  return dizin;
+}
+
+test('komutSinifi: okuma, arama ve diğer Bash komutlarını ayırır', () => {
+  assert.equal(komutSinifi('cat dosya.txt'), 'okuma');
+  assert.equal(komutSinifi('sed -n 1,20p dosya'), 'okuma');
+  assert.equal(komutSinifi('grep -n "x" dosya'), 'arama');
+  assert.equal(komutSinifi('rg --files'), 'arama');
+  assert.equal(komutSinifi('npm test'), 'diger');
+  assert.equal(komutSinifi('git status'), 'diger');
+});
+
+test('editNedeni: ZCode ve OpenCode hata metinlerini sınıflandırır', () => {
+  assert.equal(editNedeni('File has not been read yet. Read it first before writing to it.'), 'okunmadi');
+  assert.equal(editNedeni('File has been modified since read, either by the user or by a linter.'), 'degisti');
+  assert.equal(editNedeni('Found 2 matches of the string to replace, but replace_all is false.'), 'coklu');
+  assert.equal(editNedeni('String to replace not found in file.'), 'bulunamadi');
+});
+
+test('zcodeOku: araç, edit nedeni, Bash sınıfı, token ve compaction özetini çıkarır', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'zcode.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec(`
+    create table tool_usage (tool_name text, status text, retry_count integer, output_bytes integer, duration_ms integer, started_at integer, error_message text);
+    create table turn_usage (started_at integer, input_tokens integer, output_tokens integer, reasoning_tokens integer, cache_read_input_tokens integer, model_request_count integer, tool_call_count integer);
+    create table model_usage (started_at integer, input_tokens integer, cache_read_input_tokens integer);
+    create table part (time_created integer, data text);
+  `);
+  const simdi = Date.now();
+  const ekle = db.prepare('insert into tool_usage values (?, ?, 0, ?, 10, ?, ?)');
+  ekle.run('Edit', 'completed', 100, simdi, null);
+  ekle.run('Edit', 'failed', 0, simdi, 'File has not been read yet. Read it first before writing to it.');
+  ekle.run('Bash', 'completed', 500, simdi, null);
+  ekle.run('Read', 'completed', 200, simdi, null);
+  db.prepare('insert into turn_usage values (?, 1000, 100, 50, 900, 2, 3)').run(simdi);
+  db.prepare('insert into model_usage values (?, 1000, 900)').run(simdi);
+  const part = db.prepare('insert into part values (?, ?)');
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'cat a.txt' }, output: 'a' } }));
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'git status' }, output: 'b' } }));
+  part.run(simdi, JSON.stringify({ type: 'compaction', auto: false, preCompactTokenCount: 600000, postCompactTokenCount: 5000 }));
+  db.close();
+
+  const sonuc = await zcodeOku(dbYolu, 7);
+  assert.equal(sonuc.durum, 'ok');
+  assert.equal(sonuc.araclar.Edit.cagri, 2);
+  assert.equal(sonuc.araclar.Edit.hata, 1);
+  assert.equal(sonuc.editNedenleri.okunmadi, 1);
+  assert.equal(sonuc.bash.toplam, 2);
+  assert.equal(sonuc.bash.okuma, 1);
+  assert.equal(sonuc.bash.diger, 1);
+  assert.equal(sonuc.token.turn, 1);
+  assert.equal(sonuc.token.modelIstegi, 2);
+  assert.equal(sonuc.token.enBuyukIstek, 1000);
+  assert.equal(sonuc.compaction.toplam, 1);
+  assert.equal(sonuc.compaction.manuel, 1);
+  assert.equal(sonuc.compaction.enBuyukOncesi, 600000);
+});
+
+test('opencodeOku: part ve message kayıtlarından araç ve token özetini çıkarır', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'opencode.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec(`
+    create table part (time_created integer, data text);
+    create table message (data text);
+  `);
+  const simdi = Date.now();
+  const part = db.prepare('insert into part values (?, ?)');
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'bash', state: { status: 'completed', input: { command: 'grep x a.txt' }, output: 'a' } }));
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'edit', state: { status: 'error', output: 'File has been modified since read' } }));
+  part.run(simdi, JSON.stringify({ type: 'tool', tool: 'read', state: { status: 'completed', output: 'b' } }));
+  part.run(simdi, JSON.stringify({ type: 'compaction' }));
+  db.prepare('insert into message values (?)').run(JSON.stringify({ role: 'assistant', tokens: { input: 1000, output: 10, reasoning: 5, cache: { read: 900 } }, time: { created: simdi } }));
+  db.close();
+
+  const sonuc = await opencodeOku(dbYolu, 7);
+  assert.equal(sonuc.durum, 'ok');
+  assert.equal(sonuc.araclar.Bash.cagri, 1);
+  assert.equal(sonuc.araclar.Edit.hata, 1);
+  assert.equal(sonuc.editNedenleri.degisti, 1);
+  assert.equal(sonuc.bash.arama, 1);
+  assert.equal(sonuc.token.istekSayisi, 1);
+  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.compaction.toplam, 1);
+});
+
+test('kopruOku: zaman penceresindeki köprü çağrılarını sayar', (t) => {
+  const dizin = gecici(t);
+  const log = path.join(dizin, 'kopru.jsonl');
+  const simdi = new Date().toISOString();
+  const eski = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  fs.writeFileSync(log, [
+    JSON.stringify({ zaman: simdi, arac: 'ripwire', eylem: 'kod_ara', kod: 0, bayt: 100, sureMs: 10 }),
+    JSON.stringify({ zaman: simdi, arac: 'trail', eylem: 'kontrol', kod: 1, bayt: 50, sureMs: 5 }),
+    JSON.stringify({ zaman: eski, arac: 'ripwire', eylem: 'kod_ara', kod: 0, bayt: 999, sureMs: 10 })
+  ].join('\n') + '\n');
+  const sonuc = kopruOku(log, 7);
+  assert.equal(sonuc.toplam, 2);
+  assert.equal(sonuc.hata, 1);
+  assert.equal(sonuc.araclar['ripwire/kod_ara'].cagri, 1);
+});
+
+test('antigravityOku: olmayan dizinde kaynak-yok döner', async (t) => {
+  const dizin = gecici(t);
+  const sonuc = await antigravityOku(path.join(dizin, 'yok'), 7);
+  assert.equal(sonuc.durum, 'kaynak-yok');
+});
+
+test('raporMetni: platform özetlerini tek metinde birleştirir', () => {
+  const metin = raporMetni({
+    gun: 7,
+    platformlar: {
+      zcode: { durum: 'ok', araclar: { Edit: { cagri: 2, hata: 1 } }, editNedenleri: { okunmadi: 1, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 }, bash: { toplam: 1, okuma: 1, arama: 0, diger: 0, bayt: 10 }, token: { turn: 1, modelIstegi: 2, uzunTurn: 0, girdi: 1000, cikti: 10, reasoning: 5, cacheOkuma: 900, enBuyukIstek: 1000, ortalamaIstek: 1000 }, compaction: { toplam: 0, otomatik: 0, manuel: 0 } }
+    }
+  });
+  assert.match(metin, /zcode/);
+  assert.match(metin, /edit nedenleri/);
+  assert.match(metin, /bash/);
+});

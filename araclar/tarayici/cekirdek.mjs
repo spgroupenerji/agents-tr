@@ -18,7 +18,7 @@ export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
 export const KILIT_ZAMAN_ASIMI_MS = 40000;
 export const KILIT_BEKLEME_MS = 25000;
 export const KILIT_OKUMA_DENEMESI = 5;
-export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.14.0';
+export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.15.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
 export const ACILIS_ADIM_MS = 500;
@@ -31,6 +31,11 @@ export const KOMUT_CIKTI_SINIRI_BAYT = 16777216;
 export const SS_YOLLARI = Object.freeze(['ss', '/usr/sbin/ss', '/sbin/ss']);
 export const SAHIP_DESENI = /^[\w.-]{1,64}$/;
 export const SURUM_DESENI = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
+
+// Programatik çağrıda da sahip adı dosya sistemi ve kira sözlüğü için güvenli kalır; `:` Windows profil yolunu kırar.
+export function sahipTemizle(sahip) {
+  return (typeof sahip === 'string' ? sahip : '').replace(/[^\w.-]/g, '-').slice(0, 64);
+}
 
 const KULLANIM = 'ac [--ayri] [--sahib kimlik] [--port N] | kapat --pid N [--sahib kimlik] | durum';
 
@@ -388,6 +393,26 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
     kayitlariYaz(kayitlariOku().map((k) => (k.pid === kayit.pid ? kayit : k)));
     return kayit;
   };
+  // Eski sarmalayıcı sabit `chrome-devtools` adını kiralıyordu ve çıkışta bırakmıyordu; bu kayıt bayattır.
+  // Yeni sahipler `ajan-pid` biçimindedir: süreç ölmüşse kira budanır, sağsa korunur; PIDsiz eski adlar dokunulmaz.
+  const ESKI_KIRA_SAHIBI = 'chrome-devtools';
+  const sahipPid = (sahip) => {
+    const eslesme = /^(.*)-(\d+)$/.exec(sahip);
+    return eslesme ? Number(eslesme[2]) : null;
+  };
+  const sahipleriBudala = async (kayit) => {
+    const mevcut = kayit.sahipler || [];
+    const kalan = [];
+    for (const sahip of mevcut) {
+      if (sahip === ESKI_KIRA_SAHIBI) continue;
+      const pid = sahipPid(sahip);
+      if (pid !== null && !(await ortam.canli(pid))) continue;
+      kalan.push(sahip);
+    }
+    if (kalan.length === mevcut.length) return false;
+    kayit.sahipler = kalan;
+    return true;
+  };
   // Kilit dosyasını okur; bozuksa ya da okunamıyorsa null döner.
   const kilidiOku = (yol) => {
     try {
@@ -471,21 +496,25 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
 
   return {
     async ac({ ayri = false, sahip = '', port = 0 } = {}) {
-      const profil = ayri ? path.join(config.profilKok, sahip || VARSAYILAN_PROFIL_ADI) : '';
+      const kiraSahibi = sahipTemizle(sahip);
+      const profilAdi = kiraSahibi || VARSAYILAN_PROFIL_ADI;
+      const profil = ayri ? path.join(config.profilKok, profilAdi) : '';
       // Açıkça port istendiğinde kayıtlı örnek devralınmaz: istek o port için yerine getirilir ya da reddedilir.
       const kayittanAl = async () => {
         for (const kayit of port ? [] : kayitlariOku()) {
           const uygun = await kullanilabilirKayit(kayit, ayri, profil);
-          if (uygun && (ayri || (await ayniUygulama(uygun.kayit.pid)))) return gorunum(kiraEkle(uygun.kayit, sahip), uygun.host);
+          if (uygun && (ayri || (await ayniUygulama(uygun.kayit.pid)))) return gorunum(kiraEkle(uygun.kayit, kiraSahibi), uygun.host);
         }
         return null;
       };
-      const bulunan = await kayittanAl();
-      if (bulunan) return bulunan;
-      // Arama ve açılış kilit altında: kilidi beklerken başka denetçi örnek açmış olabilir, bu yüzden kayıt yeniden aranır.
+      // Kira ve açılış aynı kilidin altında: eşzamanlı ajanlar aynı kaydı ezip kira kaybetmez.
       return kilitDolastir(async () => {
-        const acik = await kayittanAl();
-        if (acik) return acik;
+        const liste = kayitlariOku();
+        let budandi = false;
+        for (const kayit of liste) if (await sahipleriBudala(kayit)) budandi = true;
+        if (budandi) kayitlariYaz(liste);
+        const bulunan = await kayittanAl();
+        if (bulunan) return bulunan;
         const dinleyici = await ortam.dinleyiciler();
         if (!ayri) {
           const alt = port || config.chromePortlari.alt;
@@ -496,7 +525,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
               const host = await ortam.saglikli(p);
               if (!host) continue;
               const kayit = kayitEkle({ pid, port: p, host, mod: MOD_ELLE, profil: '', basladi: new Date().toISOString(), sahipler: [] });
-              return gorunum(kiraEkle(kayit, sahip), host);
+              return gorunum(kiraEkle(kayit, kiraSahibi), host);
             }
           }
         }
@@ -508,40 +537,63 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
           const kisisel = (await Promise.all(islemler.map(yasakUygulamaMi))).some(Boolean);
           throw new Error('Port ' + hedef + ' ' + (kisisel ? 'kişisel Chrome\'a ait; dokunulmadı.' : 'alan dışı bir işleme ait: PID ' + (islemler.join(', ') || 'bilinmiyor') + '. Dokunulmadı.'));
         }
-        return gorunum(kiraEkle(await baslat(hedef, profil), sahip));
+        return gorunum(kiraEkle(await baslat(hedef, profil), kiraSahibi));
       });
     },
 
     async kapat({ pid, sahip = '' }) {
       if (pid === process.pid) throw new Error('Kapatma reddedildi: PID ' + pid + ' bu aracın kendi sürecidir');
-      const liste = kayitlariOku();
-      const kayit = liste.find((k) => k.pid === pid);
-      if (!kayit) throw new Error('Alan dışı PID reddedildi: ' + pid + '. Yalnız bu aracın kaydettiği örnekler kapatılabilir.');
-      if (!(await ortam.canli(pid))) {
-        kayitlariYaz(liste.filter((k) => k !== kayit));
-        return { kapatildi: pid, zatenKapali: true };
-      }
-      if (!(await ayniUygulama(pid))) throw new Error('PID ' + pid + ' artık ayrılan Chrome\'a ait değil; dokunulmadı.');
-      const digerKiracilar = (kayit.sahipler || []).filter((s) => s !== sahip);
-      // Elle açılmış örnek kullanıcınındır: hiçbir zaman kapatılmaz, sahip belirtilirse yalnız kira bırakılır.
-      if (kayit.mod === MOD_ELLE && !sahip) throw new Error('Elle açılmış örnek kapatılmaz: PID ' + pid + '. Kira bırakmak için --sahib ver.');
-      if (sahip && (digerKiracilar.length || kayit.mod === MOD_ELLE)) {
-        kayit.sahipler = digerKiracilar;
-        kayitlariYaz(liste);
-        return { kiraBirakildi: pid, kalanKiraci: digerKiracilar.length };
-      }
-      await ortam.sonlandir(pid);
-      kayitlariYaz(kayitlariOku().filter((k) => k.pid !== pid));
-      return { kapatildi: pid };
+      const kiraSahibi = sahipTemizle(sahip);
+      return kilitDolastir(async () => {
+        const liste = kayitlariOku();
+        const kayit = liste.find((k) => k.pid === pid);
+        if (!kayit) throw new Error('Alan dışı PID reddedildi: ' + pid + '. Yalnız bu aracın kaydettiği örnekler kapatılabilir.');
+        await sahipleriBudala(kayit);
+        if (!(await ortam.canli(pid))) {
+          kayitlariYaz(liste.filter((k) => k !== kayit));
+          return { kapatildi: pid, zatenKapali: true };
+        }
+        if (!(await ayniUygulama(pid))) throw new Error('PID ' + pid + ' artık ayrılan Chrome\'a ait değil; dokunulmadı.');
+        const digerKiracilar = (kayit.sahipler || []).filter((s) => s !== kiraSahibi);
+        // Elle açılmış örnek kullanıcınındır: hiçbir zaman kapatılmaz, sahip belirtilirse yalnız kira bırakılır.
+        if (kayit.mod === MOD_ELLE && !kiraSahibi) throw new Error('Elle açılmış örnek kapatılmaz: PID ' + pid + '. Kira bırakmak için --sahib ver.');
+        // Başka kiracı varken sahipsiz kapatma reddedilir: bir ajan diğerinin tarayıcısını düşüremez.
+        if (!kiraSahibi && digerKiracilar.length) throw new Error('Başka kiracılar var; kapatmak için --sahib ver: ' + digerKiracilar.join(', '));
+        if (kiraSahibi && (digerKiracilar.length || kayit.mod === MOD_ELLE)) {
+          kayit.sahipler = digerKiracilar;
+          kayitlariYaz(liste);
+          return { kiraBirakildi: pid, kalanKiraci: digerKiracilar.length };
+        }
+        await ortam.sonlandir(pid);
+        kayitlariYaz(kayitlariOku().filter((k) => k.pid !== pid));
+        return { kapatildi: pid };
+      });
+    },
+
+    // Oturum kapanırken yalnız kira bırakılır; tarayıcı açık kalır, başka kiracılara dokunulmaz.
+    async kiraBirak({ pid, sahip = '' } = {}) {
+      const kiraSahibi = sahipTemizle(sahip);
+      if (!Number.isInteger(pid) || pid < 1 || !kiraSahibi) return { kiraBirakildi: false };
+      return kilitDolastir(async () => {
+        const liste = kayitlariOku();
+        const kayit = liste.find((k) => k.pid === pid);
+        if (!kayit) return { kiraBirakildi: false };
+        const once = (kayit.sahipler || []).length;
+        kayit.sahipler = (kayit.sahipler || []).filter((s) => s !== kiraSahibi);
+        if (kayit.sahipler.length !== once) kayitlariYaz(liste);
+        return { kiraBirakildi: kayit.sahipler.length !== once, kalanKiraci: kayit.sahipler.length, pid };
+      });
     },
 
     // Ölü sürece kalan kayıtları budar ve sağ kalan örnekleri raporlar.
     async durum() {
       const liste = kayitlariOku();
+      let kiraBudandi = false;
+      for (const kayit of liste) if (await sahipleriBudala(kayit)) kiraBudandi = true;
       const canlilar = [];
       const budanan = [];
       for (const kayit of liste) (await ortam.canli(kayit.pid) ? canlilar : budanan).push(kayit);
-      if (budanan.length) kayitlariYaz(canlilar);
+      if (budanan.length || kiraBudandi) kayitlariYaz(canlilar);
       const sonuc = [];
       for (const kayit of canlilar) sonuc.push({ ...gorunum(kayit), devtools: Boolean(await ortam.saglikli(kayit.port)) });
       return sonuc;

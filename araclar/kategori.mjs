@@ -5,6 +5,7 @@ import { join, dirname, basename } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { varsayilanAktif } from './platform-varsayilanlari.mjs';
 
 const KOK = dirname(fileURLToPath(import.meta.url));
 const EV = process.env.KATEGORI_EV || homedir();
@@ -166,9 +167,10 @@ function dshDurum(alias) {
   return 'yok';
 }
 
-function mcpAyar(alias, aktif) {
+function mcpAyarPlatform(alias, hedef) {
   const sonuc = [];
   for (const platform of PLATFORMLAR) {
+    const aktif = hedef(platform, alias);
     if (aktif && (MCP_PLATFORM_ISTISNALARI[alias] || []).includes(platform.ad)) {
       sonuc.push({ platform: platform.ad, sunucu: alias, durum: 'platform-desteklemiyor' });
       continue;
@@ -176,6 +178,10 @@ function mcpAyar(alias, aktif) {
     sonuc.push(platform.tip === 'yaml' ? dshAyar(alias, aktif) : jsonAyar(platform, alias, aktif));
   }
   return sonuc;
+}
+
+function mcpAyar(alias, aktif) {
+  return mcpAyarPlatform(alias, () => aktif);
 }
 
 function wbEkle(ad) {
@@ -227,10 +233,10 @@ function kategoriBul(ad) {
   return kategori;
 }
 
-function ac(kategori) {
+function ac(kategori, hedef = () => true) {
   const adlar = beceriAdlari();
   const uyeler = kategoriBecerileri(kategori, adlar);
-  const mcp = kategori.mcp.flatMap((alias) => mcpAyar(alias, true));
+  const mcp = kategori.mcp.flatMap((alias) => mcpAyarPlatform(alias, (platform) => hedef(platform, alias)));
   const beceri = [];
   const wb = [];
   for (const ad of uyeler) {
@@ -244,11 +250,11 @@ function ac(kategori) {
   return { kategori: kategori.ad, islem: 'ac', mcp, beceri, wb };
 }
 
-function kapat(kategori) {
+function kapat(kategori, hedef = () => false) {
   if (kategori.ad === 'cekirdek') throw new Error('çekirdek kategorisi kapatılamaz');
   const adlar = beceriAdlari();
   const uyeler = kategoriBecerileri(kategori, adlar);
-  const mcp = kategori.mcp.flatMap((alias) => mcpAyar(alias, false));
+  const mcp = kategori.mcp.flatMap((alias) => mcpAyarPlatform(alias, (platform) => hedef(platform, alias)));
   const beceri = [];
   const wb = [];
   for (const ad of uyeler) {
@@ -311,7 +317,8 @@ try {
     const kayit = durumOku();
     const sonuclar = [];
     for (const kategori of kategoriler) {
-      const r = kategori.varsayilan === 'pasif' ? kapat(kategori) : ac(kategori);
+      const hedef = (platform, alias) => varsayilanAktif(kategori.varsayilan, platform.ad, alias);
+      const r = kategori.varsayilan === 'pasif' ? kapat(kategori, hedef) : ac(kategori, hedef);
       kayit[kategori.ad] = { durum: kategori.varsayilan, guncelleme: new Date().toISOString(), beceri: r.beceri.length, mcp: r.mcp.length };
       sonuclar.push(r);
     }

@@ -10,6 +10,13 @@ export const SAHIP_CHROME_DEVTOOLS = 'chrome-devtools';
 export const AJAN_ENV = 'TARAYICI_AJAN';
 export const GUNCELLEME_KAPATMA_ENV = 'CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS';
 
+// Kira sahibi ajan + süreç kimliğidir: iki ajan aynı sabit adı paylaşmaz, ölen oturumun kirası PID'den budanabilir.
+// Ad yalnız harf, rakam, tire ve nokta taşır; `:` Windows profil yolunu kırar.
+export function sahipAdi(ajan = process.env[AJAN_ENV], pid = process.pid) {
+  const temel = (typeof ajan === 'string' && ajan.trim() ? ajan.trim() : 'mcp').replace(/[^\w.-]/g, '-').slice(0, 48) || 'mcp';
+  return temel + '-' + pid;
+}
+
 function hata(mesaj) {
   console.error('Sarmalayıcı: ' + mesaj);
   process.exit(1);
@@ -101,21 +108,37 @@ async function ana() {
   const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
   const config = configDosyadanOku(kok);
   const ortam = gercekOrtam();
+  const sahip = sahipAdi();
+  let kira = null;
   const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam });
-  const sunucu = gecikmeliKopru({ gercekPortAl: () => denetci.ac({ sahip: SAHIP_CHROME_DEVTOOLS }) });
+  const sunucu = gecikmeliKopru({ gercekPortAl: async () => (kira = await denetci.ac({ sahip })) });
   const kopruPort = await kopruDinle(sunucu, kopruAraligi(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
   const komut = chromeDevtoolsKomutu(config);
   const cocuk = spawn(komut.komut, [...komut.args, ...mcpArgumanlari(config, kopruPort, process.argv.slice(2))], {
     stdio: 'inherit',
     env: { ...process.env, [GUNCELLEME_KAPATMA_ENV]: '1' }
   });
+  let kapaniyor = false;
+  // MCP kapanınca tarayıcı açık kalır; yalnız bu oturumun kirasi bırakılır, başka ajanın örneği kapatılmaz.
+  const bitir = async (kod) => {
+    if (kapaniyor) return;
+    kapaniyor = true;
+    if (kira) {
+      try {
+        await denetci.kiraBirak({ pid: kira.pid, sahip });
+      } catch (e) {
+        console.error('Sarmalayıcı: kira bırakılamadı: ' + (e instanceof Error ? e.message : String(e)));
+      }
+    }
+    process.exit(kod);
+  };
   for (const sinyal of ['SIGINT', 'SIGTERM']) {
     process.on(sinyal, () => {
       if (!cocuk.killed) cocuk.kill(sinyal);
     });
   }
   cocuk.on('error', (e) => hata('MCP başlatılamadı: ' + e.message));
-  cocuk.on('exit', (kod) => process.exit(kod === null ? 1 : kod));
+  cocuk.on('exit', (kod) => { bitir(kod === null ? 1 : kod); });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {

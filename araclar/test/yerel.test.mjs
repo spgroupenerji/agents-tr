@@ -160,8 +160,9 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   const dizin = geciciDizin(t);
   const sahteRipwire = path.join(dizin, 'sahte-ripwire.mjs');
   fs.writeFileSync(sahteRipwire, 'console.log(JSON.stringify({ ok: true, args: process.argv.slice(2) }));\n');
+  const kullanimYolu = path.join(dizin, 'kullanim.jsonl');
   const cocuk = spawn(process.execPath, [path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs')], {
-    env: { ...process.env, RIPWIRE_BIN: sahteRipwire, TRAIL_BIN: path.join(dizin, 'yok.mjs') },
+    env: { ...process.env, RIPWIRE_BIN: sahteRipwire, TRAIL_BIN: path.join(dizin, 'yok.mjs'), YEREL_KULLANIM_YOLU: kullanimYolu, YEREL_PLATFORM: 'test' },
     stdio: ['pipe', 'pipe', 'pipe']
   });
   t.after(() => cocuk.kill());
@@ -205,6 +206,11 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   const hata = satirlar.find((s) => s.id === 4).result;
   assert.equal(hata.isError, true);
   assert.match(hata.content[0].text, /trail bulunamadı/);
+  const kayitlar = fs.readFileSync(kullanimYolu, 'utf8').trim().split('\n').map((s) => JSON.parse(s));
+  assert.equal(kayitlar.length, 2);
+  assert.equal(kayitlar.find((k) => k.arac === 'ripwire').platform, 'test');
+  assert.equal(kayitlar.find((k) => k.arac === 'ripwire').hata, false);
+  assert.equal(kayitlar.find((k) => k.arac === 'trail').hata, true);
 });
 
 test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili durumunu yazar', async () => {
@@ -224,6 +230,8 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   const metin = talimatMetni();
   for (const an of ['kod_ara', 'etki', 'kapi', 'kontrol', 'not', 'harita', 'cagri']) assert.ok(metin.includes(an), 'eksik karar anı: ' + an);
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
+  assert.match(metin, /Read ile oku/);
+  assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
   assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
 });

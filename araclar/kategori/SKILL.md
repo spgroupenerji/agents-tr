@@ -1,7 +1,7 @@
 ---
 name: kategori-yonetimi
-version: "v202612040215"
-description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
+version: "v202612051847"
+description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun, kod-gorev. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır."
 ---
 
 # Kategori Yönetimi
@@ -13,7 +13,7 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 - `node ~/.agents/agents-tr/kategori.mjs durum` — kategori durumları, MCP ve beceri sayıları.
 - `node ~/.agents/agents-tr/kategori.mjs ac <kategori>` — MCP girdilerini açar, becerileri `~/.agents/skills-packs/<kategori>/` altından kanonik köke taşır, WorkBuddy bağlantılarını kurar.
 - `node ~/.agents/agents-tr/kategori.mjs kapat <kategori>` — tersini yapar; becerileri pakete taşır, MCP girdilerini kapatır.
-- `node ~/.agents/agents-tr/kategori.mjs varsayilan` — varsayılan durumu uygular (pasif kategoriler kapalı, ofis ve çekirdek açık).
+- `node ~/.agents/agents-tr/kategori.mjs varsayilan` — varsayılan durumu uygular (pasif kategoriler kapalı, ofis ve çekirdek açık; DSH tam şemada yalnız context7 + yerel-araclar açık).
 - `--dry-run` planı gösterir, değişiklik yapmaz; `--json` makine okunur çıktı verir.
 
 ## Kategoriler
@@ -25,7 +25,8 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 | seo-geo | pasif | geo-mcp, mcp-gsc; geo-optimizer, seo-expert |
 | oyun | pasif | 74 oyun geliştirme becerisi (Godot, Unity, Unreal, Roblox, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame) |
 | ofis | aktif | docling, officecli |
-| cekirdek | aktif | context7, serena, context-mode, chrome-devtools, yerel-araclar; hyperframes ve remotion video altyapısı; kapatılamaz |
+| cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar; hyperframes ve remotion video altyapısı; kapatılamaz |
+| kod-gorev | pasif | serena (sembol/LSP düzenleme); ihtiyaç anında açılır |
 
 ## Kurallar
 
@@ -34,5 +35,6 @@ Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere
 - MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kullanıcıya yeniden başlatma gereğini söyle.
 - Beceri taşıma gerçek kopya üretmez; tek kopya paket ile kanonik kök arasında taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır.
 - Antigravity'de `context-mode` 2.2.4 desteklenmez; `ac cekirdek` bu sunucuyu Antigravity'de açmaz, kapalı tutar.
+- DSH 0.1.2-rc.1 şemaları her istekte tam gönderir; `varsayilan` bu platformda yalnız `context7` + `yerel-araclar` açar. Diğer görev araçları `ac` ile açılır.
 - Çekirdek kategori kapatılmaz; ofis kapatılabilir.
 - Kategori tanımı ve üyeleri `~/.agents/agents-tr/kategoriler.md` dosyasındadır; envanter satır numaralarıyla eşleşir.
