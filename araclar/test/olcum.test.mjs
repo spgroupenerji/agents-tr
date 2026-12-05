@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { antigravityOku, editNedeni, komutSinifi, kopruOku, opencodeOku, raporMetni, zcodeOku } from '../olcum.mjs';
+import { antigravityOku, editNedeni, kapanisMetni, komutSinifi, kopruOku, opencodeOku, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'olcum-test-'));
@@ -116,6 +116,67 @@ test('antigravityOku: olmayan dizinde kaynak-yok döner', async (t) => {
   const dizin = gecici(t);
   const sonuc = await antigravityOku(path.join(dizin, 'yok'), 7);
   assert.equal(sonuc.durum, 'kaynak-yok');
+});
+
+test('zcodeOturumOku: yalnız verilen oturumun kayıtlarını toplar', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'oturum.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec(`
+    create table tool_usage (session_id text, tool_name text, status text, retry_count integer, output_bytes integer, duration_ms integer, started_at integer, error_message text);
+    create table turn_usage (session_id text, started_at integer, input_tokens integer, output_tokens integer, reasoning_tokens integer, cache_read_input_tokens integer, model_request_count integer, tool_call_count integer);
+    create table model_usage (session_id text, started_at integer, input_tokens integer, cache_read_input_tokens integer);
+    create table part (session_id text, time_created integer, data text);
+  `);
+  const simdi = Date.now();
+  const ekle = db.prepare('insert into tool_usage values (?, ?, ?, 0, ?, 10, ?, ?)');
+  ekle.run('ses-a', 'Edit', 'completed', 10, simdi, null);
+  ekle.run('ses-a', 'Bash', 'completed', 20, simdi, null);
+  ekle.run('ses-b', 'Edit', 'completed', 999, simdi, null);
+  db.prepare('insert into turn_usage values (?, ?, 100, 10, 5, 90, 2, 2)').run('ses-a', simdi);
+  db.prepare('insert into turn_usage values (?, ?, 999, 99, 9, 999, 9, 9)').run('ses-b', simdi);
+  db.prepare('insert into model_usage values (?, ?, 100, 90)').run('ses-a', simdi);
+  db.prepare('insert into model_usage values (?, ?, 999, 999)').run('ses-b', simdi);
+  db.prepare('insert into part values (?, ?, ?)').run('ses-a', simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'cat a' }, output: 'x' } }));
+  db.prepare('insert into part values (?, ?, ?)').run('ses-b', simdi, JSON.stringify({ type: 'tool', tool: 'Bash', state: { input: { command: 'grep b' }, output: 'y' } }));
+  db.close();
+
+  const sonuc = await zcodeOturumOku(dbYolu, 'ses-a');
+  assert.equal(sonuc.araclar.Edit.cagri, 1);
+  assert.equal(sonuc.araclar.Bash.cagri, 1);
+  assert.equal(sonuc.token.turn, 1);
+  assert.equal(sonuc.token.girdi, 100);
+  assert.equal(sonuc.bash.okuma, 1);
+  assert.equal(sonuc.bash.arama, 0);
+});
+
+test('sonOturumBul: dizin eşleşen en son oturumu bulur', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'session.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec('create table session (id text, title text, directory text, time_created integer, time_updated integer);');
+  const simdi = Date.now();
+  db.prepare('insert into session values (?,?,?,?,?)').run('a', 'A', 'C:\\is\\bir', simdi, simdi - 1000);
+  db.prepare('insert into session values (?,?,?,?,?)').run('b', 'B', 'C:/is/bir/', simdi, simdi);
+  db.close();
+
+  const oturum = await sonOturumBul(dbYolu, 'C:/is/bir', 6, { simdi });
+  assert.equal(oturum.id, 'b');
+});
+
+test('kapanisMetni: ölçüm satırını ve sapma uyarılarını verir', () => {
+  const metin = kapanisMetni({ id: 'sess_x', title: 'Görev' }, {
+    araclar: { Bash: { cagri: 10, hata: 0 }, Read: { cagri: 2, hata: 0 }, Edit: { cagri: 1, hata: 1 } },
+    bash: { toplam: 10, okuma: 6, arama: 2 },
+    token: { turn: 1, modelIstegi: 120, aracCagrisi: 13, girdi: 1000000, cacheOkuma: 990000 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /KAPANIŞ ÖLÇÜMÜ/);
+  assert.match(metin, /araç çağrısı/);
+  assert.match(metin, /cache/);
+  assert.match(metin, /Uyarı:.*köprü/);
+  assert.match(metin, /Bash'te yoğun/);
+  assert.match(metin, /compaction yok/);
 });
 
 test('raporMetni: platform özetlerini tek metinde birleştirir', () => {

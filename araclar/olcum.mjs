@@ -85,9 +85,13 @@ function araclarEkle(hedef, ad, kayit) {
   o.sureMs += sayi(kayit.sureMs);
 }
 
-export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
+export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now(), sessionId = '' } = {}) {
   if (!fs.existsSync(dbYolu)) return kaynakYok(dbYolu, 'ZCode veritabanı yok');
   const kesim = simdi - gun * GUN_MS;
+  const aracWhere = sessionId ? 'session_id = ?' : 'started_at >= ?';
+  const aracParams = sessionId ? [sessionId] : [kesim];
+  const partWhere = sessionId ? 'session_id = ?' : 'time_created >= ?';
+  const partParams = sessionId ? [sessionId] : [kesim];
   let db;
   try {
     db = await sqliteAc(dbYolu);
@@ -96,15 +100,15 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
   }
   try {
     const araclar = {};
-    for (const r of db.prepare('select tool_name ad, count(*) cagri, sum(case when status != \'completed\' then 1 else 0 end) hata, sum(retry_count) retry, sum(output_bytes) bayt, sum(duration_ms) sure from tool_usage where started_at >= ? group by tool_name order by cagri desc').all(kesim)) {
+    for (const r of db.prepare('select tool_name ad, count(*) cagri, sum(case when status != \'completed\' then 1 else 0 end) hata, sum(retry_count) retry, sum(output_bytes) bayt, sum(duration_ms) sure from tool_usage where ' + aracWhere + ' group by tool_name order by cagri desc').all(...aracParams)) {
       araclarEkle(araclar, r.ad, { cagri: r.cagri, hata: r.hata, retry: r.retry, bayt: r.bayt, sureMs: r.sure });
     }
     const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
-    for (const r of db.prepare('select error_message m, count(*) n from tool_usage where started_at >= ? and tool_name = \'Edit\' and status != \'completed\' group by error_message').all(kesim)) {
+    for (const r of db.prepare('select error_message m, count(*) n from tool_usage where ' + aracWhere + ' and tool_name = \'Edit\' and status != \'completed\' group by error_message').all(...aracParams)) {
       editNedenleri[editNedeni(r.m)] += sayi(r.n);
     }
     const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
-    for (const r of db.prepare('select data from part where time_created >= ? and json_extract(data, \'$.type\') = \'tool\' and json_extract(data, \'$.tool\') = \'Bash\'').all(kesim)) {
+    for (const r of db.prepare('select data from part where ' + partWhere + ' and json_extract(data, \'$.type\') = \'tool\' and json_extract(data, \'$.tool\') = \'Bash\'').all(...partParams)) {
       let p;
       try { p = JSON.parse(r.data); } catch { continue; }
       const komut = p && p.state && p.state.input ? p.state.input.command : '';
@@ -116,11 +120,11 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
       if (sinif === 'okuma') bash.okumaBayt += bayt;
       if (sinif === 'arama') bash.aramaBayt += bayt;
     }
-    const turn = db.prepare('select count(*) turn, sum(input_tokens) gin, sum(output_tokens) gout, sum(reasoning_tokens) greason, sum(cache_read_input_tokens) gcache, sum(model_request_count) mreq, sum(tool_call_count) tc from turn_usage where started_at >= ?').get(kesim) || {};
-    const uzun = db.prepare('select count(*) n from turn_usage where started_at >= ? and model_request_count >= ?').get(kesim, UZUN_TUR_ISTEK).n;
-    const istek = db.prepare('select count(*) n, max(input_tokens) enBuyuk, avg(input_tokens) ortalama, sum(cache_read_input_tokens) gcache from model_usage where started_at >= ?').get(kesim) || {};
+    const turn = db.prepare('select count(*) turn, sum(input_tokens) gin, sum(output_tokens) gout, sum(reasoning_tokens) greason, sum(cache_read_input_tokens) gcache, sum(model_request_count) mreq, sum(tool_call_count) tc from turn_usage where ' + aracWhere).get(...aracParams) || {};
+    const uzun = db.prepare('select count(*) n from turn_usage where ' + aracWhere + ' and model_request_count >= ?').get(...aracParams, UZUN_TUR_ISTEK).n;
+    const istek = db.prepare('select count(*) n, max(input_tokens) enBuyuk, avg(input_tokens) ortalama, sum(cache_read_input_tokens) gcache from model_usage where ' + aracWhere).get(...aracParams) || {};
     const compaction = { toplam: 0, otomatik: 0, manuel: 0, enBuyukOncesi: 0, enKucukSonrasi: 0 };
-    for (const r of db.prepare('select json_extract(data, \'$.auto\') auto, count(*) n, max(json_extract(data, \'$.preCompactTokenCount\')) once, min(json_extract(data, \'$.postCompactTokenCount\')) sonra from part where time_created >= ? and json_extract(data, \'$.type\') = \'compaction\' group by auto').all(kesim)) {
+    for (const r of db.prepare('select json_extract(data, \'$.auto\') auto, count(*) n, max(json_extract(data, \'$.preCompactTokenCount\')) once, min(json_extract(data, \'$.postCompactTokenCount\')) sonra from part where ' + partWhere + ' and json_extract(data, \'$.type\') = \'compaction\' group by auto').all(...partParams)) {
       const n = sayi(r.n);
       compaction.toplam += n;
       if (sayi(r.auto) === 1) compaction.otomatik += n; else compaction.manuel += n;
@@ -151,6 +155,80 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
   } finally {
     db.close();
   }
+}
+
+function normDizin(dizin) {
+  return String(dizin || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+}
+
+function milyon(n) {
+  return (sayi(n) / 1000000).toFixed(2).replace('.', ',') + 'M';
+}
+
+export async function zcodeOturumOku(dbYolu = ZCODE_DB, oturumId = '') {
+  if (!oturumId) throw new Error('oturum kimliği gerekli');
+  return zcodeOku(dbYolu, VARSAYILAN_GUN, { sessionId: oturumId });
+}
+
+export async function oturumBul(dbYolu = ZCODE_DB, oturumId = '') {
+  if (!oturumId || !fs.existsSync(dbYolu)) return null;
+  let db;
+  try { db = await sqliteAc(dbYolu); } catch { return null; }
+  try {
+    return db.prepare('select id, title, directory, time_created, time_updated from session where id = ?').get(oturumId) || null;
+  } catch {
+    return null;
+  } finally {
+    db.close();
+  }
+}
+
+// Kapanış ölçümü için son oturumu bulur: dizin eşleşmesi büyük/küçük harf ve yol ayırıcıdan bağımsızdır.
+export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saat = 6, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(dbYolu)) return null;
+  const kesim = simdi - sayi(saat) * 3600 * 1000;
+  let db;
+  try { db = await sqliteAc(dbYolu); } catch { return null; }
+  try {
+    const hedef = normDizin(dizin);
+    for (const r of db.prepare('select id, title, directory, time_created, time_updated from session where time_updated >= ? order by time_updated desc limit 100').all(kesim)) {
+      if (normDizin(r.directory) === hedef) return r;
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    db.close();
+  }
+}
+
+// Kapanış raporunun ölçüm satırı: araç çağrısı, turn, model isteği, token/cache ve compaction.
+// Uyarılar yalnız ölçülen sapmaları söyler; görev yargısı ajanındır.
+export function kapanisMetni(oturum, sonuc) {
+  const t = sonuc.token || {};
+  const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
+  const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1) : '0.0';
+  const araclar = Object.entries(sonuc.araclar || {}).sort((a, b) => b[1].cagri - a[1].cagri).slice(0, 8).map(([ad, o]) => ad + ' ' + o.cagri + (o.hata ? ' (hata ' + o.hata + ')' : '')).join(', ') || 'yok';
+  const cekirdek = ['serena', 'yerel-araclar', 'context7', 'context-mode'].map((ad) => {
+    const n = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase().includes(ad)).reduce((s, [, o]) => s + sayi(o.cagri), 0);
+    return ad + ':' + n;
+  }).join(' ');
+  const satirlar = [
+    'KAPANIŞ ÖLÇÜMÜ',
+    'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ')',
+    'Ölçüm: ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction',
+    'Araçlar: ' + araclar,
+    'Çekirdek: ' + cekirdek
+  ];
+  if (sonuc.bash && sonuc.bash.toplam > 0) satirlar.push('Bash: ' + sonuc.bash.toplam + ' (okuma ' + sonuc.bash.okuma + ', arama ' + sonuc.bash.arama + ')');
+  const uyarilar = [];
+  const kopru = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase().includes('yerel-araclar')).reduce((s, [, o]) => s + sayi(o.cagri), 0);
+  if (kopru === 0) uyarilar.push('köprü (ripwire/trail) 0');
+  const read = Object.entries(sonuc.araclar || {}).filter(([a]) => a.toLowerCase() === 'read').reduce((s, [, o]) => s + sayi(o.cagri), 0);
+  if (sonuc.bash && (sonuc.bash.okuma + sonuc.bash.arama) > read) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
+  if (sayi(t.modelIstegi) >= UZUN_TUR_ISTEK && sayi((sonuc.compaction || {}).toplam) === 0) uyarilar.push('uzun tur, compaction yok; dur/handoff');
+  if (uyarilar.length) satirlar.push('Uyarı: ' + uyarilar.join('; '));
+  return satirlar.join('\n');
 }
 
 export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
@@ -310,11 +388,27 @@ async function ana() {
       'opencode-db': { type: 'string', default: OPENCODE_DB },
       'antigravity-kok': { type: 'string', default: ANTIGRAVITY_KOK },
       'kopru-log': { type: 'string', default: KOPRU_LOG },
+      kapanis: { type: 'boolean', default: false },
+      oturum: { type: 'string', default: '' },
+      dizin: { type: 'string', default: process.cwd() },
+      saat: { type: 'string', default: '6' },
       yardim: { type: 'boolean', default: false }
     }
   });
   if (values.yardim) {
     console.log('Kullanım: node araclar/olcum.mjs [--gun 7] [--platform hepsi|zcode|opencode|antigravity|kopru] [--json]');
+    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--json]');
+    return;
+  }
+  if (values.kapanis) {
+    const oturum = values.oturum ? await oturumBul(values['zcode-db'], values.oturum) : await sonOturumBul(values['zcode-db'], values.dizin, Number(values.saat) || 6);
+    if (!oturum) {
+      console.error('Kapanış: oturum bulunamadı (' + (values.oturum || values.dizin) + '); --oturum <id> ver.');
+      return;
+    }
+    const sonuc = await zcodeOturumOku(values['zcode-db'], oturum.id);
+    if (values.json) console.log(JSON.stringify({ oturum, olcum: sonuc }, null, 2));
+    else console.log(kapanisMetni(oturum, sonuc));
     return;
   }
   const gun = Math.max(0, Number(values.gun) || VARSAYILAN_GUN);
