@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612051655"
+version: "v202612051718"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -33,9 +33,9 @@ version: "v202612051655"
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
   11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). Beceriler yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur. Çalıştırılabilir biçimi (MCP/CLI) olan araç skill olarak kurulmaz; etkin olmayan harici beceri setleri `~/.agents/skills-packs/<paket>/` altında tutulur ve etkin köke yalnız seçili beceriler kopyalanır.
   12. **Global kural dosyası:** yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
-  13. **Kapsam dışı:** `03-denenecekler/` ve `04-alternatifler/` kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; envanterde `doğrulanmalı` satırları kurulmaz.
+  13. **Kapsam dışı (yalnız kullanıcı incelemesi):** `03-denenecekler/` ve `04-alternatifler/` kurulmaz, değiştirilmez ve kurulum sırasında açılmaz; ajan odak kaybı olmaması için bu dizinleri okumaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
-- **Silme kuralı:** Silme yalnız plana yazılan ve şu iki kümeden birine giren öğeler için yapılır: `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdileri, hook'ları ve becerileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
+- **Silme kuralı:** Silme yalnız plana yazılan ve şu iki kümeden birine giren öğeler için yapılır: `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdileri, hook'ları ve becerileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). 03/04 eşleşmesi yalnız `linkler.md` ad listelerinden yapılır; `README.md` dosyaları okunmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı `<ad>.yedek-<damga>-<pid>` biçimindedir; her hedefte en yeni iki yedek saklanır.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse aracın resmî dokümanının yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
@@ -51,12 +51,13 @@ version: "v202612051655"
 | --- | --- | --- | --- |
 | Node.js | 22.13 | `node --version` | depo araçları, npm ile kurulan her araç |
 | git | güncel bir sürüm | `git --version` | kaynak edinme |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | video ve ses üretimi: OpenMontage, brag, lemo-opuscar, teardown |
 | uv | güncel bir sürüm | `uv --version` | envanterdeki `uv tool install` / `uvx` satırları |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | Python bağımlı satırlar |
 | Ajan için ayrılmış Chrome (test Chrome) | kullanıcı tarafından ayrılmış kurulum; profil paylaşımı için Chrome for Testing | Aşama 3a'da seçilen `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
 
-2. Satıra özel önkoşullar (ffmpeg, Blender, Krita, Inkscape, CMake 3.24+, `make`) yalnız ilgili envanter satırında denetlenir.
-3. Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
+2. Satıra özel önkoşullar (Blender, Krita, Inkscape, CMake 3.24+, `make`) yalnız ilgili envanter satırında denetlenir.
+3. Platform başına doğrulanmış kurulum komutları: [01-yuklenecekler/bagimliliklar.md](01-yuklenecekler/bagimliliklar.md). Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
 
 ## 2. Aşama 0 — Platform tespiti ve plan
 
@@ -188,7 +189,7 @@ Sürüm: uzak depodaki en yeni vYYYYMMDDHHMM etiketi (ben ayrıca sürüm vermed
 Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine tam klonla (sparse/partial yok; `git clone --depth 1 --branch <etiket>`; ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
 
 Sıra:
-1) Önkoşulları denetle (Node >= 22.13, git; satırlara göre uv, Python, ayrılmış Chrome).
+1) Önkoşulları denetle (Node >= 22.13, Python 3, git, FFmpeg; satırlara göre uv, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
 3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
 4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
@@ -203,7 +204,7 @@ Bağlayıcı sınırlar (atlanamaz):
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli). Görev anında açılır: Craft Anything ve görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc) her platformda kapalı yazılır; jev-ultrafast chrome-devtools destek görevinde kullanılır. Ad normalleştirmeleri: godot-export-game, vibesec.
-10) 03-denenecekler/ ve 04-alternatifler/ kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; "doğrulanmalı" satırları kurulmaz.
+10) 03-denenecekler/ ve 04-alternatifler/ kurulum sırasında açılmaz, okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere; envanterde olmayan kullanıcı kayıtları yedek sonrası silinir; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Kategori durumu: kategoriler.md oku; pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) becerilerini ~/.agents/skills-packs/<kategori>/ altına kur, MCP girdilerini kapalı yaz; ofis ve çekirdek açık; hyperframes/remotion çekirdekte aktif. araclar/kategori.mjs ve kategoriler.md → ~/.agents/agents-tr/; araclar/kategori/SKILL.md → kanonik kategori-yonetimi; node ~/.agents/agents-tr/kategori.mjs varsayilan çalıştır. Antigravity'de context-mode kapalı tutulur.
 13) Harici dizin yok: MCP command/args, köprü ve kategori betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz; beceri yalnız kanonik ~/.agents/skills veya ~/.agents/skills-packs/<kategori>/ altında durur; proje içine kurulum yapılmaz.

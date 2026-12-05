@@ -15,6 +15,7 @@ export const PAKET_DOSYALARI = [
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri' },
+  { yol: '01-yuklenecekler/bagimliliklar.md', aciklama: 'Kurulum bağımlılıkları ve platform başına kurulum komutları' },
   { yol: '01-yuklenecekler/arac-rolleri.md', aciklama: 'Tek sahip kuralları, bellek kuralları ve yüzey bütçesi' },
   { yol: '01-yuklenecekler/hafiza-politikasi.md', aciklama: 'Trail learnings karar katmanı ve hafıza kuralları' },
   { yol: 'araclar/tarayici/sarmala.mjs', aciklama: 'Chrome DevTools MCP zorunlu sarmalayıcısı' },
@@ -51,8 +52,9 @@ export const SINIRLAR = [
   '`ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu.',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
   'Ofis grubu (docling, officecli, markitdown-mcp) ve görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) şemaları tembel yükleyen platformda varsayılan açıktır; şemaları her istekte tam gönderen platformda (DSH) görsel/veri grubu kapalıdır. rea ve jev-ultrafast her platformda kapalıdır.',
-  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `04-alternatifler/` adlarıyla eşleşen öğelere yapılır.',
-  '`03-denenecekler/` ve `04-alternatifler/` okunmaz, kurulmaz; "doğrulanmalı" satırları kurulmaz.'
+  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere yapılır.',
+  '`03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.',
+  'Kurulum önkoşulları Aşama −1\'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
 const lf = (metin) => metin.replace(/\r\n/g, '\n');
@@ -110,7 +112,7 @@ export function icerikleriUret() {
     '',
     '## Kapsam Dışı (Kurulmaz ve Değiştirilmez)',
     '',
-    '- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; okunmaz ve kurulmaz.',
+    '- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; kurulum sırasında açılmaz/okunmaz ve kurulmaz; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur.',
     ''
   ];
 

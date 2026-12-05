@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612051655 | AGENTS-en=v202612030531 | README=v202612051655
+Sürümler: KURULUM=v202612051718 | AGENTS-en=v202612030531 | README=v202612051718
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda varsayılan açıktır: yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -11,8 +11,9 @@ Sürümler: KURULUM=v202612051655 | AGENTS-en=v202612030531 | README=v2026120516
 - `ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu.
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
 - Ofis grubu (docling, officecli, markitdown-mcp) ve görsel/veri grubu (krita, inkscape, blender, geo-mcp, mcp-gsc) şemaları tembel yükleyen platformda varsayılan açıktır; şemaları her istekte tam gönderen platformda (DSH) görsel/veri grubu kapalıdır. rea ve jev-ultrafast her platformda kapalıdır.
-- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `04-alternatifler/` adlarıyla eşleşen öğelere yapılır.
-- `03-denenecekler/` ve `04-alternatifler/` okunmaz, kurulmaz; "doğrulanmalı" satırları kurulmaz.
+- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere yapılır.
+- `03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.
+- Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 Kapsam Dışı: 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir; okunmaz ve kurulmaz.
 
 ================================================================================
@@ -21,7 +22,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612051655"
+version: "v202612051718"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -54,9 +55,9 @@ version: "v202612051655"
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
   11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). Beceriler yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur. Çalıştırılabilir biçimi (MCP/CLI) olan araç skill olarak kurulmaz; etkin olmayan harici beceri setleri `~/.agents/skills-packs/<paket>/` altında tutulur ve etkin köke yalnız seçili beceriler kopyalanır.
   12. **Global kural dosyası:** yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
-  13. **Kapsam dışı:** `03-denenecekler/` ve `04-alternatifler/` kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; envanterde `doğrulanmalı` satırları kurulmaz.
+  13. **Kapsam dışı (yalnız kullanıcı incelemesi):** `03-denenecekler/` ve `04-alternatifler/` kurulmaz, değiştirilmez ve kurulum sırasında açılmaz; ajan odak kaybı olmaması için bu dizinleri okumaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
-- **Silme kuralı:** Silme yalnız plana yazılan ve şu iki kümeden birine giren öğeler için yapılır: `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdileri, hook'ları ve becerileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
+- **Silme kuralı:** Silme yalnız plana yazılan ve şu iki kümeden birine giren öğeler için yapılır: `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdileri, hook'ları ve becerileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). 03/04 eşleşmesi yalnız `linkler.md` ad listelerinden yapılır; `README.md` dosyaları okunmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı `<ad>.yedek-<damga>-<pid>` biçimindedir; her hedefte en yeni iki yedek saklanır.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse aracın resmî dokümanının yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
@@ -72,12 +73,13 @@ version: "v202612051655"
 | --- | --- | --- | --- |
 | Node.js | 22.13 | `node --version` | depo araçları, npm ile kurulan her araç |
 | git | güncel bir sürüm | `git --version` | kaynak edinme |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | video ve ses üretimi: OpenMontage, brag, lemo-opuscar, teardown |
 | uv | güncel bir sürüm | `uv --version` | envanterdeki `uv tool install` / `uvx` satırları |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | Python bağımlı satırlar |
 | Ajan için ayrılmış Chrome (test Chrome) | kullanıcı tarafından ayrılmış kurulum; profil paylaşımı için Chrome for Testing | Aşama 3a'da seçilen `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
 
-2. Satıra özel önkoşullar (ffmpeg, Blender, Krita, Inkscape, CMake 3.24+, `make`) yalnız ilgili envanter satırında denetlenir.
-3. Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
+2. Satıra özel önkoşullar (Blender, Krita, Inkscape, CMake 3.24+, `make`) yalnız ilgili envanter satırında denetlenir.
+3. Platform başına doğrulanmış kurulum komutları: [01-yuklenecekler/bagimliliklar.md](01-yuklenecekler/bagimliliklar.md). Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
 
 ## 2. Aşama 0 — Platform tespiti ve plan
 
@@ -209,7 +211,7 @@ Sürüm: uzak depodaki en yeni vYYYYMMDDHHMM etiketi (ben ayrıca sürüm vermed
 Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine tam klonla (sparse/partial yok; `git clone --depth 1 --branch <etiket>`; ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
 
 Sıra:
-1) Önkoşulları denetle (Node >= 22.13, git; satırlara göre uv, Python, ayrılmış Chrome).
+1) Önkoşulları denetle (Node >= 22.13, Python 3, git, FFmpeg; satırlara göre uv, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
 3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
 4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
@@ -224,7 +226,7 @@ Bağlayıcı sınırlar (atlanamaz):
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Varsayılan açık: çekirdek araçlar, ofis grubu (docling, officecli). Görev anında açılır: Craft Anything ve görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc) her platformda kapalı yazılır; jev-ultrafast chrome-devtools destek görevinde kullanılır. Ad normalleştirmeleri: godot-export-game, vibesec.
-10) 03-denenecekler/ ve 04-alternatifler/ kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için ad listesi okunur; "doğrulanmalı" satırları kurulmaz.
+10) 03-denenecekler/ ve 04-alternatifler/ kurulum sırasında açılmaz, okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere; envanterde olmayan kullanıcı kayıtları yedek sonrası silinir; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Kategori durumu: kategoriler.md oku; pasif kategoriler (video, tersine-muhendislik, seo-geo, oyun) becerilerini ~/.agents/skills-packs/<kategori>/ altına kur, MCP girdilerini kapalı yaz; ofis ve çekirdek açık; hyperframes/remotion çekirdekte aktif. araclar/kategori.mjs ve kategoriler.md → ~/.agents/agents-tr/; araclar/kategori/SKILL.md → kanonik kategori-yonetimi; node ~/.agents/agents-tr/kategori.mjs varsayilan çalıştır. Antigravity'de context-mode kapalı tutulur.
 13) Harici dizin yok: MCP command/args, köprü ve kategori betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz; beceri yalnız kanonik ~/.agents/skills veya ~/.agents/skills-packs/<kategori>/ altında durur; proje içine kurulum yapılmaz.
@@ -525,6 +527,91 @@ Bu bölüm kurulum sırasını değiştirmez; hangi aracın hangi iş alanında 
 - Sürümler ve platform davranışları 2026-11-28'de resmî depo, kayıt defteri ve dokümanlardan doğrulandı: Chrome DevTools MCP 1.14.0, Trail-Code 0.30.5, serena 2.1.0, context-mode 2.2.4, context7 4.9.1, ripwire 0.7.0, jev-ultrafast commit `cf3c406`. Diğer parantezli sürümler envanterin önceki doğrulama kayıtlarındandır; kurulum öncesi ilgili satırda teyit edilir. 2026-11-29 npm/PyPI/GitHub taraması tüm sürüm satırlarını en güncel kararlıya hizaladı: impeccable 4.12.0, Astryx 0.7.17, ocr 1.14.4, rea-agents 6.10.1, hyperframes 0.9.106, officecli 1.0.163, plannotator 0.29.7, img2threejs 0.2.0, mcp-for-blender 2.4.0, geo-optimizer 4.31.0, mcp-search-console 0.4.2; jev-ultrafast için release/tag yayımlanmıyor, commit sabiti kaldı.
 - 2026-12-04 Antigravity kendi içinden kurulum testi: context7 4.9.3 ve hyperframes 0.10.11 (npm registry) güncellendi; kural, MCP, kategori ve kanıt komutları doğrulandı. Kısmi klon `dogrula` klon bütünlüğü denetimiyle yakalanır.
 - Protokol 2026-11-28'de Windows'ta dört platformda (ZCode, Antigravity, OpenCode, DSH) uçtan uca uygulandı ve stdio üzerinden ölçüldü: chrome-devtools-mcp 1.14.0 `initialize` + 33 araç ≈0,5 s ve `list_pages` köprüden yanıt verdi; serena 2.1.0 `initialize` ≈1,3 s (pano kapalı); Trail-Code 0.30.5 grafikli projede 6 araç ≈0,65 s; context-mode 2.2.4 ≈0,2 s. Antigravity'de `disabled: true` sunucuyu yapılandırmadan silmeden askıya alır (resmî MCP dokümanı, 2026-11-28). Sığ klon (`--depth 1 --branch <etiket>`) tüm etiketler getirilmeden depo doğrulamasından geçmez.
+
+================================================================================
+DOSYA: 01-yuklenecekler/bagimliliklar.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/bagimliliklar.md
+================================================================================
+---
+description: "Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
+version: "v202612051718"
+---
+
+# Kurulum Bağımlılıkları
+
+Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için gereken sistem bağımlılıklarını ve platform başına kurulum komutlarını tanımlar. KURULUM Aşama −1 bu tabloyu ölçer; zorunlu bir bağımlılık eksikse plana eklenir ve kullanıcı onayından sonra kurulur.
+
+## Zorunlu bağımlılıklar
+
+| Bağımlılık | En az | Denetim | Neden |
+| --- | --- | --- | --- |
+| Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları, npm ile kurulan araçlar, OpenMontage ve teardown |
+| Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
+| git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | OpenMontage, brag, lemo-opuscar, teardown; video ve ses üretimi |
+| uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
+| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
+
+FFmpeg, seçilen satırlardan bağımsız olarak her kurulumda bulunur ve eksikse kurulur. `make` yalnız OpenMontage satırı için gerekir; Blender, Krita, Inkscape ve CMake gibi uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir; parola, token ve `.env` içeriği komutlara yazılmaz.
+
+## Windows (winget)
+
+Komutlar kullanıcı kapsamında çalışır; kurulumdan sonra PATH'in yenilenmesi için terminal yeniden açılır.
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements
+winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements
+winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements
+winget install --id Google.Chrome -e --accept-source-agreements --accept-package-agreements
+```
+
+Yalnız OpenMontage için: `winget install --id ezwinports.make -e --accept-source-agreements --accept-package-agreements`. CMake gerektiren satır için: `winget install --id Kitware.CMake -e --accept-source-agreements --accept-package-agreements`.
+
+## macOS (Homebrew)
+
+```bash
+xcode-select --install          # git, make ve derleyici
+brew install node python git ffmpeg uv pipx cmake
+brew install --cask google-chrome
+```
+
+Homebrew kurulu değilse resmî betik: `https://brew.sh`.
+
+## Linux
+
+Debian/Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git ffmpeg make cmake python3 python3-venv python3-pip pipx
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+sudo apt install -y nodejs
+curl -LsSf https://astral.sh/uv/install.sh | sh
+wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome-stable_current_amd64.deb
+```
+
+Fedora:
+
+```bash
+sudo dnf install -y git ffmpeg make cmake python3 python3-pip pipx
+curl -fsSL https://rpm.nodesource.com/setup_26.x | sudo bash -
+sudo dnf install -y nodejs
+curl -LsSf https://astral.sh/uv/install.sh | sh
+sudo dnf install -y https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
+```
+
+Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtımın Node.js sürümü 22.13'ün altındaysa NodeSource veya nvm ile güncel LTS kurulur. NodeSource ana sürümü kurulum anında `nodejs.org` üzerinden doğrulanır (2026-12 itibarıyla güncel LTS 26.x).
+
+## Kurulum ilkesi
+
+1. Önce denetle; kurulu ve en az sürümü karşılayan bağımlılığa dokunma.
+2. Eksik zorunlu bağımlılığı plana yaz; kullanıcı onayından sonra paket yöneticisiyle kur ve çözülen sürümü rapora yaz.
+3. Paket yöneticisinde bulunmayan resmî yükleyicileri (uv, Chrome) yalnız kullanıcı onayıyla çalıştır.
+4. Yüzen `@latest` ve sürümsüz `npx -y` kullanma; paket yöneticisinin sürümü en az sürümün altındaysa resmî kaynaktan güncel kararlı sürümü kur.
+5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `ffmpeg -version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-rolleri.md
