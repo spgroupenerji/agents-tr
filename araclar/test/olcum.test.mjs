@@ -173,6 +173,7 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
     compaction: { toplam: 0 }
   });
   assert.match(metin, /KAPANIŞ ÖLÇÜMÜ/);
+  assert.match(metin, /1\. NASIL GELDİM/);
   assert.match(metin, /\| Araç \| Çağrı \| Tespit \|/);
   assert.match(metin, /\| serena \| 0 \| kullanılmadı \|/);
   assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| \*\*kaçırıldı\*\* \|/);

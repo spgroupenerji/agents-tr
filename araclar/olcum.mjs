@@ -234,7 +234,7 @@ export function kapanisMetni(oturum, sonuc) {
   if (bashOkuma || bashArama) bashEki.push(bashOkuma + ' okuma, ' + bashArama + ' arama');
   if (bashOkuma + bashArama > read.cagri) bashEki.push('**Read yerine**');
   const satirlar = [
-    'KAPANIŞ ÖLÇÜMÜ — 3. NASIL GELDİM?',
+    'KAPANIŞ ÖLÇÜMÜ — 1. NASIL GELDİM?',
     'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ')',
     '| Araç | Çağrı | Tespit |',
     '| --- | --- | --- |'
