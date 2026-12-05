@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612052142"
+version: "v202612052150"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -43,9 +43,9 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612052142 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
-| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612052142 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`AGENTS-en.md`](AGENTS-en.md) | v202612052142 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`README.md`](README.md) | v202612052150 | Depo girişi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612052150 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`AGENTS-en.md`](AGENTS-en.md) | v202612052150 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612051847 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori durumu, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612032119 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612051847 | Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
@@ -53,7 +53,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612051847 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti, kullanım profili ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612051724 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
 | [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612051847 | Pasif araç kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı ve platform yapılandırma etkisi; hyperframes/remotion altyapısı aktif |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612052142 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612052150 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612051847 | Kategori yönetimi becerisi: pasif araç kategorilerini (kod görev dahil) aç/kapat komutları ve kalıcı durum |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
@@ -246,7 +246,7 @@ node araclar/olcum.mjs --kapanis
 node araclar/olcum.mjs --kapanis --oturum <oturum-id>
 ```
 
-ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi) ve dört platformun ortak köprü JSONL kaydı okunur. `--kapanis` çalışma dizininin son oturumunu bulur; araç çağrısı, turn, model isteği, token/cache ve compaction satırını, ayrıca köprü/Bash okuma/uzun tur sapma uyarılarını verir. Ajan bu betiği döngüde çağırmaz; kapanışta ya da haftalık/CI'da çalıştırır. Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
+ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi) ve dört platformun ortak köprü JSONL kaydı okunur. `--kapanis` çalışma dizininin son oturumunu bulur; araç çağrısı, turn, model isteği, token/cache ve compaction satırını, ayrıca köprü/Bash okuma/uzun tur sapma uyarılarını verir. Çıktı, kapanış raporunun **3. maddesine** (Nasıl geldim?) kaynak olur; `Ters giden` buradaki uyarıları kullanır. Ajan bu betiği döngüde çağırmaz; kapanışta ya da haftalık/CI'da çalıştırır. Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
 
 ## Sürümleme ve Bakım
 

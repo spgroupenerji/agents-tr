@@ -214,7 +214,7 @@ export function kapanisMetni(oturum, sonuc) {
     return ad + ':' + n;
   }).join(' ');
   const satirlar = [
-    'KAPANIŞ ÖLÇÜMÜ',
+    'KAPANIŞ ÖLÇÜMÜ — 3. NASIL GELDİM?',
     'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ')',
     'Ölçüm: ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction',
     'Araçlar: ' + araclar,
