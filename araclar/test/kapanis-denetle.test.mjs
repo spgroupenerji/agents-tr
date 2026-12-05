@@ -6,21 +6,21 @@ import path from 'node:path';
 import { kararVer, raporDenetle, saySatir, sonRaporuBul, tabloDenetle } from '../kapanis-denetle.mjs';
 
 const UYUMLU = [
-  '**Sizden beklenen:** Yok',
-  '**Hedef bitti mi?** Evet',
   '**Nasıl geldim?** Testler ve ölçüm geçti.',
   '| Araç | Çağrı | Tespit |',
   '| --- | --- | --- |',
   '| Bash | 3 | — |',
   '**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction',
-  '**Ters giden:** Yok'
+  '**Ters giden:** Yok',
+  '**Hedef bitti mi?** Evet',
+  '**Sizden beklenen:** Yok'
 ].join('\n');
 
 const UYUMLU_EN = [
-  '**What I need from you:** None',
-  '**Goal met?** Yes',
   '**How I got here:** Tests passed.',
-  '**What went wrong:** None'
+  '**What went wrong:** None',
+  '**Goal met?** Yes',
+  '**What I need from you:** None'
 ].join('\n');
 
 const UYUMSUZ = [
@@ -64,10 +64,10 @@ test('raporDenetle: Antigravity özeti bölüm adları ve satır sınırından d
 
 test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
   const sirasiz = [
-    '**Hedef bitti mi?** Evet',
-    '**Sizden beklenen:** Yok',
+    '**Ters giden:** Yok',
     '**Nasıl geldim?** Testler geçti.',
-    '**Ters giden:** Yok'
+    '**Hedef bitti mi?** Evet',
+    '**Sizden beklenen:** Yok'
   ].join('\n');
   assert.ok(raporDenetle(sirasiz).nedenler.includes('bölüm sırası yanlış'));
   const toplamsiz = UYUMLU.replace('**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction', '');

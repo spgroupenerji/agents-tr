@@ -11,10 +11,10 @@ export const SATIR_SINIRI = 12;
 export const TABLO_SATIR_SINIRI = 8;
 export const KAPANIS_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'kapanis-denetle.jsonl');
 export const BOLUMLER = Object.freeze([
-  ['sizden beklenen', 'what i need from you'],
-  ['hedef bitti mi', 'goal met'],
   ['nasıl geldim', 'how i got here'],
-  ['ters giden', 'what went wrong']
+  ['ters giden', 'what went wrong'],
+  ['hedef bitti mi', 'goal met'],
+  ['sizden beklenen', 'what i need from you']
 ]);
 
 function kucult(metin) {
@@ -94,8 +94,8 @@ export function sonRaporuBul(transcriptYolu) {
 
 export function nedenMetni(denetim) {
   return 'Kapanış raporu §2.8 biçiminde değil (' + denetim.nedenler.join('; ') + '). Şu sırayla ve en çok 12 satırda yeniden yaz: ' +
-    '**Sizden beklenen** (yoksa `Yok`), **Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), ' +
-    '**Nasıl geldim?** (tek cümle; ölçüm varsa Araç|Çağrı|Tespit tablosu + Toplam satırı), **Ters giden**. ' +
+    '**Nasıl geldim?** (tek cümle; ölçüm varsa Araç|Çağrı|Tespit tablosu + Toplam satırı), **Ters giden**, ' +
+    '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`). ' +
     'Tablo dışındaki satırlar 12\'yi aşmasın.';
 }
 
