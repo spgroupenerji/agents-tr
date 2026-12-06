@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612032119"
+version: "v202612060315"
 ---
 
 # Platform Matrisi
@@ -74,5 +74,5 @@ ZCode için kurulumu öğreten resmî eklenti `zcode-guide`'dur (`zcode-configur
 
 - **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` (Unix) ya da `Get-Command` (Windows) ile çözülüp mutlak yola yazılır. Grafik arayüzden başlayan ajan (macOS'ta Dock'tan açılan masaüstü uygulaması) kabuk PATH'ini görmez; `npx`, `uvx`, `context-mode` gibi yalın adlar sunucuyu başlatamaz. Gerekirse girdiye `env.PATH` eklenir. Windows'da npm paketleri `<node mutlak yolu>` ile paketin giriş dosyası (`npm root -g` altındaki `<paket>/cli.mjs` ya da `package.json` içindeki `bin` değeri) biçiminde yazılır; `.cmd` kısayolunun tam yolu `cmd /c` aracılığıyla Node'dan başlatıldığında çalışmaz, PATH'te çözülen yalın ad (`cmd /c npx -y <paket>@<sürüm>`) çalışır.
 - **Paket sürümü güncel kararlı:** MCP girdisindeki her paket kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümü taşır (`paket@sürüm`, `paket==sürüm`, `git+https://…@sürüm`); envanter satırı kurulan sürümle güncellenir.
-- **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder kanonik `~/.agents/skills` dizinini okur; Antigravity kendi `~/.gemini/config/skills` dizinini yalnız eklenti becerileri için kullanır. WorkBuddy kanonik kökü okumaz; `~/.workbuddy/skills` dizini kanonik köke dizin bağlantısıyla bağlanır. Aynı beceri ikinci bir dizine gerçek kopya olarak yazılmaz; okumayan platformda dizin bağlantısı kullanılır.
+- **Beceri kökü ve proje düzeyi:** sürekli açık çekirdek `~/.agents/skills`; pasif paketler `~/.agents/skills-packs/<paket>`; `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar. Proje düzeyi yollar: ZCode `<proje>/.zcode/skills` + `.agents/skills`; OpenCode `.opencode/skills` + `.claude/skills` + `.agents/skills`; Antigravity workspace `.agents/skills`; DSH `<proje>/.dsh/skills` → `<proje>/.agents/skills`. WorkBuddy kanonik kökü okumaz; `~/.workbuddy/skills` dizini kanonik köke dizin bağlantısıyla bağlanır (proje düzeyi desteği doğrulanmalı). Aynı beceri ikinci bir dizine gerçek kopya olarak yazılmaz; okumayan platformda dizin bağlantısı kullanılır.
 - **DSH beceri sırası:** `<proje>/.dsh/skills` → `<proje>/.agents/skills` → özel dizinler → `~/.dsh/skills` → `~/.agents/skills`.

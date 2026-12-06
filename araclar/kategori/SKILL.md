@@ -1,41 +1,45 @@
 ---
 name: kategori-yonetimi
-version: "v202612060200"
-description: "Araç kategorilerini açar ve kapatır: video, tersine-muhendislik, seo-geo, oyun, kod-gorev. Kullanıcı bir kategoriyi 'aktif et' derse kategori.mjs ac <kategori>, 'pasife al' derse kategori.mjs kapat <kategori> çalıştır; durum kalıcıdır, MCP değişikliği için ajan yeniden başlatılır. Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde önce kod-gorev kategorisini aç."
+version: "v202612060315"
+description: "MCP kategorilerini açıp kapatır ve beceri paketlerini depoya yükler: video, tersine-muhendislik, seo-geo, oyun, ofis, tarayici, baglam, kod-gorev. Kullanıcı 'tarayıcıyı aç' derse `kategori.mjs ac tarayici`, 'oyun becerilerini yükle' derse `skills-yukle.mjs yukle oyun` çalıştır. MCP değişikliği için ajan yeniden başlatılır; beceri yükleme anında geçerlidir. Sembol/LSP işi geldiğinde önce kod-gorev kategorisini aç."
 ---
 
-# Kategori Yönetimi
+# Kategori ve Beceri Yönetimi
 
-Kategoriler pasif araç gruplarını tek komutla açar/kapatır. Durum üç yere birlikte yazılır: platform MCP yapılandırmaları, kanonik beceri kökü ve `~/.agents/kategori-durum.json`.
+Kategoriler pasif MCP sunucularını tek komutla açar/kapatır. Beceri paketleri ayrıdır: `~/.agents/skills-packs/<paket>/` altında durur ve `skills-yukle.mjs` yalnız çalışılan deponun `.agents/skills` dizinine kopyalar. MCP durumu platform yapılandırmalarına ve `~/.agents/kategori-durum.json` dosyasına yazılır.
 
 ## Komutlar
 
-- `node ~/.agents/agents-tr/kategori.mjs durum` — kategori durumları, MCP ve beceri sayıları.
-- `node ~/.agents/agents-tr/kategori.mjs ac <kategori>` — MCP girdilerini açar, becerileri `~/.agents/skills-packs/<kategori>/` altından kanonik köke taşır, WorkBuddy bağlantılarını kurar.
-- `node ~/.agents/agents-tr/kategori.mjs kapat <kategori>` — tersini yapar; becerileri pakete taşır, MCP girdilerini kapatır.
-- `node ~/.agents/agents-tr/kategori.mjs varsayilan` — varsayılan durumu uygular (pasif kategoriler kapalı, ofis ve çekirdek açık; DSH tam şemada yalnız context7 + yerel-araclar açık).
-- `--dry-run` planı gösterir, değişiklik yapmaz; `--json` makine okunur çıktı verir.
+- `node ~/.agents/agents-tr/kategori.mjs durum` — kategori ve MCP durumları.
+- `node ~/.agents/agents-tr/kategori.mjs ac <kategori>` — pasif MCP kategorisini açar.
+- `node ~/.agents/agents-tr/kategori.mjs kapat <kategori>` — kategoriyi kapatır.
+- `node ~/.agents/agents-tr/kategori.mjs varsayilan` — yalnız çekirdeği açık, diğer kategorileri pasif yazar.
+- `node ~/.agents/agents-tr/skills-yukle.mjs liste` — kullanılabilir beceri paketleri.
+- `node ~/.agents/agents-tr/skills-yukle.mjs durum` — bu depoda yüklü paketler.
+- `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` — paketi `<repo>/.agents/skills` içine kopyalar.
+- `node ~/.agents/agents-tr/skills-yukle.mjs kaldir <paket>` — yalnız bu paketin yüklediği becerileri siler.
+- `--dry-run` planı gösterir, `--json` makine okunur çıktı verir.
 
 ## Kategoriler
 
-| Kategori | Varsayılan | İçerik |
-| --- | --- | --- |
-| video | pasif | brag, anything2explainer, img2threejs, lemo-opuscar, teardown ve ilgili üretim becerileri; inkscape, blender MCP |
-| tersine-muhendislik | pasif | leanrea, replica-*, reverse-any-video; craft-anything MCP |
-| seo-geo | pasif | geo-mcp, mcp-gsc; geo-optimizer, seo-expert |
-| oyun | pasif | 74 oyun geliştirme becerisi (Godot, Unity, Unreal, Roblox, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame) |
-| ofis | aktif | docling, officecli |
-| cekirdek | aktif | context7, context-mode, chrome-devtools, yerel-araclar; hyperframes ve remotion video altyapısı; kapatılamaz |
-| kod-gorev | pasif | serena (sembol/LSP düzenleme); sembol/LSP işi geldiğinde açılır |
+| Kategori | Varsayılan | MCP sunucuları | Beceri paketi |
+| --- | --- | --- | --- |
+| video | pasif | inkscape, blender | video |
+| tersine-muhendislik | pasif | craft-anything | tersine-muhendislik |
+| seo-geo | pasif | geo-mcp, geo-optimizer, mcp-gsc | seo-geo |
+| oyun | pasif | — | oyun |
+| ofis | pasif | docling, officecli | — |
+| tarayici | pasif | chrome-devtools | — |
+| baglam | pasif | context-mode | — |
+| cekirdek | aktif | context7, yerel-araclar | — |
+| kod-gorev | pasif | serena | — |
 
 ## Kurallar
 
-- Kullanıcı "video araçlarını aktif et" derse `ac video`, "video araçlarını pasife al" derse `kapat video` çalıştır; kategori adını kullanıcının söylediği alandan eşle.
-- Pasif kategorinin CLI aracı kurulu kalsa da çağrılmaz; önce kategori açılır.
-- Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde `ac kod-gorev` çalıştır; serena kategori açılmadan çağrılmaz.
-- MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri ve durum değişikliği anında geçerlidir. Kullanıcıya yeniden başlatma gereğini söyle.
-- Beceri taşıma gerçek kopya üretmez; tek kopya paket ile kanonik kök arasında taşınır. WorkBuddy bağlantısı açıkken kurulur, pasifken kaldırılır.
-- Antigravity'de `context-mode` 2.2.4 desteklenmez; `ac cekirdek` bu sunucuyu Antigravity'de açmaz, kapalı tutar.
-- DSH 0.1.2-rc.1 şemaları her istekte tam gönderir; `varsayilan` bu platformda yalnız `context7` + `yerel-araclar` açar. Diğer görev araçları `ac` ile açılır.
-- Çekirdek kategori kapatılmaz; ofis kapatılabilir.
+- Kullanıcı "tarayıcıyı aç" derse `ac tarayici`, "ofis araçlarını aç" derse `ac ofis`, "oyun becerilerini yükle" derse `skills-yukle yukle oyun` çalıştır; kategori adını kullanıcının söylediği alandan eşle.
+- Pasif kategorinin MCP sunucusu çağrılmaz; önce kategori açılır.
+- Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde `ac kod-gorev` çalıştır ve serena'yı kullan; kategori açılmadan serena çağrılmaz.
+- MCP değişikliği ajan yeniden başlatılınca yüklenir; beceri yükleme ve durum değişikliği anında geçerlidir. Kullanıcıya yeniden başlatma gereğini söyle.
+- Beceri paketi hedefi her zaman çalışılan deponun git kökündeki `.agents/skills` dizinidir; `tr-yukleme.json` manifesti hangi paketin hangi becerileri yüklediğini tutar. Yönetilmeyen mevcut beceri ezilmez.
+- Çekirdek kategori kapatılmaz; ofis ve diğerleri kapatılabilir.
 - Kategori tanımı ve üyeleri `~/.agents/agents-tr/kategoriler.md` dosyasındadır; envanter satır numaralarıyla eşleşir.

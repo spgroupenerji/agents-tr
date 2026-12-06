@@ -1,13 +1,13 @@
 ---
 description: "Zorunlu yüklenen araç kataloğu: kullanım sıklığına göre sık, ara sıra ve nadir gruplar; her zaman kurulan araçlar ve başvuru kaynakları."
-version: "v202612060257"
+version: "v202612060315"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Kullanım sıklığı: **sık** her oturumda, **ara sıra** görev geldiğinde, **nadir** yalnız özel projede açılır. Sıralama bu profili izler; kurulum satırı kimlikleri [envanter.md](envanter.md)'de sabittir. Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** ve **Araçlar** (MCP, CLI, kütüphane, site, veri).
+> Sıralama okunabilirlik içindir; araçların açık/kapalı durumu [envanter.md](envanter.md) içindeki **Kurulum Kapsamı** ve [kategoriler.md](kategoriler.md) ile yönetilir. Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** ve **Araçlar** (MCP, CLI, kütüphane, site, veri).
 
 ## Sık kullanılanlar
 
@@ -30,7 +30,7 @@ version: "v202612060257"
 - https://github.com/BehiSecc/VibeSec-Skill - Web uygulamalarında güvenli kod yazımı için "bug hunter" bakışı kazandıran beceri: erişim kontrolü ve IDOR, XSS, CSRF, istemci tarafı secret sızıntısı, açık yönlendirme, SSRF, güvensiz dosya yükleme, SQL enjeksiyonu, XXE, yol geçişi ve JWT güvenliğini atlatma teknikleriyle birlikte kapsar; Apache-2.0 lisanslı tek `SKILL.md` dosyası.
 
 ### Tarayıcı ve ajan altyapısı
-- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı (1.15.0) ve tarayıcı katmanının ana yapısı. Ertelenen platformlarda **varsayılan açıktır**; DSH tam şemada görev aracıdır (kapalı gelir, `ac` ile açılır). Ajanlar yalnız kullanıcının ayırdığı Chrome'u ve o Chrome'un kendi profilini kullanır; kullanıcının kişisel Chrome'u hiç başlatılmaz, bağlanılmaz, kapatılmaz. Denetçi (`araclar/tarayici/tarayici.mjs`) ayrılan Chrome'u uzaktan hata ayıklama portuyla başlatır ya da çalışan örneği benimser; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır, bu yüzden tarayıcı ilk araç çağrısında tembel başlatılır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır. Kurulumda ajan kullanıcıya ayrılan Chrome'un yolunu, kişisel Chrome'un yolunu (isteğe bağlı) ve port aralığını sorar.
+- https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı (1.15.0) ve tarayıcı katmanının ana yapısı. **Görev aracıdır**: her platformda kapalı gelir, tarayıcı görevinde `ac tarayici` ile açılır. Ajanlar yalnız kullanıcının ayırdığı Chrome'u ve o Chrome'un kendi profilini kullanır; kullanıcının kişisel Chrome'u hiç başlatılmaz, bağlanılmaz, kapatılmaz. Denetçi (`araclar/tarayici/tarayici.mjs`) ayrılan Chrome'u uzaktan hata ayıklama portuyla başlatır ya da çalışan örneği benimser; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır, bu yüzden tarayıcı ilk araç çağrısında tembel başlatılır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır. Kurulumda ajan kullanıcıya ayrılan Chrome'un yolunu, kişisel Chrome'un yolunu (isteğe bağlı) ve port aralığını sorar.
 - https://github.com/mksglu/context-mode - Araç çıktısını sandbox'ta filtreleyip bağlamı hafifleten, MCP ve hook'larla platformlar arası yönlendirme yapan bağlam sıkıştırma katmanı (üretici iddiası: %98'e varan azaltma). Yalnız büyük dış çıktı/log için kullanılır; sık kullanım hedefi değildir.
 - https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için **destekleyici** hızlı otomasyon gücüdür: yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır, varsayılan kapalıdır ve yalnız destekleyici olduğu görevde açılır. Sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için kişisel/gizli veri ve parola içeren sayfada kullanılmaz. TypeSafe (`TYPESAFE_API_KEY`) ve metin modeli (`TEXT_MODEL_API_KEY`) anahtarları gerektirir; güncel akış Browser Use içinde `Agent(task, mode='ultrafast')` olarak da dahil edilmiştir.
 - [Yerel araç köprüsü](arac-rolleri.md) - ripwire ve Trail-Code'u tek MCP yüzeyinde toplayan sıfır bağımlılıklı yerel köprü: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`), code-mode modülü (`araclar.mjs`) ve ZCode talimat kancası (`--talimat`).

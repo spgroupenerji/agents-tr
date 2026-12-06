@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { komutYoluBul, shimIcinScript } from '../tarayici/sarmala.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
@@ -16,6 +17,7 @@ export const SEMBOL_DESENI = /^[\w.:#$@/-]{1,120}$/;
 export const DOSYA_DESENI = /^[\w./\\-]{1,300}$/;
 export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'oneri']);
 export const TRAIL_EYLEMLERI = Object.freeze(['harita', 'cagri', 'kontrol', 'not']);
+export const KATEGORI_EYLEMLERI = Object.freeze(['durum', 'ac', 'kapat']);
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 
 // Komutu PATH, Node dizini, npm genel dizini ve bilinen yerlerde arar; RIPWIRE_BIN/TRAIL_BIN mutlak yolla geçersiz kılar.
@@ -177,5 +179,19 @@ export function yerelAraclar(secenek = {}) {
     return sonucYaz('trail', eylem, sonuc, istek.tam === true);
   };
 
-  return { durum, ripwire, trail };
+  // MCP kategorileri: kapalı görev sunucularını listeler ve açar; değişiklik ajan yeniden başlatılınca yüklenir.
+  const kategori = async (istek = {}) => {
+    const eylem = String(istek.eylem || '');
+    if (!KATEGORI_EYLEMLERI.includes(eylem)) throw new Error('kategori eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + KATEGORI_EYLEMLERI.join(', '));
+    const ad = istek.kategori === undefined ? '' : String(istek.kategori).trim();
+    if (eylem !== 'durum' && !ad) throw new Error('`kategori` gerekli: ' + (eylem === 'ac' ? 'ac' : 'kapat') + ' için kategori adı ver');
+    if (ad && !/^[\w-]{1,40}$/.test(ad)) throw new Error('`kategori` geçersiz: ' + ad);
+    const betik = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kategori.mjs');
+    if (!fs.existsSync(betik)) throw new Error('kategori.mjs bulunamadı: ' + betik);
+    const argumanlar = [betik, eylem, ...(ad ? [ad] : []), '--json'];
+    const sonuc = await calistirFn(process.execPath, argumanlar, { cwd: varsayilanDizin(), zamanAsimi: CALISMA_ZAMAN_ASIMI_MS });
+    return { arac: 'kategori', eylem, kod: sonuc.kod, cikti: kisalt(sonuc.cikti) };
+  };
+
+  return { durum, ripwire, trail, kategori };
 }

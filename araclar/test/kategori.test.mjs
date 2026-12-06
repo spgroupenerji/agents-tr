@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ function ortam() {
   writeFileSync(join(ev, '.agents', 'skills', 'geo-optimizer', 'SKILL.md'), '---\nname: geo-optimizer\n---\n');
   mkdirSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert'), { recursive: true });
   writeFileSync(join(ev, '.agents', 'skills-packs', 'seo', 'seo-expert', 'SKILL.md'), '---\nname: seo-expert\n---\n');
-  yaz('.zcode/cli/config.json', JSON.stringify({ mcp: { servers: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true }, serena: {} } } }));
+  yaz('.zcode/cli/config.json', JSON.stringify({ mcp: { servers: { context7: { enabled: false }, 'yerel-araclar': { enabled: false }, 'chrome-devtools': { enabled: true }, 'context-mode': { enabled: true }, docling: { enabled: true }, officecli: { enabled: true }, 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true }, serena: {} } } }));
   yaz('.config/opencode/opencode.jsonc', JSON.stringify({ mcp: { 'geo-mcp': { enabled: true }, 'mcp-gsc': { enabled: true } } }));
   yaz('.gemini/config/mcp_config.json', JSON.stringify({ mcpServers: { 'geo-mcp': { disabled: false }, 'mcp-gsc': { disabled: false } } }));
   yaz('.dsh/cordis.patch.yml', '- insert:\n    - id: mcp-context7\n      name: \'@x\'\n      config:\n        serverName: context7\n    - id: mcp-yerel\n      name: \'@x\'\n      config:\n        serverName: yerel-araclar\n    - id: mcp-serena\n      name: \'@x\'\n      config:\n        serverName: serena\n    - id: mcp-chrome\n      name: \'@x\'\n      config:\n        serverName: chrome-devtools\n    - id: mcp-context-mode\n      name: \'@x\'\n      config:\n        serverName: context-mode\n    - id: mcp-docling\n      name: \'@x\'\n      config:\n        serverName: docling\n    - id: mcp-officecli\n      name: \'@x\'\n      config:\n        serverName: officecli\n    # - id: mcp-geo-optimizer\n    #   name: \'@x\'\n    #   config:\n    #     serverName: geo-optimizer\n    # - id: mcp-mcp-gsc\n    #   name: \'@x\'\n    #   config:\n    #     serverName: mcp-gsc\n');
@@ -29,16 +29,16 @@ function calistir(ev, args) {
   return execFileSync(process.execPath, [BETIK, ...args], { env: { ...process.env, KATEGORI_EV: ev }, encoding: 'utf8' });
 }
 
-test('kategori durum yedi kategoriyi listeler', () => {
+test('kategori durum dokuz kategoriyi listeler', () => {
   const ev = ortam();
   const cikti = calistir(ev, ['durum', '--json']);
   const rapor = JSON.parse(cikti);
-  assert.equal(rapor.length, 7);
-  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo-geo', 'oyun', 'ofis', 'cekirdek', 'kod-gorev']);
+  assert.equal(rapor.length, 9);
+  assert.deepEqual(rapor.map((k) => k.kategori), ['video', 'tersine-muhendislik', 'seo-geo', 'oyun', 'ofis', 'tarayici', 'baglam', 'cekirdek', 'kod-gorev']);
   rmSync(ev, { recursive: true, force: true });
 });
 
-test('kategori ac/kapat MCP, beceri ve WorkBuddy durumunu birlikte değiştirir', () => {
+test('kategori ac/kapat MCP durumunu değiştirir', () => {
   const ev = ortam();
   calistir(ev, ['ac', 'seo']);
   const zcode = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
@@ -46,8 +46,6 @@ test('kategori ac/kapat MCP, beceri ve WorkBuddy durumunu birlikte değiştirir'
   assert.equal(zcode['geo-mcp'].enabled, true);
   assert.equal(antigravity['geo-mcp'].disabled, false);
   assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+serverName: geo-optimizer$/m);
-  assert.ok(existsSync(join(ev, '.agents', 'skills', 'seo-expert', 'SKILL.md')));
-  assert.ok(existsSync(join(ev, '.workbuddy', 'skills', 'seo-expert')));
 
   calistir(ev, ['kapat', 'seo-geo']);
   const zcode2 = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
@@ -55,9 +53,6 @@ test('kategori ac/kapat MCP, beceri ve WorkBuddy durumunu birlikte değiştirir'
   assert.equal(zcode2['geo-mcp'].enabled, false);
   assert.equal(antigravity2['geo-mcp'].disabled, true);
   assert.match(readFileSync(join(ev, '.dsh/cordis.patch.yml'), 'utf8'), /^\s+# serverName: geo-optimizer$/m);
-  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo-geo', 'geo-optimizer', 'SKILL.md')));
-  assert.ok(existsSync(join(ev, '.agents', 'skills-packs', 'seo-geo', 'seo-expert', 'SKILL.md')));
-  assert.equal(readdirSync(join(ev, '.workbuddy', 'skills')).length, 0);
   const durum = JSON.parse(readFileSync(join(ev, '.agents', 'kategori-durum.json'), 'utf8'));
   assert.equal(durum['seo-geo'].durum, 'pasif');
   rmSync(ev, { recursive: true, force: true });
@@ -68,7 +63,6 @@ test('kategori --dry-run yazmaz', () => {
   const once = readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8');
   calistir(ev, ['ac', 'seo', '--dry-run']);
   assert.equal(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8'), once);
-  assert.ok(!existsSync(join(ev, '.agents', 'skills', 'seo-expert')));
   rmSync(ev, { recursive: true, force: true });
 });
 
@@ -99,6 +93,10 @@ test('varsayilan: DSH tam şemada yalnız context7 ve yerel-araclar açar', () =
   for (const ad of ['serena', 'chrome-devtools', 'context-mode', 'docling', 'officecli']) {
     assert.match(yaml, new RegExp('^\\s+# serverName: ' + ad + '$', 'm'), ad + ' kapanmadı');
   }
+  const zcode = JSON.parse(readFileSync(join(ev, '.zcode/cli/config.json'), 'utf8')).mcp.servers;
+  for (const ad of ['chrome-devtools', 'context-mode', 'docling', 'officecli']) assert.equal(zcode[ad].enabled, false, ad + ' kapanmadı');
+  assert.equal(zcode.context7.enabled, true);
+  assert.equal(zcode['yerel-araclar'].enabled, true);
   rmSync(ev, { recursive: true, force: true });
 });
 

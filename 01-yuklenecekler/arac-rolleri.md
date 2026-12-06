@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612060144"
+version: "v202612060315"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -17,7 +17,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | **Görev aracı** (`kod-gorev`, pasif): yalnız sembol/LSP işinde açılır; ZCode'da REPL yüzeyi nedeniyle varsayılan çağrı değildir; Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
 | Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Yalnız büyük dış çıktı/log için; sık kullanım hedefi değildir; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
-| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; ertelenen platformlarda varsayılan açık, DSH tam şemada görev aracı; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
+| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; görev aracı, her platformda kapalı, tarayıcı görevinde `ac tarayici` ile açılır; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Chrome DevTools destek görevinde kullanılır; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
 
 ## Olay sahipliği (hook)
@@ -80,7 +80,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Araç yüzeyi bütçesi
 
-- Yüzey ölçütü şemanın boyutudur, araç sayısı değil (2026-11-29 ölçümü). Çekirdek + ofis grubunun tam şeması ≈ 77 KB (chrome-devtools 32 KB, docling 23 KB, context-mode 7 KB, context7 5 KB, serena 5 KB, officecli 5 KB; Trail-Code 6 araç), ad listesi ≈ 2,5 KB (≈ 650 token).
+- Yüzey ölçütü şemanın boyutudur, araç sayısı değil (2026-11-29 ölçümü). Eski açık setin (çekirdek + ofis) tam şeması ≈ 77 KB (chrome-devtools 32 KB, docling 23 KB, context-mode 7 KB, context7 5 KB, serena 5 KB, officecli 5 KB; Trail-Code 6 araç), ad listesi ≈ 2,5 KB (≈ 650 token). Yeni varsayılan yalnız context7 + köprü olduğundan görev MCP'leri kapalıdır.
 - Görsel/veri grubu görev aracıdır ve her platformda kapalı yazılır; görev anında açılır: inkscape 8 araç 14 KB, blender 10 araç 19 KB, geo-mcp 12 araç 9 KB, mcp-gsc 21 araç 20 KB (tam şema ≈ 62 KB, ad listesi ≈ 3 KB ≈ 760 token, süreç belleği ≈ 450 MB).
 - Şemaları her istekte tam gönderen platformda (DSH 0.1.2-rc.1; `toolLoading: on-demand` alanı bu sürümde yok) varsayılan set ortak paydadır: `context7` + `yerel-araclar`. Chrome, serena, context-mode ve ofis görev anında `ac` ile açılır; diğer platformlarda kategori varsayılanı geçerlidir.
 - Yalnız görev anında açılır: Craft Anything (320 araç), görsel/veri grubu (inkscape, blender, geo-mcp, mcp-gsc); jev-ultrafast chrome-devtools destek görevinde kullanılır.
