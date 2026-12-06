@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612060315 | AGENTS-en=v202612060144 | README=v202612060315
+Sürümler: KURULUM=v202612060327 | AGENTS-en=v202612060144 | README=v202612060327
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve görev aracıdır: her platformda kapalı yazılır, tarayıcı görevinde `ac tarayici` ile açılır. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -23,7 +23,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612060315"
+version: "v202612060327"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -148,7 +148,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3c — Kategori durumu
 
 1. `araclar/kategori.mjs`, `araclar/platform-varsayilanlari.mjs`, `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
-2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: yalnız çekirdek (`context7`, `yerel-araclar`) açık; ofis, tarayici, baglam, kod-gorev, video, tersine-muhendislik, seo-geo ve oyun pasif (MCP kapalı). Beceri paketleri `~/.agents/skills-packs/` altında kalır; `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile yalnız çalışılan deponun `.agents/skills` dizinine yüklenir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
+2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: yalnız çekirdek (`context7`, `yerel-araclar`) açık; ofis, tarayici, baglam, kod-gorev, video, tersine-muhendislik, seo-geo ve oyun pasif (MCP kapalı). Global etkin beceri kökünde yalnız `kategori-yonetimi` ve `agents-tr-kaynaklar` durur; diğer beceriler `~/.agents/skills-packs/` paketlerindedir (yazilim, tasarim, metin, ofis, guvenlik, sp, oyun, video, tersine-muhendislik, seo-geo, tarayici, ripwire). `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile yalnız çalışılan deponun `.agents/skills` dizinine yüklenir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
 3. Kullanıcı "tarayıcıyı aç" derse `ac tarayici`, "ofis araçlarını aç" derse `ac ofis`, "oyun becerilerini yükle" derse `skills-yukle yukle oyun` çalıştır; MCP durumu `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede MCP ve durum dosyasını güncelle; beceri paketlerini `skills-yukle` ile depoya kopyala.
 
@@ -452,14 +452,14 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Zorunlu yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612060315"
+version: "v202612060327"
 ---
 
 # Kurulum Envanteri
 
 Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağlantının türünü, platformdan bağımsız kurulum yöntemini ve kurulum sonrası doğrulama ölçütünü tanımlar. Sıra numaraları kurulum satırı kimliğidir; katalog [README.md](README.md) ve [linkler.md](linkler.md) kullanım sıklığı gruplarına göre sıralanır, envanter satırları bu numaralarla sabit kalır. Sayılar sabit değildir: kurulum ve doğrulama, beceri/bağlantı sayılarını envanter satırlarından ve depo dizinlerinden çalışma anında türetir. Kurulum komutlarındaki sürümler, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümdür: yüzen `@latest`, sürümsüz `npx -y`/`uvx` ve sürümsüz `git+` adresi kullanılmaz; CLI ve MCP satırlarında çözülen sürüm komuta yazılır, `git clone` ile alınan becerilerde klonlanan commit kayda geçer. **Sürüm ilkesi — her zaman en güncel kararlı:** araç her kurulduğunda ya da güncellendiğinde resmî kaynaktan (npm, PyPI, GitHub release) o anki en güncel kararlı sürüm çözülür, kurulan sürüm raporlanır ve envanter satırı tazelenir; kanıt ve geri alma ancak çözülmüş sürüm numarasıyla mümkündür. Bilinen sorun notu taşıyan satır, sorunadan etkilenmeyen en güncel sürümü alır (ör. serena 2.1.0, #2285 kapanmadan 2.1.1'e geçilmez; ripwire macOS Intel 0.6.1). Bu ilke ajanın kendi araç kataloğuna özgüdür; geliştirilen projenin kodu ve bağımlılıkları anayasa 2.4'ü izler: var olanda projenin sürümü geçer, yükseltme yalnız istendiğinde ayrı iştir. **Varsayılan açık** satırlar yalnız çekirdek MCP'lerdir (`context7`, `yerel-araclar`); diğer MCP'ler görev aracıdır ve kurulumda kapalı yazılır, yalnız ilgili görevde `kategori.mjs ac <kategori>` ile açılır. Ofis (Docling, OfficeCLI), tarayıcı (Chrome DevTools), bağlam (context-mode), kod görevi (serena) ve görsel/veri (Inkscape, mcp-for-blender, geo-optimizer, mcp-gsc) grupları her platformda kapalıdır; CLI'si olan araçta CLI birincildir. `--ai claude`, `--target codex` gibi platform adları `<etkin ajan>` ile değiştirilir.
 
-**Yüzey önceliği:** çalıştırılabilir biçimi olan araç MCP/CLI olarak paylaşımlı kurulur; skill yalnız çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışını taşıyan araç içindir. Etkin olmayan beceri paketleri `~/.agents/skills-packs/<paket>/` altında tutulur; `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar; global etkin köke yalnız çekirdek beceriler kurulur. Kategori durumu [kategoriler.md](kategoriler.md) ile yönetilir; pasif kategoriler varsayılan kapalıdır ve `kategori.mjs` ile açılır. **Kurulum yöntemi ve konumu:** Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** (yalnız `skill` türü) ve **Araçlar** (MCP, CLI, kütüphane, site, veri). Her satır `Yöntem` ve `Konum` taşır. `Yöntem` kapalı listedir: `npm-global`, `uv-tool`, `pipx`, `release-binary`, `git-clone`, `skill-git`, `skill-npx`, `plugin-market`, `mcp-remote`, `mcp-local`, `library`, `site`, `veri`, `kopya`; çoklu değer virgülle yazılır. `Konum` üç değer alır: `paylaşımlı` (ikili, paket ve beceri kullanıcı düzeyinde tek kez: `%APPDATA%\npm`, `~/.local/bin`, `~/.agents/skills`, `~/.agents/agents-tr`), `platform` (yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması), `proje` (kütüphane, site ve veri). Kural: paylaşımlı kurulum önce gelir; platform ve proje yalnız zorunlu entegrasyon içindir. `skill` türünde hedef her zaman kanonik `~/.agents/skills` köküdür (ZCode, DSH, OpenCode, Antigravity ve Qoder doğrudan okur; WorkBuddy `~/.workbuddy/skills` dizinini bu köke bağlar); satırdaki "platform skill dizini" bu kökü anlatır.
+**Yüzey önceliği:** çalıştırılabilir biçimi olan araç MCP/CLI olarak paylaşımlı kurulur; skill yalnız çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışını taşıyan araç içindir. Etkin olmayan beceri paketleri `~/.agents/skills-packs/<paket>/` altında tutulur; `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar; global etkin köke yalnız çekirdek beceriler kurulur. Kategori durumu [kategoriler.md](kategoriler.md) ile yönetilir; pasif kategoriler varsayılan kapalıdır ve `kategori.mjs` ile açılır. **Kurulum yöntemi ve konumu:** Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** (yalnız `skill` türü) ve **Araçlar** (MCP, CLI, kütüphane, site, veri). Her satır `Yöntem` ve `Konum` taşır. `Yöntem` kapalı listedir: `npm-global`, `uv-tool`, `pipx`, `release-binary`, `git-clone`, `skill-git`, `skill-npx`, `plugin-market`, `mcp-remote`, `mcp-local`, `library`, `site`, `veri`, `kopya`; çoklu değer virgülle yazılır. `Konum` üç değer alır: `paylaşımlı` (ikili, paket ve beceri kullanıcı düzeyinde tek kez: `%APPDATA%\npm`, `~/.local/bin`, `~/.agents/skills`, `~/.agents/agents-tr`), `platform` (yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması), `proje` (kütüphane, site ve veri). Kural: paylaşımlı kurulum önce gelir; platform ve proje yalnız zorunlu entegrasyon içindir. `skill` türünde kalıcı kaynak `~/.agents/skills-packs/<paket>/`; etkin hedef çalışılan deponun `.agents/skills` köküdür (ZCode, DSH, OpenCode, Antigravity ve Qoder proje düzeyini okur; WorkBuddy proje desteği doğrulanmalı). Global `~/.agents/skills` yalnız `kategori-yonetimi` ve `agents-tr-kaynaklar` çekirdeğini taşır.
 
 ## Kurulum Kapsamı
 
@@ -485,6 +485,8 @@ Kurulum yöntemi seçilirken önce aracın resmî deposundaki önerilen yöntem 
 | ripwire | release binary | resmî sürümlü yükleyici | GitHub release |
 | Trail-Code | `npm i -g @trailhq/trail-code@<sürüm>` | — | npm |
 | serena | `uv tool install serena-agent==<sürüm>` | — | PyPI |
+
+Çekirdek beceriler `kategori-yonetimi` ve `agents-tr-kaynaklar`; diğer tüm beceriler `~/.agents/skills-packs/` paketlerindedir ve depoya `skills-yukle.mjs` ile yüklenir.
 
 ## Beceriler
 

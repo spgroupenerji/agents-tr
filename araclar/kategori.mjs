@@ -61,6 +61,7 @@ function kategoriOku() {
   const kategoriler = [];
   let tablo = false;
   for (const satir of satirlar) {
+    if (satir.startsWith('## ')) { tablo = false; continue; }
     if (!satir.startsWith('|')) continue;
     const h = satir.split('|').map((x) => x.trim());
     if (h[1] === 'Kategori') { tablo = true; continue; }

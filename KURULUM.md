@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612060315"
+version: "v202612060327"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -125,7 +125,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3c — Kategori durumu
 
 1. `araclar/kategori.mjs`, `araclar/platform-varsayilanlari.mjs`, `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
-2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: yalnız çekirdek (`context7`, `yerel-araclar`) açık; ofis, tarayici, baglam, kod-gorev, video, tersine-muhendislik, seo-geo ve oyun pasif (MCP kapalı). Beceri paketleri `~/.agents/skills-packs/` altında kalır; `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile yalnız çalışılan deponun `.agents/skills` dizinine yüklenir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
+2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: yalnız çekirdek (`context7`, `yerel-araclar`) açık; ofis, tarayici, baglam, kod-gorev, video, tersine-muhendislik, seo-geo ve oyun pasif (MCP kapalı). Global etkin beceri kökünde yalnız `kategori-yonetimi` ve `agents-tr-kaynaklar` durur; diğer beceriler `~/.agents/skills-packs/` paketlerindedir (yazilim, tasarim, metin, ofis, guvenlik, sp, oyun, video, tersine-muhendislik, seo-geo, tarayici, ripwire). `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile yalnız çalışılan deponun `.agents/skills` dizinine yüklenir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
 3. Kullanıcı "tarayıcıyı aç" derse `ac tarayici`, "ofis araçlarını aç" derse `ac ofis`, "oyun becerilerini yükle" derse `skills-yukle yukle oyun` çalıştır; MCP durumu `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede MCP ve durum dosyasını güncelle; beceri paketlerini `skills-yukle` ile depoya kopyala.
 

@@ -1,6 +1,6 @@
 ---
 description: "Pasif MCP kategorileri: video, tersine mühendislik, SEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, beceri paketlerinin depoya yüklenmesi ve platform yapılandırma etkisi."
-version: "v202612060315"
+version: "v202612060327"
 ---
 
 # Araç Kategorileri
@@ -32,6 +32,25 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 - Pasif kategorinin CLI aracı kurulu kalır (paylaşımlı ikili); MCP yüzeyi açılmadan çağrılmaz.
 - Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde `ac kod-gorev` çalıştırılır; serena pasif kategoride çağrılmaz.
 - Kategori birden çok platformda aynı anda uygulanır; bir platformda MCP sunucusu yoksa o platform atlanır ve durum raporda görünür.
+
+## Beceri Paketleri
+
+Beceriler global etkin kökte değil paketlerde durur. `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar; global kökte yalnız iki çekirdek beceri kalır: `kategori-yonetimi`, `agents-tr-kaynaklar`.
+
+| Paket | Kapsam | Yükleme |
+| --- | --- | --- |
+| yazilim | Matt Pocock akışı, TDD, kod inceleme, planlama, doküman, hata ayıklama | `skills-yukle yukle yazilim` |
+| tasarim | UI/animasyon, mobil, web performansı ve tasarım becerileri | `skills-yukle yukle tasarim` |
+| metin | Türkçe/İngilizce metin temizliği ve yazım | `skills-yukle yukle metin` |
+| ofis | Obsidian, fatura/teklif, sunum, medya | `skills-yukle yukle ofis` |
+| guvenlik | Strix/VibeSec güvenlik testleri | `skills-yukle yukle guvenlik` |
+| sp | SP GROUP mimari, dizayn ve tedarik | `skills-yukle yukle sp` |
+| oyun | oyun geliştirme ve yayın | `skills-yukle yukle oyun` |
+| video | HyperFrames/Remotion üretim ve kurgu | `skills-yukle yukle video` |
+| tersine-muhendislik | tersine mühendislik ve replika | `skills-yukle yukle tersine-muhendislik` |
+| seo-geo | SEO/GEO | `skills-yukle yukle seo-geo` |
+| tarayici | chrome-devtools becerileri | `skills-yukle yukle tarayici` |
+| ripwire | ripwire beceri seti | `skills-yukle yukle ripwire` |
 
 ## Kategori üyeleri ve envanter
 

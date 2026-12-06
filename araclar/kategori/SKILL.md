@@ -1,6 +1,6 @@
 ---
 name: kategori-yonetimi
-version: "v202612060315"
+version: "v202612060327"
 description: "MCP kategorilerini açıp kapatır ve beceri paketlerini depoya yükler: video, tersine-muhendislik, seo-geo, oyun, ofis, tarayici, baglam, kod-gorev. Kullanıcı 'tarayıcıyı aç' derse `kategori.mjs ac tarayici`, 'oyun becerilerini yükle' derse `skills-yukle.mjs yukle oyun` çalıştır. MCP değişikliği için ajan yeniden başlatılır; beceri yükleme anında geçerlidir. Sembol/LSP işi geldiğinde önce kod-gorev kategorisini aç."
 ---
 
@@ -33,6 +33,8 @@ Kategoriler pasif MCP sunucularını tek komutla açar/kapatır. Beceri paketler
 | baglam | pasif | context-mode | — |
 | cekirdek | aktif | context7, yerel-araclar | — |
 | kod-gorev | pasif | serena | — |
+
+Çekirdek beceriler `kategori-yonetimi` ve `agents-tr-kaynaklar`; diğerleri paketlerdedir.
 
 ## Kurallar
 

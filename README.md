@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612060315"
+version: "v202612060327"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -22,7 +22,7 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **tek birleşimi
 | [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast) | Hayır — destek aracı | CLI (uv tool, `git+commit`) | Global CLI | `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@<commit>"` | chrome-devtools görevinde destek |
 | [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP | Çekirdek | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail`, `kategori` kaba araçları |
 
-`<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. Kapalı görev MCP'leri `kategori.mjs ac <kategori>` ile açılır; CLI'lar global kurulur, beceri paketleri `skills-yukle.mjs` ile yalnız çalışılan depoya yüklenir; jev her platformda kapalıdır.
+`<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. Kapalı görev MCP'leri `kategori.mjs ac <kategori>` ile açılır; CLI'lar global kurulur, beceri paketleri `skills-yukle.mjs` ile yalnız çalışılan depoya yüklenir; jev her platformda kapalıdır. Sürekli açık beceri kökü yalnız `kategori-yonetimi` + `agents-tr-kaynaklar`; diğerleri paketlerdedir.
 
 Yerel araç köprüsü (`yerel_durum`, `ripwire`, `trail`, `kategori` MCP araçları ve `araclar.mjs` code-mode modülü) ripwire ile Trail'in tek ajan yüzeyidir; `kategori` kapalı MCP kategorilerini listeler ve açar. Tetikleyiciler köprü talimatında yaşar (`TALIMAT`), anayasa araç adı taşımaz. Talimat şemayı tam gönderen platformda MCP `instructions` ile, ZCode'da ise `SessionStart` kancasıyla (`--talimat`) modele ulaşır: ZCode araç şemalarını erteler ve `instructions`'ı iletmez.
 
@@ -48,23 +48,23 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612060315 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612060327 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612060315 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori ve beceri yükleme, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612060327 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori ve beceri yükleme, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612060315 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612060315 | Zorunlu yüklenen araç kataloğu: kurulum sınıfları ve bağlantı açıklamaları; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612060257 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060315 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti ve doğrulama ölçütü |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060327 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612051724 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612060315 | Pasif MCP kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı, beceri paketlerinin depoya yüklenmesi ve platform yapılandırma etkisi |
+| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612060327 | Pasif MCP kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı, beceri paketleri ve platform yapılandırma etkisi |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612060315 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
-| [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612060315 | Kategori ve beceri yönetimi becerisi: MCP kategorilerini aç/kapat komutları, beceri paketlerini depoya yükleme ve kalıcı durum; sembol/LSP işinde kod-gorev açılır |
+| [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612060327 | Kategori ve beceri yönetimi becerisi: MCP kategorilerini aç/kapat komutları, beceri paketlerini depoya yükleme ve kalıcı durum; sembol/LSP işinde kod-gorev açılır |
 | [`02-dokumantasyon/`](02-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
-| [`03-denenecekler/`](03-denenecekler/) | v202612060257 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; kurulum kapsamı dışında |
+| [`03-denenecekler/`](03-denenecekler/) | v202612060327 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612060257 | Aynı havuzun bağlantı listesi |
-| [`04-alternatifler/`](04-alternatifler/) | v202612030924 | Kullanıcı referans havuzu: alternatif araçlar; kurulum kapsamı dışında |
+| [`04-alternatifler/`](04-alternatifler/) | v202612060327 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`04-alternatifler/linkler.md`](04-alternatifler/linkler.md) | v202612030924 | Aynı havuzun bağlantı listesi |
 
 Katalog tablosu, depodaki her sürümlü belgenin yayın sürümünü listeler; damga belgenin frontmatter'ı, katalog satırı ve aynı adlı release tag'inde birebir aynıdır. Belge, beceri, platform ve bağlantı sayıları sabit değildir; kurulum ve doğrulama sayıları depodaki dosya ve dizinlerden çalışma anında türetir.
