@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612060327"
+version: "v202612060747"
 ---
 
 # Denemediklerim
@@ -27,7 +27,6 @@ version: "v202612060327"
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
 | [prompt-motion.com](https://prompt-motion.com) | skill | Claude Opus 5.5 ile üretilmiş motion videolarının prompt ve becerilerini kategorilere ayıran koleksiyon sitesi (ürün arayüzü, kinetik tipografi, partikül, grafik, müzik vb.). | — | denenecek |
-| [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site | Claude ile video stilleri: 11 hazır stil (kâğıt poster, kesik kâğıt, konstrüktivist, bilim atlası, risograf, izometrik çizim, düz vektör, kinetik tipografi, sıvı cam, ASCII atlas, parçacık) arasından seçim yapıp konu, biçim, storyboard, ses ve efekt ayarlarıyla Claude Code'a yapıştırılacak İngilizce üretim istemini oluşturan Türkçe koleksiyon sitesi. | — | denenecek |
 | [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) | skill | Claude için prompt yazma becerisi: her yapay zekâ aracına doğru istemi kurar, bağlam ve hafızayı korur. | — | denenecek |
 | [f/prompts.chat](https://github.com/f/prompts.chat) | site | Topluluktan prompt paylaşma ve toplama arşivi; kurum içinde kendi sunucunuzda barındırma seçeneği de var. | — | denenecek |
 | [omergocmen/aislopmeter](https://github.com/omergocmen/aislopmeter) | MCP | Bir web sitesindeki jenerik yapay zekâ içeriğini puanlayıp adım adım düzelten MCP sunucusu ve CLI; Türkçe destekli. | — | denenecek |
@@ -69,7 +68,6 @@ version: "v202612060327"
 | [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | MCP | Cursor, Claude Code, Kiro ve Codex için 94 uzman Blender becerisi: blockout'tan motor ihracına üretim hattı; `blender-director` isteği modelleme, UV, materyal, rigging, LOD ve export becerilerine yönlendirir, adımlar Blender MCP üzerinden Blender'da yürütülür (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1` + `.claude/skills/` altındaki beceri klasörlerini skill dizinine kopyala; önkoşul envanterdeki mcp-for-blender (#52). | `git clone --depth 1` | denenecek |
 | [Acly/krita-ai-diffusion](https://github.com/Acly/krita-ai-diffusion) | — | Krita içinde üretken yapay zekâ ile görsel üretme, inpaint/outpaint ve canlı boyama eklentisi: Flux 2, Z-Image, Stable Diffusion ve düzenleme modelleri, ControlNet, IP-Adapter, bölge istemleri ve iş kuyruğu; yerel ComfyUI arka ucu veya bulut, Krita 5.2+, GPL-3.0. Kurulum: release ZIP'ini Krita'da Tools ▸ Scripts ▸ Import Python Plugin from File ile yükle, yeniden başlat, Settings ▸ Dockers ▸ AI Image Generation; yerel üretim için ≥6 GB VRAM önerilir. | release ZIP'ini Krita'da Tools ▸ Scripts ▸ Import Python Plugin from File ile yükle, yeniden başlat, Settings ▸ Dockers ▸ AI Image Generation | denenecek |
 | [eyaprak/skills](https://github.com/eyaprak/skills/tree/main/hyperframes-studio) | skill | HyperFrames ile 16:9 açılış hook'u, 9:16 Shorts veya animasyonlu slidedeck üreten hepsi bir arada studio; koyu tema, tek marka rengi ve self-hosted Manrope + JetBrains Mono fontlarla oynatılabilir kompozisyon çıkarır. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <eyaprak/skills>` + `hyperframes-studio/` klasörünü skill dizinine kopyala. | `git clone --depth 1 <eyaprak/skills>` | denenecek |
-| [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | Claude Code ile kodla video üretme becerisi: videoyu 4-8 sahneye böler, her sahne için doğru motoru seçer (Paper.js, PixiJS, HyperFrames, Three.js, Manim, levha), sahneleri geçişlerle birleştirir ve kareye kilitli efekt sesi ekler; beğenilen videoyu sahne sahne İngilizce isteme çeviren `referans` becerisini de içerir (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `git clone --depth 1 <leodavincs/kalem>` + depo içeriğini ve iki `SKILL.md` dosyasını beceri dizinlerine kopyala; önkoşul Node 20+, Python 3, ffmpeg, Chrome. | `git clone --depth 1 <leodavincs/kalem>` | denenecek |
 | [every-app/open-seo](https://github.com/every-app/open-seo) | skill | Semrush ve Ahrefs'e açık kaynak alternatif; anahtar kelime araştırması, site denetimi ve geri bağlantı analizi. 2026-12-06'da zorunlu katalogdan çıkarıldı: barındırma gerektiren site; ihtiyaç halinde Docker Compose veya Cloudflare'e tek komut dağıtım (README Self-Hosting), beceriler `npx skills add every-app/open-seo`. | `npx skills add every-app/open-seo` | denenecek |
 
 ## 5. Ön Yüz, Tasarım ve Performans Araçları

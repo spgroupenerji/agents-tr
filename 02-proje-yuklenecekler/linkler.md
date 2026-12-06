@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612060729"
+version: "v202612060747"
 ---
 
 # Bağlantılar
@@ -33,3 +33,6 @@ version: "v202612060729"
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/img2threejs/img2threejs
 - https://github.com/elvarofficial/teardown
+- https://smokich.gosem.dev/stil/
+- https://github.com/leodavincs/maskot
+- https://github.com/leodavincs/kalem

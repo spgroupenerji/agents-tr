@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612060257"
+version: "v202612060747"
 ---
 
 # Bağlantılar
@@ -20,7 +20,6 @@ version: "v202612060257"
 - https://github.com/garrytan/gstack
 - https://github.com/PaddlePaddle/PaddleOCR
 - https://prompt-motion.com
-- https://smokich.gosem.dev/stil/
 - https://github.com/nidhinjs/prompt-master
 - https://github.com/f/prompts.chat
 - https://github.com/omergocmen/aislopmeter
@@ -52,7 +51,6 @@ version: "v202612060257"
 - https://github.com/arjun988/blender-skills
 - https://github.com/Acly/krita-ai-diffusion
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio
-- https://github.com/leodavincs/kalem
 - https://github.com/every-app/open-seo
 - https://lenis.dev/
 - https://spline.design/
