@@ -157,6 +157,7 @@ function yaz(sonuc, json) {
   if (sonuc.tasinan) {
     console.log(sonuc.paket + ' -> ' + sonuc.hedef + ' | taşınan ' + sonuc.tasinan.length + ' | atlanan ' + sonuc.atlanan.length);
     for (const a of sonuc.atlanan) console.log('  atlandı: ' + a.beceri + ' (' + a.neden + ')');
+    console.log('İpucu: .agents/ dizinini depo .gitignore\'ına ekle ya da bilinçli commit et; beceriler yeni oturumda okunur.');
     return;
   }
   if (sonuc.silinen) {

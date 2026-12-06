@@ -70,7 +70,7 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'kategori',
-    description: 'Kapalı MCP kategorilerini listeler, açar ve kapatır (tarayici, ofis, baglam, kod-gorev, video, tersine-muhendislik, seo-geo, oyun). Görevde gereken MCP kapalıysa önce durum, sonra ac çağır; MCP değişikliği ajan yeniden başlatılınca yüklenir.',
+    description: 'Kapalı MCP kategorilerini listeler, açar ve kapatır (tarayici, ofis, baglam, kod-gorev, video, tersine-muhendislik, seo-geo, oyun). Görevde gereken MCP kapalıysa önce durum, sonra ac çağır; MCP değişikliği ajan yeniden başlatılınca yüklenir. Beceri paketleri ayrıdır: `skills-yukle` ile depoya yüklenir.',
     inputSchema: {
       type: 'object',
       properties: {

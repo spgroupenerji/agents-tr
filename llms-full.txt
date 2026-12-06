@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612060327 | AGENTS-en=v202612060144 | README=v202612060327
+Sürümler: KURULUM=v202612060340 | AGENTS-en=v202612060144 | README=v202612060340
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve görev aracıdır: her platformda kapalı yazılır, tarayıcı görevinde `ac tarayici` ile açılır. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -23,7 +23,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve zorunlu araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612060327"
+version: "v202612060340"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -149,7 +149,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 1. `araclar/kategori.mjs`, `araclar/platform-varsayilanlari.mjs`, `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `01-yuklenecekler/kategoriler.md` dosyalarını `~/.agents/agents-tr/` içine kopyala; `araclar/kategori/SKILL.md` dosyasını kanonik `~/.agents/skills/kategori-yonetimi/` altına kopyala.
 2. `node ~/.agents/agents-tr/kategori.mjs varsayilan` çalıştır: yalnız çekirdek (`context7`, `yerel-araclar`) açık; ofis, tarayici, baglam, kod-gorev, video, tersine-muhendislik, seo-geo ve oyun pasif (MCP kapalı). Global etkin beceri kökünde yalnız `kategori-yonetimi` ve `agents-tr-kaynaklar` durur; diğer beceriler `~/.agents/skills-packs/` paketlerindedir (yazilim, tasarim, metin, ofis, guvenlik, sp, oyun, video, tersine-muhendislik, seo-geo, tarayici, ripwire). `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile yalnız çalışılan deponun `.agents/skills` dizinine yüklenir. Antigravity'de context-mode kapalı tutulur (context-mode 2.2.4 UNSUPPORTED_HOSTS).
-3. Kullanıcı "tarayıcıyı aç" derse `ac tarayici`, "ofis araçlarını aç" derse `ac ofis`, "oyun becerilerini yükle" derse `skills-yukle yukle oyun` çalıştır; MCP durumu `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır.
+3. Kullanıcı "tarayıcıyı aç" derse `ac tarayici`, "ofis araçlarını aç" derse `ac ofis`, "oyun becerilerini yükle" derse `skills-yukle yukle oyun` çalıştır; MCP durumu `~/.agents/kategori-durum.json` ve platform yapılandırmalarında kalıcıdır. MCP değişikliği için ajan yeniden başlatılır; beceri yüklemesi yeni oturumda okunur. `.agents/` dizinini proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. `disable-model-invocation: true` taşıyan beceriler model listesinde görünmez; kullanıcı komutu olarak çalışır.
 4. Kategori komutu yoksa `kategoriler.md` tablosunu oku ve platform yapılandırmasını elle düzenle; elle düzenlemede MCP ve durum dosyasını güncelle; beceri paketlerini `skills-yukle` ile depoya kopyala.
 
 ### Aşama 3d — Kapanış denetimi (Antigravity)
@@ -1801,7 +1801,7 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'kategori',
-    description: 'Kapalı MCP kategorilerini listeler, açar ve kapatır (tarayici, ofis, baglam, kod-gorev, video, tersine-muhendislik, seo-geo, oyun). Görevde gereken MCP kapalıysa önce durum, sonra ac çağır; MCP değişikliği ajan yeniden başlatılınca yüklenir.',
+    description: 'Kapalı MCP kategorilerini listeler, açar ve kapatır (tarayici, ofis, baglam, kod-gorev, video, tersine-muhendislik, seo-geo, oyun). Görevde gereken MCP kapalıysa önce durum, sonra ac çağır; MCP değişikliği ajan yeniden başlatılınca yüklenir. Beceri paketleri ayrıdır: `skills-yukle` ile depoya yüklenir.',
     inputSchema: {
       type: 'object',
       properties: {

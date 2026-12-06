@@ -1,6 +1,6 @@
 ---
 description: "Pasif MCP kategorileri: video, tersine mühendislik, SEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, beceri paketlerinin depoya yüklenmesi ve platform yapılandırma etkisi."
-version: "v202612060327"
+version: "v202612060340"
 ---
 
 # Araç Kategorileri
@@ -24,7 +24,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 ## Durum ve kalıcılık
 
 - Durum kaynağı `~/.agents/kategori-durum.json`: her kategori için `durum` (`aktif`/`pasif`), `guncelleme` ve son işlemdeki MCP sayısı.
-- MCP kapalılığı platform sözlüğüne göre yazılır: ZCode/OpenCode `enabled: false`, Antigravity `disabled: true`, DSH bloğu yorum satırı. Açma tersini uygular; DSH'de blok yorumdan çıkarılır.
+- MCP kapalılığı platform sözlüğüne göre yazılır: ZCode/OpenCode `enabled: false`, Antigravity `disabled: true`, DSH bloğu yorum satırı. Açma tersini uygular; DSH'de blok yorumdan çıkarılır. ZCode'da `context7` eklenti pazarından gelir; MCP girdisi olmadığı için `durum` bu platformda `yok` yazar, işlev eklentiyle açıktır.
 - Tam şema gönderen platformda (DSH 0.1.2-rc.1) varsayılan set ortak paydadır: `context7` + `yerel-araclar`; diğer sunucular görev anında `ac` ile açılır. Şemayı erteleyen platformlarda kategori varsayılanı geçerlidir.
 - Beceri paketleri `~/.agents/skills-packs/<paket>/` altında durur; `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar. Kategori komutu beceri taşımaz; WorkBuddy bağlantısı kullanılmaz.
 - Antigravity'de `context-mode` sunucusu 2.2.4 sürümünde desteklenmez; `baglam` kategorisi bu platformda sunucuyu açmaz, kapalı tutar.

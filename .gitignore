@@ -23,6 +23,9 @@ GEMINI.md
 # İzlenmeyen kullanıcı defterleri (araştırma notları; kural ve denetim kapsamı dışında)
 /md/
 
+# Yapı test alanı (iç içe git deposu; depo takibine girmez)
+/_test-alan/
+
 # IDE ve Editör
 .idea/
 .vscode/
