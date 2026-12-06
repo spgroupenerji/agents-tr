@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612060340"
+version: "v202612060404"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -48,16 +48,16 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612060340 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612060404 | Depo girişi: çerçeve araçlar tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612060340 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, yetenek kurulumu, kategori ve beceri yükleme, harici dizin yasağı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612060315 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`platformlar.md`](platformlar.md) | v202612060404 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612060315 | Zorunlu yüklenen araç kataloğu: kurulum sınıfları ve bağlantı açıklamaları; kurulum tablosu Beceriler ve Araçlar (MCP, CLI, kütüphane, site, veri) ana kategorilerinde; kategori yönetimi ile pasif gruplar |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612060257 | Zorunlu kataloğun kullanım sıklığı sırasındaki sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060327 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, kategori yönetimi, bağlantıların türü, kurulum yöntemi ve konumu, güncel kararlı sürüm, görev aracı işareti ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612051724 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612060340 | Pasif MCP kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı, beceri paketleri ve platform yapılandırma etkisi |
+| [`01-yuklenecekler/kategoriler.md`](01-yuklenecekler/kategoriler.md) | v202612060404 | Pasif MCP kategorileri: video/uygulama, tersine mühendislik, SEO-GEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, DSH tam şema varsayılanı, beceri paketleri ve platform yapılandırma etkisi |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612060315 | Araç rolleri ve sahipliği: rol başına tek sahip, yüzey önceliği ve beceri paketi, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`araclar/kategori/SKILL.md`](araclar/kategori/SKILL.md) | v202612060340 | Kategori ve beceri yönetimi becerisi: MCP kategorilerini aç/kapat komutları, beceri paketlerini depoya yükleme ve kalıcı durum; sembol/LSP işinde kod-gorev açılır |

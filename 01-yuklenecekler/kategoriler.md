@@ -1,6 +1,6 @@
 ---
 description: "Pasif MCP kategorileri: video, tersine mühendislik, SEO, oyun, ofis, tarayıcı, bağlam ve kod görev; aç/kapat komutları, kalıcı durum, beceri paketlerinin depoya yüklenmesi ve platform yapılandırma etkisi."
-version: "v202612060340"
+version: "v202612060404"
 ---
 
 # Araç Kategorileri
@@ -35,7 +35,7 @@ Komut: `node ~/.agents/agents-tr/kategori.mjs durum | ac <kategori> | kapat <kat
 
 ## Beceri Paketleri
 
-Beceriler global etkin kökte değil paketlerde durur. `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar; global kökte yalnız iki çekirdek beceri kalır: `kategori-yonetimi`, `agents-tr-kaynaklar`.
+Beceriler global etkin kökte değil paketlerde durur. `skills-yukle.mjs` seçilen paketi yalnız çalışılan deponun `.agents/skills` dizinine kopyalar; global kökte yalnız iki çekirdek beceri kalır: `kategori-yonetimi`, `agents-tr-kaynaklar`. Antigravity/agy'nin yerleşik ve eklenti becerileri bu paketlerin dışındadır; platform varsayılanı olarak kalır.
 
 | Paket | Kapsam | Yükleme |
 | --- | --- | --- |
