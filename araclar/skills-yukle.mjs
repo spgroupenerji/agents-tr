@@ -143,6 +143,7 @@ export function depoDurumu({ hedefKok }) {
 function yaz(sonuc, json) {
   if (json) { console.log(JSON.stringify(sonuc, null, 2)); return; }
   if (Array.isArray(sonuc)) {
+    if (!sonuc.length) { console.log('(bu depoda yüklü paket yok)'); return; }
     for (const oge of sonuc) {
       if (oge.paket && oge.beceri !== undefined) console.log(oge.paket + ' | ' + oge.beceri + ' beceri' + (oge.eksik && oge.eksik.length ? ' | eksik: ' + oge.eksik.join(', ') : ''));
       else console.log(JSON.stringify(oge));
