@@ -1,0 +1,35 @@
+---
+description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
+version: "v202612060729"
+---
+
+# Bağlantılar
+
+> Açıklamalı belge: [README.md](README.md).
+
+## 1. SEO, GEO ve Web Araştırma
+
+- https://github.com/eyaprak/skills/tree/main/seo-expert
+- https://github.com/Auriti-Labs/geo-optimizer-skill
+- https://github.com/Panniantong/Agent-Reach
+- https://github.com/AminForou/mcp-gsc
+
+## 2. Oyun Geliştirme
+
+- https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+
+## 3. Tersine Mühendislik
+
+- https://github.com/aicodeking/leanrea
+- https://github.com/Jakeschincariol/replica-skill
+- https://github.com/storytold/craft-anything
+
+## 4. Video, 3B ve Simülasyon
+
+- https://github.com/remotion-dev/remotion
+- https://github.com/latent-spaces/brag
+- https://github.com/calesthio/OpenMontage
+- https://github.com/lemomo-ai/lemo-opuscar
+- https://github.com/omergocmen/anything2explainer
+- https://github.com/img2threejs/img2threejs
+- https://github.com/elvarofficial/teardown

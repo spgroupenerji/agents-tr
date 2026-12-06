@@ -195,7 +195,7 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
   await bekle(() => satirlar.some((s) => s.id === 2), 'tools/list yanıtı');
   const liste = satirlar.find((s) => s.id === 2).result.tools.map((a) => a.name);
-  assert.deepEqual(liste, ['yerel_durum', 'ripwire', 'trail', 'kategori']);
+  assert.deepEqual(liste, ['yerel_durum', 'ripwire', 'trail']);
   gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ripwire', arguments: { eylem: 'kod_ara', gorev: 'x', dizin: dizin } } });
   await bekle(() => satirlar.some((s) => s.id === 3), 'tools/call yanıtı');
   const cagri = satirlar.find((s) => s.id === 3).result;
@@ -222,19 +222,8 @@ test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili
     cocuk.on('exit', (kod) => (kod === 0 ? cozum(cikti) : reddet(new Error('çıkış kodu: ' + kod + ' ' + cikti))));
   });
   const veri = JSON.parse(sonuc);
-  assert.deepEqual(veri.araclar, ['yerel_durum', 'ripwire', 'trail', 'kategori']);
+  assert.deepEqual(veri.araclar, ['yerel_durum', 'ripwire', 'trail']);
   assert.equal(typeof veri.ripwire, 'boolean');
-});
-
-test('kategori: eylem doğrulaması ve kategori.mjs çağrısı', async () => {
-  const cagrilar = [];
-  const araclar = yerelAraclar({ calistir: async (komut, argumanlar) => { cagrilar.push({ komut, argumanlar }); return { kod: 0, cikti: '[]' }; } });
-  await assert.rejects(() => araclar.kategori({ eylem: 'x' }), /geçersiz/);
-  await assert.rejects(() => araclar.kategori({ eylem: 'ac' }), /kategori.*gerekli/);
-  const sonuc = await araclar.kategori({ eylem: 'durum' });
-  assert.equal(sonuc.arac, 'kategori');
-  assert.equal(sonuc.kod, 0);
-  assert.ok(cagrilar[0].argumanlar.some((x) => x.endsWith('kategori.mjs')));
 });
 
 test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode satırı yalnız kancada verilir', () => {
@@ -242,9 +231,8 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   for (const an of ['kod_ara', 'etki', 'kapi', 'kontrol', 'not', 'harita', 'cagri']) assert.ok(metin.includes(an), 'eksik karar anı: ' + an);
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
   assert.match(metin, /Read ile oku/);
-  assert.match(metin, /ac kod-gorev/);
   assert.match(metin, /serena/);
-  assert.match(metin, /kategori` aracıyla/);
+  assert.doesNotMatch(metin, /kategori/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
   assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);

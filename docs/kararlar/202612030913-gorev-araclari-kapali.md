@@ -2,7 +2,8 @@
 id: 202612030913-gorev-araclari-kapali
 baslik: "Görev araçları yüklü kalır, varsayılan kapalıya alındı"
 tarih: 2026-12-03T09:13:00+03:00
-durum: aktif
+durum: kapandi
+yerine: "202612060729-surekli-aktif-ve-proje-dizini"
 tur: kurulum
 kaynak: "kullanıcı talimatı"
 kod: ["README.md@v202612030913","KURULUM.md@v202612030913","01-yuklenecekler/envanter.md@v202612030913","01-yuklenecekler/arac-rolleri.md@v202612030913"]

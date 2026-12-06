@@ -11,8 +11,7 @@ export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.hom
 export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
   ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
   ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde önce `node ~/.agents/agents-tr/kategori.mjs ac kod-gorev` çalıştır ve serena\'yı kullan.' +
-  ' Kapalı MCP kategorisi gerektiğinde `kategori` aracıyla `durum`/`ac` çağır; CLI varsa CLI kullan.' +
+  ' Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma) geldiğinde serena\'yı kullan.' +
   ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
 const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).';
@@ -67,20 +66,6 @@ export const ARACLAR = Object.freeze([
       required: ['eylem'],
       additionalProperties: false
     }
-  },
-  {
-    name: 'kategori',
-    description: 'Kapalı MCP kategorilerini listeler, açar ve kapatır (tarayici, ofis, baglam, kod-gorev, video, tersine-muhendislik, seo-geo, oyun). Görevde gereken MCP kapalıysa önce durum, sonra ac çağır; MCP değişikliği ajan yeniden başlatılınca yüklenir. Beceri paketleri ayrıdır: `skills-yukle` ile depoya yüklenir.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        eylem: { type: 'string', enum: ['durum', 'ac', 'kapat'], description: 'durum: kategori ve MCP durumları; ac/kapat: kategoriyi aç/kapat' },
-        kategori: { type: 'string', description: 'ac/kapat için kategori adı (ör. tarayici, ofis, kod-gorev)' },
-        tam: { type: 'boolean', description: 'kısaltmadan tam çıktı' }
-      },
-      required: ['eylem'],
-      additionalProperties: false
-    }
   }
 ]);
 
@@ -124,7 +109,7 @@ async function isle(mesaj) {
     if (!ARACLAR.some((a) => a.name === ad)) throw new Error('Bilinmeyen araç: ' + ad);
     const bas = Date.now();
     try {
-      const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : ad === 'trail' ? await araclar.trail(argumanlar) : await araclar.kategori(argumanlar);
+      const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
       const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
       if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };

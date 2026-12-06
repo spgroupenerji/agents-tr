@@ -1,6 +1,6 @@
 ---
-description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video ve metin alternatifleri."
-version: "v202612060327"
+description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
+version: "v202612060729"
 ---
 
 # Alternatifler
@@ -49,6 +49,8 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
 | [obra/superpowers](https://github.com/obra/superpowers) | skill | Ajanı beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı: TDD, kod incelemesi, hata ayıklama ve plan yürütme rolleri Matt Pocock koleksiyonuyla çakışıyordu; ZCode'da `superpowers@claude-plugins-official` eklentisi kapatıldı ve `~/.agents/skills` altındaki kopyaları kaldırıldı. İhtiyaç halinde `npx skills add obra/superpowers` veya Claude Code'da `/plugin marketplace add obra/superpowers-marketplace` ile kurulur. | `npx skills add obra/superpowers` | alternatif |
+| [DannyMac180/be-ambitious](https://github.com/DannyMac180/skills/tree/main/be-ambitious) | skill | Bir görevi büyütmeden derinleştiren prompt yeniden yazıcı: uzmanın sormadığı ham maddeyi, yöntemi ve dış doğrulama ölçütünü çıkarır. 2026-12-06'da zorunlu katalogdan çıkarıldı ve yerel ajanlardan kaldırıldı; ihtiyaç halinde `git clone --depth 1` (`DannyMac180/skills`) + `be-ambitious/` klasörü beceri dizinine kopyalanır. | `git clone --depth 1` | alternatif |
+| [backnotprop/plannotator](https://github.com/backnotprop/plannotator) | CLI | Plan, belge ve diff'leri tarayıcıda satır satır işaretleyip geri bildirimi ajana tek tıkla gönderen yerel inceleme yüzeyi (Apache-2.0/MIT). 2026-12-06'da zorunlu katalogdan çıkarıldı, ikilisi, hook'ları, komutları ve eklentileri ajanlardan kaldırıldı; ihtiyaç halinde resmî yükleyici, `@plannotator/dsh` ya da `@plannotator/opencode` ile kurulur. | `plannotator.ai/install.ps1` · `@plannotator/opencode` · `@plannotator/dsh` | alternatif |
 
 ## 5. Ofis ve Belge Alternatifleri
 
@@ -62,3 +64,9 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
 | [morluto/rea](https://github.com/morluto/rea) | MCP | İkili dosya, uygulama ve çalışma zamanı davranışını yerelde analiz eden, Ghidra/JADX/apktool/binwalk gibi araçları tek MCP altında toplayan tersine mühendislik sunucusu. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g rea-agents@6.10.1` + MCP girdisi elle yazılır (`rea-agents setup` yalnız etkin platformu hedefleyen bayrakla çalıştırılır); 263 araç, 344 KB şema (≈ 88 bin token), ad listesi 9 KB. | `npm i -g rea-agents@6.10.1` · `rea-agents setup` | alternatif |
+
+## 7. Güvenlik Alternatifleri
+
+| Repo | Tür | Rol | Kurulum | Durum |
+| --- | --- | --- | --- | --- |
+| [usestrix/strix](https://github.com/usestrix/strix) | CLI | Açık kaynak yapay zekâ sızma testi aracı ve 9 güvenlik becerisi (api-security-testing, application-security-testing, ci-security-scanning-with-strix, find-security-vulnerabilities-in-code, fix-security-vulnerabilities-with-strix, managed-pentesting-with-strix, owasp-top-10-testing, penetration-testing-with-strix, web-app-penetration-testing). 2026-12-06'da zorunlu katalogdan çıkarıldı, CLI ve becerileri ajanlardan kaldırıldı; ihtiyaç halinde `uv tool install strix-agent` (veya `pipx install strix-agent`) + depo `skills/` altından beceriler kurulur. | `uv tool install strix-agent` · `git clone --depth 1` | alternatif |

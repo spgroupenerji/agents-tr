@@ -34,30 +34,31 @@ export const PAKET_DOSYALARI = [
 export const EK_HAM_DOSYALAR = [
   { yol: 'AGENTS-tr.md', aciklama: 'Anayasanın Türkçe kaynak metni' },
   { yol: 'README.md', aciklama: 'Depo girişi, belge kataloğu ve doğrulama komutları' },
-  { yol: '01-yuklenecekler/README.md', aciklama: 'Zorunlu yüklenen araç kataloğu (açıklamalı)' },
-  { yol: '01-yuklenecekler/linkler.md', aciklama: 'Zorunlu araçların sade bağlantı listesi' },
-  { yol: '02-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
+  { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu (açıklamalı)' },
+  { yol: '01-yuklenecekler/linkler.md', aciklama: 'Sürekli aktif araçların sade bağlantı listesi' },
+  { yol: '02-proje-yuklenecekler/README.md', aciklama: 'Proje bazlı yüklenecek araçlar (açıklamalı)' },
+  { yol: '02-proje-yuklenecekler/linkler.md', aciklama: 'Proje bazlı araçların sade bağlantı listesi' },
+  { yol: '05-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
-  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Beceri paketlerini depoya yükleyen betik: liste, durum, yukle, kaldir, temizle' },
-  { yol: 'araclar/kategori.mjs', aciklama: 'MCP kategorilerini açıp kapatan betik' },
+  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Proje bazlı beceri paketlerini depoya yükleyen betik: liste, durum, yukle, kaldir, temizle' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 
 // Bağlayıcı depo sınırlarının özeti: llms.txt ve site sayfası buradan okur, ayrıntılı biçimi KURULUM.md §0 taşır.
 export const SINIRLAR = [
   'Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
-  'Chrome DevTools MCP ana tarayıcı yapısıdır ve görev aracıdır: her platformda kapalı yazılır, tarayıcı görevinde `ac tarayici` ile açılır. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
-  '`jev-ultrafast` destek güçtür: sabit commit ile kurulur, yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır, varsayılan kapalıdır, gizli veri içeren sayfada kullanılmaz.',
-  '`Trail-Code`: `trail build` + kurulumda çözülen sürümlü MCP (6 araç) + proje `AGENTS.md` bölümü; `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team`; hook ve `trail blast` yok.',
-  'Yerel araç köprüsü dört araçtır (`yerel_durum`, `ripwire`, `trail`, `kategori`); `kategori` kapalı MCP kategorilerini listeler/açar; talimat ZCode\'da SessionStart kancasıyla taşınır.',
-  '`ripwire` yalnız CLI + beceri (`--hook` yok); `context-mode` hook\u0027suz, yalnız görev anında `server` alt komutu.',
+  'Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
+  '`jev-ultrafast` destek güçtür: sabit commit ile kurulur, yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır, gizli veri içeren sayfada kullanılmaz.',
+  '`Trail-Code`: `trail build` + CLI + proje `AGENTS.md` bölümü; ayrı `trail mcp` girdisi ve hook yok, `trail blast` yok.',
+  'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode\u0027da SessionStart kancasıyla taşınır.',
+  '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
-  'Ofis (docling, officecli), tarayıcı (chrome-devtools), bağlam (context-mode), kod görevi (serena) ve görsel/veri (inkscape, blender, geo-mcp, mcp-gsc) grupları her platformda kapalıdır; yalnız context7 + yerel-araclar açıktır. CLI araçları global kurulur (0 bağlam); beceri paketleri `~/.agents/skills-packs/` altında durur ve `skills-yukle.mjs` ile yalnız çalışılan deponun `.agents/skills` dizinine kopyalanır. rea ve jev-ultrafast her platformda kapalıdır.',
-  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere yapılır.',
+  '`01-yuklenecekler/` içindeki tüm MCP\u0027ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-proje-yuklenecekler/` yalnız proje bazlıdır (`skills-yukle.mjs` ile `~/.agents/skills-packs/` altından projeye yüklenir).',
+  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, yanlışlıkla global ajana eklenen `02` MCP girdilerine ve envanter dışı kayıtlara yapılır.',
   '`03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.',
-  'Kurulum önkoşulları Aşama −1\'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
+  'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
 const lf = (metin) => metin.replace(/\r\n/g, '\n');
@@ -113,8 +114,9 @@ export function icerikleriUret() {
     '',
     ...EK_HAM_DOSYALAR.map((d) => '- [' + d.yol + '](' + HAM_KOK + '/' + d.yol + '): ' + d.aciklama),
     '',
-    '## Kapsam Dışı (Kurulmaz ve Değiştirilmez)',
+    '## Kapsam Dışı ve Proje Bazlı Havuzlar',
     '',
+    '- `02-proje-yuklenecekler/` yalnız ilgili projeye kurulur (`skills-yukle.mjs` ile beceri paketleri projeye yüklenir); global ajan yapılandırmalarına eklenmez.',
     '- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; kurulum sırasında açılmaz/okunmaz ve kurulmaz; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur.',
     ''
   ];
@@ -127,7 +129,7 @@ export function icerikleriUret() {
     'Sürümler: KURULUM=' + surumCikar(kurulum) + ' | AGENTS-en=' + surumCikar(enAnayasa) + ' | README=' + surumCikar(readme),
     'İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.',
     ...SINIRLAR.map((s) => '- ' + s),
-    'Kapsam Dışı: 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir; okunmaz ve kurulmaz.',
+    'Kapsam Dışı: 02-proje-yuklenecekler/ yalnız proje bazlıdır; 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir, okunmaz ve kurulmaz.',
     ''
   ];
 

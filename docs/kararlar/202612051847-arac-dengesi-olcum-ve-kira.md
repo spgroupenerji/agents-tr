@@ -23,7 +23,7 @@ kod: ["README.md@v202612051847","KURULUM.md@v202612051847","01-yuklenecekler/env
 - **Ölçüm dışarıda:** `araclar/olcum.mjs` platform oturum kayıtlarını salt okunur okur (ZCode, OpenCode, Antigravity kısmi, köprü JSONL); ajan döngüsünde çağrılmaz. Köprü her `ripwire`/`trail` çağrısını üst veri olarak `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
 - **Read protokolü:** `TALIMAT` dosya okuma/aramada Bash yerine Read/Grep/ripwire/trail, Edit öncesi Read ve Bash/dış değişiklik sonrası tekrar Read kuralını taşır; 100 istek/300K bağlam eşiğinde dur/handoff ister.
 - **Chrome kira:** sahip `ajan-pid`; MCP çıkışında yalnız kira bırakılır; başka kiracı varken `--sahib` olmadan kapatma reddedilir; ölü PID ve eski `chrome-devtools` kirası budanır; `--ayri` profil adı dosya sistemi güvenli.
-- **Platform varsayılanı:** DSH 0.1.2-rc.1 şemaları her istekte tam gönderdiği için varsayılan set `context7` + `yerel-araclar`; Chrome, serena, context-mode ve ofis görev anında `ac` ile açılır. `platform-varsayilanlari.mjs` tek kaynaktır; `dogrula` fazla açık sunucuyu uyarı olarak bildirir.
+- **Platform varsayılanı (2026-12-06'da güncelliğini yitirdi → `202612060729-surekli-aktif-ve-proje-dizini`):** DSH 0.1.2-rc.1 şemaları her istekte tam gönderdiği için varsayılan set `context7` + `yerel-araclar`; Chrome, serena, context-mode ve ofis görev anında `ac` ile açılır. `platform-varsayilanlari.mjs` tek kaynaktır; `dogrula` fazla açık sunucuyu uyarı olarak bildirir.
 - **Serena:** `kod-gorev` (pasif) görev aracına taşındı; varsayılan çağrı hedefi değildir.
 - **Sürüm:** chrome-devtools-mcp 1.15.0 (npm güncel kararlı) depo varsayılanı, envanter ve README ile hizalandı.
 

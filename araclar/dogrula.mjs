@@ -6,7 +6,6 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
-import { DSH_MINIMAL } from './platform-varsayilanlari.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,8 +15,8 @@ const ILK_YIL = 2026;
 const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
 const YAPI_BASLIGI = '## Depo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
-const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify'];
-const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode'];
+const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
+const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'plannotator'];
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
@@ -40,7 +39,7 @@ const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
-const rapor = { platformlar: [], tarayici: null, beceri: [], kategoriler: [], kopru: [], canli: [], hatalar, uyarilar: [] };
+const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], hatalar, uyarilar: [] };
 const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
 const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -188,7 +187,7 @@ async function cevreDenetle() {
     return {
       komut: dizi.length ? dizi[0] : String((tanim && tanim.command) || ''),
       args: [...dizi.slice(1), ...(Array.isArray(tanim && tanim.args) ? tanim.args.map(String) : [])],
-      env: (tanim && tanim.env) || {}
+      env: (tanim && (tanim.env || tanim.environment)) || {}
     };
   }
 
@@ -288,7 +287,8 @@ async function cevreDenetle() {
         kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args });
         if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
           tarayiciKatmaniKurulu = true;
-          const ajan = (tanim.env && tanim.env.TARAYICI_AJAN) || '';
+          const cevre = (tanim.env || tanim.environment) || {};
+          const ajan = cevre.TARAYICI_AJAN || '';
           if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
         }
         if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
@@ -303,7 +303,6 @@ async function cevreDenetle() {
           if (!ajan || ajan.startsWith('-')) hata(platform + ': ' + ad + ' için --agent değeri eksik');
           else if (SUNUCU_AJAN_KURALLARI[ad] && SUNUCU_AJAN_KURALLARI[ad].yasak.includes(ajan)) hata(platform + ': ' + ad + ' için --agent ' + ajan + ' desteklenmiyor (' + SUNUCU_AJAN_KURALLARI[ad].kaynak + ')');
         }
-        if (ad === 'rea' && !kapali.includes(ad)) uyar(platform + ': rea görev aracı olarak kapalı olmalı');
         if (!kapali.includes(ad) && CANLI_SUNUCULAR.includes(ad)) canliAdaylari.push({ platform, ad, komut, args, env });
         const bulgular = surumsuzBulgular(tanim);
         if (!bulgular.length) continue;
@@ -436,27 +435,6 @@ async function cevreDenetle() {
       if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri ' + kural.ad + ' dizininde gerçek kopya; tek kök kuralı gereği gerçek kopya yalnız kanonik ~/.agents/skills altında olmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
       if (!kural.baglantiBeklenir && baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri ' + kural.ad + ' dizininde gereksiz bağlantı; platform kanonik kökü doğrudan okuyor');
     }
-  }
-
-  // Kategori durumu: pasif kategoride aktif beceri/MCP, aktif kategoride paketlenmiş beceri kayma sayılır.
-  function kategoriDenetle() {
-    const betik = join(KOK, 'araclar', 'kategori.mjs');
-    if (!existsSync(betik)) return;
-    let liste;
-    try {
-      liste = JSON.parse(execFileSync(process.execPath, [betik, 'durum', '--json'], { encoding: 'utf8', env: process.env }));
-    } catch (e) { uyar('Kategori: durum okunamadı: ' + String(e)); return; }
-    rapor.kategoriler = liste;
-    for (const k of liste) {
-      if (!k.kayit) continue;
-      const acikMcp = k.mcp.filter((m) => m.durum === 'acik').length;
-      if (k.kayit === 'pasif' && (k.beceri.aktif > 0 || acikMcp > 0)) uyar('Kategori: ' + k.kategori + ' pasif kayıtlı ama ' + k.beceri.aktif + ' aktif beceri, ' + acikMcp + ' açık MCP var');
-      if (k.kayit === 'aktif' && k.beceri.aktif === 0 && k.beceri.paket > 0) uyar('Kategori: ' + k.kategori + ' aktif kayıtlı ama beceriler pakette');
-    }
-    const dshAcik = [...new Set(liste.flatMap((k) => (k.mcp || []).filter((m) => m.platform === 'dsh' && m.durum === 'acik').map((m) => m.sunucu)))];
-    const fazla = dshAcik.filter((a) => !DSH_MINIMAL.includes(a));
-    if (fazla.length) uyar('DSH: varsayılan dışı açık MCP: ' + fazla.join(', ') + '; tam şema her istekte gönderilir, görev aracını kapatın ya da varsayilan uygulayın');
-    yaz('Kategori: ' + liste.map((k) => k.kategori + '=' + (k.kayit || k.cikarim)).join(', '));
   }
 
   // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
@@ -618,7 +596,6 @@ async function cevreDenetle() {
   }
   beceriRaporu();
   beceriCogaltmaDenetle();
-  kategoriDenetle();
   kopruHashDenetle();
   if (process.argv.includes('--canli')) await canliDenetle();
   yaz('Ortam denetimi bitti.');
