@@ -1,14 +1,14 @@
 ---
 description: "Proje bazlı yüklenecek araçlar: SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B üretimi; global ajanlara kurulmaz, ilgili projeye yüklenir."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Proje Bazlı Yüklenecekler
 
+> **Kurulum ve güncelleme kapsamı dışındadır:** Ajan depoyu kurarken veya güncellerken bu dizine **bakmaz, açmaz, okumaz ve kurmaz**. Bu havuz kullanıcı içindir; kullanıcı ihtiyaç duyduğu bağlantıyı buradan seçip ajana açıkça komut verdiğinde yalnızca istenen araç ilgili projeye kurulur.
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Global kurulum kapsamı ([01-yuklenecekler](../01-yuklenecekler/README.md)) dışında tutulan, yalnız ilgili projede kullanılan beceri paketleri, MCP sunucuları, CLI'lar ve kütüphanelerdir.
 
-Proje bazlı beceri paketleri `~/.agents/skills-packs/<paket>/` altında durur ve `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` komutuyla yalnız çalışılan deponun `.agents/skills` dizinine kopyalanır (`.agents/` izlenmez ya da bilinçli commit edilir). MCP, CLI ve kütüphane türündeki araçlar yalnız ihtiyaç duyulan projenin kendi yapılandırmasına (`.mcp.json`, `.zcode/config.json`, `package.json`) ya da ilgili proje ortamına kurulur; global ajan yapılandırmalarına eklenmez.
+Kullanıcı proje içi paket yüklemesi istediğinde proje bazlı beceri paketleri `~/.agents/skills-packs/<paket>/` altından `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` komutuyla çalışılan deponun `.agents/skills` dizinine kopyalanabilir (`.agents/` izlenmez ya da bilinçli commit edilir). MCP, CLI ve kütüphane türündeki araçlar da yalnız kullanıcının açıkça belirttiği projenin kendi yapılandırmasına (`.mcp.json`, `.zcode/config.json`, `package.json`) ya da ilgili proje ortamına kurulur; global ajan yapılandırmalarına eklenmez.
 
 ## 1. SEO, GEO ve Web Araştırma
 

@@ -18,9 +18,9 @@
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode'da SessionStart kancasıyla taşınır.
 - `ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
-- `01-yuklenecekler/` içindeki tüm MCP'ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-proje-yuklenecekler/` yalnız proje bazlıdır (`skills-yukle.mjs` ile `~/.agents/skills-packs/` altından projeye yüklenir).
-- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, yanlışlıkla global ajana eklenen `02` MCP girdilerine ve envanter dışı kayıtlara yapılır.
-- `03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.
+- `01-yuklenecekler/` içindeki tüm MCP'ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
+- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
+- `02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
 - Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 
 ## Tek Dosya Paketi ve Ağaç API
@@ -55,16 +55,14 @@
 - [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, belge kataloğu ve doğrulama komutları
 - [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Sürekli aktif yüklenen araç kataloğu (açıklamalı)
 - [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Sürekli aktif araçların sade bağlantı listesi
-- [02-proje-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/README.md): Proje bazlı yüklenecek araçlar (açıklamalı)
-- [02-proje-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/linkler.md): Proje bazlı araçların sade bağlantı listesi
 - [05-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
 - [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
-- [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Proje bazlı beceri paketlerini depoya yükleyen betik: liste, durum, yukle, kaldir, temizle
+- [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik
 - [araclar/link-saglik.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/link-saglik.mjs): Katalog bağlantılarının sağlığını denetleyen araç
 
-## Kapsam Dışı ve Proje Bazlı Havuzlar
+## Kapsam Dışı Havuzlar
 
-- `02-proje-yuklenecekler/` yalnız ilgili projeye kurulur (`skills-yukle.mjs` ile beceri paketleri projeye yüklenir); global ajan yapılandırmalarına eklenmez.
-- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; kurulum sırasında açılmaz/okunmaz ve kurulmaz; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur.
+- `02-proje-yuklenecekler/` kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizine bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verdiğinde istenen aracı projeye kurar.
+- `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).

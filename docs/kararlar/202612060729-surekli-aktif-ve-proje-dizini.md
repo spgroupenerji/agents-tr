@@ -21,4 +21,6 @@ kod: ["README.md","KURULUM.md","platformlar.md","01-yuklenecekler/linkler.md","0
 
 **Alternatifler:** `02` araçları için kategori aç/kapa yapısını korumak (kullanıcı kararıyla elendi) ve DSH'de `--agent` geçmemek (`context-mode@2.2.7` `ctx_execute` çağrısında `NO_PROJECT` hatası nedeniyle reddedildi).
 
+- **Kurulum/güncelleme kapsamı netleştirmesi:** `02-proje-yuklenecekler/` (tıpkı `03`/`04`/`05` gibi) yalnızca kullanıcı içindir; depoyu kurarken veya güncellerken ajan bu dizine bakmaz, açmaz ve kurmaz, yalnız kullanıcı buradan bağlantı seçip ayrıca komut verirse projeye kurar.
+
 **Risk ve geri alma:** Commit + release tag geri alınabilir (`git revert`); yerel MCP/beceri yedekleri en yeni 2 kuşak olarak `~/.agents/yedek/` ve `~/.*/` yedek dosyalarında korunmuştur.

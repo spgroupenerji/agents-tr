@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612060729 | AGENTS-en=v202612060144 | README=v202612060729
+Sürümler: KURULUM=v202612060735 | AGENTS-en=v202612060144 | README=v202612060735
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -11,11 +11,11 @@ Sürümler: KURULUM=v202612060729 | AGENTS-en=v202612060144 | README=v2026120607
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode'da SessionStart kancasıyla taşınır.
 - `ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
-- `01-yuklenecekler/` içindeki tüm MCP'ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-proje-yuklenecekler/` yalnız proje bazlıdır (`skills-yukle.mjs` ile `~/.agents/skills-packs/` altından projeye yüklenir).
-- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, yanlışlıkla global ajana eklenen `02` MCP girdilerine ve envanter dışı kayıtlara yapılır.
-- `03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.
+- `01-yuklenecekler/` içindeki tüm MCP'ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
+- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
+- `02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
 - Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
-Kapsam Dışı: 02-proje-yuklenecekler/ yalnız proje bazlıdır; 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir, okunmaz ve kurulmaz.
+Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ (kullanıcı içindir; yalnız kullanıcı açıkça komut verirse projeye kurulur), 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ kurulumda okunmaz ve kurulmaz.
 
 ================================================================================
 DOSYA: KURULUM.md
@@ -23,13 +23,13 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve sürekli aktif araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
 
 > Bu dosya bir ajana verilen **icra talimatıdır**. Kullanıcı bu deponun bağlantısını verip "buradakileri yükle" dediğinde ajan bu protokolü uygular.
-> Anayasa kaynağı: [AGENTS-tr.md](AGENTS-tr.md) (Türkçe) · Global kurulum kaynağı: [AGENTS-en.md](AGENTS-en.md) (birebir İngilizce çeviri) · Envanter: [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) · Proje bazlı havuz: [02-proje-yuklenecekler/README.md](02-proje-yuklenecekler/README.md) · Platform matrisi: [platformlar.md](platformlar.md) · Hazır prompt: §11
+> Anayasa kaynağı: [AGENTS-tr.md](AGENTS-tr.md) (Türkçe) · Global kurulum kaynağı: [AGENTS-en.md](AGENTS-en.md) (birebir İngilizce çeviri) · Envanter: [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) · Platform matrisi: [platformlar.md](platformlar.md) · Hazır prompt: §11
 
 ## 0. Kapsam ve değişmezler
 
@@ -50,17 +50,17 @@ version: "v202612060729"
   4. **Trail-Code:** yalnız `trail build` + ajan yüzeyi yerel araç köprüsü (MCP girdisi `yerel-araclar`: `trail` aracı) + proje `AGENTS.md` bölümü kurulur; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `ripwire-quality-bar` ve `ripwire-change-check` doğrudan kanonik `~/.agents/skills/` altına alınır; `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı); ayrı MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca `context-mode server` alt komutuyla çalışır. Antigravity'de `--agent gemini` kimliğiyle yazılır (`--agent antigravity` desteklenmez); DSH ve Qoder gibi tanınmayan ajanlarda `cwd` üzerinden proje çözümlemesi için `--agent codex` verilir (aksi hâlde `context-mode@2.2.7` `NO_PROJECT` hatası döndürür). Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  7. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` içindeki tüm MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) bütün kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz). Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` becerilerinin tamamı kanonik `~/.agents/skills/` altına doğrudan kurulur; `~/.agents/skills-packs/` yalnız `02-proje-yuklenecekler/` proje bazlı becerileri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) içindir ve `skills-yukle.mjs` ile gerektiğinde çalışılan deponun `.agents/skills` dizinine kopyalanır. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
+  7. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` içindeki tüm MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) bütün kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz). Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` becerilerinin tamamı kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
-  11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). `01-yuklenecekler/` becerileri yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur. Çalıştırılabilir biçimi (MCP/CLI) olan araç skill olarak kurulmaz; `02-proje-yuklenecekler/` beceri setleri `~/.agents/skills-packs/<paket>/` altında tutulur ve gerektiğinde `skills-yukle.mjs` ile projeye yüklenir.
+  11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). `01-yuklenecekler/` becerileri yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur. Çalıştırılabilir biçimi (MCP/CLI) olan araç skill olarak kurulmaz.
   12. **Global kural dosyası:** yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
-  13. **Global kurulum dışı dizinler:**
-      - `02-proje-yuklenecekler/`: yalnız proje bazlı araçlardır; global ajan MCP/skill yapılandırmasına yazılmaz (becerileri `~/.agents/skills-packs/` altında tutulur ve gerektiğinde `skills-yukle.mjs` ile ilgili projeye yüklenir).
-      - `03-denenecekler/` ve `04-alternatifler/`: kullanıcı incelemesi içindir; kurulmaz, değiştirilmez ve kurulum sırasında açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
+  13. **Global kurulum ve güncelleme dışı dizinler:**
+      - `02-proje-yuklenecekler/`: kullanıcı içindir; depoyu kurarken veya güncellerken ajan bu dizine **bakmaz, açmaz, okumaz ve kurmaz**. Kullanıcı ihtiyaç duyduğunda buradan bağlantıyı manuel seçip ajana ayrı komut verdiğinde yalnızca istenen araç ilgili proje ortamına kurulur (`skills-yukle.mjs` yalnız o zaman kullanılan isteğe bağlı proje yardımcısıdır).
+      - `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/`: kullanıcı incelemesi ve referans içindir; kurulmaz, değiştirilmez ve kurulum/güncelleme sırasında ajan tarafından açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
-- **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdileri, hook'ları ve becerileri; `02-proje-yuklenecekler/` araçlarının yanlışlıkla global ajana yazılmış MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). 03/04 eşleşmesi yalnız `linkler.md` ad listelerinden yapılır; `README.md` dosyaları okunmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
+- **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: kullanıcının temizlenmesini istediği `03-denenecekler/` ve `04-alternatifler/` araçlarının MCP girdileri, hook'ları ve becerileri; yanlışlıkla global ajana eklenmiş eski kapsam dışı MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). Eşleşme gerekirse yalnız `linkler.md` ad listelerinden yapılır; normal kurulum/güncellemede `02`, `03`, `04` ve `05` dizinleri hiç açılmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı `<ad>.yedek-<damga>-<pid>` biçimindedir; her hedefte en yeni iki yedek saklanır.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse aracın resmî dokümanının yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
@@ -76,7 +76,7 @@ version: "v202612060729"
 | --- | --- | --- | --- |
 | Node.js | 22.13 | `node --version` | depo araçları, npm ile kurulan her araç |
 | git | güncel bir sürüm | `git --version` | kaynak edinme |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi (`02-proje-yuklenecekler` video araçları dahil) |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi |
 | uv | güncel bir sürüm | `uv --version` | envanterdeki `uv tool install` / `uvx` satırları |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | Python bağımlı satırlar |
 | Ajan için ayrılmış Chrome (test Chrome) | kullanıcı tarafından ayrılmış kurulum; profil paylaşımı için Chrome for Testing | Aşama 3a'da seçilen `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
@@ -140,13 +140,13 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 4. Seçim belirsizse ya da kullanıcı yanıtlamıyorsa **dur** ve raporla (§0 onaysız durma kuralı); varsayılan ya da tahmini yol yazma.
 5. Seçimi plana ve Aşama 5 raporuna yaz: test Chrome yolu, kişisel Chrome yolu, ürün adı ve sürümü.
 
-### Aşama 3b — Araç sahipliği, proje araçları ve kalıntı temizliği
+### Aşama 3b — Araç sahipliği ve kalıntı temizliği
 
 1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olan kaldırılır; aynı olayda iki hook varsa ikincisi kaldırılır (ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez; talimat kancası kaldırılmaz).
 2. `01-yuklenecekler/` kataloğundaki tüm MCP sunucuları kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz).
-3. `araclar/olcum.mjs` ve `araclar/skills-yukle.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala. `02-proje-yuklenecekler/` içindeki proje bazlı beceri paketleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) `~/.agents/skills-packs/` altında tutulur ve yalnız ilgili proje içinde `node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>` ile `<repo>/.agents/skills` dizinine yüklenir.
+3. `araclar/olcum.mjs` dosyasını `~/.agents/agents-tr/` içine kopyala (kullanıcı ileride `02-proje-yuklenecekler/` içinden isteğe bağlı beceri paketi isterse kullanmak üzere `araclar/skills-yukle.mjs` de buraya kopyalanabilir; ancak kurulum/güncelleme sırasında `02-proje-yuklenecekler/` okunmaz ve paket yüklenmez).
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
-5. Kalıntı temizliği yalnız §0'daki **silme kuralı** ile: aynı hedefin yedeklerinden en yeni ikisini bırak; `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını, becerilerini ve yapılandırma yedeklerini sil; `02-proje-yuklenecekler/` araçlarının (`geo-mcp`, `geo-optimizer`, `mcp-gsc`, `craft-anything`) global ajan MCP girdilerini ve varsa eski kategori yönetimi kalıntılarını (`kategori.mjs`, `kategoriler.md`, `kategori-durum.json`, `kategori-yonetimi`) temizle. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
+5. Kalıntı temizliği yalnız kullanıcı istediğinde ve §0'daki **silme kuralı** ile uygulanır: aynı hedefin yedeklerinden en yeni ikisini bırak; `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını, becerilerini ve yapılandırma yedeklerini sil; varsa eski kategori yönetimi kalıntılarını (`kategori.mjs`, `kategoriler.md`, `kategori-durum.json`, `kategori-yonetimi`) ve yanlışlıkla global ajana eklenmiş kapsam dışı MCP girdilerini temizle (`02-proje-yuklenecekler/` kendi kendine taranmaz). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
 
 ### Aşama 3c — Kapanış denetimi (Antigravity)
 
@@ -185,7 +185,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Kural dosyasında eski kalıntı | yok |
 | Kurulan skill sayısı | envanterdeki skill satırı − atlanan; hepsi `~/.agents/skills/` altında aktif |
 | Güncellenen satır | mevcut sürümden yükseltilen satır sayısı, liste halinde |
-| MCP girişleri | `01-yuklenecekler/` MCP satırlarıyla eşleşir ve hepsi etkin; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; `02`/`03`/`04` MCP'si yok |
+| MCP girişleri | `01-yuklenecekler/` MCP satırlarıyla eşleşir ve hepsi etkin; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; kapsam dışı MCP yok |
 | Kapsam dışı kalıntı | envanterde olmayan MCP girdisi ve yasak hook yok |
 | Kaynak indeksi satırı | envanterdeki kaynak satırıyla eşit |
 | Yedek dosyası | var ve yolu raporlandı |
@@ -237,14 +237,14 @@ Bağlayıcı sınırlar (atlanamaz):
 3) jev-ultrafast Chrome DevTools destek aracıdır: sabit commit ile kurulur, yalnız BU_CDP_URL ile denetçinin açtığı örneğe bağlanır, kişisel/gizli veri içeren sayfada kullanılmaz, browser-harness-mcp MCP olarak kaydedilmez.
 4) Trail-Code + ripwire: trail build + proje AGENTS.md bölümü; ajan yüzeyi yerel araç köprüsü (MCP girdisi yerel-araclar: yerel_durum, ripwire, trail; ayrı trail mcp girdisi yok; araclar/yerel/ dizini ~/.agents/agents-tr/yerel/ içine kopyalanır). ZCode'da ek: config.json içine hooks.enabled true + hooks.events.SessionStart → yerel-araclar.mjs --talimat (talimat kancası; ZCode araç şemalarını erteler ve MCP instructions'ı iletmez; eklenti kancalarına dokunulmaz). trail init yalnız "--agents agents --no-global --no-mcp --no-hooks --team" (ya da kullanıcı isterse "--just-me") biçimiyle; hook yok, trail blast yok.
 5) ripwire: yalnız CLI + iki beceri (ripwire-quality-bar, ripwire-change-check); --hook yok; --opencode hedefinde --no-hook-legend-seen; ayrı MCP yok (yüzey: yerel araç köprüsü).
-6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server" (Antigravity'de `--agent gemini`, DSH'de `--agent` yok). Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
+6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server" (Antigravity'de `--agent gemini`, DSH ve Qoder'de `--agent codex`). Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Sürekli aktif küme: 01-yuklenecekler içindeki 9 MCP (context7, yerel-araclar, serena, context-mode, chrome-devtools, docling, officecli, inkscape, blender) kurulu bütün platformlarda sürekli aktif yazılır. Tüm 01 becerileri ~/.agents/skills altında sürekli aktiftir. Ad normalleştirmeleri: godot-export-game, vibesec.
-10) 02-proje-yuklenecekler/, 03-denenecekler/ ve 04-alternatifler/: 02 proje bazlıdır (beceri paketleri ~/.agents/skills-packs/ altında tutulur ve gerektiğinde `skills-yukle.mjs` ile ilgili projeye yüklenir; global ajan yapılandırmasına yazılmaz). 03 ve 04 kurulmaz/değiştirilmez; yalnız silme eşleşmesi için linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
-11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere, yanlışlıkla global ajana yazılmış 02 MCP girdilerine ve envanterde olmayan kullanıcı kayıtlarına yedek sonrası uygulanır; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
-12) Harici dizin yok: MCP command/args, köprü ve beceri yükleyici betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz; proje içine yalnız 02 beceri paketleri istendiğinde `skills-yukle.mjs` ile kopyalanır.
-13) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız), node ~/.agents/agents-tr/skills-yukle.mjs liste ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener. Klon tam mı: dogrula klon bütünlüğü denetimi eksik dosyada hata verir; kısmi/sparse klon temiz sayılmaz.
+10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: kullanıcı buradan bağlantı seçip ayrıca komut vermedikçe ajan 02-proje-yuklenecekler/, 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinlerine bakmaz, açmaz, okumaz ve kurmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
+11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere, envanterde olmayan kullanıcı kayıtlarına ve istenirse kapsam dışı bırakılan eski MCP girdilerine yedek sonrası uygulanır; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
+12) Harici dizin yok: MCP command/args ve köprü betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz.
+13) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız) ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener. Klon tam mı: dogrula klon bütünlüğü denetimi eksik dosyada hata verir; kısmi/sparse klon temiz sayılmaz.
 
 Raporu Türkçe ver: tespit edilen platform, kullanılan etiket ve commit, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi ve her satırın yöntem kaynağı. Rapor secret, token veya kişisel veri içermesin.
 ```
@@ -257,7 +257,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Platform Matrisi
@@ -331,7 +331,7 @@ ZCode için kurulumu öğreten resmî eklenti `zcode-guide`'dur (`zcode-configur
 
 - **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` (Unix) ya da `Get-Command` (Windows) ile çözülüp mutlak yola yazılır. Grafik arayüzden başlayan ajan (macOS'ta Dock'tan açılan masaüstü uygulaması) kabuk PATH'ini görmez; `npx`, `uvx`, `context-mode` gibi yalın adlar sunucuyu başlatamaz. Gerekirse girdiye `env.PATH` eklenir. Windows'da npm paketleri `<node mutlak yolu>` ile paketin giriş dosyası (`npm root -g` altındaki `<paket>/cli.mjs` ya da `package.json` içindeki `bin` değeri) biçiminde yazılır; `.cmd` kısayolunun tam yolu `cmd /c` aracılığıyla Node'dan başlatıldığında çalışmaz, PATH'te çözülen yalın ad (`cmd /c npx -y <paket>@<sürüm>`) çalışır.
 - **Paket sürümü güncel kararlı:** MCP girdisindeki her paket kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümü taşır (`paket@sürüm`, `paket==sürüm`, `git+https://…@sürüm`); envanter satırı kurulan sürümle güncellenir.
-- **Beceri kökü ve proje düzeyi:** `01-yuklenecekler/` içindeki tüm beceriler kanonik `~/.agents/skills` altında sürekli aktiftir; yalnız `02-proje-yuklenecekler/` proje bazlı beceri paketleri `~/.agents/skills-packs/<paket>` altında tutulur ve `skills-yukle.mjs` seçilen paketi çalışılan deponun `.agents/skills` dizinine kopyalar. Proje düzeyi yollar: ZCode `<proje>/.zcode/skills` + `.agents/skills`; OpenCode `.opencode/skills` + `.claude/skills` + `.agents/skills`; Antigravity workspace `.agents/skills`; DSH `<proje>/.dsh/skills` → `<proje>/.agents/skills`. Antigravity/agy ayrıca kendi yerleşik ve eklenti becerilerini canonical kökten bağımsız yükler (2026-12-06 agy testi: 116 girdinin 84'ü platform kaynaklı); bu taban platform varsayılanıdır, `skills-packs` kapsamına girmez. WorkBuddy kanonik kökü okumaz; `~/.workbuddy/skills` dizini kanonik köke dizin bağlantısıyla bağlanır (proje düzeyi desteği doğrulanmalı). Aynı beceri ikinci bir dizine gerçek kopya olarak yazılmaz; okumayan platformda dizin bağlantısı kullanılır.
+- **Beceri kökü ve proje düzeyi:** `01-yuklenecekler/` içindeki tüm beceriler kanonik `~/.agents/skills` altında sürekli aktiftir; `02-proje-yuklenecekler/` kurulum/güncelleme kapsamı dışındadır (kullanıcı açıkça istediğinde `~/.agents/skills-packs/<paket>` altından `skills-yukle.mjs` ile projeye yüklenebilir). Proje düzeyi yollar: ZCode `<proje>/.zcode/skills` + `.agents/skills`; OpenCode `.opencode/skills` + `.claude/skills` + `.agents/skills`; Antigravity workspace `.agents/skills`; DSH `<proje>/.dsh/skills` → `<proje>/.agents/skills`. Antigravity/agy ayrıca kendi yerleşik ve eklenti becerilerini canonical kökten bağımsız yükler (2026-12-06 agy testi: 116 girdinin 84'ü platform kaynaklı); bu taban platform varsayılanıdır, `skills-packs` kapsamına girmez. WorkBuddy kanonik kökü okumaz; `~/.workbuddy/skills` dizini kanonik köke dizin bağlantısıyla bağlanır (proje düzeyi desteği doğrulanmalı). Aynı beceri ikinci bir dizine gerçek kopya olarak yazılmaz; okumayan platformda dizin bağlantısı kullanılır.
 - **DSH beceri sırası:** `<proje>/.dsh/skills` → `<proje>/.agents/skills` → özel dizinler → `~/.dsh/skills` → `~/.agents/skills`.
 
 ================================================================================
@@ -447,14 +447,14 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Sürekli aktif yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Kurulum Envanteri
 
 Bu tablo, ajan kurulum protokolü tarafından icra edilir: her satır bir bağlantının türünü, platformdan bağımsız kurulum yöntemini ve kurulum sonrası doğrulama ölçütünü tanımlar. Sıra numaraları kurulum satırı kimliğidir; sayılar sabit değildir: kurulum ve doğrulama, beceri/bağlantı sayılarını envanter satırlarından ve depo dizinlerinden çalışma anında türetir. Kurulum komutlarındaki sürümler, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümdür: yüzen `@latest`, sürümsüz `npx -y`/`uvx` ve sürümsüz `git+` adresi kullanılmaz; CLI ve MCP satırlarında çözülen sürüm komuta yazılır, `git clone` ile alınan becerilerde klonlanan commit kayda geçer. **Sürüm ilkesi — her zaman en güncel kararlı:** araç her kurulduğunda ya da güncellendiğinde resmî kaynaktan (npm, PyPI, GitHub release) o anki en güncel kararlı sürüm çözülür, kurulan sürüm raporlanır ve envanter satırı tazelenir; kanıt ve geri alma ancak çözülmüş sürüm numarasıyla mümkündür. Bilinen sorun notu taşıyan satır, sorundan etkilenmeyen en güncel sürümü alır (ör. serena 2.1.0, #2285 kapanmadan 2.1.1'e geçilmez; ripwire macOS Intel 0.6.1). Bu ilke ajanın kendi araç kataloğuna özgüdür; geliştirilen projenin kodu ve bağımlılıkları anayasa 2.4'ü izler: var olanda projenin sürümü geçer, yükseltme yalnız istendiğinde ayrı iştir. **Bu katalogdaki tüm MCP'ler, CLI'lar ve beceriler kurulum kapsamındaki bütün platformlarda sürekli aktif olarak kurulur.** `--ai claude`, `--target codex` gibi platform adları `<etkin ajan>` ile değiştirilir.
 
-**Yüzey önceliği:** çalıştırılabilir biçimi olan araç MCP/CLI olarak paylaşımlı kurulur; skill yalnız çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışını taşıyan araç içindir. `01-yuklenecekler/` içindeki tüm beceriler doğrudan kanonik `~/.agents/skills/` köküne kurulur ve bütün ajanlarda sürekli aktiftir; `~/.agents/skills-packs/` ve `skills-yukle.mjs` yalnız [02-proje-yuklenecekler](../02-proje-yuklenecekler/README.md) kataloğundaki proje bazlı beceriler için kullanılır. **Kurulum yöntemi ve konumu:** Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** (yalnız `skill` türü) ve **Araçlar** (MCP, CLI, kütüphane, site, veri). Her satır `Yöntem` ve `Konum` taşır. `Yöntem` kapalı listedir: `npm-global`, `uv-tool`, `pipx`, `release-binary`, `git-clone`, `skill-git`, `skill-npx`, `plugin-market`, `mcp-remote`, `mcp-local`, `library`, `site`, `veri`, `kopya`; çoklu değer virgülle yazılır. `Konum` üç değer alır: `paylaşımlı` (ikili, paket ve beceri kullanıcı düzeyinde tek kez: `%APPDATA%\npm`, `~/.local/bin`, `~/.agents/skills`, `~/.agents/agents-tr`), `platform` (yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması), `proje` (kütüphane, site ve veri). Kural: paylaşımlı kurulum önce gelir; platform ve proje yalnız zorunlu entegrasyon içindir. `skill` türünde kanonik hedef `~/.agents/skills` köküdür (ZCode, DSH, OpenCode, Antigravity ve Qoder doğrudan okur; WorkBuddy `~/.workbuddy/skills` dizinini bu köke dizin bağlantısıyla bağlar).
+**Yüzey önceliği:** çalıştırılabilir biçimi olan araç MCP/CLI olarak paylaşımlı kurulur; skill yalnız çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışını taşıyan araç içindir. `01-yuklenecekler/` içindeki tüm beceriler doğrudan kanonik `~/.agents/skills/` köküne kurulur ve bütün ajanlarda sürekli aktiftir; `02-proje-yuklenecekler/` kullanıcıya özel manuel proje havuzudur ve global kurulum/güncelleme kapsamı dışındadır. **Kurulum yöntemi ve konumu:** Kurulum tablosu iki ana kategoriye ayrılır: **Beceriler** (yalnız `skill` türü) ve **Araçlar** (MCP, CLI, kütüphane, site, veri). Her satır `Yöntem` ve `Konum` taşır. `Yöntem` kapalı listedir: `npm-global`, `uv-tool`, `pipx`, `release-binary`, `git-clone`, `skill-git`, `skill-npx`, `plugin-market`, `mcp-remote`, `mcp-local`, `library`, `site`, `veri`, `kopya`; çoklu değer virgülle yazılır. `Konum` üç değer alır: `paylaşımlı` (ikili, paket ve beceri kullanıcı düzeyinde tek kez: `%APPDATA%\npm`, `~/.local/bin`, `~/.agents/skills`, `~/.agents/agents-tr`), `platform` (yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması), `proje` (kütüphane, site ve veri). Kural: paylaşımlı kurulum önce gelir; platform ve proje yalnız zorunlu entegrasyon içindir. `skill` türünde kanonik hedef `~/.agents/skills` köküdür (ZCode, DSH, OpenCode, Antigravity ve Qoder doğrudan okur; WorkBuddy `~/.workbuddy/skills` dizinini bu köke dizin bağlantısıyla bağlar).
 
 ## Kurulum Kapsamı
 
@@ -530,7 +530,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Kurulum Bağımlılıkları
@@ -541,14 +541,14 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Neden |
 | --- | --- | --- | --- |
-| Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları ve npm ile kurulan araçlar (`02` video araçları dahil) |
+| Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları ve npm ile kurulan araçlar |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi (`02-proje-yuklenecekler` video araçları dahil) |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
 | Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
 
-FFmpeg, her kurulumda bulunur ve eksikse kurulur. `Blender` ve `Inkscape` uygulama önkoşulları ilgili envanter satırında belirtilir (`make`, `CMake` gibi araçlar yalnız `02-proje-yuklenecekler` içindeki proje araçlarında gerektiğinde kurulur). Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
+FFmpeg, her kurulumda bulunur ve eksikse kurulur. `Blender` ve `Inkscape` uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 
@@ -615,7 +615,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, bellek kuralları, çakışma kuralları ve yüzey bütçesi."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -680,7 +680,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 1. **Çalıştırılabilir yüzey önce:** aracın npm/uv/pipx/ikili/MCP biçimi varsa kullanıcı düzeyinde bir kez kurulur (`%APPDATA%\npm`, `~/.local/bin`, `~/.agents/agents-tr`); platforma yalnız MCP girdisi, eklenti kaydı ve kanca yapılandırması yazılır. Aynı araç için ikinci bir çalıştırılabilir yüzey (ayrı MCP, hook, kopya) açılmaz.
 2. **Skill sınırı:** skill, çalıştırılabilir yüzeyi olmayan ya da MCP/CLI'ın taşımadığı iş akışı bilgisini taşıyan araç içindir; MCP/CLI'ı saran skill kurulmaz. `01-yuklenecekler/` becerileri yalnız kanonik `~/.agents/skills` köküne kurulur ve sürekli aktiftir.
-3. **Proje bazlı beceriler:** yalnız `02-proje-yuklenecekler/` kapsamındaki harici beceri setleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) `~/.agents/skills-packs/<paket>/` altında tutulur ve gerektiğinde `skills-yukle.mjs` ile çalışılan projenin `.agents/skills` dizinine yüklenir. `ripwire` için yalnız `ripwire-quality-bar` ve `ripwire-change-check` kanonik `~/.agents/skills/` altında aktiftir.
+3. **Kapsam dışı proje becerileri:** `02-proje-yuklenecekler/` kullanıcı içindir; kurulum ve güncelleme sırasında ajan bu havuza bakmaz. Kullanıcı buradan bağlantı seçip ayrıca komut verirse isteğe bağlı harici beceri paketleri (`~/.agents/skills-packs/<paket>/`) `skills-yukle.mjs` ile çalışılan projenin `.agents/skills` dizinine yüklenebilir. `ripwire` için yalnız `ripwire-quality-bar` ve `ripwire-change-check` kanonik `~/.agents/skills/` altında aktiftir.
 4. **Trail/ripwire/serena:** serena MCP (sembol/LSP düzenleme), Trail CLI + köprü `trail` (çağrı grafiği/learnings), ripwire CLI + köprü `ripwire` (dosya keşfi/etki/test kapısı). Hook yok; çakışma skill ile değil, tek yüzey ve rol tablosuyla çözülür.
 
 ## Çakışma kuralları
@@ -693,7 +693,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 ## Araç yüzeyi ve taşıyıcı
 
 - `01-yuklenecekler/` kataloğundaki 9 MCP sunucusu (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur.
-- `02-proje-yuklenecekler/` araçları (ör. `geo-mcp`, `mcp-gsc`, `craft-anything`, `Agent-Reach`, `OpenMontage`, oyun/SEO/tersine-mühendislik/video beceri paketleri) global ajan yapılandırmasına yazılmaz; yalnız ilgili projede kurulur.
+- `02-proje-yuklenecekler/` kurulum/güncelleme kapsamı dışındadır ve global ajan yapılandırmasına yazılmaz; yalnızca kullanıcı ayrıca komut verdiğinde istenen araç ilgili projede kurulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.
 - Yerel araç köprüsü tek yüzeydir: 3 kaba araç (`yerel_durum`, `ripwire`, `trail`) ≈ 2,5 KB şema; ripwire ve Trail'in ayrı MCP girdileri kaldırıldı; code-mode modülü (`araclar.mjs`) katalog maliyeti taşımaz.

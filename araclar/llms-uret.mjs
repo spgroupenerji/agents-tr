@@ -36,13 +36,11 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'README.md', aciklama: 'Depo girişi, belge kataloğu ve doğrulama komutları' },
   { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu (açıklamalı)' },
   { yol: '01-yuklenecekler/linkler.md', aciklama: 'Sürekli aktif araçların sade bağlantı listesi' },
-  { yol: '02-proje-yuklenecekler/README.md', aciklama: 'Proje bazlı yüklenecek araçlar (açıklamalı)' },
-  { yol: '02-proje-yuklenecekler/linkler.md', aciklama: 'Proje bazlı araçların sade bağlantı listesi' },
   { yol: '05-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
-  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Proje bazlı beceri paketlerini depoya yükleyen betik: liste, durum, yukle, kaldir, temizle' },
+  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 
@@ -55,9 +53,9 @@ export const SINIRLAR = [
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode\u0027da SessionStart kancasıyla taşınır.',
   '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
-  '`01-yuklenecekler/` içindeki tüm MCP\u0027ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-proje-yuklenecekler/` yalnız proje bazlıdır (`skills-yukle.mjs` ile `~/.agents/skills-packs/` altından projeye yüklenir).',
-  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, yanlışlıkla global ajana eklenen `02` MCP girdilerine ve envanter dışı kayıtlara yapılır.',
-  '`03-denenecekler/` ve `04-alternatifler/` yalnız kullanıcı incelemesi içindir: kurulum sırasında açılmaz/okunmaz, kurulmaz ve değiştirilmez; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur. "doğrulanmalı" satırları kurulmaz.',
+  '`01-yuklenecekler/` içindeki tüm MCP\u0027ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.',
+  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
+  '`02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.',
   'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
@@ -114,10 +112,10 @@ export function icerikleriUret() {
     '',
     ...EK_HAM_DOSYALAR.map((d) => '- [' + d.yol + '](' + HAM_KOK + '/' + d.yol + '): ' + d.aciklama),
     '',
-    '## Kapsam Dışı ve Proje Bazlı Havuzlar',
+    '## Kapsam Dışı Havuzlar',
     '',
-    '- `02-proje-yuklenecekler/` yalnız ilgili projeye kurulur (`skills-yukle.mjs` ile beceri paketleri projeye yüklenir); global ajan yapılandırmalarına eklenmez.',
-    '- `03-denenecekler/` ve `04-alternatifler/` dizinleri kurulum protokolü kapsamı dışındadır; kurulum sırasında açılmaz/okunmaz ve kurulmaz; yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur.',
+    '- `02-proje-yuklenecekler/` kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizine bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verdiğinde istenen aracı projeye kurar.',
+    '- `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).',
     ''
   ];
 
@@ -129,7 +127,7 @@ export function icerikleriUret() {
     'Sürümler: KURULUM=' + surumCikar(kurulum) + ' | AGENTS-en=' + surumCikar(enAnayasa) + ' | README=' + surumCikar(readme),
     'İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.',
     ...SINIRLAR.map((s) => '- ' + s),
-    'Kapsam Dışı: 02-proje-yuklenecekler/ yalnız proje bazlıdır; 03-denenecekler/ ve 04-alternatifler/ dizinleri bu pakete dahil değildir, okunmaz ve kurulmaz.',
+    'Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ (kullanıcı içindir; yalnız kullanıcı açıkça komut verirse projeye kurulur), 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ kurulumda okunmaz ve kurulmaz.',
     ''
   ];
 

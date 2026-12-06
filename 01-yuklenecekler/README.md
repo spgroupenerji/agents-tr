@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: tüm ajan platformlarında açık tutulan MCP, CLI, beceri, veri ve kütüphane listesi."
-version: "v202612060729"
+version: "v202612060735"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu listedeki tüm araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda **sürekli aktif** olarak kurulur; kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Proje bazlı araçlar [02-proje-yuklenecekler](../02-proje-yuklenecekler/README.md) altındadır.
+> Bu listedeki tüm araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda **sürekli aktif** olarak kurulur; kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02-proje-yuklenecekler/` kullanıcıya özel manuel havuzdur.
 
 ## Kod zekâsı, yöntem ve inceleme
 
