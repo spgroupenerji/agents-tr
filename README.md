@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612070700"
+version: "v202612070736"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -52,11 +52,11 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612070700 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612070736 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612060735 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612060735 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`platformlar.md`](platformlar.md) | v202612070736 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612060735 | Sürekli aktif yüklenen araç kataloğu: tüm ajan platformlarında açık tutulan MCP, CLI, beceri, veri ve kütüphane açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612060729 | Sürekli aktif kataloğun sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060735 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |

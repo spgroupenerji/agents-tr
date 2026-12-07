@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612060735"
+version: "v202612070736"
 ---
 
 # Platform Matrisi
@@ -74,5 +74,6 @@ ZCode için kurulumu öğreten resmî eklenti `zcode-guide`'dur (`zcode-configur
 
 - **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` (Unix) ya da `Get-Command` (Windows) ile çözülüp mutlak yola yazılır. Grafik arayüzden başlayan ajan (macOS'ta Dock'tan açılan masaüstü uygulaması) kabuk PATH'ini görmez; `npx`, `uvx`, `context-mode` gibi yalın adlar sunucuyu başlatamaz. Gerekirse girdiye `env.PATH` eklenir. Windows'da npm paketleri `<node mutlak yolu>` ile paketin giriş dosyası (`npm root -g` altındaki `<paket>/cli.mjs` ya da `package.json` içindeki `bin` değeri) biçiminde yazılır; `.cmd` kısayolunun tam yolu `cmd /c` aracılığıyla Node'dan başlatıldığında çalışmaz, PATH'te çözülen yalın ad (`cmd /c npx -y <paket>@<sürüm>`) çalışır.
 - **Paket sürümü güncel kararlı:** MCP girdisindeki her paket kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümü taşır (`paket@sürüm`, `paket==sürüm`, `git+https://…@sürüm`); envanter satırı kurulan sürümle güncellenir.
+- **MCP zaman aşımı (ZCode):** Varsayılan zaman aşımı 30.000 ms'dir (zcode-guide 0.3.0 `diagnosing-mcp`); yürütmesi bu sınırı aşabilen sunuculara girdide `timeoutMs` yazılır: `context-mode` 120000, `serena` 120000, `chrome-devtools` 60000. Uzun işler yine Bash arka planında çalıştırılır.
 - **Beceri kökü ve proje düzeyi:** `01-yuklenecekler/` içindeki tüm beceriler kanonik `~/.agents/skills` altında sürekli aktiftir; `02-proje-yuklenecekler/` kurulum/güncelleme kapsamı dışındadır (kullanıcı açıkça istediğinde `~/.agents/skills-packs/<paket>` altından `skills-yukle.mjs` ile projeye yüklenebilir). Proje düzeyi yollar: ZCode `<proje>/.zcode/skills` + `.agents/skills`; OpenCode `.opencode/skills` + `.claude/skills` + `.agents/skills`; Antigravity workspace `.agents/skills`; DSH `<proje>/.dsh/skills` → `<proje>/.agents/skills`. Antigravity/agy ayrıca kendi yerleşik ve eklenti becerilerini canonical kökten bağımsız yükler (2026-12-06 agy testi: 116 girdinin 84'ü platform kaynaklı); bu taban platform varsayılanıdır, `skills-packs` kapsamına girmez. WorkBuddy kanonik kökü okumaz; `~/.workbuddy/skills` dizini kanonik köke dizin bağlantısıyla bağlanır (proje düzeyi desteği doğrulanmalı). Aynı beceri ikinci bir dizine gerçek kopya olarak yazılmaz; okumayan platformda dizin bağlantısı kullanılır.
 - **DSH beceri sırası:** `<proje>/.dsh/skills` → `<proje>/.agents/skills` → özel dizinler → `~/.dsh/skills` → `~/.agents/skills`.
