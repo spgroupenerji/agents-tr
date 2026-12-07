@@ -232,10 +232,13 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
   assert.match(metin, /Read ile oku/);
   assert.match(metin, /serena/);
+  assert.match(metin, /`initial_instructions` ile oturum kimliği al/);
+  assert.match(metin, /s\.lsp\.find_referencing_symbols/);
   assert.doesNotMatch(metin, /kategori/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
   assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
+  assert.match(talimatMetni({ kanca: true }), /`select:mcp__serena__initial_instructions,mcp__serena__serena_repl`/);
 });
 
 test('--talimat: SessionStart olayına additionalContext ile tek anahtarlı kancası çıktısı verir', async () => {
