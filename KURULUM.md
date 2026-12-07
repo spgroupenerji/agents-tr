@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve sürekli aktif araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612070843"
+version: "v202612070854"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -218,7 +218,7 @@ Bağlayıcı sınırlar (atlanamaz):
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Sürekli aktif küme: 01-yuklenecekler içindeki 9 MCP (context7, yerel-araclar, serena, context-mode, chrome-devtools, docling, officecli, inkscape, blender) kurulu bütün platformlarda sürekli aktif yazılır. Tüm 01 becerileri ~/.agents/skills altında sürekli aktiftir. Ad normalleştirmeleri: godot-export-game, vibesec.
-10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: kullanıcı buradan bağlantı seçip ayrıca komut vermedikçe ajan 02-proje-yuklenecekler/, 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinlerine bakmaz, açmaz, okumaz ve kurmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
+10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: 01 kurulumunda içeriği okunmaz ve araç kurulmaz; yalnız README.md, linkler.md, PROJE-KURULUM.md ve paketler/ dosyaları ~/.agents/agents-tr/proje-katalog/ altına bayt kopyası alınır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur ve yalnız projeye kurar; 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinleri kurulum/güncellemede açılmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere, envanterde olmayan kullanıcı kayıtlarına ve istenirse kapsam dışı bırakılan eski MCP girdilerine yedek sonrası uygulanır; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Harici dizin yok: MCP command/args ve köprü betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz.
 13) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız) ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener. Klon tam mı: dogrula klon bütünlüğü denetimi eksik dosyada hata verir; kısmi/sparse klon temiz sayılmaz.

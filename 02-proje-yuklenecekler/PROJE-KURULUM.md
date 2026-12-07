@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma."
-version: "v202612070848"
+version: "v202612070854"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -34,7 +34,7 @@ Bu sözleşme, [README.md](README.md) kataloğundaki bir aracın **yalnız açı
 | `python-mcp` | venv + proje MCP yapılandırması | Komut venv içi mutlak yoldur |
 | `node-proje` | `<proje>/package.json` + `node_modules` | Proje bağımlılığı; sürüm çözülür |
 | `node-mcp` | proje içi Node paketi + proje MCP yapılandırması | Komut proje içi mutlak yoldur |
-| `ikili` | `<proje>/.agents/araclar/bin` | Resmî release + sağlama toplamı |
+| `ikili` | `<proje>/.agents/araclar/bin` | Resmî release + sağlama toplamı; MCP sunucusu ise proje MCP yapılandırmasına da yazılır |
 | `kutuphane` | Proje manifesti (npm/CMake/uv) | Global kurulum yok |
 | `makine` | Makine | Masaüstü uygulaması; proje içine kurulmaz |
 | `site` | — | Yalnız referans; kurulum yok |
@@ -83,7 +83,7 @@ Kaldırma yalnız bu kaydın sahip olduğu dosyaları siler; kullanıcının ve 
 ## 7. Paketler
 
 - `paketler/<paket>.json` paket üyeliğini tanımlar: kaynak repo ve beceri adı/yolu; isteğe bağlı `yeniden_adlandir` ve `haric` alanları.
-- `skills-yukle` paket kaynağı olarak cache'teki `proje-katalog/paketler` dizinini kullanır; paket orada yoksa manifestteki upstream kaynaktan talep anında çeker.
+- Ajan paket kaynağı olarak cache'teki `proje-katalog/paketler` manifestini okur; kaynak repoyu resmî yoldan (`git clone`) çeker ve becerileri adıyla `<proje>/.agents/skills` altına kopyalar. İsteğe bağlı olarak `skills-yukle` aynı manifesti işleyerek mekanik kopyayı yapar.
 - Paket üyeliği hedeftir; upstream yol değişirse ajan beceriyi adıyla bulur.
 
 ## 8. Yasaklar
