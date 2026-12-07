@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612070736"
+version: "v202612070843"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -10,6 +10,8 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 ## Hedef ve Birleşim
 
 Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif birleşimi** kurar:
+
+**Çalışma ilkesi:** Ajanı adım adım yönetmeyiz; **hedefi, kritik sınırları ve doğrulama ölçütünü** veririz. Sürüm ve tam kurulum komutu kurulum anında aracın resmî kaynağından çözülür; depoda yalnız kararlı bilgi (yöntem sınıfı, konum, sınır, doğrulama) tutulur. Böylece upstream değişince depo güncellenmek zorunda kalmaz. Katmanlar: `01-yuklenecekler/` **çekirdek** (global, sürekli aktif); `02-proje-yuklenecekler/` **proje kataloğu** (global kurulmaz; yalnız açık taleple projeye kurulur).
 
 | Repo | Sürekli aktif | Tür | Kapsam | Kurulum | Rol |
 | --- | --- | --- | --- | --- | --- |
@@ -52,19 +54,20 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612070736 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612070843 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612060735 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612070736 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`KURULUM.md`](KURULUM.md) | v202612070843 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`platformlar.md`](platformlar.md) | v202612070843 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612060735 | Sürekli aktif yüklenen araç kataloğu: tüm ajan platformlarında açık tutulan MCP, CLI, beceri, veri ve kütüphane açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612060729 | Sürekli aktif kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612060735 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612070843 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612060735 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612060735 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612070843 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
-| [`02-proje-yuklenecekler/`](02-proje-yuklenecekler/) | v202612070520 | Kullanıcı manuel proje havuzu: SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B üretimi; kurulum/güncellemede ajan bakmaz, kullanıcı isterse projeye kurulur |
+| [`02-proje-yuklenecekler/`](02-proje-yuklenecekler/) | v202612070843 | Proje kataloğu: hedef, kritik sınır ve doğrulama; 01 kurulumunda içerik okunmaz, açık taleple cache'ten projeye kurulur |
 | [`02-proje-yuklenecekler/linkler.md`](02-proje-yuklenecekler/linkler.md) | v202612070520 | Proje bazlı araç havuzunun sade bağlantı listesi |
+| [`02-proje-yuklenecekler/PROJE-KURULUM.md`](02-proje-yuklenecekler/PROJE-KURULUM.md) | v202612070843 | Proje kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma |
 | [`03-denenecekler/`](03-denenecekler/) | v202612060747 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612060747 | Aynı havuzun bağlantı listesi |
 | [`04-alternatifler/`](04-alternatifler/) | v202612060729 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
@@ -142,7 +145,7 @@ node ~/.agents/agents-tr/skills-yukle.mjs durum
 node ~/.agents/agents-tr/skills-yukle.mjs kaldir oyun
 ```
 
-Kurulum ve güncelleme kapsamı dışındadır: ajan bu betiği yalnız kullanıcı `02-proje-yuklenecekler/` içinden bir paket yüklemesini açıkça istediğinde çalıştırır. Proje bazlı paketler (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) `~/.agents/skills-packs/` altındadır; komut yalnız çalışma dizininin git kökündeki `.agents/skills` dizinine kopyalar, başka depoya dokunmaz. Yönetilmeyen mevcut beceri ezilmez; `tr-yukleme.json` manifesti hangi paketin hangi becerileri yüklediğini tutar. Yükleme sonrası beceriler yeni oturumda okunur; `.agents/` dizini varsayılan olarak izlenmez, proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. Bazı paket becerileri `disable-model-invocation: true` taşır: model listesinde görünmez, kullanıcı komutu olarak çalışır.
+Kurulum ve güncelleme kapsamı dışındadır: ajan bu betiği yalnız kullanıcı `02-proje-yuklenecekler/` içinden bir paket yüklemesini açıkça istediğinde çalıştırır. Paketler `~/.agents/agents-tr/proje-katalog/paketler/` altındaki manifestlerden gelir; beceri kaynağı yerelde yoksa manifestteki resmî repodan `git clone` ile çekilir. Komut yalnız çalışma dizininin git kökündeki `.agents/skills` dizinine kopyalar, başka depoya dokunmaz. Yönetilmeyen mevcut beceri ezilmez; `tr-yukleme.json` manifesti hangi paketin hangi becerileri yüklediğini tutar. Yükleme sonrası beceriler yeni oturumda okunur; `.agents/` dizini varsayılan olarak izlenmez, proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. Bazı paket becerileri `disable-model-invocation: true` taşır: model listesinde görünmez, kullanıcı komutu olarak çalışır.
 
 ## Platform Desteği
 
@@ -179,7 +182,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/bagimliliklar.md` | Kurulum bağımlılıkları ve platform başına kurulum komutları |
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
-| `02-proje-yuklenecekler/README.md` | Proje bazlı yüklenen araçlar (açıklamalı ve proje kurulum tablosu) |
+| `02-proje-yuklenecekler/README.md` | Proje kataloğu: hedef, kritik sınır, kapsam, strateji ve doğrulama tablosu |
+| `02-proje-yuklenecekler/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: kapsam, strateji sınıfları, manifest, doğrulama ve geri alma |
+| `02-proje-yuklenecekler/paketler/` | Beceri paketi manifestleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) |
 | `02-proje-yuklenecekler/linkler.md` | Proje bazlı araçların sade bağlantı listesi |
 | `03-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `03-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |

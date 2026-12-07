@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 
 export const MANIFEST_ADI = 'tr-yukleme.json';
 export const PAKET_DESENI = /^[\w.-]{1,80}$/;
+export const VARSAYILAN_PAKET_KOKU = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-katalog', 'paketler');
 
 // Depo kökünü git'ten, yoksa .git dizinini yukarı arayarak bulur; ikisi de yoksa çalışma dizini kullanılır.
 export function depoKoku(baslangic = process.cwd()) {
@@ -63,28 +64,138 @@ function sahipler(manifest) {
 }
 
 // Paketi hedef depoya kopyalar; kayıtlı olmayan mevcut beceriye dokunmaz, çakışmayı raporlar.
+// Yerel paket yoksa <paket>.json manifestindeki kaynakları geçici dizine klonlayıp becerileri adıyla bulur.
+
+function beceriDiziniMi(dizin) {
+  return fs.existsSync(path.join(dizin, 'SKILL.md'));
+}
+
+// Kaynak ağacında SKILL.md taşıyan beceri dizinlerini derinlik sınırıyla toplar; ilk SKILL.md'de durur.
+export function beceriDizinleri(kok, derinlik = 4) {
+  const bulunan = [];
+  const gez = (dizin, kalan) => {
+    if (kalan < 0 || !fs.existsSync(dizin)) return;
+    if (beceriDiziniMi(dizin)) { bulunan.push(dizin); return; }
+    let ogeler;
+    try { ogeler = fs.readdirSync(dizin, { withFileTypes: true }); } catch { return; }
+    for (const oge of ogeler) {
+      if (!oge.isDirectory() || ['.git', 'node_modules', '.cache', 'dist', 'build'].includes(oge.name)) continue;
+      gez(path.join(dizin, oge.name), kalan - 1);
+    }
+  };
+  gez(kok, derinlik);
+  return bulunan.sort();
+}
+
+export function beceriBul(kok, ad) {
+  return beceriDizinleri(kok).find((d) => path.basename(d) === ad) || '';
+}
+
+export function manifestPaketOku(paketKoku, paket) {
+  const yol = path.join(paketKoku, paket + '.json');
+  if (!fs.existsSync(yol)) return null;
+  let veri;
+  try { veri = JSON.parse(fs.readFileSync(yol, 'utf8')); } catch (e) { throw new Error('paket manifesti okunamadı: ' + paket + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
+  if (!veri || veri.paket !== paket || !Array.isArray(veri.kaynaklar) || !veri.kaynaklar.length) throw new Error('paket manifesti geçersiz: ' + paket);
+  for (const k of veri.kaynaklar) if (!k || typeof k.repo !== 'string' || !k.repo || k.repo.startsWith('-')) throw new Error('paket manifestinde geçersiz repo: ' + paket);
+  return veri;
+}
+
+function klonla(repo) {
+  const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-paket-'));
+  try {
+    execFileSync('git', ['clone', '--depth', '1', '--', repo, gecici], { stdio: 'ignore', timeout: 120000 });
+    return gecici;
+  } catch (e) {
+    fs.rmSync(gecici, { recursive: true, force: true });
+    throw new Error('kaynak klonlanamadı: ' + repo + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
+  }
+}
+
+function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [] }) {
+  const hedef = path.join(hedefKok, 'skills', beceri);
+  const mevcutSahip = sahip.get(beceri);
+  if (fs.existsSync(hedef)) {
+    if (mevcutSahip === paket) return;
+    atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
+    return;
+  }
+  if (!kuruCalisma) {
+    fs.mkdirSync(path.dirname(hedef), { recursive: true });
+    fs.cpSync(kaynakDizin, hedef, {
+      recursive: true,
+      filter: (kaynak) => {
+        const parca = path.relative(kaynakDizin, kaynak).split(path.sep)[0];
+        return !parca || !haric.includes(parca);
+      }
+    });
+  }
+  tasinan.push(beceri);
+}
+
+function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
+  const veri = manifestPaketOku(paketKoku, paket);
+  if (!veri) throw new Error('paket bulunamadı ya da boş: ' + paket);
+  const manifest = manifestOku(hedefKok);
+  const sahip = sahipler(manifest);
+  const tasinan = [];
+  const atlanan = [];
+  const yeniden = veri.yeniden_adlandir || {};
+  for (const kaynak of veri.kaynaklar) {
+    const gecici = klonla(kaynak.repo);
+    try {
+      const kok = kaynak.yol ? path.join(gecici, kaynak.yol) : gecici;
+      let dizinler;
+      if (kaynak.beceri) {
+        let bulunan = '';
+        if (kaynak.yol && beceriDiziniMi(kok)) bulunan = kok;
+        else {
+          const aday = path.join(kok, kaynak.beceri);
+          if (fs.existsSync(aday) && beceriDiziniMi(aday)) bulunan = aday;
+          else bulunan = beceriBul(kok, kaynak.beceri);
+          if (!bulunan && beceriDiziniMi(kok)) bulunan = kok;
+        }
+        if (!bulunan) throw new Error('beceri bulunamadı: ' + kaynak.beceri + ' (' + kaynak.repo + ')');
+        dizinler = [bulunan];
+      } else {
+        dizinler = beceriDizinleri(kok);
+      }
+      if (kaynak.desen) {
+        const desen = new RegExp('^' + kaynak.desen.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+        dizinler = dizinler.filter((d) => desen.test(path.basename(d)));
+      }
+      for (const dizin of dizinler) {
+        const temel = kaynak.beceri ? kaynak.beceri : path.basename(dizin);
+        const ad = yeniden[temel] || temel;
+        beceriKopyala({ kaynakDizin: dizin, beceri: ad, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric: kaynak.haric || [] });
+      }
+    } finally {
+      fs.rmSync(gecici, { recursive: true, force: true });
+    }
+  }
+  if (!kuruCalisma) {
+    const onceki = manifest.paketler[paket]?.beceriler || [];
+    manifest.paketler[paket] = {
+      kaynak: path.join(paketKoku, paket + '.json'),
+      yuklenme: new Date().toISOString(),
+      beceriler: [...new Set([...onceki, ...tasinan])].sort()
+    };
+    manifestYaz(hedefKok, manifest);
+  }
+  return { paket, kaynak: path.join(paketKoku, paket + '.json'), hedef: path.join(hedefKok, 'skills'), tasinan, atlanan };
+}
+
 export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) {
   if (!paketAdiGecerliMi(paket)) throw new Error('paket adı geçersiz: ' + String(paket));
   const kaynak = path.join(paketKoku, paket);
   const beceriler = paketBecerileri(kaynak);
-  if (!beceriler.length) throw new Error('paket bulunamadı ya da boş: ' + paket);
+  if (!beceriler.length) return manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma });
   const manifest = manifestOku(hedefKok);
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
   for (const beceri of beceriler) {
-    const hedef = path.join(hedefKok, 'skills', beceri);
-    const mevcutSahip = sahip.get(beceri);
-    if (fs.existsSync(hedef)) {
-      if (mevcutSahip === paket) continue;
-      atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
-      continue;
-    }
-    if (!kuruCalisma) {
-      fs.mkdirSync(path.dirname(hedef), { recursive: true });
-      fs.cpSync(path.join(kaynak, beceri), hedef, { recursive: true });
-    }
-    tasinan.push(beceri);
+    beceriKopyala({ kaynakDizin: path.join(kaynak, beceri), beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma });
   }
   if (!kuruCalisma) {
     const onceki = manifest.paketler[paket]?.beceriler || [];
@@ -126,10 +237,24 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
 
 export function paketListesi(paketKoku) {
   if (!fs.existsSync(paketKoku)) return [];
-  return fs.readdirSync(paketKoku)
-    .filter((ad) => paketAdiGecerliMi(ad) && fs.statSync(path.join(paketKoku, ad)).isDirectory())
-    .sort()
-    .map((ad) => ({ paket: ad, beceri: paketBecerileri(path.join(paketKoku, ad)).length }));
+  const liste = [];
+  const adlar = new Set();
+  for (const ad of fs.readdirSync(paketKoku)) {
+    let durum;
+    try { durum = fs.statSync(path.join(paketKoku, ad)); } catch { continue; }
+    if (!durum.isDirectory() || !paketAdiGecerliMi(ad)) continue;
+    adlar.add(ad);
+    liste.push({ paket: ad, beceri: paketBecerileri(path.join(paketKoku, ad)).length });
+  }
+  for (const ad of fs.readdirSync(paketKoku)) {
+    const m = ad.match(/^(.+)\.json$/);
+    if (!m) continue;
+    const paket = m[1];
+    if (!paketAdiGecerliMi(paket) || adlar.has(paket)) continue;
+    const veri = manifestPaketOku(paketKoku, paket);
+    if (veri) liste.push({ paket, beceri: veri.kaynaklar.length });
+  }
+  return liste.sort((a, b) => a.paket.localeCompare(b.paket));
 }
 
 export function depoDurumu({ hedefKok }) {
@@ -180,13 +305,13 @@ async function ana() {
       yardim: { type: 'boolean', default: false }
     }
   });
-  const paketKoku = values['paket-koku'] || path.join(values.ev, '.agents', 'skills-packs');
+  const paketKoku = values['paket-koku'] || VARSAYILAN_PAKET_KOKU;
   const hedefKok = values.hedef || path.join(depoKoku(), '.agents');
   const komut = positionals[0] || 'durum';
   const paket = positionals[1] || '';
   if (values.yardim || komut === 'yardim') {
     console.log('Kullanım: node skills-yukle.mjs liste | durum | yukle <paket> | kaldir <paket> | temizle [--json] [--kuru-calisma]');
-    console.log('Hedef: <repo>/.agents/skills (git kökü); paketler: ~/.agents/skills-packs');
+    console.log('Hedef: <repo>/.agents/skills (git kökü); paketler: ~/.agents/agents-tr/proje-katalog/paketler (manifestli) ya da --paket-koku');
     return;
   }
   if (komut === 'liste') { yaz({ liste: paketListesi(paketKoku) }, values.json); return; }

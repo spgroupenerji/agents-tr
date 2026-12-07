@@ -1,0 +1,14 @@
+{
+  "paket": "tersine-muhendislik",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/aicodeking/leanrea",
+      "yol": ".",
+      "beceri": "leanrea"
+    },
+    {
+      "repo": "https://github.com/Jakeschincariol/replica-skill",
+      "hepsi": true
+    }
+  ]
+}

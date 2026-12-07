@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { depoDurumu, paketKaldir, paketListesi, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
 
 function gecici(t) {
@@ -82,4 +83,23 @@ test('paketYukle: kuru çalışma dosya ve manifest yazmaz', (t) => {
   assert.deepEqual(sonuc.tasinan, ['brag']);
   assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'brag')));
   assert.ok(!fs.existsSync(path.join(hedefKok, 'tr-yukleme.json')));
+});
+
+test('paketYukle: manifestteki upstream kaynaktan beceriyi klonlar ve listeler', (t) => {
+  const { dizin, hedefKok } = ortam(t);
+  const kaynak = path.join(dizin, 'kaynak');
+  beceriOlustur(kaynak, 'demo-beceri');
+  fs.mkdirSync(path.join(kaynak, 'demo-beceri', 'plugins'), { recursive: true });
+  fs.writeFileSync(path.join(kaynak, 'demo-beceri', 'plugins', 'gereksiz.txt'), 'x', 'utf8');
+  execFileSync('git', ['init', '-q'], { cwd: kaynak });
+  execFileSync('git', ['add', '.'], { cwd: kaynak });
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kaynak });
+  const manifestKoku = path.join(dizin, 'manifestler');
+  fs.mkdirSync(manifestKoku, { recursive: true });
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: kaynak, beceri: 'demo-beceri', haric: ['plugins'] }] }), 'utf8');
+  assert.deepEqual(paketListesi(manifestKoku), [{ paket: 'demo', beceri: 1 }]);
+  const sonuc = paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok });
+  assert.deepEqual(sonuc.tasinan, ['demo-beceri']);
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'plugins')));
 });

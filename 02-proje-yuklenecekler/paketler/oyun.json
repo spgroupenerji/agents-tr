@@ -1,0 +1,17 @@
+{
+  "paket": "oyun",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "hepsi": true
+    },
+    {
+      "repo": "https://github.com/CloudAI-X/threejs-skills",
+      "yol": "skills",
+      "hepsi": true
+    }
+  ],
+  "yeniden_adlandir": {
+    "godot-export": "godot-export-game"
+  }
+}

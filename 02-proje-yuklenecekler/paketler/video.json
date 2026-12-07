@@ -1,0 +1,46 @@
+{
+  "paket": "video",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/latent-spaces/brag",
+      "beceri": "brag"
+    },
+    {
+      "repo": "https://github.com/lemomo-ai/lemo-opuscar",
+      "yol": "plugin/skills/lemo-opuscar",
+      "beceri": "lemo-opuscar"
+    },
+    {
+      "repo": "https://github.com/omergocmen/anything2explainer",
+      "beceri": "anything2explainer"
+    },
+    {
+      "repo": "https://github.com/img2threejs/img2threejs",
+      "beceri": "img2threejs"
+    },
+    {
+      "repo": "https://github.com/elvarofficial/teardown",
+      "beceri": "teardown"
+    },
+    {
+      "repo": "https://github.com/leodavincs/maskot",
+      "yol": "skills/maskot",
+      "beceri": "maskot"
+    },
+    {
+      "repo": "https://github.com/leodavincs/kalem",
+      "yol": ".claude/skills/kalem",
+      "beceri": "kalem"
+    },
+    {
+      "repo": "https://github.com/leodavincs/kalem",
+      "yol": ".claude/skills/referans",
+      "beceri": "referans"
+    },
+    {
+      "repo": "https://github.com/JuneYaooo/rea-video",
+      "yol": "skills/rea-video",
+      "beceri": "rea-video"
+    }
+  ]
+}

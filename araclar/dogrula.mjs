@@ -120,6 +120,43 @@ function yapiDenetle() {
 }
 yapiDenetle();
 
+// Envanter sözleşmesi: kurulum sütunu tarihli örnektir; yüzen @latest ve izinsiz literal sürüm yasaktır.
+function envanterSozlesmeDenetle() {
+  const yol = join(KOK, '01-yuklenecekler', 'envanter.md');
+  if (!existsSync(yol)) { hata('Envanter bulunamadı: 01-yuklenecekler/envanter.md'); return; }
+  const pinli = ['serena', 'ripwire'];
+  readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
+    if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
+    const h = satir.split('|');
+    if (h.length < 10) return;
+    const arac = h[2].toLowerCase();
+    if (/@latest/.test(satir)) hata('Envanterde yüzen @latest: satır ' + (i + 1) + ' -> ' + h[2].trim());
+    if (!pinli.some((p) => arac.includes(p)) && /(?:@|==)\d+(?:\.\d+)+/.test(h[7])) hata('Envanterde izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
+  });
+}
+envanterSozlesmeDenetle();
+
+// Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
+const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
+const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'makine', 'site', 'proje-kopya'];
+function projeKatalogDenetle() {
+  const yol = join(KOK, '02-proje-yuklenecekler', 'README.md');
+  if (!existsSync(yol)) return;
+  readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
+    if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
+    const h = satir.split('|');
+    if (h.length !== 8) return;
+    const ad = h[1].trim();
+    if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
+    const kapsam = h[3].trim().toLowerCase();
+    const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
+    if (/@latest/.test(satir)) hata('02 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
+    if (!PROJE_KAPSAM.includes(kapsam)) hata('02 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('02 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+  });
+}
+projeKatalogDenetle();
+
 const tr = oku('AGENTS-tr.md');
 const en = oku('AGENTS-en.md');
 const anayasaKarakter = [...tr].length;

@@ -1,0 +1,17 @@
+{
+  "paket": "seo-geo",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/eyaprak/skills",
+      "yol": "seo-expert",
+      "beceri": "seo-expert"
+    },
+    {
+      "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
+      "beceri": "geo-optimizer",
+      "haric": [
+        "plugins"
+      ]
+    }
+  ]
+}
