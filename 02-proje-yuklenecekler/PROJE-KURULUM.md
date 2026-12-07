@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma."
-version: "v202612070843"
+version: "v202612070848"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -42,9 +42,16 @@ Bu sözleşme, [README.md](README.md) kataloğundaki bir aracın **yalnız açı
 
 ## 4. Proje MCP yapılandırması
 
-- Yalnız etkin platformun **proje** yapılandırmasına yazılır. ZCode `.zcode/config.json` yolu ve sunucu el sıkışması 2026-12-07 pilotunda doğrulandı; OpenCode, Antigravity ve DSH için proje MCP yolu resmî belgeden doğrulanır.
-- Platform proje yapılandırmasını desteklemiyorsa global yapılandırmaya yazılmaz: ya efemeral `npx`/`uvx` ile çalıştırılır ya da "bu platformda proje MCP desteklenmiyor" denilip durulur.
+- Yalnız etkin platformun **proje** yapılandırmasına yazılır; global ajan yapılandırmasına yazılmaz.
+- Platform proje yapılandırmasını desteklemiyorsa global yapılandırmaya yazılmaz: efemeral `npx`/`uvx` ya da platformun tek çalıştırmalık katmanı kullanılır; o da yoksa "bu platformda proje MCP desteklenmiyor" denilip durulur.
 - Girdi `{command: <proje içi mutlak yol>, args, env}` olur; sırlar `.env` veya gizli yöneticide tutulur, yapılandırmaya yalnız ortam değişkeni adı yazılır.
+
+| Platform | Proje MCP yolu | Durum |
+| --- | --- | --- |
+| ZCode | `.zcode/config.json` (`mcp.servers`) | Biçim ve sunucu el sıkışması 2026-12-07 pilotunda doğrulandı; canlı yükleme yeni oturumda |
+| OpenCode | `opencode.jsonc` (`mcp.servers`) | Resmî belge (2026-12-07): proje yapılandırması aynı adlı sunucuyu değiştirir |
+| Antigravity | `<workspace>/.agents/mcp_config.json` | Resmî belge (2026-12-07): çalışma alanına özel; genel dosyayla öncelik sırası belirtilmemiş |
+| DeepSeek Harness | Proje düzeyi yok | Resmî belge (2026-12-07): `--patch` tek çalıştırma katmanı veya profil katmanı; kalıcı proje dosyası yok |
 
 ## 5. Sürüm ve kaynak
 
