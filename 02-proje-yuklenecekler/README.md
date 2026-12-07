@@ -1,6 +1,6 @@
 ---
-description: "Proje kataloğu: arayüz tasarımı, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612071054"
+description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
+version: "v202612072051"
 ---
 
 # Proje Kataloğu
@@ -40,13 +40,18 @@ Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taş
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | veri | proje | Marka tasarım dillerini `DESIGN.md` olarak toplayan arşiv; proje köküne kopyalanan dosya ile ajan o standartta arayüz üretir. **Sınır:** yalnız Markdown; araç ve bağımlılık yok. | veri | `.agents/veri/awesome-design-md/design-md/` altında 84+ `DESIGN.md` · proje kökünde seçilen `DESIGN.md` |
-| [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion). **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
 
-## 5. Video, 3B ve Simülasyon
+## 5. Hareket ve Animasyon
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
+| [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion). **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
 | [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | kütüphane | proje | React bileşenleriyle programatik video. **Sınır:** Node; Chrome; Remotion şirket lisansı; sürüm upstream. | node-proje | `npx remotion --version` · `package.json` bağımlılığı |
+
+## 6. Video, 3B ve Simülasyon
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
 | [latent-spaces/brag](https://github.com/latent-spaces/brag) | skill | proje | Projeyi tek komutla kısa lansman videosuna çevirir; üretimi HyperFrames'e devreder. **Sınır:** Node 22+, FFmpeg, `npx hyperframes`, ağ. | skill-paketi (video) | `.agents/skills/brag/SKILL.md` · `ffmpeg -version` · `npx hyperframes doctor` |
 | [calesthio/OpenMontage](https://github.com/calesthio/OpenMontage) | CLI | proje | Remotion, FFmpeg ve video/ses modellerini 12 üretim hattında orkestre eder. **Sınır:** Python 3.10+, Node 18+, FFmpeg, make; ağ. | proje-kopya | Kurulum betiği hatasız biter · OpenMontage becerileri projede görünür |
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |

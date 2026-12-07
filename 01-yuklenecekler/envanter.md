@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğunun kurulum envanteri: tür, kurulum yöntemi ve doğrulama."
-version: "v202612071054"
+version: "v202612072051"
 ---
 
 # Kurulum Envanteri
@@ -72,5 +72,5 @@ Kurulum yöntemi seçilirken önce aracın resmî deposundaki önerilen yöntem 
 - Kaynaklar: resmî depoların README ve kurulum sayfaları, GitHub Contents ve Trees API, npm registry, PyPI JSON API. Bağlantı sağlığı haftalık CI işi ile izlenir (`araclar/link-saglik.mjs`).
 - Docling doğrulaması 2026-11-18'de CPU'da yapıldı: 15 sayfalık çift sütunlu arXiv PDF'i 95 sn'de 49.393 karakter Markdown ve ~6,8 KB anchor ağacı üretti; 1 sayfalık taranmış fatura 26,5 sn'de OCR ile okundu.
 - Tür dağılımı envanter satırlarından türetilir (skill, MCP, CLI, kütüphane, site, veri); belgeye sabit sayı yazılmaz.
-- 2026-12-07 güncellemesi: `awesome-design-md` ve `Motion` 01'den çıkarılıp `02-proje-yuklenecekler/` Arayüz Tasarımı bölümüne taşındı; 01'de kütüphane, site ve veri türü kalmadı.
+- 2026-12-07 güncellemesi: `awesome-design-md` ve `Motion` 01'den çıkarılıp `02-proje-yuklenecekler/` kataloğuna taşındı; Motion `Hareket ve Animasyon`, awesome-design-md `Arayüz Tasarımı` bölümündedir; 01'de kütüphane, site ve veri türü kalmadı.
 - 2026-12-06 güncellemesi: aktif/pasif ve kategori yönetimi kaldırıldı; `01-yuklenecekler/` içindeki tüm MCP, CLI ve beceriler bütün kurulu ajanlarda sürekli aktif duruma getirildi, proje bazlı 15 araç `02-proje-yuklenecekler/` altına taşındı (`be-ambitious`, `plannotator` ve `strix` `04-alternatifler/` havuzuna alındı ve yerel ajanlardan kaldırıldı). Sürümler kayıt defterinden doğrulandı: `context7-mcp` 4.9.5, `context-mode` 2.2.7, `open-code-review` 1.14.9, `impeccable` 4.13.2, `hyperframes` 0.10.15, `motion` 15.0.1, `mcp-for-blender` 2.4.1, `docling-mcp` 3.5.1, `officecli` 1.0.163, `chrome-devtools-mcp` 1.15.0, `trail-code` 0.30.5, `serena` 2.1.0, `ripwire` 0.7.0, `inkscape-mcp` 2.0.0.
