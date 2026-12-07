@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612060729"
+version: "v202612071054"
 ---
 
 # Bağlantılar
@@ -23,7 +23,6 @@ version: "v202612060729"
 - https://github.com/pbakaus/impeccable
 - https://github.com/nutlope/hallmark
 - https://github.com/emilkowalski/skills
-- https://github.com/VoltAgent/awesome-design-md
 - https://github.com/meodai/skill.color-expert
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/docling-project/docling-mcp
@@ -34,4 +33,3 @@ version: "v202612060729"
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/ahujasid/mcp-for-blender
 - https://github.com/heygen-com/hyperframes
-- https://github.com/motiondivision/motion

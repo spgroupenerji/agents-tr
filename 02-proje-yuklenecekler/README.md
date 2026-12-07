@@ -1,13 +1,13 @@
 ---
-description: "Proje kataloğu: SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612070843"
+description: "Proje kataloğu: arayüz tasarımı, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
+version: "v202612071054"
 ---
 
 # Proje Kataloğu
 
 > **Kapsam:** 01 kurulumunda bu dizin **içerik olarak okunmaz ve hiçbir araç kurulmaz**. 01 kurulumu yalnız bu kataloğun bayt kopyasını `~/.agents/agents-tr/proje-katalog/` altına alır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur, yöntemi ve sürümü resmî kaynaktan çözer, yalnız o projeye kurar. Sözleşme: [PROJE-KURULUM.md](PROJE-KURULUM.md). Sade bağlantı listesi: [linkler.md](linkler.md)
 
-Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taşımaz. Strateji sınıfları (`skill-paketi`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili`, `kutuphane`, `makine`, `site`, `proje-kopya`) ve proje içi hedef dizinler sözleşmede tanımlıdır. Sürüm kurulum anında resmî kaynaktan çözülür; satırdaki sürüm yalnız bilgi kaydıdır.
+Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taşımaz. Strateji sınıfları (`skill-paketi`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili`, `kutuphane`, `veri`, `makine`, `site`, `proje-kopya`) ve proje içi hedef dizinler sözleşmede tanımlıdır. Sürüm kurulum anında resmî kaynaktan çözülür; satırdaki sürüm yalnız bilgi kaydıdır.
 
 ## 1. SEO, GEO ve Web Araştırma
 
@@ -35,7 +35,14 @@ Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taş
 | [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) | skill | proje | Uygulamayı inceleyip yeniden kuran 12 `replica-*` becerisi. **Sınır:** Harici derleme/inceleme araçları; platform. | skill-paketi (tersine-muhendislik) | `.agents/skills/replica-recon/SKILL.md` ve `replica-build/SKILL.md` |
 | [storytold/craft-anything](https://github.com/storytold/craft-anything) | CLI / MCP | proje | Yazılımın çalışmasını inceleyip ajanla kendi sürümünü kuran Rust motoru; 320 araç. **Sınır:** Apache-2.0; erken alfa; Rust ikilisi; platform. | ikili | `craft-anything-cli --version` · `doctor` |
 
-## 4. Video, 3B ve Simülasyon
+## 4. Arayüz Tasarımı
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | veri | proje | Marka tasarım dillerini `DESIGN.md` olarak toplayan arşiv; proje köküne kopyalanan dosya ile ajan o standartta arayüz üretir. **Sınır:** yalnız Markdown; araç ve bağımlılık yok. | veri | `.agents/veri/awesome-design-md/design-md/` altında 84+ `DESIGN.md` · proje kökünde seçilen `DESIGN.md` |
+| [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion). **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
+
+## 5. Video, 3B ve Simülasyon
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |

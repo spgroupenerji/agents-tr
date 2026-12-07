@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma."
-version: "v202612070854"
+version: "v202612071054"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -36,6 +36,7 @@ Bu sözleşme, [README.md](README.md) kataloğundaki bir aracın **yalnız açı
 | `node-mcp` | proje içi Node paketi + proje MCP yapılandırması | Komut proje içi mutlak yoldur |
 | `ikili` | `<proje>/.agents/araclar/bin` | Resmî release + sağlama toplamı; MCP sunucusu ise proje MCP yapılandırmasına da yazılır |
 | `kutuphane` | Proje manifesti (npm/CMake/uv) | Global kurulum yok |
+| `veri` | `<proje>/.agents/veri/<ad>` | Resmî veri seti/arşiv proje içine alınır; global kurulum yok; proje köküne kopyalama kullanıcı kararıdır |
 | `makine` | Makine | Masaüstü uygulaması; proje içine kurulmaz |
 | `site` | — | Yalnız referans; kurulum yok |
 | `proje-kopya` | `<proje>/.agents/araclar/<ad>` | Resmî repo proje içine klonlanır; kurulum betiği proje içinde çalışır |

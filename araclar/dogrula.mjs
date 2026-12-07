@@ -138,7 +138,7 @@ envanterSozlesmeDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
-const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'makine', 'site', 'proje-kopya'];
+const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya'];
 function projeKatalogDenetle() {
   const yol = join(KOK, '02-proje-yuklenecekler', 'README.md');
   if (!existsSync(yol)) return;

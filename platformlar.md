@@ -1,11 +1,11 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612070854"
+version: "v202612071054"
 ---
 
 # Platform Matrisi
 
-Kurulum protokolü bu tabloyu okur. Varsayılan olarak ajan yalnız **kendi çalıştığı platformu** hedef alır; kullanıcı açıkça bilgisayardaki tüm kurulu ajanlar/araçlar için kurulum istemişse makinede **gerçekten kurulu olan** platformlar doğrulanıp yalnız onlar hedeflenir (kurulu olmayan platformlar, ör. Claude Code yoksa `.claude/` dizini oluşturulmaz). Ajan hedef platform için `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill kökü** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler ve Aşama 4'te kütüphane, site ve veri bağlantılarını **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun kendi kurulum becerisini (`skill`), yetmezse güncel resmî belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
+Kurulum protokolü bu tabloyu okur. Varsayılan olarak ajan yalnız **kendi çalıştığı platformu** hedef alır; kullanıcı açıkça bilgisayardaki tüm kurulu ajanlar/araçlar için kurulum istemişse makinede **gerçekten kurulu olan** platformlar doğrulanıp yalnız onlar hedeflenir (kurulu olmayan platformlar, ör. Claude Code yoksa `.claude/` dizini oluşturulmaz). Ajan hedef platform için `AGENTS-en.md` içeriğini (`AGENTS-tr.md`'nin birebir İngilizce çevirisi) **Global kural dosyası** sütunundaki tam yola yazar, katalog yeteneklerini **Skill kökü** altına kurar, **MCP yapılandırması** dosyasına sunucu satırlarını ekler; 01'de kütüphane, site veya veri türü kaldıysa Aşama 4'te bunları **Kaynak indeksi hedefi** yolunda toplar. `doğrulanmalı` etiketli hücre, yolun resmî belgeyle değil yalnız bu makinenin yerel izleriyle doğrulandığını söyler; protokol o hücreyi kullanmadan önce platformun kendi kurulum becerisini (`skill`), yetmezse güncel resmî belgesini okur. Tabloda `<ad>` kurulacak yeteneğin dizin adı, `<sunucu>` ve `<araç>` ise MCP sunucusu ile aracının adıdır.
 
 | Platform | Tespit işareti | Global kural dosyası | Skill kökü | MCP yapılandırması | Kaynak indeksi hedefi | Doğrulama |
 | --- | --- | --- | --- | --- | --- | --- |

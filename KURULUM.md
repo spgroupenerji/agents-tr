@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve sürekli aktif araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612070854"
+version: "v202612071054"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -144,7 +144,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 ## 7. Aşama 4 — Kaynak indeksi
 
-1. `kütüphane`, `site` ve `veri` türündeki `01-yuklenecekler/` bağlantılarını platformun global referans biçimine yaz (`awesome-design-md`, `Motion`).
+1. `01-yuklenecekler/` içinde kütüphane, site ve veri türü kalmadı; bu aşamada yazılacak kaynak satırı yok. `02-proje-yuklenecekler/` içindeki `veri` ve `kütüphane` satırları yalnız açık taleple ilgili projeye kurulur.
 2. Hedef biçim [platformlar.md](platformlar.md) **Kaynak indeksi hedefi** sütununda tanımlıdır:
    - `agents-tr-kaynaklar` skill'i: `SKILL.md` içinde tür gruplu bağlantı listesi.
    - Kural dizinindeki `agents-tr-kaynaklar.md` dosyası: aynı içerik, düz Markdown.

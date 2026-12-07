@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612070520"
+version: "v202612071054"
 ---
 
 # Bağlantılar
@@ -27,7 +27,12 @@ version: "v202612070520"
 - https://github.com/Jakeschincariol/replica-skill
 - https://github.com/storytold/craft-anything
 
-## 4. Video, 3B ve Simülasyon
+## 4. Arayüz Tasarımı
+
+- https://github.com/VoltAgent/awesome-design-md
+- https://github.com/motiondivision/motion
+
+## 5. Video, 3B ve Simülasyon
 
 - https://github.com/remotion-dev/remotion
 - https://github.com/latent-spaces/brag
