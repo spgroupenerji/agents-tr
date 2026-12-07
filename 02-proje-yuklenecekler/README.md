@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612072051"
+version: "v202612072104"
 ---
 
 # Proje Kataloğu
@@ -63,3 +63,7 @@ Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taş
 | [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | proje | Edge nöral TTS: MP3 ve SRT, hız/perde/ses seçimi. **Sınır:** Python ≥3.9; GPL-3.0; ağ (Edge hizmeti). | python-venv | `edge-tts --help` · örnek MP3 üretimi |
 | [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
+
+## Paketler
+
+Beceri paketi manifestleri `paketler/` altındadır. Beceri içermeyen bölümler (Arayüz Tasarımı, Hareket ve Animasyon) paket manifesti almaz; bu satırlar katalogdaki strateji sınıfıyla kurulur. Bölüm-paket eşlemesi ve manifest biçimi: [paketler/README.md](paketler/README.md).

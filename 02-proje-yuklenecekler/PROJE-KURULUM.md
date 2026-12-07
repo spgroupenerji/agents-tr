@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma."
-version: "v202612071054"
+version: "v202612072104"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -85,6 +85,7 @@ Kaldırma yalnız bu kaydın sahip olduğu dosyaları siler; kullanıcının ve 
 
 - `paketler/<paket>.json` paket üyeliğini tanımlar: kaynak repo ve beceri adı/yolu; isteğe bağlı `yeniden_adlandir` ve `haric` alanları.
 - Ajan paket kaynağı olarak cache'teki `proje-katalog/paketler` manifestini okur; kaynak repoyu resmî yoldan (`git clone`) çeker ve becerileri adıyla `<proje>/.agents/skills` altına kopyalar. İsteğe bağlı olarak `skills-yukle` aynı manifesti işleyerek mekanik kopyayı yapar.
+- Paket manifesti yalnız beceri taşıyan bölümler içindir; `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` satırları katalogdaki strateji sınıfıyla kurulur ve manifest almaz. Bölüm-paket eşlemesi [paketler/README.md](paketler/README.md) dosyasındadır.
 - Paket üyeliği hedeftir; upstream yol değişirse ajan beceriyi adıyla bulur.
 
 ## 8. Yasaklar

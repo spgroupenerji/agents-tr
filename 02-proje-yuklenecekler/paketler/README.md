@@ -1,0 +1,33 @@
+---
+description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
+version: "v202612072104"
+---
+
+# Beceri Paketleri
+
+Bu dizin, [proje kataloğunun](../README.md) **beceri** satırlarını paketleyen manifestleri tutar. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
+
+## Bölüm-paket eşlemesi
+
+| Katalog bölümü | Paket | Kapsam |
+| --- | --- | --- |
+| 1. SEO, GEO ve Web Araştırma | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
+| 2. Oyun Geliştirme | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
+| 3. Tersine Mühendislik | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri; `craft-anything` `ikili` |
+| 4. Arayüz Tasarımı | — | `veri` ve `kütüphane`; beceri yok, paket yok |
+| 5. Hareket ve Animasyon | — | `motion` ve `remotion`, ikisi de `node-proje`; beceri yok, paket yok |
+| 6. Video, 3B ve Simülasyon | `video.json` | video becerileri; kütüphane, CLI ve site satırları katalog stratejisiyle kurulur |
+
+Paket manifesti yalnız beceri taşıyan bölümler için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` satırları katalogdaki **Kurulum stratejisi** sütunuyla kurulur; 4 ve 5. bölümlerin paketi olmaması eksiklik değil, bu sınırdır.
+
+## Manifest biçimi
+
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `hepsi`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §7'dedir.
+
+## Kullanım
+
+```bash
+node ~/.agents/agents-tr/skills-yukle.mjs liste
+node ~/.agents/agents-tr/skills-yukle.mjs yukle video
+node ~/.agents/agents-tr/skills-yukle.mjs kaldir video
+```
