@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612060747"
+version: "v202612070444"
 ---
 
 # Bağlantılar
@@ -17,11 +17,15 @@ version: "v202612060747"
 ## 2. Oyun Geliştirme
 
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+- https://github.com/CloudAI-X/threejs-skills
+- https://github.com/jrouwe/joltphysics
+- https://github.com/effekseer/Effekseer
 
 ## 3. Tersine Mühendislik
 
 - https://github.com/aicodeking/leanrea
 - https://github.com/Jakeschincariol/replica-skill
+- https://github.com/JuneYaooo/rea-video
 - https://github.com/storytold/craft-anything
 
 ## 4. Video, 3B ve Simülasyon
@@ -35,4 +39,5 @@ version: "v202612060747"
 - https://github.com/elvarofficial/teardown
 - https://smokich.gosem.dev/stil/
 - https://github.com/leodavincs/maskot
+- https://github.com/rany2/edge-tts
 - https://github.com/leodavincs/kalem
