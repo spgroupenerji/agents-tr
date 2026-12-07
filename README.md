@@ -1,11 +1,11 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612070541"
+version: "v202612070556"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
 
-SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; sürekli aktif araçlar `01-yuklenecekler/`, proje bazlı yüklenecek araçlar `02-proje-yuklenecekler/`, insan referansı dokümantasyon ise `05-dokumantasyon/` dizinlerinde sürümlenir. `docs/` kullanıcının not defteri, karar kayıtları (`kararlar/`) ve mühendislik becerisi yapılandırmasıdır (`agents/`); damga denetimi kapsamı dışındadır. İzlenmeyen `md/` dizini kullanıcının araştırma defteridir (`.gitignore` kapsamında, denetim dışı). Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
+SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa Türkçe kaynakta (`AGENTS-tr.md`) tanımlanır, birebir İngilizce çevirisi (`AGENTS-en.md`) global kurulumda kullanılır; sürekli aktif araçlar `01-yuklenecekler/`, proje bazlı yüklenecek araçlar `02-proje-yuklenecekler/`, insan referansı dokümantasyon ise `05-dokumantasyon/` dizinlerinde sürümlenir. `docs/` kullanıcının not defteri ve mühendislik becerisi yapılandırmasıdır (`agents/`); damga denetimi kapsamı dışındadır. İzlenmeyen `md/` dizini kullanıcının araştırma defteridir (`.gitignore` kapsamında, denetim dışı). Sürüm damgası, katalog ve release tag'i bu depoda birlikte tutulur. Ajan platformları anayasayı oturum bağlamına yükler; depo, anayasanın ve yardımcı belgelerin sürümlü kaynağıdır.
 
 ## Hedef ve Birleşim
 
@@ -52,7 +52,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612070541 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612070556 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`KURULUM.md`](KURULUM.md) | v202612060735 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
@@ -198,7 +198,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |
 | `araclar/yerel/` | Yerel araç köprüsü: MCP sunucusu (`yerel-araclar.mjs`; `--talimat` ile SessionStart talimat kancası), çekirdek (`yerel-cekirdek.mjs`) ve code-mode modülü (`araclar.mjs`) |
 | `araclar/test/` | `node --test` sınları: denetçi, köprü, yerel araç köprüsü, gerçek ortam, sarmalayıcı, llms, ölçüm ve ortam denetimi |
-| `docs/` | Kullanıcının not defteri, karar kayıtları (`kararlar/`) ve mühendislik becerisi yapılandırması (`agents/`); damga denetimi dışında |
+| `docs/` | Kullanıcının not defteri ve mühendislik becerisi yapılandırması (`agents/`); damga denetimi dışında |
 | `md/` | İzlenmeyen kullanıcı araştırma defteri; kural ve denetim kapsamı dışında |
 | `.gitattributes` | LF satır sonu politikası |
 | `.gitignore` | Ortam dosyaları, yerel ajan artefaktları, IDE ve OS dosyaları |
