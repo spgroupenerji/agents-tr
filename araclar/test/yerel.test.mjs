@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { aracKomutu, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
-import { talimatMetni } from '../yerel/yerel-araclar.mjs';
+import { ARACLAR, talimatMetni } from '../yerel/yerel-araclar.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
@@ -117,6 +117,18 @@ test('trail: harita grafik yoksa bir kez inşa eder, cagri/kontrol/not doğru ar
   const s4 = sahte([{ cikti: 'yazildi' }]);
   await yerelAraclar(s4).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
   assert.deepEqual(s4.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
+});
+
+test('trail: eylem verilmezse baslik/metin not, sembol cagri olarak çıkarılır', async () => {
+  const s = sahte([{ cikti: 'yazildi' }, { cikti: '[]' }]);
+  const araclar = yerelAraclar(s);
+  await araclar.trail({ baslik: 'Karar', metin: 'Gövde', dizin: os.tmpdir() });
+  await araclar.trail({ sembol: 'Foo', dizin: os.tmpdir() });
+  assert.deepEqual(s.komutlar[0].slice(1), ['note', '--title', 'Karar', '-m', 'Gövde', os.tmpdir()]);
+  assert.deepEqual(s.komutlar[1].slice(1), ['callers', 'Foo', '--json', '--direction', 'in', '--depth', '1', os.tmpdir()]);
+  await assert.rejects(araclar.trail({ dizin: os.tmpdir() }), /verilirse not.*sembol/);
+  const trailSemasi = ARACLAR.find((a) => a.name === 'trail').inputSchema;
+  assert.equal(trailSemasi.required, undefined);
 });
 
 test('yerelAraclar: araç yoksa açıklayıcı hata, geçersiz eylem ve dizin reddedilir', async () => {
@@ -232,13 +244,14 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
   assert.match(metin, /Read ile oku/);
   assert.match(metin, /serena/);
-  assert.match(metin, /`initial_instructions` ile oturum kimliği al/);
+  assert.match(metin, /`initial_instructions` ile başla/);
   assert.match(metin, /s\.lsp\.find_referencing_symbols/);
   assert.doesNotMatch(metin, /kategori/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
   assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
-  assert.match(talimatMetni({ kanca: true }), /`select:mcp__serena__initial_instructions,mcp__serena__serena_repl`/);
+  assert.match(talimatMetni({ kanca: true }), /`select:mcp__serena__find_symbol,mcp__serena__get_symbols_overview,mcp__serena__find_referencing_symbols,mcp__serena__rename_symbol`/);
+  assert.match(talimatMetni({ kanca: true }), /`serena_repl` yoktur/);
 });
 
 test('--talimat: SessionStart olayına additionalContext ile tek anahtarlı kancası çıktısı verir', async () => {

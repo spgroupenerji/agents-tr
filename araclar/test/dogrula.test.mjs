@@ -36,7 +36,7 @@ function blok({ id, ad, komut, args, argsListesi = [], ekler = [], yorumlu = fal
 const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 9222, ust: 9228 } };
 const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('sarmala.mjs') + "']", ekler, yorumlu });
 const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
-const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] } } }, hooks });
+const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
 const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']" });
 
 test('ortam denetimi: DSH yamasında sürümsüz paket hatadır', (t) => {
@@ -105,7 +105,7 @@ test('ortam denetimi: tarayıcı katmanı kuruluysa tarayici.json ve ayrılan Ch
 });
 
 test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) => {
-  const girdi = (yol) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [yol] } } }, hooks: TALIMAT_KANCASI });
+  const girdi = (yol) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [yol], timeoutMs: 240000 } } }, hooks: TALIMAT_KANCASI });
   const tam = cevreDenetimi(t, { '.zcode/cli/config.json': girdi(kalici('yerel', 'yerel-araclar.mjs')) });
   assert.equal(tam.kod, 0, tam.cikti);
   assert.doesNotMatch(tam.cikti, /yerel-araclar girdisi/);
@@ -119,7 +119,7 @@ test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) 
 });
 
 test('ortam denetimi: ZCode talimat kancası zorunludur; betik MCP girdisiyle aynı kalıcı kopya ve mutlak komut ister', (t) => {
-  const girdi = (hooks) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs')] } } }, hooks });
+  const girdi = (hooks) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
   const kancaIle = (kanca) => ({ ...TALIMAT_KANCASI, events: { SessionStart: [{ hooks: [kanca] }] } });
   const tam = cevreDenetimi(t, { '.zcode/cli/config.json': girdi(TALIMAT_KANCASI) });
   assert.equal(tam.kod, 0, tam.cikti);
@@ -138,6 +138,23 @@ test('ortam denetimi: ZCode talimat kancası zorunludur; betik MCP girdisiyle ay
   assert.match(kabuklu.cikti, /ZCode: yerel araç köprüsü talimat kancası yok/);
 });
 
+test('ortam denetimi: ZCode köprü timeout ve Serena tools arabirimi zorunlu', (t) => {
+  const yapilandirma = (kopruEk, serena) => JSON.stringify({
+    mcp: { servers: {
+      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], ...kopruEk },
+      ...(serena ? { serena } : {})
+    } },
+    hooks: TALIMAT_KANCASI
+  });
+  const serena = (args) => ({ type: 'stdio', command: NODE_YOLU, args });
+  const eksik = cevreDenetimi(t, { '.zcode/cli/config.json': yapilandirma({}, serena([kalici('cli.mjs'), 'start-mcp-server', '--context', 'zcode', '--project-from-cwd'])) });
+  assert.equal(eksik.kod, 1);
+  assert.match(eksik.cikti, /timeoutMs en az 240000/);
+  assert.match(eksik.cikti, /agent-interface tools/);
+  const tam = cevreDenetimi(t, { '.zcode/cli/config.json': yapilandirma({ timeoutMs: 240000 }, serena([kalici('cli.mjs'), 'start-mcp-server', '--context', 'zcode', '--project-from-cwd', '--agent-interface', 'tools'])) });
+  assert.equal(tam.kod, 0, tam.cikti);
+});
+
 test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {
   const config = { mcp: { servers: { context7: { type: 'stdio', command: 'node', args: ['C:\\x\\cli.mjs'] } } } };
   const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': JSON.stringify(config) });
@@ -148,7 +165,7 @@ test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {
 });
 
 const minimalZcode = (ekSunucular = {}) => JSON.stringify({
-  mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] }, ...ekSunucular } },
+  mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 }, ...ekSunucular } },
   hooks: TALIMAT_KANCASI
 });
 
@@ -200,7 +217,7 @@ test('ortam denetimi: --canli MCP el sıkışmasını dener ve hatayı yakalar',
   const config = (script) => JSON.stringify({
     mcp: { servers: {
       'context-mode': { type: 'stdio', command: process.execPath, args: ['-e', script] },
-      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] }
+      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 }
     } },
     hooks: TALIMAT_KANCASI
   });

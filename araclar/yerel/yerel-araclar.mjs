@@ -11,11 +11,11 @@ export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.hom
 export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
   ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
   ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena\'yı kullan: `initial_instructions` ile oturum kimliği al, `serena_repl` içinde `s.info("lsp")` ile API\'yi gör; `s.lsp.find_symbol`, `s.lsp.find_referencing_symbols`, `s.lsp.rename_symbol` çağır.' +
+  ' Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena\'yı kullan: `initial_instructions` ile başla; tools modunda `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` araçlarını, REPL modunda `serena_repl` içinde `s.info("lsp")` ile `s.lsp.find_symbol`, `s.lsp.find_referencing_symbols`, `s.lsp.rename_symbol` çağır.' +
   ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
 const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).' +
-  ' Serena için de `select:mcp__serena__initial_instructions,mcp__serena__serena_repl` yükle; oturum kimliği `initial_instructions` çıktısındadır, `serena_repl` kimliksiz çağrılmaz.';
+  ' Serena ZCode\'da tools modundadır: `select:mcp__serena__find_symbol,mcp__serena__get_symbols_overview,mcp__serena__find_referencing_symbols,mcp__serena__rename_symbol` yükle; `serena_repl` yoktur.';
 
 // Modül yolu çalışma anında çözülür: kopya ~/.agents/agents-tr/yerel/ altında olduğundan sabit yol yazılamaz.
 export function talimatMetni({ kanca = false } = {}) {
@@ -54,7 +54,7 @@ export const ARACLAR = Object.freeze([
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['harita', 'cagri', 'kontrol', 'not'], description: 'harita: depo haritası; cagri: sembol çağrıları; kontrol: dal diff\'i öğrenmelere karşı; not: learning yaz' },
+        eylem: { type: 'string', enum: ['harita', 'cagri', 'kontrol', 'not'], description: 'harita: depo haritası; cagri: sembol çağrıları; kontrol: dal diff\'i öğrenmelere karşı; not: learning yaz. Verilmezse baslik/metin → not, sembol → cagri.' },
         sembol: { type: 'string', description: 'cagri için sembol (Class.method ya da ad)' },
         derinlik: { type: 'integer', minimum: 1, maximum: 10, description: 'cagri için geçişli derinlik (varsayılan 1)' },
         yon: { type: 'string', enum: ['in', 'out'], description: 'cagri için yön: in = çağıranlar, out = çağrılanlar' },
@@ -64,7 +64,6 @@ export const ARACLAR = Object.freeze([
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı' }
       },
-      required: ['eylem'],
       additionalProperties: false
     }
   }
@@ -112,7 +111,7 @@ async function isle(mesaj) {
     try {
       const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
       const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
-      if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, argumanlar.eylem || '', bas, sonuc.kod, metin, false));
+      if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, sonuc.eylem || argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };
     } catch (e) {
       const metin = e instanceof Error ? e.message : String(e);

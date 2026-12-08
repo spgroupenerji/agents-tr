@@ -18,6 +18,15 @@ export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', '
 export const TRAIL_EYLEMLERI = Object.freeze(['harita', 'cagri', 'kontrol', 'not']);
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 
+// Eylem verilmezse niyet alanlarından çıkarılır: not için baslik/metin, çağrı için sembol.
+function trailEylemi(istek = {}) {
+  const ham = typeof istek.eylem === 'string' ? istek.eylem.trim() : '';
+  if (ham) return ham;
+  if (istek.baslik !== undefined || istek.metin !== undefined) return 'not';
+  if (istek.sembol !== undefined) return 'cagri';
+  return '';
+}
+
 // Komutu PATH, Node dizini, npm genel dizini ve bilinen yerlerde arar; RIPWIRE_BIN/TRAIL_BIN mutlak yolla geçersiz kılar.
 // .mjs dosyası Node ile, npm .cmd kısayolu işaret ettiği JS ile çalıştırılır (Windows'ta shim doğrudan çalışmaz).
 export function aracKomutu(ad, { env = process.env, platform = process.platform, kok, varMi } = {}) {
@@ -150,8 +159,8 @@ export function yerelAraclar(secenek = {}) {
   };
 
   const trail = async (istek = {}) => {
-    const eylem = String(istek.eylem || '');
-    if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', '));
+    const eylem = trailEylemi(istek);
+    if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not, `sembol` verilirse cagri varsayılır');
     const dizin = dizinCoz(istek.dizin);
     const arac = aracCoz('trail');
     let sonuc;

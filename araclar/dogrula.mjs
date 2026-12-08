@@ -333,6 +333,15 @@ async function cevreDenetle() {
           const yol = args[0] || '';
           if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
           else yaz('Yerel araç köprüsü: ' + yol);
+          if (platform === 'ZCode') {
+            const zamanAsimi = Number(tanim.timeoutMs);
+            if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata('ZCode: yerel-araclar timeoutMs en az 240000 olmalı (varsayılan 30000 ms ripwire/trail build için yetersiz)');
+          }
+        }
+        if (ad === 'serena' && platform === 'ZCode' && !kapali.includes(ad)) {
+          const i = args.indexOf('--agent-interface');
+          const arayuz = i >= 0 ? args[i + 1] : (args.find((a) => a.startsWith('--agent-interface=')) || '').split('=')[1];
+          if (arayuz !== 'tools') hata('ZCode: serena --agent-interface tools olmalı (REPL 2 araç; tools 21 kendini açıklayan araç)');
         }
         const ajanIndeks = args.indexOf('--agent');
         if (ajanIndeks >= 0) {
