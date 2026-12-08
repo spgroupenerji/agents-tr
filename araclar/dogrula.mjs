@@ -291,6 +291,11 @@ async function cevreDenetle() {
         continue;
       }
       listeBekliyor = false;
+      const sayisal = /^\s*(#?)\s*(toolCallTimeoutMs|startupTimeoutMs):\s*(\d+)\s*$/.exec(satir);
+      if (sayisal) {
+        if ((sayisal[1] === '#') === girdi.kapali) girdi.tanim[sayisal[2]] = Number(sayisal[3]);
+        continue;
+      }
       const alan = /^\s*(#?)\s*(serverName|command|args):\s*(.*?)\s*$/.exec(satir);
       if (!alan || (alan[1] === '#') !== girdi.kapali) continue;
       if (alan[2] === 'serverName') girdi.ad = alan[3];
@@ -305,6 +310,8 @@ async function cevreDenetle() {
 
   // chrome-devtools köprüsünün ajan başına port aralığını seçen kimlik; platform MCP girdisinde `env.TARAYICI_AJAN` olarak yazılır.
   const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh' };
+  // Her platformun MCP zaman aşımı alanı ve milisaniyeye çevrim katsayısı; köprü ve Serena en az 240 sn olmalı.
+  const ZAMAN_ASIMI_ALANLARI = { ZCode: ['timeoutMs', 1], Antigravity: ['timeoutSeconds', 1000], OpenCode: ['timeout', 1], 'DeepSeek Harness': ['toolCallTimeoutMs', 1] };
   let tarayiciKatmaniKurulu = false;
 
   function girdileriYaz(platform, girdiler) {
@@ -333,15 +340,16 @@ async function cevreDenetle() {
           const yol = args[0] || '';
           if (!yol || !isAbsolute(yol) || basename(yol).toLowerCase() !== 'yerel-araclar.mjs') hata(platform + ': yerel-araclar girdisi kalıcı kopyayı göstermeli ({args: [<mutlak yol>/yerel-araclar.mjs]}): ' + (yol || '(yok)'));
           else yaz('Yerel araç köprüsü: ' + yol);
-          if (platform === 'ZCode') {
-            const zamanAsimi = Number(tanim.timeoutMs);
-            if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata('ZCode: yerel-araclar timeoutMs en az 240000 olmalı (varsayılan 30000 ms ripwire/trail build için yetersiz)');
-          }
         }
-        if (ad === 'serena' && platform === 'ZCode' && !kapali.includes(ad)) {
+        if (ad === 'serena' && !kapali.includes(ad)) {
           const i = args.indexOf('--agent-interface');
           const arayuz = i >= 0 ? args[i + 1] : (args.find((a) => a.startsWith('--agent-interface=')) || '').split('=')[1];
-          if (arayuz !== 'tools') hata('ZCode: serena --agent-interface tools olmalı (REPL 2 araç; tools 21 kendini açıklayan araç)');
+          if (arayuz !== 'tools') hata(platform + ': serena --agent-interface tools olmalı (REPL 2 araç; tools 21 kendini açıklayan araç)');
+        }
+        if ((ad === 'yerel-araclar' || ad === 'serena') && !kapali.includes(ad) && ZAMAN_ASIMI_ALANLARI[platform]) {
+          const [alan, carpan] = ZAMAN_ASIMI_ALANLARI[platform];
+          const zamanAsimi = Number(tanim[alan]) * carpan;
+          if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata(platform + ': ' + ad + ' ' + alan + ' en az ' + (240000 / carpan) + ' olmalı (varsayılan 30 sn ripwire/trail build için yetersiz)');
         }
         const ajanIndeks = args.indexOf('--agent');
         if (ajanIndeks >= 0) {

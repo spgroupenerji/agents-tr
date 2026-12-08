@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612080627"
+version: "v202612080644"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -18,7 +18,7 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif
 | [upstash/context7](https://github.com/upstash/context7) | Evet | MCP | Global | ZCode/Qoder: eklenti pazarı `context7`; diğer platformlar: uzak `https://mcp.context7.com/mcp` ya da yerel `@upstash/context7-mcp@<sürüm>` | Kullanılan sürümün resmî dokümanı |
 | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) | Evet | CLI + beceri | Global CLI | Sürümlü release ikilisi (Windows/macOS/Linux); beceri `ripwire-quality-bar` ve `ripwire-change-check` → `~/.agents/skills`; ayrı MCP girdisi yok | Doğru dosyalar, etki alanı, test seçimi, kalite kapıları |
 | [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) | Evet | CLI (npm paketi) | Global CLI | `npm i -g @trailhq/trail-code@<sürüm>`; `trail telemetry disable`; kod deposunda `trail init --agents agents --no-global --no-mcp --no-hooks --team`; ayrı `trail mcp` girdisi yok | Çağrı grafiği, depo haritası, koda bağlı kararlar (learnings), `trail check` |
-| [oraios/serena](https://github.com/oraios/serena) | Evet | MCP | Global | `uv tool install -p 3.13 serena-agent==<sürüm>` + MCP girdisi `start-mcp-server --context <ajan> --project-from-cwd`; ZCode'da `--agent-interface tools`; `web_dashboard: false` | LSP referansı, sembol bulma ve güvenli düzenleme |
+| [oraios/serena](https://github.com/oraios/serena) | Evet | MCP | Global | `uv tool install -p 3.13 serena-agent==<sürüm>` + MCP girdisi `start-mcp-server --context <ajan> --project-from-cwd --agent-interface tools`; `web_dashboard: false` | LSP referansı, sembol bulma ve güvenli düzenleme |
 | [mksglu/context-mode](https://github.com/mksglu/context-mode) | Evet | MCP | Global | `npm i -g context-mode@<sürüm>` + MCP girdisi `server` (`--agent <ajan>`; Antigravity `--agent gemini`, DSH/Qoder `--agent codex`); hook olarak kurulmaz | Büyük çıktıyı bağlam dışına taşır |
 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Evet | MCP | Global | `npm i -g chrome-devtools-mcp@<sürüm>` + `araclar/tarayici/` → `~/.agents/agents-tr/tarayici/`; MCP girdisi `sarmala.mjs`; ayrılan Chrome `~/.agents/tarayici.json` | Yalnız kullanıcının ayırdığı Chrome'da tarayıcı denetimi; kişisel Chrome'a dokunulmaz |
 | [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast) | Evet | CLI (uv tool, `git+commit`) | Global CLI | `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@<commit>"` | Chrome DevTools görevinde hızlı otomasyon desteği |
@@ -26,7 +26,7 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif
 | [docling-project/docling-mcp](https://github.com/docling-project/docling-mcp) | Evet | MCP | Global | `uv tool install "docling-mcp[local]==<sürüm>" --with onnxruntime` + MCP `docling-mcp-server --transport stdio` | PDF ve taranmış belge OCR dönüşümü |
 | [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | Evet | MCP | Global | `uv tool install inkscape-mcp==<sürüm>` + MCP `inkscape-mcp --mode stdio` | SVG ve vektör düzenleme |
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Evet | MCP | Global | `uv tool install mcp-for-blender==<sürüm>` + MCP `mcp-for-blender` (`DISABLE_TELEMETRY: "true"`) | 3B modelleme ve sahne manipülasyonu |
-| [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP | Global | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; ZCode'da `timeoutMs: 240000`; ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail` kaba araçları |
+| [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP | Global | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; platforma özgü 240 sn zaman aşımı (ZCode `timeoutMs`, Antigravity `timeoutSeconds`, OpenCode `timeout`, DSH `toolCallTimeoutMs`); ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail` kaba araçları |
 
 `<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. `01-yuklenecekler/` kapsamındaki tüm MCP sunucuları, CLI'lar ve beceriler bütün kurulu ajanlarda sürekli aktiftir; becerilerin tamamı kanonik `~/.agents/skills/` köküne kurulur. Kullanıcı için manuel seçilen proje bazlı araçlar [02-proje-yuklenecekler/](02-proje-yuklenecekler/README.md) altındadır; kurulum ve güncellemede ajanlar bu dizine bakmaz.
 
@@ -54,16 +54,16 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612080627 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612080644 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612080627 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612080627 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`KURULUM.md`](KURULUM.md) | v202612080644 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`platformlar.md`](platformlar.md) | v202612080644 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612071054 | Sürekli aktif yüklenen araç kataloğu: tüm ajan platformlarında açık tutulan MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612071054 | Sürekli aktif kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612080627 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612080644 | Kurulum envanteri: Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612060735 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612080627 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612080644 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-proje-yuklenecekler/`](02-proje-yuklenecekler/) | v202612072104 | Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun, tersine mühendislik ve video/3B; hedef, kritik sınır ve doğrulama; 01 kurulumunda içerik okunmaz, açık taleple cache'ten projeye kurulur |
 | [`02-proje-yuklenecekler/linkler.md`](02-proje-yuklenecekler/linkler.md) | v202612072051 | Proje bazlı araç havuzunun sade bağlantı listesi |

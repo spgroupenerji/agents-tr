@@ -37,7 +37,7 @@ const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 922
 const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('sarmala.mjs') + "']", ekler, yorumlu });
 const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
 const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
-const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']" });
+const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']", ekler: [['toolCallTimeoutMs: 240000', 6]] });
 
 test('ortam denetimi: DSH yamasında sürümsüz paket hatadır', (t) => {
   const yama = ['- insert:', blok({ id: 'mcp-context7', ad: 'context7', komut: 'npx', args: "['-y', '@upstash/context7-mcp']" }), blok({ id: 'mcp-ornek', ad: 'ornek', komut: 'uvx', args: "['--from', 'ornek-paket', 'ornek']" })].join('\n') + '\n';
@@ -138,21 +138,45 @@ test('ortam denetimi: ZCode talimat kancası zorunludur; betik MCP girdisiyle ay
   assert.match(kabuklu.cikti, /ZCode: yerel araç köprüsü talimat kancası yok/);
 });
 
-test('ortam denetimi: ZCode köprü timeout ve Serena tools arabirimi zorunlu', (t) => {
-  const yapilandirma = (kopruEk, serena) => JSON.stringify({
+test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena tools zorunlu', (t) => {
+  const serenaBayraklari = (arayuz, baglam = 'ide') => ['start-mcp-server', '--context', baglam, '--project-from-cwd', ...(arayuz ? ['--agent-interface', 'tools'] : [])];
+  const kopruYolu = kalici('yerel', 'yerel-araclar.mjs');
+  const zcode = (tam) => JSON.stringify({
     mcp: { servers: {
-      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], ...kopruEk },
-      ...(serena ? { serena } : {})
+      'yerel-araclar': { type: 'stdio', command: 'node', args: [kopruYolu], ...(tam ? { timeoutMs: 240000 } : {}) },
+      serena: { type: 'stdio', command: NODE_YOLU, args: serenaBayraklari(tam, 'zcode'), ...(tam ? { timeoutMs: 240000 } : {}) }
     } },
     hooks: TALIMAT_KANCASI
   });
-  const serena = (args) => ({ type: 'stdio', command: NODE_YOLU, args });
-  const eksik = cevreDenetimi(t, { '.zcode/cli/config.json': yapilandirma({}, serena([kalici('cli.mjs'), 'start-mcp-server', '--context', 'zcode', '--project-from-cwd'])) });
-  assert.equal(eksik.kod, 1);
-  assert.match(eksik.cikti, /timeoutMs en az 240000/);
-  assert.match(eksik.cikti, /agent-interface tools/);
-  const tam = cevreDenetimi(t, { '.zcode/cli/config.json': yapilandirma({ timeoutMs: 240000 }, serena([kalici('cli.mjs'), 'start-mcp-server', '--context', 'zcode', '--project-from-cwd', '--agent-interface', 'tools'])) });
-  assert.equal(tam.kod, 0, tam.cikti);
+  const antigravity = (tam) => JSON.stringify({ mcpServers: {
+    'yerel-araclar': { command: 'node', args: [kopruYolu], ...(tam ? { timeoutSeconds: 300 } : {}) },
+    serena: { command: NODE_YOLU, args: serenaBayraklari(tam, 'antigravity'), ...(tam ? { timeoutSeconds: 300 } : {}) }
+  } });
+  const opencode = (tam) => JSON.stringify({ mcp: {
+    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: 240000 } : {}) },
+    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: 240000 } : {}) }
+  } });
+  const dsh = (tam) => {
+    const kopru = ['- id: mcp-yerel-araclar', "  name: '@deepseek-ai/dsh-mcp-client'", '  config:', '    serverName: yerel-araclar', '    transport: stdio', "    command: 'node'", `    args: ['${kopruYolu}']`];
+    if (tam) kopru.push('    toolCallTimeoutMs: 240000');
+    const serena = ['- id: mcp-serena', "  name: '@deepseek-ai/dsh-mcp-client'", '  config:', '    serverName: serena', '    transport: stdio', `    command: '${NODE_YOLU}'`, `    args: [${serenaBayraklari(tam).map((a) => "'" + a + "'").join(', ')}]`];
+    if (tam) serena.push('    toolCallTimeoutMs: 240000');
+    return [...kopru, ...serena].join('\n') + '\n';
+  };
+  const ornekler = [
+    ['ZCode', '.zcode/cli/config.json', zcode],
+    ['Antigravity', '.gemini/config/mcp_config.json', antigravity],
+    ['OpenCode', '.config/opencode/opencode.jsonc', opencode],
+    ['DeepSeek Harness', '.dsh/cordis.patch.yml', dsh]
+  ];
+  for (const [ad, dosya, uret] of ornekler) {
+    const tam = cevreDenetimi(t, { [dosya]: uret(true) });
+    assert.equal(tam.kod, 0, ad + ': ' + tam.cikti);
+    const eksik = cevreDenetimi(t, { [dosya]: uret(false) });
+    assert.equal(eksik.kod, 1, ad + ' eksik yapılandırma geçmemeli');
+    assert.match(eksik.cikti, /timeout|timeoutMs|timeoutSeconds|toolCallTimeoutMs/);
+    assert.match(eksik.cikti, /--agent-interface tools/);
+  }
 });
 
 test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {
@@ -171,7 +195,7 @@ const minimalZcode = (ekSunucular = {}) => JSON.stringify({
 
 const antigravityContextMode = (ajan) => JSON.stringify({
   mcpServers: {
-    'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')] },
+    'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutSeconds: 300 },
     'context-mode': { command: NODE_YOLU, args: [kalici('cli.mjs'), 'server', '--agent', ajan] }
   }
 });

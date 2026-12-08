@@ -244,8 +244,8 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
   assert.match(metin, /Read ile oku/);
   assert.match(metin, /serena/);
-  assert.match(metin, /`initial_instructions` ile başla/);
-  assert.match(metin, /s\.lsp\.find_referencing_symbols/);
+  assert.match(metin, /`find_symbol`/);
+  assert.match(metin, /`find_referencing_symbols`/);
   assert.doesNotMatch(metin, /kategori/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);
