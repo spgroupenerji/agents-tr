@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612072104"
+version: "v202612082205"
 ---
 
 # Beceri Paketleri
 
-Bu dizin, [proje kataloğunun](../README.md) **beceri** satırlarını paketleyen manifestleri tutar. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
+Bu dizin, [proje kataloğunun](../README.md) **beceri** satırlarını paketleyen eski manifestleri tutar. Yeni yürütülebilir kayıt [`../katalog.json`](../katalog.json) dosyasıdır; `skills-yukle` yalnız buradaki paketler için korunur, yeni kurulumda `proje-kur` kullanılır. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
 
 ## Bölüm-paket eşlemesi
 
@@ -22,11 +22,16 @@ Paket manifesti yalnız beceri taşıyan bölümler için açılır. `kutuphane`
 
 ## Manifest biçimi
 
-`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `hepsi`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §7'dedir.
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `hepsi`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
 
 ## Kullanım
 
 ```bash
+node ~/.agents/agents-tr/proje-kur.mjs liste
+node ~/.agents/agents-tr/proje-kur.mjs kur video --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kaldir video --proje .
+
+# Eski paket akışı (korunur)
 node ~/.agents/agents-tr/skills-yukle.mjs liste
 node ~/.agents/agents-tr/skills-yukle.mjs yukle video
 node ~/.agents/agents-tr/skills-yukle.mjs kaldir video

@@ -60,6 +60,8 @@
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
 - [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik
+- [araclar/proje-kur.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur.mjs): Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik
+- [02-proje-yuklenecekler/katalog.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/katalog.json): Proje kataloğunun çalıştırılabilir kayıtları
 - [araclar/link-saglik.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/link-saglik.mjs): Katalog bağlantılarının sağlığını denetleyen araç
 
 ## Kapsam Dışı Havuzlar

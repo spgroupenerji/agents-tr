@@ -50,12 +50,12 @@ export function manifestOku(hedefKok) {
   }
 }
 
-function manifestYaz(hedefKok, manifest) {
+export function manifestYaz(hedefKok, manifest) {
   fs.mkdirSync(hedefKok, { recursive: true });
   fs.writeFileSync(path.join(hedefKok, MANIFEST_ADI), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 }
 
-function sahipler(manifest) {
+export function sahipler(manifest) {
   const harita = new Map();
   for (const [paket, kayit] of Object.entries(manifest.paketler)) {
     for (const beceri of kayit.beceriler || []) harita.set(beceri, paket);
@@ -66,7 +66,7 @@ function sahipler(manifest) {
 // Paketi hedef depoya kopyalar; kayıtlı olmayan mevcut beceriye dokunmaz, çakışmayı raporlar.
 // Yerel paket yoksa <paket>.json manifestindeki kaynakları geçici dizine klonlayıp becerileri adıyla bulur.
 
-function beceriDiziniMi(dizin) {
+export function beceriDiziniMi(dizin) {
   return fs.existsSync(path.join(dizin, 'SKILL.md'));
 }
 
@@ -101,7 +101,7 @@ export function manifestPaketOku(paketKoku, paket) {
   return veri;
 }
 
-function klonla(repo) {
+export function klonla(repo) {
   const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-paket-'));
   try {
     execFileSync('git', ['clone', '--depth', '1', '--', repo, gecici], { stdio: 'ignore', timeout: 120000 });
@@ -112,13 +112,17 @@ function klonla(repo) {
   }
 }
 
-function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [] }) {
+export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false }) {
   const hedef = path.join(hedefKok, 'skills', beceri);
   const mevcutSahip = sahip.get(beceri);
   if (fs.existsSync(hedef)) {
-    if (mevcutSahip === paket) return;
-    atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
-    return;
+    if (mevcutSahip === paket) {
+      if (!zorla) return;
+      if (!kuruCalisma) fs.rmSync(hedef, { recursive: true, force: true });
+    } else {
+      atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
+      return;
+    }
   }
   if (!kuruCalisma) {
     fs.mkdirSync(path.dirname(hedef), { recursive: true });

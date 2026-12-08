@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve sürekli aktif araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612080644"
+version: "v202612082205"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -121,7 +121,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olan kaldırılır; aynı olayda iki hook varsa ikincisi kaldırılır (ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez; talimat kancası kaldırılmaz).
 2. `01-yuklenecekler/` kataloğundaki tüm MCP sunucuları kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz).
-3. `araclar/olcum.mjs` dosyasını `~/.agents/agents-tr/` içine kopyala; `araclar/skills-yukle.mjs` dosyasını da aynı yere kopyala. `02-proje-yuklenecekler/` içindeki `README.md`, `linkler.md`, `PROJE-KURULUM.md` ve `paketler/` dizinini `~/.agents/agents-tr/proje-katalog/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz).
+3. `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `araclar/proje-kur.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala. `02-proje-yuklenecekler/` içindeki `README.md`, `linkler.md`, `PROJE-KURULUM.md`, `katalog.json` ve `paketler/` dizinini `~/.agents/agents-tr/proje-kur/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz).
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 5. Kalıntı temizliği yalnız kullanıcı istediğinde ve §0'daki **silme kuralı** ile uygulanır: aynı hedefin yedeklerinden en yeni ikisini bırak; `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını, becerilerini ve yapılandırma yedeklerini sil; varsa eski kategori yönetimi kalıntılarını (`kategori.mjs`, `kategoriler.md`, `kategori-durum.json`, `kategori-yonetimi`) ve yanlışlıkla global ajana eklenmiş kapsam dışı MCP girdilerini temizle (`02-proje-yuklenecekler/` kendi kendine taranmaz). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
 
@@ -148,6 +148,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 2. Hedef biçim [platformlar.md](platformlar.md) **Kaynak indeksi hedefi** sütununda tanımlıdır:
    - `agents-tr-kaynaklar` skill'i: `SKILL.md` içinde tür gruplu bağlantı listesi.
    - Kural dizinindeki `agents-tr-kaynaklar.md` dosyası: aynı içerik, düz Markdown.
+   - İndeksin başına proje kataloğu satırını yaz: `node ~/.agents/agents-tr/proje-kur.mjs liste`; ayrıntı `~/.agents/agents-tr/proje-kur/PROJE-KURULUM.md`.
 3. İndeks her çalıştırmada baştan yazılır; eski indeksten kalıntı bırakılmaz.
 4. Bağlantı sayısı envanterdeki kaynak satırı sayısıyla eşit olmalıdır; eksik varsa rapora yaz.
 
@@ -218,7 +219,7 @@ Bağlayıcı sınırlar (atlanamaz):
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
 9) Sürekli aktif küme: 01-yuklenecekler içindeki 9 MCP (context7, yerel-araclar, serena, context-mode, chrome-devtools, docling, officecli, inkscape, blender) kurulu bütün platformlarda sürekli aktif yazılır. Tüm 01 becerileri ~/.agents/skills altında sürekli aktiftir. Ad normalleştirmeleri: godot-export-game, vibesec.
-10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: 01 kurulumunda içeriği okunmaz ve araç kurulmaz; yalnız README.md, linkler.md, PROJE-KURULUM.md ve paketler/ dosyaları ~/.agents/agents-tr/proje-katalog/ altına bayt kopyası alınır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur ve yalnız projeye kurar; 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinleri kurulum/güncellemede açılmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
+10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: 01 kurulumunda içeriği okunmaz ve araç kurulmaz; yalnız README.md, linkler.md, PROJE-KURULUM.md, katalog.json ve paketler/ dosyaları ~/.agents/agents-tr/proje-kur/ altına bayt kopyası alınır; proje-kur betiği ~/.agents/agents-tr/ içine kopyalanır. Kullanıcı açıkça istediğinde ajan `proje-kur` ile yalnız projeye kurar; 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinleri kurulum/güncellemede açılmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere, envanterde olmayan kullanıcı kayıtlarına ve istenirse kapsam dışı bırakılan eski MCP girdilerine yedek sonrası uygulanır; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Harici dizin yok: MCP command/args ve köprü betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz.
 13) Kanıt: kurulum sonrası node araclar/dogrula.mjs --cevre (0 ve uyarısız) ve node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene çalıştır; çıktıları rapora koy. --canli çekirdek MCP'leri dener. Klon tam mı: dogrula klon bütünlüğü denetimi eksik dosyada hata verir; kısmi/sparse klon temiz sayılmaz.

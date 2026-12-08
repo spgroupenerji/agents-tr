@@ -1,22 +1,34 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612072104"
+version: "v202612082205"
 ---
 
 # Proje Kataloğu
 
-> **Kapsam:** 01 kurulumunda bu dizin **içerik olarak okunmaz ve hiçbir araç kurulmaz**. 01 kurulumu yalnız bu kataloğun bayt kopyasını `~/.agents/agents-tr/proje-katalog/` altına alır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur, yöntemi ve sürümü resmî kaynaktan çözer, yalnız o projeye kurar. Sözleşme: [PROJE-KURULUM.md](PROJE-KURULUM.md). Sade bağlantı listesi: [linkler.md](linkler.md)
+> **Kapsam:** 01 kurulumunda bu dizin **içerik olarak okunmaz ve hiçbir araç kurulmaz**. 01 kurulumu yalnız bu kataloğun bayt kopyasını `~/.agents/agents-tr/proje-kur/` altına alır. Kullanıcı açıkça istediğinde ajan `proje-kur` ile kaydı bulur, yöntemi ve sürümü resmî kaynaktan çözer, yalnız o projeye kurar. Sözleşme: [PROJE-KURULUM.md](PROJE-KURULUM.md). Sade bağlantı listesi: [linkler.md](linkler.md)
 
-Katalog **hedef + kritik sınır + doğrulama** taşır; tam kurulum komutu taşımaz. Strateji sınıfları (`skill-paketi`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili`, `kutuphane`, `veri`, `makine`, `site`, `proje-kopya`) ve proje içi hedef dizinler sözleşmede tanımlıdır. Sürüm kurulum anında resmî kaynaktan çözülür; satırdaki sürüm yalnız bilgi kaydıdır.
+Katalog **hedef + kritik sınır + doğrulama** taşır. Tablodaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler insan sınıflandırmasıdır; yürütme `katalog.json` adımlarıyla (`kopyala`, `pip`, `npm`, `indir`, `mcp`, `komut`) yapılır. Sürüm kurulum anında resmî kaynaktan çözülür; satırdaki sürüm yalnız bilgi kaydıdır.
+
+## Çalıştırılabilir Katalog
+
+```bash
+node ~/.agents/agents-tr/proje-kur.mjs liste
+node ~/.agents/agents-tr/proje-kur.mjs plan seo-expert --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kur seo-expert geo-optimizer agent-reach mcp-gsc --proje .
+node ~/.agents/agents-tr/proje-kur.mjs durum --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kaldir seo-expert --proje .
+```
+
+Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE-KURULUM.md) içindedir. Pilot satırları: `seo-expert`, `geo-optimizer`, `agent-reach`, `mcp-gsc`. Diğer satırlar için `katalog.json` kaydı yoksa ajan resmî kaynaktan kurar; tablo insan görünümüdür.
 
 ## 1. SEO, GEO ve Web Araştırma
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [eyaprak/seo-expert](https://github.com/eyaprak/skills/tree/main/seo-expert) | skill | proje | Uçtan uca SEO içerik hattı: trend, araştırma, plan, kalite kapılı yazım ve yayına hazır HTML. **Sınır:** Node (kalite kapısı), ağ. | skill-paketi (seo-geo) | `.agents/skills/seo-expert/SKILL.md` ve `scripts/quality-gate.mjs` |
-| [Auriti-Labs/geo-optimizer-skill](https://github.com/Auriti-Labs/geo-optimizer-skill) | CLI / MCP / skill | proje | GEO/AEO denetimi ve 0-100 puanlama. **Sınır:** Python; MCP için `[mcp]` eki; ağ. | python-venv + python-mcp + skill-paketi (seo-geo) | `geo --help` · proje MCP `geo-mcp` `tools/list` yanıtı |
-| [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | CLI | proje | Twitter, Reddit, YouTube, GitHub, Bilibili ve XiaoHongShu okuma/arama. **Sınır:** Python; ağ; API ücreti yok. | python-venv | `agent-reach --help` ve örnek sorgu yanıtı |
-| [AminForou/mcp-gsc](https://github.com/AminForou/mcp-gsc) | MCP | proje | Google Search Console verisini doğal dille sorgulama. **Sınır:** Python; OAuth veya servis hesabı JSON'u; `.env`; ağ. | python-venv + python-mcp | Proje MCP listesinde `mcp-gsc` · GSC sorgu aracı yanıt verir |
+| [Auriti-Labs/geo-optimizer-skill](https://github.com/Auriti-Labs/geo-optimizer-skill) | CLI / MCP / skill | proje | GEO/AEO denetimi ve 0-100 puanlama. **Sınır:** Python; MCP için `[mcp]` eki; ağ. | python-venv + python-mcp + skill-paketi (seo-geo) | `geo --version` · proje MCP `geo-mcp` `tools/list` yanıtı |
+| [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | CLI | proje | Twitter, Reddit, YouTube, GitHub, Bilibili ve XiaoHongShu okuma/arama. **Sınır:** Python; ağ; API ücreti yok. | python-venv | `agent-reach version` JSON yanıtı |
+| [AminForou/mcp-gsc](https://github.com/AminForou/mcp-gsc) | MCP | proje | Google Search Console verisini doğal dille sorgulama. **Sınır:** Python; OAuth veya servis hesabı JSON'u; `.env`; ağ. | python-venv + python-mcp | Proje MCP listesinde `mcp-gsc` · kimlik bilgisi yoksa yalnız `import gsc_server` doğrulanır |
 
 ## 2. Oyun Geliştirme
 

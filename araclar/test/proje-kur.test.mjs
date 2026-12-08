@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { katalogOku, kayitBul, planCikar, kur, durum, kaldir } from '../proje-kur.mjs';
+
+function gecici(t) {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'proje-kur-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  return dizin;
+}
+
+function beceriDeposu(kok, ad) {
+  const dizin = path.join(kok, ad);
+  fs.mkdirSync(dizin, { recursive: true });
+  fs.writeFileSync(path.join(dizin, 'SKILL.md'), '---\nname: ' + ad + '\n---\n', 'utf8');
+  execFileSync('git', ['init', '-q'], { cwd: kok });
+  execFileSync('git', ['add', '.'], { cwd: kok });
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kok });
+  return kok;
+}
+
+function katalogYaz(kok, kayitlar) {
+  const yol = path.join(kok, 'katalog.json');
+  fs.writeFileSync(yol, JSON.stringify({ surum: 1, kayitlar }, null, 2), 'utf8');
+  return yol;
+}
+
+function sahteCalistir() {
+  const cagrilar = [];
+  const calistir = (komut, args, secenekler = {}) => {
+    cagrilar.push({ komut, args, cwd: secenekler.cwd });
+    if (komut === 'yanlis' || args.includes('yanlis')) throw new Error('sahte hata');
+    return '';
+  };
+  return { cagrilar, calistir };
+}
+
+function venvKomutuOlustur(proje, ad) {
+  const dizin = process.platform === 'win32'
+    ? path.join(proje, '.agents', 'araclar', 'venv', 'Scripts')
+    : path.join(proje, '.agents', 'araclar', 'venv', 'bin');
+  fs.mkdirSync(dizin, { recursive: true });
+  fs.writeFileSync(path.join(dizin, ad + (process.platform === 'win32' ? '.exe' : '')), '', 'utf8');
+}
+
+test('katalogOku: kayıtları doğrular; yinelenen ad, eksik adım ve @latest reddedilir', (t) => {
+  const kok = gecici(t);
+  const gecerli = katalogYaz(kok, [{ ad: 'demo', repo: 'https://ornek/demo', adimlar: [{ tip: 'komut', komut: ['true'] }] }]);
+  assert.equal(katalogOku(gecerli).kayitlar.length, 1);
+  const yinelenen = katalogYaz(kok, [
+    { ad: 'demo', adimlar: [{ tip: 'komut', komut: ['true'] }] },
+    { ad: 'demo', adimlar: [{ tip: 'komut', komut: ['true'] }] }
+  ]);
+  assert.throws(() => katalogOku(yinelenen), /yinelenen ad/);
+  const adsiz = katalogYaz(kok, [{ ad: '', adimlar: [{ tip: 'komut', komut: ['true'] }] }]);
+  assert.throws(() => katalogOku(adsiz), /adsız/);
+  const adimsiz = katalogYaz(kok, [{ ad: 'demo', adimlar: [] }]);
+  assert.throws(() => katalogOku(adimsiz), /adımsız/);
+  const yüzen = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'komut', komut: ['npx', 'paket@latest'] }] }]);
+  assert.throws(() => katalogOku(yüzen), /@latest/);
+});
+
+test('kayitBul: ad, takma ad ve repo URL ile bulur', (t) => {
+  const kok = gecici(t);
+  const katalog = katalogOku(katalogYaz(kok, [{ ad: 'geo', takmaAdlar: ['g'], repo: 'https://ornek/geo', adimlar: [{ tip: 'komut', komut: ['true'] }] }]));
+  assert.equal(kayitBul(katalog, 'geo').ad, 'geo');
+  assert.equal(kayitBul(katalog, 'g').ad, 'geo');
+  assert.equal(kayitBul(katalog, 'https://ornek/geo/').ad, 'geo');
+  assert.equal(kayitBul(katalog, 'yok'), null);
+});
+
+test('kur: kopyala adımı beceriyi yükler, manifest yazar ve ikinci çalıştırma atlanır', async (t) => {
+  const kok = gecici(t);
+  const kaynak = beceriDeposu(path.join(kok, 'kaynak'), 'demo');
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  const kayit = {
+    ad: 'demo',
+    repo: kaynak,
+    adimlar: [{ tip: 'kopyala', repo: kaynak, yol: 'demo', beceri: 'demo' }],
+    dogrula: [{ tip: 'dosya', yol: '.agents/skills/demo/SKILL.md' }]
+  };
+  const { calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit, proje, platform: 'zcode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'skills', 'demo', 'SKILL.md')));
+  const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.deepEqual(manifest.paketler.demo.beceriler, ['demo']);
+  const ikinci = await kur({ kayit, proje, platform: 'zcode', calistir });
+  assert.equal(ikinci.durum, 'zaten-yuklu');
+  assert.equal(durum({ proje, platform: 'zcode' })[0].eksik.length, 0);
+  const silme = kaldir({ ad: 'demo', proje, platform: 'zcode', calistir });
+  assert.deepEqual(silme.silinen, ['demo']);
+  assert.ok(!fs.existsSync(path.join(proje, '.agents', 'skills', 'demo')));
+});
+
+test('kur: pip ve mcp adımları venv yolunu ve proje MCP girdisini yazar', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  venvKomutuOlustur(proje, 'demo-mcp');
+  const kayit = {
+    ad: 'demo-mcp-paketi',
+    repo: 'https://ornek/demo',
+    adimlar: [
+      { tip: 'pip', spec: 'demo-paket==1.2.3', venv: '.agents/araclar/venv' },
+      { tip: 'mcp', ad: 'demo-mcp', venv: '.agents/araclar/venv', komut: 'demo-mcp' }
+    ],
+    dogrula: [{ tip: 'json', dosya: '.zcode/config.json', yol: 'mcp.servers.demo-mcp.command' }]
+  };
+  const { cagrilar, calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit, proje, platform: 'zcode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(cagrilar.some((c) => c.args.includes('install') && c.args.includes('demo-paket==1.2.3')));
+  const yapilandirma = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.ok(yapilandirma.mcp.servers['demo-mcp'].command.includes('demo-mcp'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler['demo-mcp-paketi'].surum, '1.2.3');
+  assert.deepEqual(manifest.paketler['demo-mcp-paketi'].pipPaketleri, [{ paket: 'demo-paket', venv: '.agents/araclar/venv' }]);
+  const silme = kaldir({ ad: 'demo-mcp-paketi', proje, platform: 'zcode', calistir });
+  assert.ok(silme.silinen.includes('mcp:demo-mcp'));
+  assert.ok(cagrilar.some((c) => c.args.includes('uninstall') && c.args.includes('demo-paket')));
+  const silinmis = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(silinmis.mcp.servers['demo-mcp'], undefined);
+});
+
+test('kur: doğrulama hatası manifestte işaretlenir ve hata fırlatılır', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  const kayit = {
+    ad: 'hatali',
+    adimlar: [{ tip: 'komut', komut: ['true'] }],
+    dogrula: [{ tip: 'komut', komut: ['yanlis'] }]
+  };
+  const { calistir } = sahteCalistir();
+  await assert.rejects(() => kur({ kayit, proje, platform: 'zcode', calistir }), /doğrulama başarısız/);
+  const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler.hatali.durum, 'dogrulama-hatasi');
+});
+
+test('planCikar: dosya yazmadan adımları listeler', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje);
+  const plan = planCikar({
+    ad: 'demo',
+    adimlar: [
+      { tip: 'pip', spec: 'demo==1.0.0', venv: '.agents/araclar/venv' },
+      { tip: 'mcp', ad: 'demo-mcp', venv: '.agents/araclar/venv', komut: 'demo-mcp' }
+    ],
+    dogrula: [{ tip: 'dosya', yol: '.agents/skills/demo/SKILL.md' }]
+  }, { proje, platform: 'zcode' });
+  assert.equal(plan.adimlar.length, 2);
+  assert.equal(plan.platform, 'zcode');
+  assert.ok(!fs.existsSync(path.join(proje, '.agents')));
+});

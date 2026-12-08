@@ -1,0 +1,98 @@
+{
+  "surum": 1,
+  "guncelleme": "2026-12-08",
+  "kayitlar": [
+    {
+      "ad": "seo-expert",
+      "takmaAdlar": ["seo"],
+      "repo": "https://github.com/eyaprak/skills",
+      "kapsam": "proje",
+      "sinir": "Node (kalite kapısı), ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/eyaprak/skills",
+          "yol": "seo-expert",
+          "beceri": "seo-expert"
+        }
+      ],
+      "dogrula": [
+        { "tip": "dosya", "yol": ".agents/skills/seo-expert/SKILL.md" },
+        { "tip": "dosya", "yol": ".agents/skills/seo-expert/scripts/quality-gate.mjs" }
+      ]
+    },
+    {
+      "ad": "geo-optimizer",
+      "takmaAdlar": ["geo"],
+      "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
+      "kapsam": "proje",
+      "sinir": "Python; MCP için [mcp] eki; ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
+          "yol": "plugins/geo-optimizer/skills/geo-optimizer",
+          "beceri": "geo-optimizer",
+          "haric": ["plugins"]
+        },
+        {
+          "tip": "pip",
+          "spec": "geo-optimizer-skill[mcp]==4.31.2",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "mcp",
+          "ad": "geo-mcp",
+          "venv": ".agents/araclar/venv",
+          "komut": "geo-mcp"
+        }
+      ],
+      "dogrula": [
+        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["geo", "--version"] },
+        { "tip": "mcp", "venv": ".agents/araclar/venv", "komut": "geo-mcp" }
+      ]
+    },
+    {
+      "ad": "agent-reach",
+      "takmaAdlar": ["reach"],
+      "repo": "https://github.com/Panniantong/Agent-Reach",
+      "kapsam": "proje",
+      "sinir": "Python; resmî wheel; ağ.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.1/agent_reach-1.6.1-py3-none-any.whl",
+          "paket": "agent-reach",
+          "surum": "1.6.1",
+          "venv": ".agents/araclar/venv"
+        }
+      ],
+      "dogrula": [
+        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["agent-reach", "version"] }
+      ]
+    },
+    {
+      "ad": "mcp-gsc",
+      "takmaAdlar": ["gsc"],
+      "repo": "https://github.com/AminForou/mcp-gsc",
+      "kapsam": "proje",
+      "sinir": "Python; Google kimlik bilgisi; ağ.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "mcp-search-console==0.5.0",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "mcp",
+          "ad": "mcp-gsc",
+          "venv": ".agents/araclar/venv",
+          "komut": "mcp-gsc"
+        }
+      ],
+      "dogrula": [
+        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["python", "-c", "import gsc_server"] }
+      ]
+    }
+  ]
+}

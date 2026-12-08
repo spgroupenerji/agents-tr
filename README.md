@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612080644"
+version: "v202612082205"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -54,10 +54,10 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612080644 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612082205 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612060144 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612060144 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612080644 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612082205 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612080644 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612071054 | Sürekli aktif yüklenen araç kataloğu: tüm ajan platformlarında açık tutulan MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612071054 | Sürekli aktif kataloğun sade bağlantı listesi |
@@ -65,10 +65,10 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612060735 | Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612080644 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
-| [`02-proje-yuklenecekler/`](02-proje-yuklenecekler/) | v202612072104 | Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun, tersine mühendislik ve video/3B; hedef, kritik sınır ve doğrulama; 01 kurulumunda içerik okunmaz, açık taleple cache'ten projeye kurulur |
+| [`02-proje-yuklenecekler/`](02-proje-yuklenecekler/) | v202612082205 | Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun, tersine mühendislik ve video/3B; hedef, kritik sınır ve doğrulama; 01 kurulumunda içerik okunmaz, açık taleple `proje-kur` ile projeye kurulur |
 | [`02-proje-yuklenecekler/linkler.md`](02-proje-yuklenecekler/linkler.md) | v202612072051 | Proje bazlı araç havuzunun sade bağlantı listesi |
-| [`02-proje-yuklenecekler/PROJE-KURULUM.md`](02-proje-yuklenecekler/PROJE-KURULUM.md) | v202612072104 | Proje kurulum sözleşmesi: hedef, kritik sınır, strateji sınıfı, doğrulama, manifest ve geri alma |
-| [`02-proje-yuklenecekler/paketler/`](02-proje-yuklenecekler/paketler/README.md) | v202612072104 | Beceri paketi manifestleri ve bölüm-paket eşlemesi: hangi katalog bölümünün paketi olduğu, manifest biçimi ve kullanım |
+| [`02-proje-yuklenecekler/PROJE-KURULUM.md`](02-proje-yuklenecekler/PROJE-KURULUM.md) | v202612082205 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, platform MCP, doğrulama, manifest ve geri alma |
+| [`02-proje-yuklenecekler/paketler/`](02-proje-yuklenecekler/paketler/README.md) | v202612082205 | Eski beceri paketi manifestleri ve bölüm-paket eşlemesi; yeni yürütülebilir kayıt `katalog.json` |
 | [`03-denenecekler/`](03-denenecekler/) | v202612060747 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`03-denenecekler/linkler.md`](03-denenecekler/linkler.md) | v202612060747 | Aynı havuzun bağlantı listesi |
 | [`04-alternatifler/`](04-alternatifler/) | v202612070854 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
@@ -137,16 +137,17 @@ cp ./AGENTS-en.md "$HOME/.dsh/AGENTS.md"
 
 Global kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) tablosuna bak. Güncellemede önce `git pull`, sonra ajanla veya manuel kopyalamayla yenile; depo ile kopya arasındaki fark sürüm damgasından izlenir.
 
-**İsteğe bağlı proje beceri paketi yükleme (`02-proje-yuklenecekler/`, yalnız kullanıcı komutuyla ve depo bazında):**
+**İsteğe bağlı proje kataloğu kurulumu (`02-proje-yuklenecekler/`, yalnız kullanıcı komutuyla ve depo bazında):**
 
 ```bash
-node ~/.agents/agents-tr/skills-yukle.mjs liste
-node ~/.agents/agents-tr/skills-yukle.mjs yukle oyun
-node ~/.agents/agents-tr/skills-yukle.mjs durum
-node ~/.agents/agents-tr/skills-yukle.mjs kaldir oyun
+node ~/.agents/agents-tr/proje-kur.mjs liste
+node ~/.agents/agents-tr/proje-kur.mjs plan seo-expert --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kur seo-expert geo-optimizer agent-reach mcp-gsc --proje .
+node ~/.agents/agents-tr/proje-kur.mjs durum --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kaldir seo-expert --proje .
 ```
 
-Kurulum ve güncelleme kapsamı dışındadır: ajan bu betiği yalnız kullanıcı `02-proje-yuklenecekler/` içinden bir paket yüklemesini açıkça istediğinde çalıştırır. Paketler `~/.agents/agents-tr/proje-katalog/paketler/` altındaki manifestlerden gelir; beceri kaynağı yerelde yoksa manifestteki resmî repodan `git clone` ile çekilir. Komut yalnız çalışma dizininin git kökündeki `.agents/skills` dizinine kopyalar, başka depoya dokunmaz. Yönetilmeyen mevcut beceri ezilmez; `tr-yukleme.json` manifesti hangi paketin hangi becerileri yüklediğini tutar. Yükleme sonrası beceriler yeni oturumda okunur; `.agents/` dizini varsayılan olarak izlenmez, proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. Bazı paket becerileri `disable-model-invocation: true` taşır: model listesinde görünmez, kullanıcı komutu olarak çalışır.
+Kurulum ve güncelleme kapsamı dışındadır: ajan bu betiği yalnız kullanıcı `02-proje-yuklenecekler/` içinden bir araç kurmayı açıkça istediğinde çalıştırır. Yürütülebilir kayıtlar `~/.agents/agents-tr/proje-kur/katalog.json` dosyasındadır; her kayıt `kopyala`, `pip`, `npm`, `indir`, `mcp` ve `komut` adımlarını, ayrıca `dosya`/`komut`/`json`/`mcp` doğrulamasını taşır. Betik yalnız hedef projenin `.agents/`, `.zcode/` veya `.agents/mcp_config.json` yüzeylerine yazar; global yapılandırmaya dokunmaz. `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, MCP ve pip/npm paketlerini tutar; `kaldir` yalnız bu kaydın sahip olduğu öğeleri siler. `.agents/` dizini varsayılan olarak izlenmez, proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. Eski `skills-yukle` paket akışı `paketler/` manifestleri için korunur.
 
 ## Platform Desteği
 
@@ -184,8 +185,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
 | `02-proje-yuklenecekler/README.md` | Proje kataloğu: hedef, kritik sınır, kapsam, strateji ve doğrulama tablosu |
-| `02-proje-yuklenecekler/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: kapsam, strateji sınıfları, manifest, doğrulama ve geri alma |
-| `02-proje-yuklenecekler/paketler/` | Beceri paketi manifestleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) ve bölüm-paket eşlemesi |
+| `02-proje-yuklenecekler/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
+| `02-proje-yuklenecekler/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP, manifest, doğrulama ve geri alma |
+| `02-proje-yuklenecekler/paketler/` | Eski beceri paketi manifestleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`) ve bölüm-paket eşlemesi |
 | `02-proje-yuklenecekler/linkler.md` | Proje bazlı araçların sade bağlantı listesi |
 | `03-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `03-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |
@@ -198,7 +200,8 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
-| `araclar/skills-yukle.mjs` | Proje bazlı beceri paketlerini depoya yükler: `liste`, `durum`, `yukle`, `kaldir`, `temizle`; manifest `tr-yukleme.json` |
+| `araclar/proje-kur.mjs` | Proje kataloğunu çalıştırılabilir adımlarla kurar: `liste`, `durum`, `plan`, `kur`, `kaldir`, `temizle`; platform MCP ve doğrulama |
+| `araclar/skills-yukle.mjs` | Eski beceri paketi yükleyicisi: `liste`, `durum`, `yukle`, `kaldir`, `temizle`; manifest `tr-yukleme.json` |
 | `araclar/olcum.mjs` | Platform oturum kayıtlarından araç, hata, bağlam ve token özeti (salt okunur) |
 | `araclar/kapanis-denetle.mjs` | Kapanış raporu denetçisi: dört bölüm, tablo/toplam, 12 satır; Stop kancası girdisinden son model raporunu okur |
 | `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |

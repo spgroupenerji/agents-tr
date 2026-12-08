@@ -20,7 +20,7 @@ const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'p
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
-const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs'];
+const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs'];
 const BECERI_KOKLERI = [
   ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity/Qoder)'],
   ['.gemini/config/skills', 'Antigravity eklenti'],
@@ -156,6 +156,24 @@ function projeKatalogDenetle() {
   });
 }
 projeKatalogDenetle();
+
+// Çalıştırılabilir proje kataloğu: kayıtlar sıralı adım taşır; yüzen sürüm yasak.
+function projeKurKatalogDenetle() {
+  const yol = join(KOK, '02-proje-yuklenecekler', 'katalog.json');
+  if (!existsSync(yol)) { hata('Çalıştırılabilir katalog eksik: 02-proje-yuklenecekler/katalog.json'); return; }
+  let veri;
+  try { veri = JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { hata('katalog.json çözülemedi: ' + (e instanceof Error ? e.message : String(e))); return; }
+  if (!veri || veri.surum !== 1 || !Array.isArray(veri.kayitlar) || !veri.kayitlar.length) { hata('katalog.json geçersiz: sürüm 1 ve kayitlar dizisi gerekli'); return; }
+  const adlar = new Set();
+  for (const kayit of veri.kayitlar) {
+    if (!kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim()) hata('katalog.json adsız kayıt');
+    else if (adlar.has(kayit.ad)) hata('katalog.json yinelenen ad: ' + kayit.ad);
+    else adlar.add(kayit.ad);
+    if (!Array.isArray(kayit.adimlar) || !kayit.adimlar.length) hata('katalog.json adımsız kayıt: ' + (kayit && kayit.ad));
+    if (JSON.stringify(kayit).includes('@latest')) hata('katalog.json yüzen @latest: ' + (kayit && kayit.ad));
+  }
+}
+projeKurKatalogDenetle();
 
 const tr = oku('AGENTS-tr.md');
 const en = oku('AGENTS-en.md');

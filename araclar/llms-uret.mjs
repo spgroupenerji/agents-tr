@@ -41,6 +41,8 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
   { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
+  { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik' },
+  { yol: '02-proje-yuklenecekler/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 
