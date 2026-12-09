@@ -14,7 +14,7 @@ export const PAKET_DOSYALARI = [
   { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü ile hazır prompt' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
-  { yol: '01-yuklenecekler/envanter.md', aciklama: 'Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri' },
+  { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri' },
   { yol: '01-yuklenecekler/bagimliliklar.md', aciklama: 'Kurulum bağımlılıkları ve platform başına kurulum komutları' },
   { yol: '01-yuklenecekler/arac-rolleri.md', aciklama: 'Tek sahip kuralları, bellek kuralları ve yüzey bütçesi' },
   { yol: '01-yuklenecekler/hafiza-politikasi.md', aciklama: 'Trail learnings karar katmanı ve hafıza kuralları' },
@@ -34,8 +34,8 @@ export const PAKET_DOSYALARI = [
 export const EK_HAM_DOSYALAR = [
   { yol: 'AGENTS-tr.md', aciklama: 'Anayasanın Türkçe kaynak metni' },
   { yol: 'README.md', aciklama: 'Depo girişi, belge kataloğu ve doğrulama komutları' },
-  { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu (açıklamalı)' },
-  { yol: '01-yuklenecekler/linkler.md', aciklama: 'Sürekli aktif araçların sade bağlantı listesi' },
+  { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)' },
+  { yol: '01-yuklenecekler/linkler.md', aciklama: 'Çekirdek ve opsiyonel araçların sade bağlantı listesi' },
   { yol: '05-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
@@ -55,10 +55,10 @@ export const SINIRLAR = [
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode\u0027da SessionStart kancasıyla taşınır.',
   '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
-  '`01-yuklenecekler/` içindeki tüm MCP\u0027ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.',
+  '`01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` altı satır (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.',
   'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
   '`02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.',
-  'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
+  'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; FFmpeg yalnız onaylanan HyperFrames (opsiyonel) için gerekir; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
 const lf = (metin) => metin.replace(/\r\n/g, '\n');

@@ -18,10 +18,10 @@
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode'da SessionStart kancasıyla taşınır.
 - `ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
-- `01-yuklenecekler/` içindeki tüm MCP'ler (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) ve tüm beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
+- `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` altı satır (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
 - Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
 - `02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
-- Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, FFmpeg, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
+- Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; FFmpeg yalnız onaylanan HyperFrames (opsiyonel) için gerekir; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 
 ## Tek Dosya Paketi ve Ağaç API
 
@@ -34,7 +34,7 @@
 - [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
-- [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Zorunlu yüklenen araç envanteri ve doğrulama ölçütleri
+- [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri
 - [01-yuklenecekler/bagimliliklar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/bagimliliklar.md): Kurulum bağımlılıkları ve platform başına kurulum komutları
 - [01-yuklenecekler/arac-rolleri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md): Tek sahip kuralları, bellek kuralları ve yüzey bütçesi
 - [01-yuklenecekler/hafiza-politikasi.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md): Trail learnings karar katmanı ve hafıza kuralları
@@ -53,8 +53,8 @@
 
 - [AGENTS-tr.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-tr.md): Anayasanın Türkçe kaynak metni
 - [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, belge kataloğu ve doğrulama komutları
-- [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Sürekli aktif yüklenen araç kataloğu (açıklamalı)
-- [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Sürekli aktif araçların sade bağlantı listesi
+- [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)
+- [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Çekirdek ve opsiyonel araçların sade bağlantı listesi
 - [05-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
 - [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik

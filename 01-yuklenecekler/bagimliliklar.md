@@ -1,6 +1,6 @@
 ---
-description: "Kurulum bağımlılıkları: zorunlu araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612060735"
+description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
+version: "v202612091616"
 ---
 
 # Kurulum Bağımlılıkları
@@ -14,11 +14,18 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları ve npm ile kurulan araçlar |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
 | Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
 
-FFmpeg, her kurulumda bulunur ve eksikse kurulur. `Blender` ve `Inkscape` uygulama önkoşulları ilgili envanter satırında belirtilir. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
+## Koşullu bağımlılıklar
+
+| Bağımlılık | En az | Denetim | Koşul | Neden |
+| --- | --- | --- | --- | --- |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | Yalnız HyperFrames (opsiyonel) onaylanırsa | video ve medya üretimi |
+| Blender | güncel kararlı | uygulama yolu | Yalnız mcp-for-blender (opsiyonel) onaylanırsa | 3B modelleme eklentisi |
+| Inkscape | güncel kararlı | uygulama yolu / `INKSCAPE_BIN` | Yalnız Inkscape MCP (opsiyonel) onaylanırsa | SVG ve vektör işleme |
+
+Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Aşağıdaki platform komutlarında FFmpeg satırı yalnız HyperFrames onaylanırsa uygulanır. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 

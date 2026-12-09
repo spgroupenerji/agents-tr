@@ -121,18 +121,31 @@ function yapiDenetle() {
 yapiDenetle();
 
 // Envanter sözleşmesi: kurulum sütunu tarihli örnektir; yüzen @latest ve izinsiz literal sürüm yasaktır.
+// Kapsam sütunu çekirdek/opsiyonel kapalı listesindedir ve opsiyonel küme 01 README'nin Opsiyonel bölümüyle birebir eşleşir.
+const ENVANTER_KAPSAMLARI = ['çekirdek', 'opsiyonel'];
 function envanterSozlesmeDenetle() {
   const yol = join(KOK, '01-yuklenecekler', 'envanter.md');
   if (!existsSync(yol)) { hata('Envanter bulunamadı: 01-yuklenecekler/envanter.md'); return; }
   const pinli = ['serena', 'ripwire'];
+  const opsiyonel = new Set();
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
     if (h.length < 10) return;
     const arac = h[2].toLowerCase();
+    if (arac.trim() === 'araç' || /^-+$/.test(arac.trim())) return;
     if (/@latest/.test(satir)) hata('Envanterde yüzen @latest: satır ' + (i + 1) + ' -> ' + h[2].trim());
     if (!pinli.some((p) => arac.includes(p)) && /(?:@|==)\d+(?:\.\d+)+/.test(h[7])) hata('Envanterde izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
+    if (h.length !== 11) return;
+    const kapsam = h[9].trim();
+    if (!ENVANTER_KAPSAMLARI.includes(kapsam)) hata('Envanterde geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kapsam || '(boş)'));
+    else if (kapsam === 'opsiyonel') opsiyonel.add(h[3].trim());
   });
+  const bolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('Opsiyonel'));
+  if (!bolum) { hata('01 README içinde "## Opsiyonel" bölümü yok'); return; }
+  const readmeOpsiyonel = new Set((bolum.match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, '')));
+  for (const u of opsiyonel) if (!readmeOpsiyonel.has(u)) hata('Opsiyonel envanter satırı README bölümünde yok: ' + u);
+  for (const u of readmeOpsiyonel) if (!opsiyonel.has(u)) hata('README opsiyonel bağlantısı envanterde opsiyonel değil: ' + u);
 }
 envanterSozlesmeDenetle();
 

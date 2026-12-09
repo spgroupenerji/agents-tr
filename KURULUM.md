@@ -1,6 +1,6 @@
 ---
-description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı ve sürekli aktif araçları platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612082205"
+description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
+version: "v202612091616"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -10,7 +10,7 @@ version: "v202612082205"
 
 ## 0. Kapsam ve değişmezler
 
-- **Yüklenenler:** `AGENTS-tr.md` anayasasının birebir İngilizce çevirisi olan `AGENTS-en.md` + `01-yuklenecekler/` envanterindeki sürekli aktif araçlar ve beceriler.
+- **Yüklenenler:** `AGENTS-tr.md` anayasasının birebir İngilizce çevirisi olan `AGENTS-en.md` + `01-yuklenecekler/` envanterindeki `Kapsam=çekirdek` araçlar ve beceriler + kurulum planında açıkça onaylanan `Kapsam=opsiyonel` satırlar.
 - **Çeviri eşitliği:** `AGENTS-tr.md` Türkçe kaynaktır, `AGENTS-en.md` onun birebir çevirisidir; iki dosya aynı damgayı ve aynı bölüm/kural numaralarını taşır. Global kural dosyasına İngilizce dosyanın içeriği yazılır.
 - **Platform kapsamı (yalnız kendi platformu):** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" gibi bir ifade kullanmadıkça ajan kurulum ve güncellemeyi **yalnızca kendi çalıştığı aktif platform** için yapar; makinedeki diğer platformların kural, beceri veya MCP yapılandırmalarına dokunmaz.
 - **Çoklu platformda gerçek kurulum şartı:** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum veya güncelleme isterse ajan önce makinede **gerçekten kurulu olan** platformları doğrular (`platformlar.md` tespit işaretleri + kurulu ikili/komut varlığı) ve **yalnız kurulu olan platformlar** için kurulum yapar. Tarama, platform matrisinde satırı olan platformlarla sınırlıdır; kurulu olmayan ya da matriste olmayan platform için (ör. Claude Code, Cursor) dizin açılmaz, komut çalıştırılmaz.
@@ -27,7 +27,7 @@ version: "v202612082205"
   4. **Trail-Code:** yalnız `trail build` + ajan yüzeyi yerel araç köprüsü (MCP girdisi `yerel-araclar`: `trail` aracı) + proje `AGENTS.md` bölümü kurulur; ayrı `trail mcp` girdisi kurulmaz (tek yüzey). `trail init` yalnız `--agents agents --no-global --no-mcp --no-hooks --team` ile çalıştırılır (yalnız sana kalsın istenirse `--team` yerine `--just-me`). Açık ajan kimliği verilmelidir: seçim "yerine geçer" ve `--yes` tek başına makinede algılanan her ajanı bağlar. Hook kurulmaz; `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` bulunmayan ya da yasaklanan depoda (ör. bu depo) `trail init` çalıştırılmaz.
   5. **ripwire:** yalnız CLI + beceri kurulur; `ripwire-quality-bar` ve `ripwire-change-check` doğrudan kanonik `~/.agents/skills/` altına alınır; `--hook` kullanılmaz; `--opencode` hedefi kullanılırsa `--no-hook-legend-seen` eklenir. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı); ayrı MCP sunucusu kurulmaz.
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca `context-mode server` alt komutuyla çalışır. Antigravity'de `--agent gemini` kimliğiyle yazılır (`--agent antigravity` desteklenmez); DSH ve Qoder gibi tanınmayan ajanlarda `cwd` üzerinden proje çözümlemesi için `--agent codex` verilir (aksi hâlde `context-mode@2.2.7` `NO_PROJECT` hatası döndürür). Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  7. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` içindeki tüm MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`, `docling`, `officecli`, `inkscape`, `blender`) bütün kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz). Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` becerilerinin tamamı kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
+  7. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) bütün kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz). Opsiyonel MCP sunucuları (`docling`, `officecli`, `inkscape`, `blender`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdeklerle aynı kuralla global ve sürekli etkin yazılır; onaylanmayan satır hiç kurulmaz. Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` çekirdek becerileri ve onaylanan opsiyonel beceriler kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi).
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
@@ -36,6 +36,7 @@ version: "v202612082205"
   13. **Global kurulum ve güncelleme dışı dizinler:**
       - `02-proje-yuklenecekler/`: kullanıcı içindir; depoyu kurarken veya güncellerken ajan bu dizinin **içeriğini okumaz ve kurmaz**; yalnız `README.md`, `linkler.md`, `PROJE-KURULUM.md` ve `paketler/` dizinini `~/.agents/agents-tr/proje-katalog/` altına bayt kopyası olarak alır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur ve yalnız istenen aracı ilgili projeye kurar; global yapılandırmaya yazmaz.
       - `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/`: kullanıcı incelemesi ve referans içindir; kurulmaz, değiştirilmez ve kurulum/güncelleme sırasında ajan tarafından açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
+  14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır; `02-proje-yuklenecekler/` ile ilgisi yoktur.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
 - **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: kullanıcının temizlenmesini istediği `03-denenecekler/` ve `04-alternatifler/` araçlarının MCP girdileri, hook'ları ve becerileri; yanlışlıkla global ajana eklenmiş eski kapsam dışı MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). Eşleşme gerekirse yalnız `linkler.md` ad listelerinden yapılır; normal kurulum/güncellemede `02`, `03`, `04` ve `05` dizinleri hiç açılmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
@@ -53,12 +54,12 @@ version: "v202612082205"
 | --- | --- | --- | --- |
 | Node.js | 22.13 | `node --version` | depo araçları, npm ile kurulan her araç |
 | git | güncel bir sürüm | `git --version` | kaynak edinme |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | HyperFrames ve medya üretimi |
+| FFmpeg | güncel kararlı | `ffmpeg -version` | Yalnız onaylanan HyperFrames (opsiyonel) |
 | uv | güncel bir sürüm | `uv --version` | envanterdeki `uv tool install` / `uvx` satırları |
 | Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | Python bağımlı satırlar |
 | Ajan için ayrılmış Chrome (test Chrome) | kullanıcı tarafından ayrılmış kurulum; profil paylaşımı için Chrome for Testing | Aşama 3a'da seçilen `uygulama` yolunun varlığı | Chrome DevTools MCP, jev-ultrafast |
 
-2. Satıra özel önkoşullar (Blender, Inkscape) yalnız ilgili envanter satırında denetlenir.
+2. Satıra özel önkoşullar (Blender, Inkscape) yalnız ilgili opsiyonel envanter satırı onaylandığında denetlenir; onaylanmayan satırın bağımlılığı kurulmaz. FFmpeg de yalnız HyperFrames onaylanırsa zorunludur.
 3. Platform başına doğrulanmış kurulum komutları: [01-yuklenecekler/bagimliliklar.md](01-yuklenecekler/bagimliliklar.md). Eksik paketin kurulumu platformun paket yöneticisiyle yapılır (macOS `brew install`, Debian/Ubuntu `apt install`, Fedora `dnf install`, Windows `winget install`). Paket yönetiminde bulunmayan resmî yükleyiciler (uv, Chrome for Testing) yalnız kullanıcı onayıyla çalıştırılır.
 
 ## 2. Aşama 0 — Platform tespiti ve plan
@@ -66,7 +67,7 @@ version: "v202612082205"
 1. **Varsayılan kapsam (yalnız kendi platformu):** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum istemediyse ajan önce kendi çalıştığı **aktif platformu** belirler (oturum/ortam değişkenleri `DSH_*`, `CODEX_HOME` vb. ya da kendi çalışma bağlamı) ve yalnız o platform için devam eder. **Aktiflik işareti** (hangi platform içinde çalışıyorsun) ile **kurulum işareti** (makinede ne kurulu) ayrı tutulur: bir yapılandırma dizininin varlığı tek başına o platformun kurulu ya da etkin olduğu anlamına gelmez. Aktif platform belirlenemezse kullanıcıya tek soru sorulur; cevap yoksa dur ve raporla.
 2. **Çoklu platform kapsamı (yalnız açıkça istendiğinde):** Kullanıcı tüm ajan/araçlar için kurulum belirttiyse ajan kullanıcı ana dizinindeki platform dizinlerini (`.dsh`, `.zcode`, `.gemini`, `.config/opencode`, `.qoder`, `.workbuddy`, `.agents`) ve kurulu komut/ikilileri (`Get-Command` / `command -v`) tarayıp **gerçekten kurulu olan** platformları çıkarır; kurulu olmayanları atlar ve raporda "kurulu değil — atlandı" olarak bildirir.
 3. Platform matrisindeki hücre "doğrulanmalı" ise önce platformun kendi kurulum becerisini (`skill`), yetmezse ilgili resmî dokümanını oku ve yolu teyit et. Teyit edilemezse o platformu atla veya dur ve raporla.
-4. **Plan çıkar:** envanterdeki her satır için mevcut durumu tespit et (kurulu mu; resmî kaynaktan bakılan en güncel kararlı sürümden eski mi) ve satırı `kur` / `güncelle` / `atla` olarak işaretle. Yazılacak, yedeklenecek ve silinecek her dosyayı ve çalıştırılacak her komutu listele. Plan kullanıcıya gösterilir; onay gelmeden sonraki aşamalara geçilmez.
+4. **Plan çıkar:** envanterdeki her satır için mevcut durumu tespit et (kurulu mu; resmî kaynaktan bakılan en güncel kararlı sürümden eski mi) ve satırı `kur` / `güncelle` / `atla` olarak işaretle. `Kapsam=opsiyonel` satırları ayrı liste halinde göster ve tek soruyla seçim al: onaylanan satır `kur`, onaylanmayan satır `atla (opsiyonel)` olur; seçim yoksa hiçbiri kurulmaz. Yazılacak, yedeklenecek ve silinecek her dosyayı ve çalıştırılacak her komutu listele. Plan kullanıcıya gösterilir; onay gelmeden sonraki aşamalara geçilmez.
 
 ## 3. Aşama 0.5 — Kaynak edinme (fail-closed)
 
@@ -95,7 +96,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 ## 6. Aşama 3 — Yetenek kurulumu
 
-1. [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) dosyasını oku.
+1. [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) dosyasını oku. `Kapsam=çekirdek` satırları zorunludur; `Kapsam=opsiyonel` satırı yalnız plan aşamasında onaylandıysa kur, onaylanmayanı `atlandı (opsiyonel)` olarak raporla ve hiçbir yapılandırmaya yazma.
 2. Plan'daki sırayla uygula. Envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai <etkin ajan>` vb.) yalnız o platform Aşama 0'da seçili hedefse çalıştırılır.
 3. Her satırı türüne göre **kur veya güncelle**:
    - `skill`: benzersiz geçici dizine klonla (`git clone --depth 1`), kaynak commit'i not edin, `SKILL.md` ve eşlik eden dosyaları kanonik `~/.agents/skills/<ad>/` altına **dizini tamamıyla değiştirerek** kopyala (eski dosya kalması yok); geçici dizini hata olsa da sil. WorkBuddy varsa `~/.workbuddy/skills/<ad>` dizin bağlantısını güncelle.
@@ -120,7 +121,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 ### Aşama 3b — Araç sahipliği ve kalıntı temizliği
 
 1. [arac-rolleri.md](01-yuklenecekler/arac-rolleri.md) tablosunu uygula: her rolün tek sahibi olur. Aynı rolde iki MCP girdisi varsa zayıf olan kaldırılır; aynı olayda iki hook varsa ikincisi kaldırılır (ZCode eklenti kancaları ve köprünün `--talimat` talimat kancası bu sayıya girmez; talimat kancası kaldırılmaz).
-2. `01-yuklenecekler/` kataloğundaki tüm MCP sunucuları kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz).
+2. `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları ve plan aşamasında onaylanan opsiyonel MCP sunucuları kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz); onaylanmayan opsiyonel sunucu yapılandırmaya hiç yazılmaz.
 3. `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `araclar/proje-kur.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala. `02-proje-yuklenecekler/` içindeki `README.md`, `linkler.md`, `PROJE-KURULUM.md`, `katalog.json` ve `paketler/` dizinini `~/.agents/agents-tr/proje-kur/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz).
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 5. Kalıntı temizliği yalnız kullanıcı istediğinde ve §0'daki **silme kuralı** ile uygulanır: aynı hedefin yedeklerinden en yeni ikisini bırak; `03-denenecekler/` ve `04-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını, becerilerini ve yapılandırma yedeklerini sil; varsa eski kategori yönetimi kalıntılarını (`kategori.mjs`, `kategoriler.md`, `kategori-durum.json`, `kategori-yonetimi`) ve yanlışlıkla global ajana eklenmiş kapsam dışı MCP girdilerini temizle (`02-proje-yuklenecekler/` kendi kendine taranmaz). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
@@ -161,9 +162,10 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Global kural dosyası SHA256 | `AGENTS-en.md` ile eşit |
 | Çeviri eşitliği | `AGENTS-tr.md` ↔ `AGENTS-en.md` damga, bölüm ve kural numaraları eşit |
 | Kural dosyasında eski kalıntı | yok |
-| Kurulan skill sayısı | envanterdeki skill satırı − atlanan; hepsi `~/.agents/skills/` altında aktif |
+| Kurulan skill sayısı | çekirdek + onaylanan opsiyonel skill satırı − atlanan; hepsi `~/.agents/skills/` altında aktif |
 | Güncellenen satır | mevcut sürümden yükseltilen satır sayısı, liste halinde |
-| MCP girişleri | `01-yuklenecekler/` MCP satırlarıyla eşleşir ve hepsi etkin; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; kapsam dışı MCP yok |
+| MCP girişleri | `01-yuklenecekler/` kapsamındaki çekirdek MCP satırları ve onaylanan opsiyonel satırlarla eşleşir ve hepsi etkin; onaylanmayan opsiyonel için giriş yok; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; kapsam dışı MCP yok |
+| Opsiyonel satırlar | yalnız onaylananlar kurulu; onaylanmayanlar için MCP girdisi, beceri, CLI ve bağımlılık yok; hepsi raporda listeli |
 | Kapsam dışı kalıntı | envanterde olmayan MCP girdisi ve yasak hook yok |
 | Kaynak indeksi satırı | envanterdeki kaynak satırıyla eşit |
 | Yedek dosyası | var ve yolu raporlandı |
@@ -204,9 +206,9 @@ Sürüm: uzak depodaki en yeni vYYYYMMDDHHMM etiketi (ben ayrıca sürüm vermed
 Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine tam klonla (sparse/partial yok; `git clone --depth 1 --branch <etiket>`; ardından `git -C <dizin> fetch --depth 1 origin "+refs/tags/*:refs/tags/*"` ile tüm etiketleri getir) ve yerel KURULUM.md'yi uygula; yoksa arama motoru kullanmadan https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt üzerinden protokolü oku.
 
 Sıra:
-1) Önkoşulları denetle (Node >= 22.13, Python 3, git, FFmpeg; satırlara göre uv, ayrılmış Chrome).
+1) Önkoşulları denetle (Node >= 22.13, Python 3, git; onaylanan satırlara göre uv, FFmpeg, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
-3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
+3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Envanterde Kapsam=opsiyonel olan altı satırı (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) tek soruda öner; onaylananları plana `kur`, diğerlerini `atla (opsiyonel)` yaz. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
 4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
 
 Bağlayıcı sınırlar (atlanamaz):
@@ -218,7 +220,7 @@ Bağlayıcı sınırlar (atlanamaz):
 6) context-mode: hook yok (resmî PostToolUse hook'u dahil); yalnız "context-mode server" (Antigravity'de `--agent gemini`, DSH ve Qoder'de `--agent codex`). Sayı/hash/tam liste gerektiren kanıt Bash ile teyit edilir.
 7) Otomatik kurucular yalnız tek hedefe yazan bayrakla: beceri kurucusunda kanonik ~/.agents/skills, MCP/eklenti kurucusunda etkin platform; bayrak yoksa elle MCP girdisi.
 8) Beceri tek kök: ZCode, DSH, OpenCode, Antigravity ve Qoder ~/.agents/skills okur; WorkBuddy kendi ~/.workbuddy/skills dizinini kanonik köke bağlar; Antigravity kendi dizinini yalnız eklenti becerileri için kullanır, kanonik beceri oraya kopyalanmaz. Global kural dosyasına yalnız AGENTS-en.md birebir.
-9) Sürekli aktif küme: 01-yuklenecekler içindeki 9 MCP (context7, yerel-araclar, serena, context-mode, chrome-devtools, docling, officecli, inkscape, blender) kurulu bütün platformlarda sürekli aktif yazılır. Tüm 01 becerileri ~/.agents/skills altında sürekli aktiftir. Ad normalleştirmeleri: godot-export-game, vibesec.
+9) Sürekli aktif küme: 01-yuklenecekler içindeki çekirdek 5 MCP (context7, yerel-araclar, serena, context-mode, chrome-devtools) kurulu bütün platformlarda sürekli aktif yazılır. Opsiyonel 4 MCP (docling, officecli, inkscape, blender) yalnız onaylanırsa kurulur ve onaylandıklarında aynı kuralla global ve sürekli etkin yazılır; onaylanmayan hiç kurulmaz. Çekirdek beceriler ve onaylanan opsiyonel beceriler ~/.agents/skills altında sürekli aktiftir. Ad normalleştirmeleri: godot-export-game, vibesec.
 10) Kurulum/güncelleme dışı dizinler (02, 03, 04, 05): Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ kullanıcı içindir: 01 kurulumunda içeriği okunmaz ve araç kurulmaz; yalnız README.md, linkler.md, PROJE-KURULUM.md, katalog.json ve paketler/ dosyaları ~/.agents/agents-tr/proje-kur/ altına bayt kopyası alınır; proje-kur betiği ~/.agents/agents-tr/ içine kopyalanır. Kullanıcı açıkça istediğinde ajan `proje-kur` ile yalnız projeye kurar; 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ dizinleri kurulum/güncellemede açılmaz. Yalnız silme planında eşleşme için 03/04 linkler.md ad listeleri okunur; "doğrulanmalı" satırları kurulmaz.
 11) Silme yalnız plana yazılan ve 03-denenecekler/04-alternatifler adlarıyla eşleşen öğelere, envanterde olmayan kullanıcı kayıtlarına ve istenirse kapsam dışı bırakılan eski MCP girdilerine yedek sonrası uygulanır; .env ve kullanıcı verisine dokunulmaz. Yedek adı <ad>.yedek-<damga>-<pid>, her hedefte en yeni iki yedek.
 12) Harici dizin yok: MCP command/args ve köprü betikleri ~/.agents/agents-tr, ~/.local/bin, npm global veya uygulama yolunu gösterir; depo klon yolu MCP girdisine yazılmaz.
@@ -227,4 +229,4 @@ Bağlayıcı sınırlar (atlanamaz):
 Raporu Türkçe ver: tespit edilen platform, kullanılan etiket ve commit, kural dosyası yolu, yedek yolu, kurulan / güncellenen / atlanan / hatalı satır listesi ve her satırın yöntem kaynağı. Rapor secret, token veya kişisel veri içermesin.
 ```
 
-İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, sürekli aktif kurulum, harici dizin yasağı, yedekleme, kanıt komutları ve raporlama.
+İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, opsiyonel paketlerin tek soruyla seçimi (onaylanmayan hiç kurulmaz), platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, sürekli aktif kurulum, harici dizin yasağı, yedekleme, kanıt komutları ve raporlama.

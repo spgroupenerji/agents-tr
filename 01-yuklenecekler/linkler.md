@@ -1,6 +1,6 @@
 ---
-description: "Sürekli aktif yüklenen araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612071054"
+description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
+version: "v202612091616"
 ---
 
 # Bağlantılar
@@ -24,12 +24,17 @@ version: "v202612071054"
 - https://github.com/nutlope/hallmark
 - https://github.com/emilkowalski/skills
 - https://github.com/meodai/skill.color-expert
-- https://github.com/iOfficeAI/OfficeCLI
-- https://github.com/docling-project/docling-mcp
-- https://github.com/obsidianmd/obsidian-skills
 - https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/guillaumemeyer/watermarks-remover
 - https://github.com/BehiSecc/VibeSec-Skill
+
+## Opsiyonel paketler
+
+Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç kurulmaz.
+
+- https://github.com/iOfficeAI/OfficeCLI
+- https://github.com/docling-project/docling-mcp
+- https://github.com/obsidianmd/obsidian-skills
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/ahujasid/mcp-for-blender
 - https://github.com/heygen-com/hyperframes
