@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612082205"
+version: "v202612090732"
 ---
 
 # Proje Kataloğu
@@ -75,6 +75,7 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | proje | Edge nöral TTS: MP3 ve SRT, hız/perde/ses seçimi. **Sınır:** Python ≥3.9; GPL-3.0; ağ (Edge hizmeti). | python-venv | `edge-tts --help` · örnek MP3 üretimi |
 | [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
+| [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | CLI / MCP / kütüphane / skill | proje | Ajanlar için saf Rust başsız 3B modelleme motoru; başsız Blender'a bağımsız alternatif: B-rep, manifold CSG, bevel/shell/subdivision, deklaratif pipe dili; GLB, OBJ, STL, STEP ve 3MF dışa aktarım, GPU'suz PNG render ve SVG plan. **Sınır:** Node (npx/npm) veya Rust/Cargo; GPL-3.0-or-later; GPU gerekmez. | node-proje + skill-paketi | `.agents/skills/sculta/SKILL.md` · `npx -y sculta-3d --version` |
 
 ## Paketler
 

@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612072051"
+version: "v202612090732"
 ---
 
 # Bağlantılar
@@ -49,3 +49,4 @@ version: "v202612072051"
 - https://github.com/rany2/edge-tts
 - https://github.com/leodavincs/kalem
 - https://github.com/JuneYaooo/rea-video
+- https://github.com/wrong-nebula/sculta
