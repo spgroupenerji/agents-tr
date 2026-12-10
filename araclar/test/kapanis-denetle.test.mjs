@@ -49,9 +49,26 @@ test('raporDenetle: dört bölüm, tablo ve toplam satırı geçer', () => {
   assert.ok(sonuc.satir <= 12);
 });
 
-test('raporDenetle: İngilizce etiketler de geçer', () => {
+test('raporDenetle: İngilizce etiketler reddedilir', () => {
   const sonuc = raporDenetle(UYUMLU_EN);
+  assert.equal(sonuc.gecerli, false);
+  assert.ok(sonuc.nedenler.includes('eksik bölüm: nasıl geldim'));
+});
+
+test('raporDenetle: madde imli dört bölüm satırı geçer', () => {
+  const madde = [
+    '- **Nasıl geldim?** Testler ve ölçüm geçti.',
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |',
+    '| Bash | 3 | — |',
+    '**Toplam:** 3 araç çağrısı',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  const sonuc = raporDenetle(madde);
   assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+  assert.equal(sonuc.satir, 4);
 });
 
 test('raporDenetle: Antigravity özeti bölüm adları ve satır sınırından düşer', () => {

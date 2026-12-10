@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612091616"
+version: "v202612100336"
 ---
 
 # Platform Matrisi

@@ -11,10 +11,10 @@ export const SATIR_SINIRI = 12;
 export const TABLO_SATIR_SINIRI = 8;
 export const KAPANIS_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'kapanis-denetle.jsonl');
 export const BOLUMLER = Object.freeze([
-  ['nasıl geldim', 'how i got here'],
-  ['ters giden', 'what went wrong'],
-  ['hedef bitti mi', 'goal met'],
-  ['sizden beklenen', 'what i need from you']
+  'nasıl geldim',
+  'ters giden',
+  'hedef bitti mi',
+  'sizden beklenen'
 ]);
 
 function kucult(metin) {
@@ -27,7 +27,7 @@ export function saySatir(metin) {
     const t = satir.trim();
     if (!t) return false;
     if (t.startsWith('|')) return false;
-    if (/^\*{0,2}(toplam|totals?)\b/i.test(t)) return false;
+    if (/^\*{0,2}toplam\b/i.test(t)) return false;
     return true;
   }).length;
 }
@@ -35,10 +35,7 @@ export function saySatir(metin) {
 // Ölçüm tablosunun başlığını, veri satırlarını ve altındaki toplam satırını arar; tablo yoksa da rapor geçerlidir.
 export function tabloDenetle(metin) {
   const satirlar = String(metin || '').split(/\r?\n/);
-  const bas = satirlar.findIndex((satir) => /\|/.test(satir) && (
-    (/araç/i.test(satir) && /çağrı/i.test(satir) && /tespit/i.test(satir)) ||
-    (/tool/i.test(satir) && /calls?/i.test(satir) && /finding/i.test(satir))
-  ));
+  const bas = satirlar.findIndex((satir) => /\|/.test(satir) && /araç/i.test(satir) && /çağrı/i.test(satir) && /tespit/i.test(satir));
   if (bas < 0) return { var: false, toplam: false, satir: 0 };
   let toplam = false;
   let veri = 0;
@@ -46,10 +43,10 @@ export function tabloDenetle(metin) {
   for (; i < satirlar.length; i++) {
     const s = satirlar[i].trim();
     if (!s.startsWith('|')) break;
-    if (/(toplam|totals?)/i.test(s)) { toplam = true; break; }
+    if (/(toplam)/i.test(s)) { toplam = true; break; }
     veri++;
   }
-  if (!toplam && i < satirlar.length && /^\*{0,2}(toplam|totals?)\b/i.test(satirlar[i].trim())) toplam = true;
+  if (!toplam && i < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[i].trim())) toplam = true;
   return { var: true, toplam, satir: veri };
 }
 
@@ -66,13 +63,12 @@ export function raporDenetle(metin) {
   const kucuk = kucult(metin);
   const nedenler = [];
   const konumlar = [];
-  for (const [tr, en] of BOLUMLER) {
-    let konum = kucuk.indexOf(tr);
-    if (konum < 0) konum = kucuk.indexOf(en);
+  for (const tr of BOLUMLER) {
+    const konum = kucuk.indexOf(tr);
     if (konum < 0) nedenler.push('eksik bölüm: ' + tr);
     else {
       konumlar.push(konum);
-      if (!baslikSatirBasinda(metin, [tr, en])) nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+      if (!baslikSatirBasinda(metin, [tr])) nedenler.push('bölüm başlığı satır başında değil: ' + tr);
     }
   }
   if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k <= konumlar[i - 1])) {
