@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612121823"
+version: "v202612121841"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -58,7 +58,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612121823 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612121841 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612100336 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612100336 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -85,7 +85,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`07-ucboyut-ve-simulasyon/linkler.md`](07-ucboyut-ve-simulasyon/linkler.md) | v202612120644 | 3B/simulasyon bağlantı listesi |
 | [`08-bagimsiz-uygulamalar/`](08-bagimsiz-uygulamalar/) | v202612120751 | Bağımsız stüdyo ve uygulamalar proje kataloğu (her biri tek başına ayrı dizinde kurulur) |
 | [`08-bagimsiz-uygulamalar/linkler.md`](08-bagimsiz-uygulamalar/linkler.md) | v202612120644 | Bağımsız uygulamalar bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612121351 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, platform MCP, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612121841 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612120644 | Eski beceri paketi manifestleri ve bölüm-paket eşlemesi; yeni yürütülebilir kayıt `katalog.json` |
 | [`09-denenecekler/`](09-denenecekler/) | v202612121738 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612121738 | Aynı havuzun bağlantı listesi |

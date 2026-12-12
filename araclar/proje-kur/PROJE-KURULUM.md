@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612121351"
+version: "v202612121841"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -36,7 +36,7 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 | `pip` | Proje venv'ine Python paketi kurar | `spec`, `venv` |
 | `npm` | Proje `package.json` bağımlılığını kurar | `spec` |
 | `indir` | Sağlama toplamı (SHA-256) doğrulanmış dosyayı proje içine indirir | `url`, `hedef`, `sha256` (zorunlu) |
-| `mcp` | Proje MCP yapılandırmasına sunucu girdisi yazar | `ad`, `komut`; isteğe bağlı `venv`, `args`, `env`, `cwd` |
+| `mcp` | Proje MCP yapılandırmasına sunucu girdisi yazar | `ad`, `komut`; isteğe bağlı `venv`, `args`, `env`, `cwd`, `protokol` (`legacy` veya `2026-07-28`; varsayılan `legacy`, yalnız OpenCode) |
 | `komut` | Katalog satırına özgü kurulum komutunu çalıştırır | `komut` |
 
 Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`). README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. Eski `paketler/` manifestleri `skills-yukle` akışı için korunur; yeni kurulumda `proje-kur` kullanılır.
@@ -47,7 +47,7 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 - Antigravity: `<proje>/.agents/mcp_config.json` → `mcpServers`.
 - OpenCode: `<proje>/opencode.json` → `mcp.servers`; `opencode.jsonc` varsa yorumlar korunamadığı için betik yazmaz, kullanıcı girdiyi elle ekler.
 - DSH: proje düzeyi yok; MCP adımı atlanır, diğer adımlar kurulur.
-- Girdi `{command: <proje içi mutlak yol>, args, env}` olur; sırlar `.env` veya gizli yöneticide tutulur, yapılandırmaya değer yazılmaz.
+- Girdi platform şemasına göre yazılır: ZCode `{type: "stdio", command: <mutlak yol>, args, enabled: true, env?}`; OpenCode `{type: "local", command: [<mutlak yol>, ...args], enabled: true, environment?, protocol: "legacy"|"2026-07-28"}`; Antigravity `{command, args, env?}`. OpenCode `protocol` varsayılanı `legacy`; yeni revizyonu zorunlu kılan sunucu kayıtta `protokol: "2026-07-28"` taşır. Sırlar `.env` veya gizli yöneticide tutulur, yapılandırmaya değer yazılmaz.
 
 ## 5. Sürüm ve kaynak
 

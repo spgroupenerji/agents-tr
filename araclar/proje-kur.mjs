@@ -72,6 +72,7 @@ export function katalogOku(yol = varsayilanKatalog()) {
       if (adim.tip === 'indir' && (typeof adim.url !== 'string' || !adim.url || typeof adim.hedef !== 'string' || !adim.hedef)) throw new Error('indir adımı url ve hedef ister: ' + kayit.ad);
       if (adim.tip === 'indir' && !/^[0-9a-f]{64}$/i.test(String(adim.sha256 || ''))) throw new Error('indir adımı 64 haneli sha256 ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && (typeof adim.ad !== 'string' || !adim.ad || typeof adim.komut !== 'string' || !adim.komut)) throw new Error('mcp adımı ad ve komut ister: ' + kayit.ad);
+      if (adim.tip === 'mcp' && adim.protokol !== undefined && !['legacy', '2026-07-28'].includes(adim.protokol)) throw new Error('mcp adımı protokol değeri legacy ya da 2026-07-28 olmalı: ' + kayit.ad);
       if (adim.tip === 'komut' && (!Array.isArray(adim.komut) || !adim.komut.length)) throw new Error('komut adımı komut dizisi ister: ' + kayit.ad);
     }
     for (const dogrula of kayit.dogrula || []) {
@@ -350,8 +351,22 @@ function adimMcp(adim, baglam) {
     throw new Error('opencode.jsonc yorumları korunamaz; mcp girdisini elle ekle');
   }
   const veri = jsonOku(yol) || {};
-  const girdi = { command: komut, args: adim.args || [] };
-  if (adim.env) girdi.env = adim.env;
+  const args = adim.args || [];
+  let girdi;
+  if (baglam.platform === 'opencode') {
+    // OpenCode yerel MCP girdisi: command dizisi, environment anahtarı, açık protocol ve enabled zorunlu.
+    const protokol = adim.protokol || 'legacy';
+    if (!['legacy', '2026-07-28'].includes(protokol)) throw new Error('mcp: protokol legacy ya da 2026-07-28 olmalı: ' + adim.protokol);
+    girdi = { type: 'local', command: [komut, ...args], enabled: true, protocol: protokol };
+    if (adim.env) girdi.environment = adim.env;
+  } else if (baglam.platform === 'zcode') {
+    // ZCode katı şeması: type, enabled ve üst düzey args zorunlu.
+    girdi = { type: 'stdio', command: komut, args, enabled: true };
+    if (adim.env) girdi.env = adim.env;
+  } else {
+    girdi = { command: komut, args };
+    if (adim.env) girdi.env = adim.env;
+  }
   if (adim.cwd) girdi.cwd = adim.cwd === '{proje}' ? baglam.proje : hedefYol(baglam.proje, adim.cwd);
   if (baglam.platform === 'antigravity') {
     veri.mcpServers = veri.mcpServers && typeof veri.mcpServers === 'object' ? veri.mcpServers : {};

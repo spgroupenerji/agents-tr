@@ -66,6 +66,8 @@ test('katalogOku: kayıtları doğrular; yinelenen ad, eksik adım ve @latest re
   assert.throws(() => katalogOku(adimsiz), /adımsız/);
   const yüzen = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'komut', komut: ['npx', 'paket@latest'] }] }]);
   assert.throws(() => katalogOku(yüzen), /@latest/);
+  const kotuProtokol = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'mcp', ad: 'm', komut: 'x', protokol: 'auto' }], dogrula: [{ tip: 'mcp', ad: 'm' }] }]);
+  assert.throws(() => katalogOku(kotuProtokol), /protokol/);
 });
 
 test('kayitBul: ad, takma ad ve repo URL ile bulur', (t) => {
@@ -121,6 +123,8 @@ test('kur: pip ve mcp adımları venv yolunu ve proje MCP girdisini yazar', asyn
   assert.equal(sonuc.durum, 'kuruldu');
   assert.ok(cagrilar.some((c) => c.args.includes('install') && c.args.includes('demo-paket==1.2.3')));
   const yapilandirma = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(yapilandirma.mcp.servers['demo-mcp'].type, 'stdio');
+  assert.equal(yapilandirma.mcp.servers['demo-mcp'].enabled, true);
   assert.ok(yapilandirma.mcp.servers['demo-mcp'].command.includes('demo-mcp'));
   const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
   assert.equal(manifest.paketler['demo-mcp-paketi'].surum, '1.2.3');
@@ -129,6 +133,39 @@ test('kur: pip ve mcp adımları venv yolunu ve proje MCP girdisini yazar', asyn
   assert.ok(silme.silinen.includes('mcp:demo-mcp'));
   assert.ok(cagrilar.some((c) => c.args.includes('uninstall') && c.args.includes('demo-paket')));
   const silinmis = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(silinmis.mcp.servers['demo-mcp'], undefined);
+});
+
+test('kur: OpenCode MCP girdisi yerel şema, environment ve açık protocol ile yazılır', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  fs.writeFileSync(path.join(proje, 'opencode.json'), '{}\n');
+  venvKomutuOlustur(proje, 'demo-mcp');
+  const kayit = {
+    ad: 'demo-mcp-paketi',
+    repo: 'https://ornek/demo',
+    adimlar: [
+      { tip: 'pip', spec: 'demo-paket==1.2.3', venv: '.agents/araclar/venv' },
+      { tip: 'mcp', ad: 'demo-mcp', venv: '.agents/araclar/venv', komut: 'demo-mcp', env: { DEMO: '1' } }
+    ],
+    dogrula: [{ tip: 'json', dosya: 'opencode.json', yol: 'mcp.servers.demo-mcp.protocol' }]
+  };
+  const { calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit, proje, platform: 'opencode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  const yapilandirma = JSON.parse(fs.readFileSync(path.join(proje, 'opencode.json'), 'utf8'));
+  const girdi = yapilandirma.mcp.servers['demo-mcp'];
+  assert.equal(girdi.type, 'local');
+  assert.equal(girdi.enabled, true);
+  assert.equal(girdi.protocol, 'legacy');
+  assert.ok(Array.isArray(girdi.command));
+  assert.ok(girdi.command[0].includes('demo-mcp'));
+  assert.deepEqual(girdi.environment, { DEMO: '1' });
+  assert.equal(girdi.env, undefined);
+  const silme = kaldir({ ad: 'demo-mcp-paketi', proje, platform: 'opencode', calistir });
+  assert.ok(silme.silinen.includes('mcp:demo-mcp'));
+  const silinmis = JSON.parse(fs.readFileSync(path.join(proje, 'opencode.json'), 'utf8'));
   assert.equal(silinmis.mcp.servers['demo-mcp'], undefined);
 });
 
