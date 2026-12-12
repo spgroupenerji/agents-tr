@@ -871,7 +871,7 @@ async function cevreDenetle() {
     ['VS Code (Copilot)', [join(ev, '.copilot', 'mcp-config.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'mcp.json'), join(ev, 'Library', 'Application Support', 'Code', 'User', 'mcp.json')], (v) => Object.entries((v && (v.mcpServers || v.servers)) || {})],
     ['Qoder', [join(ev, '.qoder', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['Tencent WorkBuddy', [join(ev, '.codebuddy', '.mcp.json')], (v) => Object.entries((v && v.mcpServers) || {})],
-    ['Cline', [join(ev, '.cline', 'data', 'settings', 'cline_mcp_settings.json'), join(ev, '.cline', 'cline_mcp_settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
+    ['Cline', [join(ev, '.cline', 'data', 'settings', 'cline_mcp_settings.json'), join(ev, '.cline', 'cline_mcp_settings.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'settings', 'cline_mcp_settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['ChatGPT/Codex', [join(ev, '.codex', 'config.toml')], null],
     ['Gemini CLI', [join(ev, '.gemini', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})]
   ];

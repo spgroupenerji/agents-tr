@@ -164,7 +164,7 @@
       "ad": "remotion",
       "repo": "https://github.com/remotion-dev/remotion",
       "kapsam": "proje",
-      "sinir": "Node; Chrome önkoşulu; Remotion şirket lisansı; telemetri: doğrulanmalı.",
+      "sinir": "Node; Chrome önkoşulu; Remotion şirket lisansı; Remotion CLI --version yardimi basip 1 ile cikar; dogrulama npm ls ile yapilir. Telemetri: doğrulanmalı.",
       "adimlar": [
         {
           "tip": "npm",
@@ -175,10 +175,9 @@
         {
           "tip": "komut",
           "komut": [
-            "npx",
-            "--no-install",
-            "remotion",
-            "--version"
+            "npm",
+            "ls",
+            "@remotion/cli"
           ]
         }
       ]

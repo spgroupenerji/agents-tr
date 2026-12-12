@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { katalogOku, kayitBul, planCikar, kur, durum, kaldir } from '../proje-kur.mjs';
+import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, calistirVarsayilan } from '../proje-kur.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'proje-kur-'));
@@ -45,6 +45,11 @@ function venvKomutuOlustur(proje, ad) {
   fs.mkdirSync(dizin, { recursive: true });
   fs.writeFileSync(path.join(dizin, ad + (process.platform === 'win32' ? '.exe' : '')), '', 'utf8');
 }
+
+test('calistirVarsayilan: npm komutu gerçek npm sürümünü döndürür', () => {
+  const cikti = String(calistirVarsayilan('npm', ['--version'], { encoding: 'utf8' }));
+  assert.match(cikti.trim(), /^\d+\.\d+\.\d+/);
+});
 
 test('katalogOku: kayıtları doğrular; yinelenen ad, eksik adım ve @latest reddedilir', (t) => {
   const kok = gecici(t);

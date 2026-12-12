@@ -21,6 +21,16 @@ import {
   ozetDegistiMi
 } from './skills-yukle.mjs';
 
+// Windows'ta npm/npx bir .cmd kısayoludur; kabuksuz execFileSync onu çalıştıramaz (ENOENT/EINVAL). Node ile paketin cli girişini sürmek aynı sonucu verir.
+export function calistirVarsayilan(komut, args, secenek) {
+  if (process.platform === 'win32' && (komut === 'npm' || komut === 'npx')) {
+    const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', komut + '-cli.js');
+    if (fs.existsSync(cli)) return execFileSync(process.execPath, [cli, ...args], secenek);
+    return execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', komut, ...args], secenek);
+  }
+  return execFileSync(komut, args, secenek);
+}
+
 export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut'];
 export const DOGRULAMA_TIPLERI = ['dosya', 'komut', 'json', 'mcp'];
 export const VARSAYILAN_KATALOG = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'katalog.json');
@@ -461,7 +471,7 @@ export function planCikar(kayit, { proje, platform = '' } = {}) {
   return { ad: kayit.ad, platform: p, adimlar: plan, dogrula: kayit.dogrula || [] };
 }
 
-export async function kur({ kayit, proje, platform = '', kuruCalisma = false, guncelle = false, zorla = false, calistir = execFileSync, uv = 'uv', npm = 'npm', python = process.platform === 'win32' ? 'python' : 'python3' }) {
+export async function kur({ kayit, proje, platform = '', kuruCalisma = false, guncelle = false, zorla = false, calistir = calistirVarsayilan, uv = 'uv', npm = 'npm', python = process.platform === 'win32' ? 'python' : 'python3' }) {
   if (!kayit) throw new Error('kayıt yok');
   const hedefProje = kok(proje || depoKoku());
   if (!fs.existsSync(hedefProje)) throw new Error('proje dizini yok: ' + hedefProje);
@@ -589,7 +599,7 @@ export function durum({ proje, platform = '' }) {
   });
 }
 
-export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir = execFileSync, uv = 'uv', npm = 'npm' }) {
+export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir = calistirVarsayilan, uv = 'uv', npm = 'npm' }) {
   const hedefProje = kok(proje || depoKoku());
   const hedefKok = path.join(hedefProje, '.agents');
   const p = platformAlgila({ proje: hedefProje, platform });
@@ -656,7 +666,7 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   return { ad, silinen, atlanan, durum: hataVar ? 'kaldir-hatasi' : 'kaldirildi', geriAlinamaz: kayit.geriAlinamaz || [] };
 }
 
-export function temizle({ proje, platform = '', kuruCalisma = false, calistir = execFileSync, uv = 'uv', npm = 'npm' }) {
+export function temizle({ proje, platform = '', kuruCalisma = false, calistir = calistirVarsayilan, uv = 'uv', npm = 'npm' }) {
   const hedefProje = kok(proje || depoKoku());
   const manifest = manifestOku(path.join(hedefProje, '.agents'));
   const sonuc = { silinen: [], atlanan: [] };

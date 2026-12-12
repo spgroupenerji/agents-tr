@@ -68,8 +68,8 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612100336 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612100336 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612120751 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612120751 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`KURULUM.md`](KURULUM.md) | v202612120804 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`platformlar.md`](platformlar.md) | v202612120804 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612120623 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612120623 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612120751 | Kurulum envanteri: Kapsam (çekirdek/opsiyonel), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
@@ -84,7 +84,7 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`04-tersine-muhendislik/linkler.md`](04-tersine-muhendislik/linkler.md) | v202612120644 | Tersine mühendislik bağlantı listesi |
 | [`05-arayuz-tasarimi/`](05-arayuz-tasarimi/) | v202612120751 | Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu |
 | [`05-arayuz-tasarimi/linkler.md`](05-arayuz-tasarimi/linkler.md) | v202612120644 | Arayüz tasarımı bağlantı listesi |
-| [`06-programatik-video/`](06-programatik-video/) | v202612120751 | Programatik video (kodla video üretimi) proje kataloğu |
+| [`06-programatik-video/`](06-programatik-video/) | v202612120804 | Programatik video (kodla video üretimi) proje kataloğu |
 | [`06-programatik-video/linkler.md`](06-programatik-video/linkler.md) | v202612120644 | Programatik video bağlantı listesi |
 | [`07-ucboyut-ve-simulasyon/`](07-ucboyut-ve-simulasyon/) | v202612120751 | 3B modelleme ve teknik simülasyon proje kataloğu |
 | [`07-ucboyut-ve-simulasyon/linkler.md`](07-ucboyut-ve-simulasyon/linkler.md) | v202612120644 | 3B/simulasyon bağlantı listesi |
