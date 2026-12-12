@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612120623"
+version: "v202612120629"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -25,6 +25,9 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif
 | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) | Seçilirse | skill (7 beceri) | Global | `git clone --depth 1 --branch <sürüm>` + `plugins/obsidian/skills/` → `~/.agents/skills/` | Obsidian Markdown, Bases, Canvas, CLI, Headless, Defuddle, Knap |
 | [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) | Seçilirse | CLI / MCP | Global | `npm i -g @officecli/officecli@<sürüm>` + MCP `officecli mcp` | Word, Excel, PowerPoint okuma ve düzenleme |
 | [docling-project/docling-mcp](https://github.com/docling-project/docling-mcp) | Seçilirse | MCP | Global | `uv tool install "docling-mcp[local]==<sürüm>" --with onnxruntime` + MCP `docling-mcp-server --transport stdio` | PDF ve taranmış belge OCR dönüşümü |
+| [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) | Seçilirse | skill | Global | `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit çözülür) + `~/.agents/skills/turkish-anti-ai-skill` | Türkçe metindeki yapay zekâ izlerini ve TDK hatalarını temizleme |
+| [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) | Seçilirse | skill | Global | `npx skills add meodai/skill.color-expert -g` | Renk bilimi becerisi |
+| [spgroupenerji/skills](https://github.com/spgroupenerji/skills) | Seçilirse | skill | Global | `git clone --depth 1 https://github.com/spgroupenerji/skills` + beceri klasörleri → `~/.agents/skills/` | SP GROUP ajan becerileri (mimari, tasarım, belge, medya) |
 | [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP | Global | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; platforma özgü 240 sn zaman aşımı (ZCode `timeoutMs`, Antigravity `timeoutSeconds`, OpenCode `timeout`, DSH `toolCallTimeoutMs`); ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail` kaba araçları |
 
 `<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. `01-yuklenecekler/` kapsamındaki **çekirdek** MCP sunucuları, CLI'lar ve beceriler bütün kurulu ajanlarda sürekli aktiftir; beceriler kanonik `~/.agents/skills/` köküne kurulur. **Opsiyonel paketler** (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills) kurulum planında tek soruyla önerilir: onaylanan paket çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kullanıcı için manuel seçilen proje bazlı araçlar `02`–`08` proje dizinlerindedir ([02-seo-geo](02-seo-geo/README.md) giriş noktasıdır); kurulum ve güncellemede ajanlar bu dizinlere bakmaz.
@@ -53,18 +56,18 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612120623 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612120629 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612100336 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612100336 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`KURULUM.md`](KURULUM.md) | v202612120623 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612120629 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612120619 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612120623 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612120623 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612120623 | Kurulum envanteri: Kapsam (çekirdek/opsiyonel), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612120538 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612120619 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612120629 | Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
-| [`02-seo-geo/`](02-seo-geo/) | v202612120619 | SEO, GEO ve web araştırma proje kataloğu + paylaşılan kurulum altyapısı (`katalog.json`, sözleşme, paketler); bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
+| [`02-seo-geo/`](02-seo-geo/) | v202612120629 | SEO, GEO ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`02-seo-geo/linkler.md`](02-seo-geo/linkler.md) | v202612120619 | SEO/GEO proje bağlantı listesi |
 | [`03-oyun-gelistirme/`](03-oyun-gelistirme/) | v202612120619 | Oyun geliştirme proje kataloğu |
 | [`03-oyun-gelistirme/linkler.md`](03-oyun-gelistirme/linkler.md) | v202612120619 | Oyun geliştirme bağlantı listesi |
@@ -78,8 +81,8 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`07-ucboyut-ve-simulasyon/linkler.md`](07-ucboyut-ve-simulasyon/linkler.md) | v202612120619 | 3B/simulasyon bağlantı listesi |
 | [`08-bagimsiz-uygulamalar/`](08-bagimsiz-uygulamalar/) | v202612120619 | Bağımsız stüdyo ve uygulamalar proje kataloğu (her biri tek başına ayrı dizinde kurulur) |
 | [`08-bagimsiz-uygulamalar/linkler.md`](08-bagimsiz-uygulamalar/linkler.md) | v202612120619 | Bağımsız uygulamalar bağlantı listesi |
-| [`02-seo-geo/PROJE-KURULUM.md`](02-seo-geo/PROJE-KURULUM.md) | v202612120619 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, platform MCP, doğrulama, manifest ve geri alma |
-| [`02-seo-geo/paketler/`](02-seo-geo/paketler/README.md) | v202612120619 | Eski beceri paketi manifestleri ve bölüm-paket eşlemesi; yeni yürütülebilir kayıt `katalog.json` |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612120629 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, platform MCP, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612120629 | Eski beceri paketi manifestleri ve bölüm-paket eşlemesi; yeni yürütülebilir kayıt `katalog.json` |
 | [`09-denenecekler/`](09-denenecekler/) | v202612120619 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612120614 | Aynı havuzun bağlantı listesi |
 | [`10-alternatifler/`](10-alternatifler/) | v202612120619 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
@@ -127,10 +130,19 @@ git -C "$TMPDIR/agents-tr-kurulum" fetch --depth 1 origin "+refs/tags/*:refs/tag
 | 01 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md` |
 | 02 SEO/GEO proje kataloğu (açıklamalı) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/README.md` |
 | 02 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md` |
+| 03 oyun geliştirme kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/README.md` |
+| 03 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md` |
+| 04 tersine mühendislik kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/README.md` |
+| 04 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md` |
+| 05 arayüz tasarımı kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/README.md` |
+| 05 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/linkler.md` |
 | 06 programatik video kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/README.md` |
+| 06 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md` |
 | 07 3B/simulasyon kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/README.md` |
+| 07 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md` |
 | 08 bağımsız uygulamalar kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/README.md` |
-| 02 kurulum sözleşmesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/PROJE-KURULUM.md` |
+| 08 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md` |
+| 02 kurulum sözleşmesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur/PROJE-KURULUM.md` |
 | Araç rolleri ve sınırlar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md` |
 | Hafıza politikası | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md` |
 | Tarayıcı sarmalayıcısı | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs` |
@@ -202,16 +214,16 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `01-yuklenecekler/bagimliliklar.md` | Kurulum bağımlılıkları ve platform başına kurulum komutları |
 | `01-yuklenecekler/arac-rolleri.md` | Rol başına tek sahip, bellek kuralları ve yüzey bütçesi |
 | `01-yuklenecekler/hafiza-politikasi.md` | Trail learnings karar katmanı ve hafıza kuralları |
-| `02-seo-geo/` | SEO/GEO proje kataloğu + paylaşılan kurulum altyapısı (`katalog.json`, `PROJE-KURULUM.md`, `paketler/`) |
+| `02-seo-geo/` | SEO/GEO proje kataloğu (paylaşılan kurulum altyapısı `araclar/proje-kur/` altındadır) |
 | `03-oyun-gelistirme/` | Oyun geliştirme proje kataloğu |
 | `04-tersine-muhendislik/` | Tersine mühendislik proje kataloğu |
 | `05-arayuz-tasarimi/` | Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu |
 | `06-programatik-video/` | Programatik video (kodla video) proje kataloğu |
 | `07-ucboyut-ve-simulasyon/` | 3B modelleme ve teknik simülasyon proje kataloğu |
 | `08-bagimsiz-uygulamalar/` | Bağımsız stüdyo ve uygulamalar proje kataloğu |
-| `02-seo-geo/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
-| `02-seo-geo/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP, manifest, doğrulama ve geri alma |
-| `02-seo-geo/paketler/` | Eski beceri paketi manifestleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`, `uc-boyut`) ve bölüm-paket eşlemesi |
+| `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
+| `araclar/proje-kur/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP, manifest, doğrulama ve geri alma |
+| `araclar/proje-kur/paketler/` | Eski beceri paketi manifestleri (`oyun`, `seo-geo`, `tersine-muhendislik`, `video`, `uc-boyut`) ve bölüm-paket eşlemesi |
 | `02-seo-geo/linkler.md` | SEO/GEO bağlantı listesi |
 | `09-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `09-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |

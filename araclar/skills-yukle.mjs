@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proje bazlı beceri paketlerini (02-seo-geo/paketler ve 02-08 proje dizinleri) depoya yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
+// Proje bazlı beceri paketlerini (araclar/proje-kur/paketler ve 02-08 proje dizinleri) depoya yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 
 export const MANIFEST_ADI = 'tr-yukleme.json';
 export const PAKET_DESENI = /^[\w.-]{1,80}$/;
-export const VARSAYILAN_PAKET_KOKU = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-katalog', 'paketler');
+export const VARSAYILAN_PAKET_KOKU = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'paketler');
 
 // Depo kökünü git'ten, yoksa .git dizinini yukarı arayarak bulur; ikisi de yoksa çalışma dizini kullanılır.
 export function depoKoku(baslangic = process.cwd()) {
@@ -315,7 +315,7 @@ async function ana() {
   const paket = positionals[1] || '';
   if (values.yardim || komut === 'yardim') {
     console.log('Kullanım: node skills-yukle.mjs liste | durum | yukle <paket> | kaldir <paket> | temizle [--json] [--kuru-calisma]');
-    console.log('Hedef: <repo>/.agents/skills (git kökü); paketler: ~/.agents/agents-tr/proje-katalog/paketler (manifestli) ya da --paket-koku');
+    console.log('Hedef: <repo>/.agents/skills (git kökü); paketler: ~/.agents/agents-tr/proje-kur/paketler (manifestli) ya da --paket-koku');
     return;
   }
   if (komut === 'liste') { yaz({ liste: paketListesi(paketKoku) }, values.json); return; }

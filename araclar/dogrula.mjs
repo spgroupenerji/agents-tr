@@ -175,8 +175,8 @@ projeKatalogDenetle();
 
 // Çalıştırılabilir proje kataloğu: kayıtlar sıralı adım taşır; yüzen sürüm yasak.
 function projeKurKatalogDenetle() {
-  const yol = join(KOK, '02-seo-geo', 'katalog.json');
-  if (!existsSync(yol)) { hata('Çalıştırılabilir katalog eksik: 02-seo-geo/katalog.json'); return; }
+  const yol = join(KOK, 'araclar', 'proje-kur', 'katalog.json');
+  if (!existsSync(yol)) { hata('Çalıştırılabilir katalog eksik: araclar/proje-kur/katalog.json'); return; }
   let veri;
   try { veri = JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { hata('katalog.json çözülemedi: ' + (e instanceof Error ? e.message : String(e))); return; }
   if (!veri || veri.surum !== 1 || !Array.isArray(veri.kayitlar) || !veri.kayitlar.length) { hata('katalog.json geçersiz: sürüm 1 ve kayitlar dizisi gerekli'); return; }

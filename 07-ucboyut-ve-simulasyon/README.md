@@ -6,7 +6,7 @@ version: "v202612120619"
 # 6. 3B Modelleme ve Teknik Simülasyon
 
 > **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md)
-> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../02-seo-geo/PROJE-KURULUM.md](../02-seo-geo/PROJE-KURULUM.md)
+> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Çıktısı 3B model/CAD dosyası, Three.js 3B nesnesi ya da etkileşimli mekanik simülasyon olanlar.
 

@@ -6,7 +6,7 @@ version: "v202612120619"
 # 5. Programatik Video (Kodla Video Üretimi)
 
 > **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md)
-> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../02-seo-geo/PROJE-KURULUM.md](../02-seo-geo/PROJE-KURULUM.md)
+> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 

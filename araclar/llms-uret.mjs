@@ -42,7 +42,7 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
   { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
   { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik' },
-  { yol: '02-seo-geo/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
+  { yol: 'araclar/proje-kur/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
   { yol: '02-seo-geo/README.md', aciklama: 'SEO/GEO ve web araştırma proje kataloğu: hedef, kritik sınır ve doğrulama (alt dizin keşfi için ham erişim)' },
   { yol: '02-seo-geo/linkler.md', aciklama: 'SEO/GEO ve web araştırma bağlantı listesi (alt dizin keşfi için ham erişim)' },
   { yol: '03-oyun-gelistirme/README.md', aciklama: 'Oyun geliştirme proje kataloğu (alt dizin keşfi için ham erişim)' },
@@ -57,7 +57,7 @@ export const EK_HAM_DOSYALAR = [
   { yol: '07-ucboyut-ve-simulasyon/linkler.md', aciklama: '3B modelleme bağlantı listesi (alt dizin keşfi için ham erişim)' },
   { yol: '08-bagimsiz-uygulamalar/README.md', aciklama: 'Bağımsız stüdyo ve uygulamalar proje kataloğu (alt dizin keşfi için ham erişim)' },
   { yol: '08-bagimsiz-uygulamalar/linkler.md', aciklama: 'Bağımsız uygulamalar bağlantı listesi (alt dizin keşfi için ham erişim)' },
-  { yol: '02-seo-geo/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)' },
+  { yol: 'araclar/proje-kur/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 
@@ -132,7 +132,7 @@ export function icerikleriUret() {
     '## Kapsam Dışı Havuzlar',
     '',
     '- `02`–`08` proje dizinleri kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.',
-    '- `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).',
+    '- `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 09/10 `linkler.md` ad listeleri okunur).',
     ''
   ];
 

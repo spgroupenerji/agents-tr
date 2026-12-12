@@ -1,15 +1,15 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612120619"
+version: "v202612120629"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [README.md](README.md) kataloğundaki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [proje kataloğu](../../02-seo-geo/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
 
 ## 1. Kapsam ve sınırlar
 
-- 01 kurulumunda bu dizin içerik olarak okunmaz; yalnız `README.md`, `linkler.md`, `PROJE-KURULUM.md`, `paketler/` ve `katalog.json` `~/.agents/agents-tr/proje-kur/` altına bayt kopyası alınır.
+- 01 kurulumunda bu dizin içerik olarak okunmaz; yalnız `PROJE-KURULUM.md`, `paketler/` ve `katalog.json` `~/.agents/agents-tr/proje-kur/` altına bayt kopyası alınır.
 - Kurulum yalnız kullanıcı "şu aracı şu projeye kur" dediğinde yapılır.
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.

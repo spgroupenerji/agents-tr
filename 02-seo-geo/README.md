@@ -1,12 +1,12 @@
 ---
 description: "SEO, GEO ve web araştırma araçları proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612120619"
+version: "v202612120629"
 ---
 
 # 1. SEO, GEO ve Web Araştırma
 
 > **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md)
-> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../02-seo-geo/PROJE-KURULUM.md](../02-seo-geo/PROJE-KURULUM.md)
+> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
@@ -17,4 +17,4 @@ version: "v202612120619"
 
 ## Paylaşılan kurulum altyapısı
 
-Bu dizin ayrıca tüm proje bölümlerinin paylaşılan kurulum altyapısını taşır: `katalog.json` (çalıştırılabilir kayıtlar), `PROJE-KURULUM.md` (sözleşme) ve `paketler/` (beceri paketi manifestleri). Diğer bölümler bu kayda göre kurulur; `proje-kur` betiği kataloğu buradan okur.
+Tüm proje bölümlerinin paylaşılan kurulum altyapısı `araclar/proje-kur/` altında durur: `katalog.json` (çalıştırılabilir kayıtlar), `PROJE-KURULUM.md` (sözleşme) ve `paketler/` (beceri paketi manifestleri). Diğer bölümler bu kayda göre kurulur; `proje-kur` betiği kataloğu oradan okur.
