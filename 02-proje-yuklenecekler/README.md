@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı/stil/canlı web hareketi, programatik video (kodla video), 3B modelleme ve teknik simülasyon, SEO/GEO, oyun geliştirme ve tersine mühendislik; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612120611"
+version: "v202612120614"
 ---
 
 # Proje Kataloğu
@@ -70,6 +70,7 @@ Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
 | [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | CLI / kütüphane / MCP / skill | proje | Doğal dille istenen ses efektini kodla render eder: 922 tasarımlı katalog, eksik sesi kayıtlı parçalardan `earshot build` ile kurar; video ve arayüz sesleri için. **Sınır:** MIT; Python; CPU-only, ses modeli yok; PyPI'daki aynı ad başka projeye ait, GitHub'dan kurulur. | python-venv | `earshot make "gravel footsteps" -o step.ogg` ses dosyası üretir |
 
 ## 6. 3B Modelleme ve Teknik Simülasyon
 

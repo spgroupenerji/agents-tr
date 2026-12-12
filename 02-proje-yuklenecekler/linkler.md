@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120611"
+version: "v202612120614"
 ---
 
 # Bağlantılar
@@ -41,6 +41,7 @@ version: "v202612120611"
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/leodavincs/maskot
+- https://github.com/Leonxlnx/earshot
 
 ## 6. 3B Modelleme ve Teknik Simülasyon
 

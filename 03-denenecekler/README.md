@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612120538"
+version: "v202612120614"
 ---
 
 # Denemediklerim
@@ -38,7 +38,6 @@ version: "v202612120538"
 | [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | CLI | LLM istemlerini, ajanları ve RAG'leri test eden; kırmızı takım/sızma testi taraması ve model karşılaştırması yapan açık kaynak CLI; bildirimsel YAML yapılandırması ve CI/CD entegrasyonu sunar (henüz denenmedi). | — | denenecek |
 | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) | skill | Düzyazıdaki yapay zekâ izlerini silen tek dosyalık beceri; İngilizce metin için (MIT, ~19 bin yıldız; henüz denenmedi). | — | denenecek |
 | [AgriciDaniel/claude-ads](https://github.com/AgriciDaniel/claude-ads) | skill | Claude Code için ücretli medya operasyonları becerisi: 12 reklam platformunda kaynak temelli denetim, deterministik bulgular, sürümlü JSON raporları ve yetki kapılı hesap değişiklikleri (Python, MIT; henüz denenmedi). | — | denenecek |
-| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | — | Kodlama ajanları için ses efekti üreteci: doğal dille istenir, CPU'da kodla ses üretir, ses modeli kullanmaz (Python, MIT; henüz denenmedi). | — | denenecek |
 | [openaccountants/openaccountants](https://github.com/openaccountants/openaccountants) | MCP | AI için açık vergi becerileri: 190+ ülke ve eyalet için 2.000+ beceri, her rakam kanun kaynağına bağlı; ChatGPT, Claude, Cursor ve MCP istemcilerinde çalışır (AGPL-3.0; henüz denenmedi). | — | denenecek |
 
 ## 3. Katalog ve Liste Kaynakları
