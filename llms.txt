@@ -32,6 +32,7 @@
 ## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
 - [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
+- [KOMUTLAR.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KOMUTLAR.md): Kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri

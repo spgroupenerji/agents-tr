@@ -12,6 +12,7 @@ const AYIRAC = '='.repeat(80);
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
   { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü ile hazır prompt' },
+  { yol: 'KOMUTLAR.md', aciklama: 'Kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri' },

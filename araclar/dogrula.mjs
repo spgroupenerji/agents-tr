@@ -275,6 +275,20 @@ function projeKatalogDenetle() {
 }
 projeKatalogDenetle();
 
+// Kurulum komut merkezi: her 02–08 bölümü KOMUTLAR.md'de listelenir ve bölüm istemi proje bazlıdır.
+function kurulumKomutDenetle() {
+  const yol = join(KOK, 'KOMUTLAR.md');
+  if (!existsSync(yol)) { hata('Kurulum komut merkezi eksik: KOMUTLAR.md'); return; }
+  const komutlar = readFileSync(yol, 'utf8').replace(/\r/g, '');
+  if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('KOMUTLAR.md proje/global varsayılanını yazmıyor');
+  for (const d of PROJE_DIZINLERI) {
+    if (!komutlar.includes(d + '/linkler.md')) hata('KOMUTLAR.md bölüm bağlantısı eksik: ' + d);
+    const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
+    if (!metin.includes('yalnız çalıştığın projeye kur') || !metin.includes('global kurma')) hata('Bölüm istemi proje bazlı değil: ' + d);
+  }
+}
+kurulumKomutDenetle();
+
 // Çalıştırılabilir proje kataloğu: kayıtlar sıralı adım taşır; yüzen sürüm yasak.
 function projeKurKatalogDenetle() {
   const yol = join(KOK, 'araclar', 'proje-kur', 'katalog.json');

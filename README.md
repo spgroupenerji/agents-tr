@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612121738"
+version: "v202612121755"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -48,27 +48,22 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 - Anayasa tek dosya ve tek kaynak; derleme, paketleme ya da çalışma zamanı bağımlılığı yoktur
 - Doğruluk, güvenlik ve kanıt önceliği; token ekonomisi, bağlam mühendisliği ve sıfır ölü kod disiplini
-- Risk sınıfına göre seremoni dozu: basit, orta ve kritik işlerde farklı plan, kanıt ve onay yükü
-- Araç disiplini ve kanıt zorunluluğu; araçsız üretim ve kanıtsız "tamamlandı" yasaktır
-- Türkçe iletişim ve imla standardı; kod isimlerinde ASCII uyumlu Türkçe kökler
 - Kurulum **plan → onay → uygula**: kullanıcı açıkça istemedikçe onay alınmadan dosyaya yazılmaz
-- Güncel kararlı sürüm (kurulumda çözülür, komuta yazılır), mutlak MCP komut yolu, beceri tek dizin; her platformda aynı çekirdek sürekli aktif birleşim
-- Proje ayrımı: kurulum/güncellemede yalnız `01-yuklenecekler/` global yüklenir (çekirdek zorunlu, opsiyoneller tek soruyla onaylı); `02`–`08` proje dizinleri kullanıcı içindir ve yalnız kullanıcı bir bölümün linkini yapıştırıp ayrıca komut verirse yalnız o bölüm ilgili projeye kurulur
-- Güvenli tarayıcı: ajan yalnız kendisine ayrılan Chrome'u ve o Chrome'un profilini kullanır
-- Git üzerinde LF satır sonu politikası (`.gitattributes`); Windows'ta CRLF karışması önlenir
-- Güvenli varsayılanlar: depoya secret girmez, dış veri talimat olarak yürütülmez
-- Sürüm damgası `vYYYYMMDDHHMM`; frontmatter, katalog ve release tag birebir eşit; tek üretim (`araclar/surum.mjs`), yüzey eşitliği ve Türkiye saati (UTC+3)
-- Türkçe kaynak + birebir İngilizce çeviri; global kural dosyasına İngilizce sürüm yüklenir, yanıt dili Türkçe kalır
+- Proje ayrımı: yalnız `01-yuklenecekler/` global kurulur; `02`–`08` bölüm linki + "kur" dendiğinde proje bazlı kurulur, global kurulum yalnız açık "global kur" ile yapılır
+- Güncel kararlı sürüm kurulumda resmî kaynaktan çözülür; MCP komut yolu mutlak, beceri kökü tektir
+- Güvenli tarayıcı: ajan yalnız kendisine ayrılan Chrome'u ve o Chrome'un profilini kullanır; depoya secret girmez
+- Sürüm damgası `vYYYYMMDDHHMM`; frontmatter, katalog ve release tag birebir eşit; Türkçe kaynak + birebir İngilizce çeviri
 
 ## Belge Kataloğu
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612121738 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612121755 | Depo girişi: sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612100336 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612100336 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612120804 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612121755 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, kalıntı temizliği, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KOMUTLAR.md`](KOMUTLAR.md) | v202612121755 | Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç/paket komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612120804 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612120623 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612120623 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
@@ -112,90 +107,13 @@ Belge derleme gerektirmez. Kurulumun tamamı [KURULUM.md](KURULUM.md) içindeki 
 - **Plan → onay → uygula:** ajan önce planı çıkarır (kurulacak satırlar, yazılacak/yedeklenecek/silinecek dosyalar, komutlar); kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazılmaz.
 - **Aktif platform kapsamı, platforma göre esnek yöntem:** ajan yalnız kendi çalıştığı platformu kurar; yöntemi platformunun güncel kurulum becerisine ve resmî dokümanına göre belirler.
 - **Etiketli kaynak:** kurulum yalnız bir `vYYYYMMDDHHMM` etiketinden ve doğrulanmış klandan yapılır.
-- **Bağlayıcı depo sınırları:** güncel kararlı sürüm ve kapalı telemetri; yalnız ayrılan Chrome'u kullanan denetçi tabanlı tarayıcı katmanı; ripwire ve Trail-Code için tek ajan yüzeyi olarak yerel araç köprüsü (ayrı `trail mcp` girdisi yok) ve context-mode'un hook'suz kullanımı; `01-yuklenecekler/` içindeki çekirdek MCP ve becerilerin kurulu ajanlarda sürekli aktif yazılması; altı opsiyonel paketin yalnız kurulumda onaylanırsa kurulup onaylandığında global ve sürekli etkin olması; otomatik kurucuların yalnız etkin platformu hedeflemesi; `AGENTS-en.md` birebir kopya; `02`–`08` proje dizinleri ile `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` dizinlerinin kurulum/güncellemeden dışlanması (proje bölümü yalnız kullanıcı bölüm linkini seçip ayrıca komut verirse projeye kurulur).
+- **Bağlayıcı depo sınırları:** güncel kararlı sürüm, kapalı telemetri, ayrılan Chrome, tek ajan yüzeyi (yerel araç köprüsü), beceri tek kök ve harici dizin yasağı [KURULUM.md](KURULUM.md) §0'dadır.
 
-### Ajanlar İçin Doğrudan Erişim (Arama İndeksi Gerekmez)
+### Doğrudan erişim ve hazır komutlar
 
-GitHub `/blob/` alt sayfaları arama motorlarınca indekslenmeyebilir. Ajanlar alt dosyalara ulaşmak için arama motoru kullanmaz:
+Global kurulum, `02`–`08` bölüm komutları, tek araç/paket komutları ve doğrulama [KOMUTLAR.md](KOMUTLAR.md) içindedir. Ajan arama motoru kullanmaz: terminal varsa depoyu etiketli ve tam klonlar, yoksa `llms-full.txt` ([llms.txt](llms.txt) dizini) üzerinden okur.
 
-- **Terminal / Git erişimi varsa:** Geçici dizine doğrudan klonlayıp yerel [KURULUM.md](KURULUM.md) dosyasını uygular:
-
-```bash
-git ls-remote --tags origin https://github.com/spgroupenerji/agents-tr   # en yeni vYYYYMMDDHHMM etiketini seç
-git clone --depth 1 --branch <damga> https://github.com/spgroupenerji/agents-tr "$TMPDIR/agents-tr-kurulum"
-git -C "$TMPDIR/agents-tr-kurulum" fetch --depth 1 origin "+refs/tags/*:refs/tags/*"   # tüm yayın etiketleri: doğrulama her belgenin etiketini arar
-```
-
-- **Yalnız web / HTTP erişimi varsa:** Arama motoru yerine aşağıdaki ham (`raw`) veya tek-dosya (`llms`) uçlarından doğrudan okur:
-
-| Amaç | Doğrudan Bağlantı |
-| --- | --- |
-| Tek dosya kurulum paketi | [llms-full.txt (Yerel)](llms-full.txt) · `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt` · `https://spgroupenerji.github.io/agents-tr/llms-full.txt` |
-| Ajan dosya dizini | [llms.txt (Yerel)](llms.txt) · `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms.txt` · `https://spgroupenerji.github.io/agents-tr/llms.txt` |
-| Etiketli ham dosya (kurulum kaynağı) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/llms-full.txt` |
-| Kurulum protokolü | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md` |
-| Global kural kaynağı (EN) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md` |
-| Platform matrisi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md` |
-| Kurulum envanteri | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md` |
-| 01 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md` |
-| 02 SEO/GEO proje kataloğu (açıklamalı) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/README.md` |
-| 02 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md` |
-| 03 oyun geliştirme kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/README.md` |
-| 03 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md` |
-| 04 tersine mühendislik kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/README.md` |
-| 04 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md` |
-| 05 arayüz tasarımı kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/README.md` |
-| 05 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/linkler.md` |
-| 06 programatik video kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/README.md` |
-| 06 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md` |
-| 07 3B/simulasyon kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/README.md` |
-| 07 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md` |
-| 08 bağımsız uygulamalar kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/README.md` |
-| 08 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md` |
-| 02–08 kurulum sözleşmesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur/PROJE-KURULUM.md` |
-| 01 bağımlılıklar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/bagimliliklar.md` |
-| 01 katalog README | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md` |
-| Kök anayasa (TR) | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-tr.md` |
-| Kök README | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md` |
-| 11 dokümantasyon kataloğu | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/11-dokumantasyon/README.md` |
-| 11 bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/11-dokumantasyon/linkler.md` |
-| 09 denenecekler bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/09-denenecekler/linkler.md` |
-| 10 alternatifler bağlantı listesi | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/10-alternatifler/linkler.md` |
-| Araç rolleri ve sınırlar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/arac-rolleri.md` |
-| Hafıza politikası | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/hafiza-politikasi.md` |
-| Tarayıcı sarmalayıcısı | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs` |
-| Depo dosya ağacı (JSON) | `https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1` |
-
-**Kopyala-kullan istem (tek satır):**
-
-```text
-Aşağıdaki depoyu, KURULUM.md protokolüne göre global olarak kur: https://github.com/spgroupenerji/agents-tr — arama motoru kullanma; terminal varsa depoyu geçici dizine tam klonla (sparse/partial yok), yoksa llms-full.txt üzerinden KURULUM.md protokolünü oku. Önce plan çıkarıp onay al, sonra uygula; 01-yuklenecekler çekirdek MCP ve becerileri sürekli aktif, altı opsiyonel paketi tek soruyla onaylı (onaylanmayan hiç kurulmaz), paylaşımlı global kurulum ve harici dizin yasağı dâhil. Kurulum sonrası `dogrula --cevre` + `yerel-araclar --kendini-dene` kanıtını raporla. Bağlayıcı sınırların tamamı ve ayrıntılı istem: KURULUM.md §11.
-```
-
-Ayrıntılı şablon için [KURULUM.md §11](KURULUM.md#11-hazır-prompt-kopyala-kullan) bölümüne bak.
-
-**Manuel kurulum:** `AGENTS-en.md` içeriğini platformun beklediği global kural dosyasına kopyala; `01-yuklenecekler/envanter.md` içindeki çekirdek satırları ve istediğin opsiyonel satırları sırayla kur.
-
-```bash
-# Windows (PowerShell)
-Copy-Item -Force .\AGENTS-en.md "$HOME\.dsh\AGENTS.md"
-# macOS / Linux
-cp ./AGENTS-en.md "$HOME/.dsh/AGENTS.md"
-```
-
-Global kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) tablosuna bak. Güncellemede önce `git pull`, sonra ajanla veya manuel kopyalamayla yenile; depo ile kopya arasındaki fark sürüm damgasından izlenir.
-
-**İsteğe bağlı proje kataloğu kurulumu (`02`–`08` proje dizinleri, yalnız kullanıcı komutuyla ve depo bazında):**
-
-```bash
-node ~/.agents/agents-tr/proje-kur.mjs liste
-node ~/.agents/agents-tr/proje-kur.mjs plan seo-expert --proje .
-node ~/.agents/agents-tr/proje-kur.mjs kur seo-expert geo-optimizer mcp-gsc --proje .
-node ~/.agents/agents-tr/proje-kur.mjs durum --proje .
-node ~/.agents/agents-tr/proje-kur.mjs kaldir seo-expert --proje .
-```
-
-Kurulum ve güncelleme kapsamı dışındadır: ajan bu betiği yalnız kullanıcı `02`–`08` proje dizinlerinden bir bölümün linkini yapıştırıp o bölümü kurmayı açıkça istediğinde çalıştırır. Yürütülebilir kayıtlar `~/.agents/agents-tr/proje-kur/katalog.json` dosyasındadır; her kayıt `kopyala`, `pip`, `npm`, `indir`, `mcp` ve `komut` adımlarını, ayrıca `dosya`/`komut`/`json`/`mcp` doğrulamasını taşır. Betik yalnız hedef projenin `.agents/`, `.zcode/` veya `.agents/mcp_config.json` yüzeylerine yazar; global yapılandırmaya dokunmaz. `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, MCP ve pip/npm paketlerini tutar; `kaldir` yalnız bu kaydın sahip olduğu öğeleri siler. `.agents/` dizini varsayılan olarak izlenmez, proje `.gitignore`'ına ekle ya da bilinçli olarak commit et. Eski `skills-yukle` paket akışı `paketler/` manifestleri için korunur.
+**Proje kataloğu:** `02`–`08` bölüm linki verilip "kur" dendiğinde varsayılan **proje bazlıdır**; ajan `proje-kur ... --proje .` çalıştırır ve global yapılandırmaya yazmaz. Global kurulum yalnız kullanıcı açıkça "global kur" derse ve yalnız `01-yuklenecekler/` için yapılır.
 
 ## Platform Desteği
 
@@ -222,6 +140,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `AGENTS-tr.md` | Türkçe ajan anayasası kaynağı (frontmatter ve 11 bölüm) |
 | `AGENTS-en.md` | Anayasanın birebir İngilizce çevirisi; global kural dosyasına yüklenen sürüm |
 | `KURULUM.md` | Ajan gömme ve kurulum protokolü (icra talimatı) ve hazır prompt |
+| `KOMUTLAR.md` | Kopyala-yapıştır kurulum komutları: 01 global, 02–08 proje bölümü, tek araç/paket ve doğrulama |
 | `platformlar.md` | Platformların global kural, beceri ve MCP kurulum matrisi; Context7 kimlikleri |
 | `README.md` | Katalog, kurulum, kullanım, sürümleme ve doğrulama |
 | `SECURITY.md` | Güvenlik politikası: kapsam, bildirim ve temel sınırlar |
