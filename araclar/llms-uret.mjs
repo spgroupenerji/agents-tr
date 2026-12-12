@@ -36,16 +36,28 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'README.md', aciklama: 'Depo girişi, belge kataloğu ve doğrulama komutları' },
   { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)' },
   { yol: '01-yuklenecekler/linkler.md', aciklama: 'Çekirdek ve opsiyonel araçların sade bağlantı listesi' },
-  { yol: '05-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
+  { yol: '11-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
   { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
   { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik' },
-  { yol: '02-proje-yuklenecekler/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
-  { yol: '02-proje-yuklenecekler/README.md', aciklama: 'Proje kataloğu: hedef, kritik sınır ve doğrulama tabloları (alt dizin keşfi için ham erişim)' },
-  { yol: '02-proje-yuklenecekler/linkler.md', aciklama: 'Proje kataloğunun sade bağlantı listesi (alt dizin keşfi için ham erişim)' },
-  { yol: '02-proje-yuklenecekler/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)' },
+  { yol: '02-seo-geo/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
+  { yol: '02-seo-geo/README.md', aciklama: 'SEO/GEO ve web araştırma proje kataloğu: hedef, kritik sınır ve doğrulama (alt dizin keşfi için ham erişim)' },
+  { yol: '02-seo-geo/linkler.md', aciklama: 'SEO/GEO ve web araştırma bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '03-oyun-gelistirme/README.md', aciklama: 'Oyun geliştirme proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '03-oyun-gelistirme/linkler.md', aciklama: 'Oyun geliştirme bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '04-tersine-muhendislik/README.md', aciklama: 'Tersine mühendislik proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '04-tersine-muhendislik/linkler.md', aciklama: 'Tersine mühendislik bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '05-arayuz-tasarimi/README.md', aciklama: 'Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '05-arayuz-tasarimi/linkler.md', aciklama: 'Arayüz tasarımı bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '06-programatik-video/README.md', aciklama: 'Programatik video (kodla video) proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '06-programatik-video/linkler.md', aciklama: 'Programatik video bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '07-ucboyut-ve-simulasyon/README.md', aciklama: '3B modelleme ve teknik simülasyon proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '07-ucboyut-ve-simulasyon/linkler.md', aciklama: '3B modelleme bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '08-bagimsiz-uygulamalar/README.md', aciklama: 'Bağımsız stüdyo ve uygulamalar proje kataloğu (alt dizin keşfi için ham erişim)' },
+  { yol: '08-bagimsiz-uygulamalar/linkler.md', aciklama: 'Bağımsız uygulamalar bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '02-seo-geo/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 
@@ -59,8 +71,8 @@ export const SINIRLAR = [
   '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
   '`01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` dört satır (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.',
-  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
-  '`02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.',
+  'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `09-denenecekler/` + `10-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
+  '`*02*`–`08` proje dizinleri, `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02`–`08` kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; `09`/`10` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.',
   'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
@@ -119,8 +131,8 @@ export function icerikleriUret() {
     '',
     '## Kapsam Dışı Havuzlar',
     '',
-    '- `02-proje-yuklenecekler/` kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizine bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verdiğinde istenen aracı projeye kurar.',
-    '- `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).',
+    '- `02`–`08` proje dizinleri kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.',
+    '- `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).',
     ''
   ];
 
@@ -132,7 +144,7 @@ export function icerikleriUret() {
     'Sürümler: KURULUM=' + surumCikar(kurulum) + ' | AGENTS-en=' + surumCikar(enAnayasa) + ' | README=' + surumCikar(readme),
     'İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.',
     ...SINIRLAR.map((s) => '- ' + s),
-    'Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ (kullanıcı içindir; yalnız kullanıcı açıkça komut verirse projeye kurulur), 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ kurulumda okunmaz ve kurulmaz.',
+    'Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-08 proje dizinleri (kullanıcı içindir; yalnız kullanıcı bir bölümün linkini seçip açıkça komut verirse yalnız o bölüm projeye kurulur), 09-denenecekler/, 10-alternatifler/ ve 11-dokumantasyon/ kurulumda okunmaz ve kurulmaz.',
     ''
   ];
 

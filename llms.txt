@@ -19,8 +19,8 @@
 - `ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
 - `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` dört satır (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
-- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
-- `02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
+- Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `09-denenecekler/` + `10-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
+- `*02*`–`08` proje dizinleri, `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02`–`08` kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; `09`/`10` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
 - Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 
 ## Tek Dosya Paketi ve Ağaç API
@@ -55,19 +55,31 @@
 - [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, belge kataloğu ve doğrulama komutları
 - [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)
 - [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Çekirdek ve opsiyonel araçların sade bağlantı listesi
-- [05-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
+- [11-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/11-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
 - [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
 - [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik
 - [araclar/proje-kur.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur.mjs): Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik
-- [02-proje-yuklenecekler/katalog.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/katalog.json): Proje kataloğunun çalıştırılabilir kayıtları
-- [02-proje-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/README.md): Proje kataloğu: hedef, kritik sınır ve doğrulama tabloları (alt dizin keşfi için ham erişim)
-- [02-proje-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/linkler.md): Proje kataloğunun sade bağlantı listesi (alt dizin keşfi için ham erişim)
-- [02-proje-yuklenecekler/PROJE-KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/PROJE-KURULUM.md): Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)
+- [02-seo-geo/katalog.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/katalog.json): Proje kataloğunun çalıştırılabilir kayıtları
+- [02-seo-geo/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/README.md): SEO/GEO ve web araştırma proje kataloğu: hedef, kritik sınır ve doğrulama (alt dizin keşfi için ham erişim)
+- [02-seo-geo/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md): SEO/GEO ve web araştırma bağlantı listesi (alt dizin keşfi için ham erişim)
+- [03-oyun-gelistirme/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/README.md): Oyun geliştirme proje kataloğu (alt dizin keşfi için ham erişim)
+- [03-oyun-gelistirme/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md): Oyun geliştirme bağlantı listesi (alt dizin keşfi için ham erişim)
+- [04-tersine-muhendislik/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/README.md): Tersine mühendislik proje kataloğu (alt dizin keşfi için ham erişim)
+- [04-tersine-muhendislik/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md): Tersine mühendislik bağlantı listesi (alt dizin keşfi için ham erişim)
+- [05-arayuz-tasarimi/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/README.md): Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu (alt dizin keşfi için ham erişim)
+- [05-arayuz-tasarimi/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/linkler.md): Arayüz tasarımı bağlantı listesi (alt dizin keşfi için ham erişim)
+- [06-programatik-video/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/README.md): Programatik video (kodla video) proje kataloğu (alt dizin keşfi için ham erişim)
+- [06-programatik-video/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md): Programatik video bağlantı listesi (alt dizin keşfi için ham erişim)
+- [07-ucboyut-ve-simulasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/README.md): 3B modelleme ve teknik simülasyon proje kataloğu (alt dizin keşfi için ham erişim)
+- [07-ucboyut-ve-simulasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md): 3B modelleme bağlantı listesi (alt dizin keşfi için ham erişim)
+- [08-bagimsiz-uygulamalar/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/README.md): Bağımsız stüdyo ve uygulamalar proje kataloğu (alt dizin keşfi için ham erişim)
+- [08-bagimsiz-uygulamalar/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md): Bağımsız uygulamalar bağlantı listesi (alt dizin keşfi için ham erişim)
+- [02-seo-geo/PROJE-KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/PROJE-KURULUM.md): Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)
 - [araclar/link-saglik.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/link-saglik.mjs): Katalog bağlantılarının sağlığını denetleyen araç
 
 ## Kapsam Dışı Havuzlar
 
-- `02-proje-yuklenecekler/` kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizine bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verdiğinde istenen aracı projeye kurar.
-- `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).
+- `02`–`08` proje dizinleri kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.
+- `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için 03/04 `linkler.md` ad listeleri okunur).

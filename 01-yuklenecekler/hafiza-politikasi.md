@@ -16,7 +16,7 @@ Kalıcı bilgi tek doğru değildir: her kayıt tarih, yazar ve varsa kod bağı
 | Kişisel öğrenme | `~/.trail/` (`trail note --personal`) | Kullanıcının kendi kurulumu ve alışkanlıkları | Yalnız o makinede |
 | Serbest not | `docs/` | Kullanıcının not defteri | Kural ve denetim yok |
 
-Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Otomatik epizodik yakalama istenirse `04-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir.
+Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Otomatik epizodik yakalama istenirse `10-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir.
 
 ## Learning kaydı
 
@@ -43,7 +43,7 @@ Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<
 
 ## Değerlendirilen alternatifler
 
-- **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `04-alternatifler/` içinden kurulur.
+- **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `10-alternatifler/` içinden kurulur.
 - **trace-mcp**: 2026-11-28'de katalogdan çıkarıldı; sembol grafiği rolünü Trail-Code üstlendi.
 - **Kage**: kavram doğru (kodla doğrulanan dosya hafızası) ama 41 yıldız, son push 2026-08-29 ve GPL-3.0 (2026-11-10 ölçümü); kullanılmaz.
 - **Depo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.

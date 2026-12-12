@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proje kataloğunu (02-proje-yuklenecekler/katalog.json) çalıştırılabilir adımlarla kurar:
+// Proje kataloğunu (02-seo-geo/katalog.json) çalıştırılabilir adımlarla kurar:
 // kopyala, pip, npm, indir, mcp, komut; ardından dosya/komut/json/mcp doğrulaması yapar.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,7 +23,7 @@ import {
 export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut'];
 export const DOGRULAMA_TIPLERI = ['dosya', 'komut', 'json', 'mcp'];
 export const VARSAYILAN_KATALOG = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'katalog.json');
-const DEPO_KATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '02-proje-yuklenecekler', 'katalog.json');
+const DEPO_KATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '02-seo-geo', 'katalog.json');
 const MCP_ZAMAN_ASIMI_MS = 20000;
 
 export function varsayilanKatalog() {

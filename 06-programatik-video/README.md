@@ -1,0 +1,22 @@
+---
+description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
+version: "v202612120619"
+---
+
+# 5. Programatik Video (Kodla Video Üretimi)
+
+> **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md)
+> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../02-seo-geo/PROJE-KURULUM.md](../02-seo-geo/PROJE-KURULUM.md)
+
+Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | kütüphane / CLI / skill | proje | HTML/CSS/JS ve animasyondan deterministik MP4 video üreten açık kaynak video çerçevesi; `brag` üretimini buna devreder. **Sınır:** Apache-2.0; Node ≥22.19; FFmpeg. | node-proje | `npx hyperframes doctor` · örnek proje MP4 render eder |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | kütüphane | proje | React bileşenleriyle programatik video render eder. **Sınır:** Node; Chrome; Remotion şirket lisansı; sürüm upstream. | node-proje | `npx remotion --version` · `package.json` bağımlılığı |
+| [latent-spaces/brag](https://github.com/latent-spaces/brag) | skill | proje | Projeyi tek komutla kısa lansman videosuna çevirir; üretimi HyperFrames'e devreder. **Sınır:** Node 22+, FFmpeg, `npx hyperframes`, ağ. | skill-paketi (video) | `.agents/skills/brag/SKILL.md` · `ffmpeg -version` · `npx hyperframes doctor` |
+| [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
+| [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
+| [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
+| [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | CLI / kütüphane / MCP / skill | proje | Doğal dille istenen ses efektini kodla render eder: 922 tasarımlı katalog, eksik sesi kayıtlı parçalardan `earshot build` ile kurar; video ve arayüz sesleri için. **Sınır:** MIT; Python; CPU-only, ses modeli yok; PyPI'daki aynı ad başka projeye ait, GitHub'dan kurulur. | python-venv | `earshot make "gravel footsteps" -o step.ogg` ses dosyası üretir |

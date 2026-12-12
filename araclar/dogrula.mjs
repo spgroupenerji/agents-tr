@@ -152,9 +152,11 @@ envanterSozlesmeDenetle();
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya'];
+const PROJE_DIZINLERI = ['02-seo-geo', '03-oyun-gelistirme', '04-tersine-muhendislik', '05-arayuz-tasarimi', '06-programatik-video', '07-ucboyut-ve-simulasyon', '08-bagimsiz-uygulamalar'];
 function projeKatalogDenetle() {
-  const yol = join(KOK, '02-proje-yuklenecekler', 'README.md');
-  if (!existsSync(yol)) return;
+  for (const dizin of PROJE_DIZINLERI) {
+  const yol = join(KOK, dizin, 'README.md');
+  if (!existsSync(yol)) continue;
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
@@ -167,13 +169,14 @@ function projeKatalogDenetle() {
     if (!PROJE_KAPSAM.includes(kapsam)) hata('02 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
     for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('02 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
   });
+  }
 }
 projeKatalogDenetle();
 
 // Çalıştırılabilir proje kataloğu: kayıtlar sıralı adım taşır; yüzen sürüm yasak.
 function projeKurKatalogDenetle() {
-  const yol = join(KOK, '02-proje-yuklenecekler', 'katalog.json');
-  if (!existsSync(yol)) { hata('Çalıştırılabilir katalog eksik: 02-proje-yuklenecekler/katalog.json'); return; }
+  const yol = join(KOK, '02-seo-geo', 'katalog.json');
+  if (!existsSync(yol)) { hata('Çalıştırılabilir katalog eksik: 02-seo-geo/katalog.json'); return; }
   let veri;
   try { veri = JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { hata('katalog.json çözülemedi: ' + (e instanceof Error ? e.message : String(e))); return; }
   if (!veri || veri.surum !== 1 || !Array.isArray(veri.kayitlar) || !veri.kayitlar.length) { hata('katalog.json geçersiz: sürüm 1 ve kayitlar dizisi gerekli'); return; }
