@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612120541"
+version: "v202612120544"
 ---
 
 # Bağlantılar
@@ -14,22 +14,21 @@ version: "v202612120541"
 - https://github.com/redhat-et/ripwire
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
 - https://github.com/browser-use/jev-ultrafast
-- https://github.com/GoogleChrome/modern-web-guidance
-- https://github.com/mattpocock/skills
 - https://github.com/DietrichGebert/ponytail
 - https://github.com/tt-a1i/simplify-codebase
-- https://github.com/spgroupenerji/skills
+- https://github.com/BehiSecc/VibeSec-Skill
 - https://github.com/alibaba/open-code-review
+- https://github.com/mattpocock/skills
 - https://github.com/pbakaus/impeccable
 - https://github.com/emilkowalski/skills
+- https://github.com/GoogleChrome/modern-web-guidance
 - https://github.com/meodai/skill.color-expert
-- https://github.com/BehiSecc/VibeSec-Skill
-
+- https://github.com/spgroupenerji/skills
 
 ## Opsiyonel paketler
 
 Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç kurulmaz.
 
+- https://github.com/obsidianmd/obsidian-skills
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/docling-project/docling-mcp
-- https://github.com/obsidianmd/obsidian-skills
