@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612120603"
+version: "v202612120611"
 ---
 
 # Alternatifler
@@ -37,12 +37,13 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | skill | Kodlama ajanına sanat yönetimi, referans görsel ve tarayıcı kontrolü kazandırarak jenerik AI sayfası yerine özgün arayüz ürettiren beceri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` ya da `/plugin marketplace add Leonxlnx/taste-skill`. | `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` | alternatif |
 | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md) | skill | Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx @borghei/claude-skills add design-auditor` ya da `/plugin marketplace add borghei/Claude-Skills`. | `npx @borghei/claude-skills add design-auditor` | alternatif |
 | [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | Edge nöral TTS: MP3 ve SRT üretir, hız/perde/ses seçimi sunar (Python ≥3.9; GPL-3.0; ağ üzerinden Edge hizmeti). 2026-12-12'de `02-proje-yuklenecekler/` programatik video bölümünden buraya taşındı; video seslendirmesinde alternatif olarak ihtiyaç halinde proje venv'ine kurulur. | `pip install edge-tts` (proje venv) | alternatif |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | AI kalıbı görünümünü reddeden tasarım becerisi: 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim (MIT). 2026-12-12'de `02-proje-yuklenecekler/` proje kataloğundan buraya taşındı; ihtiyaç halinde `npx skills add Nutlope/hallmark` ile beceri dizinine kurulur. | `npx skills add Nutlope/hallmark` | alternatif |
 
 ## 3. Metin ve İçerik Alternatifleri
 
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
-| [SHADOWPR0/beautiful_prose](https://github.com/SHADOWPR0/beautiful_prose) | skill | İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı, 2026-12-12'de o da `02-proje-yuklenecekler/` kataloğuna taşındı. | — | alternatif |
+| [SHADOWPR0/beautiful_prose](https://github.com/SHADOWPR0/beautiful_prose) | skill | İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı; o da 2026-12-12'de önce `02-proje-yuklenecekler/` kataloğuna, ardından `01-yuklenecekler/` opsiyonel bölümüne taşındı. | — | alternatif |
 | [blader/humanizer](https://github.com/blader/humanizer) | skill | Yapay zekâ yazımının izlerini silen ajan becerisi; Wikipedia'nın "AI yazımı belirtileri" rehberine dayanır, anlamı değiştirmez. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add blader/humanizer --global --agent '*'` ya da Claude Code'da `/plugin marketplace add blader/humanizer`. | `npx skills add blader/humanizer --global --agent '*'` | alternatif |
 
 ## 4. Yöntem ve Metodoloji Alternatifleri

@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120603"
+version: "v202612120611"
 ---
 
 # Bağlantılar
@@ -26,6 +26,7 @@ version: "v202612120603"
 - https://github.com/Leonxlnx/taste-skill
 - https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md
 - https://github.com/rany2/edge-tts
+- https://github.com/Nutlope/hallmark
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/blader/humanizer
 - https://github.com/obra/superpowers

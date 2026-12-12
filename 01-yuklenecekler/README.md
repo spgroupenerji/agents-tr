@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612120544"
+version: "v202612120611"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki üç paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02-proje-yuklenecekler/` kullanıcıya özel manuel havuzdur.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki dört paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02-proje-yuklenecekler/` kullanıcıya özel manuel havuzdur.
 
 ## Kod zekâsı, yöntem ve inceleme
 
@@ -34,11 +34,12 @@ version: "v202612120544"
 
 ## Opsiyonel paketler
 
-Bu üç paket çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla **global ve sürekli etkin** kurulur, onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02-proje-yuklenecekler/` gibi projeye kurulmaz.
+Bu dört paket çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla **global ve sürekli etkin** kurulur, onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02-proje-yuklenecekler/` gibi projeye kurulmaz.
 
 - https://github.com/obsidianmd/obsidian-skills - Obsidian'ın resmî ajan becerileri: Obsidian Flavored Markdown, Bases, JSON Canvas, CLI, Headless, Defuddle ve Knap için yedi beceri (MIT, 1.2.3).
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.163).
 - https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.1, MIT); büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir.
+- https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT.
 
 ## Yerel altyapı
 

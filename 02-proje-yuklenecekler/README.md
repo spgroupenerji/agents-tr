@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı/stil/canlı web hareketi, programatik video (kodla video), 3B modelleme ve teknik simülasyon, SEO/GEO, oyun geliştirme ve tersine mühendislik; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612120607"
+version: "v202612120611"
 ---
 
 # Proje Kataloğu
@@ -53,7 +53,6 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | veri | proje | Marka tasarım dillerini `DESIGN.md` olarak toplayan arşiv; proje köküne kopyalanan dosya ile ajan o standartta arayüz üretir. **Sınır:** yalnız Markdown; araç ve bağımlılık yok. | veri | `.agents/veri/awesome-design-md/design-md/` altında 84+ `DESIGN.md` · proje kökünde seçilen `DESIGN.md` |
-| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | proje | AI kalıbı görünümünü reddeden tasarım becerisi; 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim. **Sınır:** MIT; tarayıcı doğrulaması. | skill-paketi (tasarim) | `.agents/skills/hallmark/SKILL.md` |
 | [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site / skill | site | 11 hazır video stili ve `/stil` becerisi; storyboard, ses ve efekt istemi üretir. **Sınır:** Tarayıcı; headless Chrome + FFmpeg; sesli videoda Whisper. | site + skill-paketi | Site erişilebilir · `.agents/skills/stil/SKILL.md` ve `out/final.mp4` |
 | [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion); canlı web arayüzünde mikro etkileşimler için. **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
 
@@ -94,7 +93,6 @@ Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 | [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | MCP / bağımsız uygulama | proje+makine | Ajanın Inkscape'i canlı pencereyle ya da başsız CLI ile sürmesi; vektör çizimi, efekt, dışa aktarma ve belge sorgusu MCP araçlarıyla. **Kritik sınır:** Beceri değildir; Inkscape'in kendisi makinede bağımsız uygulama olarak kurulur ve MCP sunucusu ona bağlanır, proje `.agents/skills` içine kopyalanmaz. Yalnız tasarım gerektiğinde ayrı tasarım dizininde kullanılır, final çıktılar kod reposuna verilir. MIT; Inkscape kurulu (1.4.4 ile sınanmış); PyPI paketi `inkscape-mcp`; Python. | python-venv + python-mcp | Proje MCP listesinde `inkscape_mcp` · `tools/list` ve `diagnostics` içinde köprü yeniden başlatma gerektirmez |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | makine | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve kodla yeniden çekim planı çıkarır. **Kritik sınır:** Analiz işi kod reposunda yapılmaz; araç kendi çalışma dizininde tek başına kurulur, yalnız çıkarılan plan/çıktı repoya verilir. Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv | `rea-video prefs` yanıtı · kendi dizininde `SKILL.md` |
 | [guillaumemeyer/watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) | skill + servis | makine | Kendi içeriğinizdeki çok satıcılı AI provenans izlerini kaldırır: görünmez Unicode katmanı, istatistiksel metin filigranı için yeniden yazım ve dosya metadata katmanı (C2PA/EXIF/XMP; görsel, belge, ses ve video dosyaları). **Kritik sınır:** Beceri ve servis birlikte tek paket olarak ayrı dizinde kurulur, projeye kopyalanmaz; temizlenmiş çıktılar repoya verilir. MIT; yalnız kendi içeriğiniz için; Python 3.10+ stdlib servis HTTP üzerinden çalışır, beceri kodu servise devreder. | python-venv (servis) | Kendi dizininde `remove-ai-marks/SKILL.md` · servis ayağa kalkar |
-| [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) | skill | makine | Türkçe metindeki AI izlerini, çeviri kokusunu ve TDK hatalarını temizler. **Kritik sınır:** Tek başına ayrı dizinde kurulur; temizlenecek metinler repoda tutulmaz, yalnız temizlenmiş metin repoya geri verilir. MIT. | skill-paketi | Kendi dizininde `SKILL.md` · `scripts/detect_tr_ai.py` |
 
 ## Paketler
 

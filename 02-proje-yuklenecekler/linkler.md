@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120607"
+version: "v202612120611"
 ---
 
 # Bağlantılar
@@ -29,7 +29,6 @@ version: "v202612120607"
 ## 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi
 
 - https://github.com/VoltAgent/awesome-design-md
-- https://github.com/Nutlope/hallmark
 - https://smokich.gosem.dev/stil/
 - https://github.com/motiondivision/motion
 
@@ -57,4 +56,3 @@ version: "v202612120607"
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/JuneYaooo/rea-video
 - https://github.com/guillaumemeyer/watermarks-remover
-- https://github.com/yucezerey/turkish-anti-ai-skill

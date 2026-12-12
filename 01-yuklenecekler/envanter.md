@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun kurulum envanteri: kapsam (çekirdek/opsiyonel), tür, kurulum yöntemi ve doğrulama."
-version: "v202612120559"
+version: "v202612120611"
 ---
 
 # Kurulum Envanteri
@@ -18,7 +18,7 @@ Kurulum yöntemi seçilirken önce aracın resmî deposundaki önerilen yöntem 
 | Global CLI (0 bağlam) | redhat-et/ripwire, trailhq/Trail-Code, alibaba/open-code-review, browser-use/jev-ultrafast | npm / uv / release | Her repoda çağrılabilir; repoya kopyalanmaz |
 | Sürekli Aktif MCP (çekirdek) | upstash/context7, bu depo (yerel-araclar), ChromeDevTools/chrome-devtools-mcp, mksglu/context-mode, oraios/serena | platform yapılandırması | Tüm kurulu ajanlarda her oturumda açık (`enabled: true` / `disabled: false`) |
 | Global Aktif Beceriler (çekirdek) | DietrichGebert/ponytail, tt-a1i/simplify-codebase, BehiSecc/VibeSec-Skill, mattpocock/skills, pbakaus/impeccable, emilkowalski/skills, GoogleChrome/modern-web-guidance, meodai/skill.color-expert, spgroupenerji/skills, redhat-et/ripwire | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
-| Opsiyonel (onaylanırsa) | obsidianmd/obsidian-skills, iOfficeAI/OfficeCLI, docling-project/docling-mcp | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
+| Opsiyonel (onaylanırsa) | obsidianmd/obsidian-skills, iOfficeAI/OfficeCLI, docling-project/docling-mcp, yucezerey/turkish-anti-ai-skill | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
 
 ### Yedek Yöntemler
 
@@ -48,6 +48,7 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 | 29 | color-expert | https://github.com/meodai/skill.color-expert | skill | skill-npx | paylaşımlı | `npx skills add meodai/skill.color-expert -g` · alternatif: clone + `~/.agents/skills/color-expert` | `~/.agents/skills/color-expert/SKILL.md` | çekirdek |
 | 8 | SP GROUP skills | https://github.com/spgroupenerji/skills | skill | skill-git | paylaşımlı | `git clone --depth 1 https://github.com/spgroupenerji/skills` + kökteki tüm beceri klasörlerini (`SKILL.md` taşıyan dizinler; `sp-*`, `fatura-kutusu`, `teklif-kutusu`, `medya-tamamla`, `prd-yaz` …) `~/.agents/skills/` altına kopyala | `~/.agents/skills/` içinde depodaki her beceri için `SKILL.md`; örn. `sp-orkestra/SKILL.md` | çekirdek |
 | 68 | obsidian-skills | https://github.com/obsidianmd/obsidian-skills | skill | skill-git,plugin-market | paylaşımlı | Sürümlü: `git clone --depth 1 --branch 1.2.3 https://github.com/obsidianmd/obsidian-skills` (commit `a53f591`) + `plugins/obsidian/skills/` altındaki yedi beceri klasörünü `~/.agents/skills/` altına kopyala | `~/.agents/skills/` içinde yedi `SKILL.md` (`obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap`) · MIT · 1.2.3 | opsiyonel |
+| 59 | turkish-anti-ai-skill | https://github.com/yucezerey/turkish-anti-ai-skill | skill | skill-git | paylaşımlı | Sürümlü: `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit `2abf2ff`) + `SKILL.md`, `references/`, `scripts/`, `dist/`, `LICENSE`, `README.md` kanonik `~/.agents/skills/turkish-anti-ai-skill` dizinine kopyalanır (MIT). **Seçilirse global ve sürekli etkin.** | `~/.agents/skills/turkish-anti-ai-skill/SKILL.md` · `python -I scripts/detect_tr_ai.py -h` kullanımı yazar | opsiyonel |
 ## Araçlar
 
 | # | Araç | Bağlantı | Tür | Yöntem | Konum | Kurulum | Doğrulama | Kapsam |
@@ -69,7 +70,7 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 - Kaynaklar: resmî depoların README ve kurulum sayfaları, GitHub Contents ve Trees API, npm registry, PyPI JSON API. Bağlantı sağlığı haftalık CI işi ile izlenir (`araclar/link-saglik.mjs`).
 - Docling doğrulaması 2026-11-18'de CPU'da yapıldı: 15 sayfalık çift sütunlu arXiv PDF'i 95 sn'de 49.393 karakter Markdown ve ~6,8 KB anchor ağacı üretti; 1 sayfalık taranmış fatura 26,5 sn'de OCR ile okundu.
 - Tür dağılımı envanter satırlarından türetilir (skill, MCP, CLI, kütüphane, site, veri); belgeye sabit sayı yazılmaz.
-- 2026-12-12 güncellemesi: bağlantı sırası `linkler.md` esas alınarak yenilendi; Beceriler ve Araçlar tabloları bu sırayı izler. Aynı güncellemede hallmark (#28), turkish-anti-ai-skill (#59) ve watermarks-remover (#61) çekirdek satırları ile Inkscape MCP (#35), HyperFrames (#46) ve mcp-for-blender (#52) opsiyonel satırları bu envanterden çıkarıldı; hepsi artık yalnız `02-proje-yuklenecekler/` proje kataloğundadır (turkish orada yalnız opsiyonel kısmi bağlantıdır). Opsiyonel küme obsidian-skills, OfficeCLI ve docling-mcp olarak kaldı.
+- 2026-12-12 güncellemesi: bağlantı sırası `linkler.md` esas alınarak yenilendi; Beceriler ve Araçlar tabloları bu sırayı izler. Aynı güncellemede hallmark (#28), turkish-anti-ai-skill (#59) ve watermarks-remover (#61) çekirdek satırları ile Inkscape MCP (#35), HyperFrames (#46) ve mcp-for-blender (#52) opsiyonel satırları bu envanterden çıkarıldı; hepsi `02-proje-yuklenecekler/` proje kataloğuna taşındı. Devam güncellemesi: turkish-anti-ai-skill (#59) bu envanterin opsiyonel bölümüne geri alındı ve 02'den tamamen kaldırıldı; hallmark `04-alternatifler/` havuzuna taşındı. Opsiyonel küme obsidian-skills, OfficeCLI, docling-mcp ve turkish-anti-ai-skill olarak kaldı.
 - 2026-12-09 güncellemesi: `Kapsam` sütunu eklendi. OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender ve HyperFrames `opsiyonel` olarak işaretlendi: kurulum planında tek soruyla önerilir, onaylanan çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Çekirdek MCP kümesi `context7`, `yerel-araclar`, `serena`, `context-mode` ve `chrome-devtools` olarak kaldı.
 - 2026-12-07 güncellemesi: `awesome-design-md` ve `Motion` 01'den çıkarılıp `02-proje-yuklenecekler/` kataloğuna taşındı; Motion `Hareket ve Animasyon`, awesome-design-md `Arayüz Tasarımı` bölümündedir; 01'de kütüphane, site ve veri türü kalmadı.
 - 2026-12-06 güncellemesi: aktif/pasif ve kategori yönetimi kaldırıldı; `01-yuklenecekler/` içindeki tüm MCP, CLI ve beceriler bütün kurulu ajanlarda sürekli aktif duruma getirildi, proje bazlı 15 araç `02-proje-yuklenecekler/` altına taşındı (`be-ambitious`, `plannotator` ve `strix` `04-alternatifler/` havuzuna alındı ve yerel ajanlardan kaldırıldı). Sürümler kayıt defterinden doğrulandı: `context7-mcp` 4.9.5, `context-mode` 2.2.7, `open-code-review` 1.14.9, `impeccable` 4.13.2, `motion` 15.0.1, `docling-mcp` 3.5.1, `officecli` 1.0.163, `chrome-devtools-mcp` 1.15.0, `trail-code` 0.30.5, `serena` 2.1.0, `ripwire` 0.7.0.

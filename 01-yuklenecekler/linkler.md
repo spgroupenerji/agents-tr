@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612120544"
+version: "v202612120611"
 ---
 
 # Bağlantılar
@@ -32,3 +32,4 @@ Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç 
 - https://github.com/obsidianmd/obsidian-skills
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/docling-project/docling-mcp
+- https://github.com/yucezerey/turkish-anti-ai-skill
