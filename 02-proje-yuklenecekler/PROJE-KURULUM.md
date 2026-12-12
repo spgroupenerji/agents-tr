@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612120538"
+version: "v202612120607"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -14,7 +14,7 @@ Bu sözleşme, [README.md](README.md) kataloğundaki bir aracın **yalnız açı
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
-- Katalog §7'deki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`) `proje-kur` adımı değildir; `.agents/skills` içine kopyalanmaz, izole klasörde ya da makinede kurulur. §8'deki `turkish-anti-ai-skill` yalnız opsiyonel kısmi bağlantıdır ve `katalog.json` kaydı taşımaz.
+- Katalog §7'deki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `turkish-anti-ai-skill`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir.
 
 ## 2. Akış
 

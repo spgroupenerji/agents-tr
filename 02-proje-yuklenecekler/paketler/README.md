@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612120603"
+version: "v202612120607"
 ---
 
 # Beceri Paketleri
@@ -17,8 +17,7 @@ Bu dizin, [proje kataloğunun](../README.md) **beceri** satırlarını paketleye
 | 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi | `tasarim.json` | `hallmark` becerisi; veri, site ve MCP satırları katalog stratejisiyle kurulur |
 | 5. Programatik Video | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
 | 6. 3B Modelleme ve Teknik Simülasyon | `uc-boyut.json` | 3B/simulasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
-| 7. Bağımsız Stüdyo ve Uygulamalar | — | `OpenMontage` ve `craft-anything` `.agents/skills` içine kopyalanmaz; paket yok, izole/makine kurulumu |
-| 8. Metin ve İçerik Temizleme | `icerik-temizleme.json` | `remove-ai-marks` ve `clean-user-facing-text` becerileri + Python servis; `turkish-anti-ai-skill` opsiyonel kısmi bağlantıdır, pakete girmez |
+| 7. Bağımsız Stüdyo ve Uygulamalar | — | Her biri tek başına ayrı dizinde kurulur; `.agents/skills` içine kopyalanmaz, paket yok, izole/makine kurulumu |
 
 Paket manifesti yalnız beceri taşıyan bölümler için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları katalogdaki **Kurulum stratejisi** sütunuyla kurulur; 7. bölümün paketi olmaması eksiklik değil, bu sınırdır.
 

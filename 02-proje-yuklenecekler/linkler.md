@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120603"
+version: "v202612120607"
 ---
 
 # Bağlantılar
@@ -33,7 +33,7 @@ version: "v202612120603"
 - https://smokich.gosem.dev/stil/
 - https://github.com/motiondivision/motion
 
-## 5. Programatik Video (Kodla Video Üretimi ve Analizi)
+## 5. Programatik Video (Kodla Video Üretimi)
 
 - https://github.com/heygen-com/hyperframes
 - https://github.com/remotion-dev/remotion
@@ -41,7 +41,6 @@ version: "v202612120603"
 - https://github.com/leodavincs/kalem
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/omergocmen/anything2explainer
-- https://github.com/JuneYaooo/rea-video
 - https://github.com/leodavincs/maskot
 
 ## 6. 3B Modelleme ve Teknik Simülasyon
@@ -56,8 +55,6 @@ version: "v202612120603"
 - https://github.com/calesthio/OpenMontage
 - https://github.com/storytold/craft-anything
 - https://github.com/aravindev/inkscape_mcp
-
-## 8. Metin ve İçerik Temizleme
-
+- https://github.com/JuneYaooo/rea-video
 - https://github.com/guillaumemeyer/watermarks-remover
-- https://github.com/yucezerey/turkish-anti-ai-skill (opsiyonel, kısmi bağlantı)
+- https://github.com/yucezerey/turkish-anti-ai-skill
