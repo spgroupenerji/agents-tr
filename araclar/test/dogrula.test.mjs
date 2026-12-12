@@ -204,6 +204,24 @@ test('ortam denetimi: OpenCode yerel MCP girdileri açık protocol ister', (t) =
   assert.equal(yeni.kod, 0, yeni.cikti);
 });
 
+test('ortam denetimi: envanter dışı MCP aday, eklenti kaynaklı korunan olarak raporlanır', (t) => {
+  const config = minimalZcode({
+    'eski-mcp': { type: 'stdio', command: 'node', args: ['C:\\x\\eski.mjs'] },
+    'eklenti-mcp': { type: 'stdio', command: 'node', args: ['C:\\x\\plugins\\p\\server.mjs'] }
+  });
+  const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': config });
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  assert.match(sonuc.cikti, /Temizlik: 1 aday \(karar bekliyor\), 1 korunan/);
+  assert.match(sonuc.cikti, /Temizlik adayı: ZCode eski-mcp — envanter dışı/);
+  assert.match(sonuc.cikti, /Temizlik korunan: ZCode eklenti-mcp — eklenti\/platform kaynaklı/);
+  const json = cevreDenetimi(t, { '.zcode/cli/config.json': config }, ['--cevre', '--json']);
+  const rapor = JSON.parse(json.cikti);
+  assert.equal(rapor.temizlik.adaylar.length, 1);
+  assert.equal(rapor.temizlik.adaylar[0].ad, 'eski-mcp');
+  assert.equal(rapor.temizlik.korunanlar.length, 1);
+  assert.equal(rapor.temizlik.korunanlar[0].ad, 'eklenti-mcp');
+});
+
 test('ortam denetimi: altı yeni platformda köprü/Serena zaman aşımı kuralları', (t) => {
   const kopruYolu = kalici('yerel', 'yerel-araclar.mjs');
   const sunucular = (alan, deger, ek = {}) => ({

@@ -27,6 +27,9 @@ const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
 const YAPI_BASLIGI = '## Depo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
+// Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
+const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli'];
+const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
 const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'plannotator'];
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
@@ -55,7 +58,7 @@ const JSON_CIKTISI = process.argv.includes('--json');
 const SIKI = process.argv.includes('--siki');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
-const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], hatalar, uyarilar: [] };
+const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], temizlik: { adaylar: [], korunanlar: [] }, hatalar, uyarilar: [] };
 const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
 const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -549,9 +552,14 @@ async function cevreDenetle() {
       kayit.kapali = kapali;
       yaz(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
       for (const [ad, tanim] of girdiler) {
-        if (KAPSAM_DISI_MCP.includes(ad)) uyar(platform + ': kapsam dışı araç kalıntısı: ' + ad);
         const { komut, args, env } = calistirmaBilgisi(tanim);
         kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args });
+        // Envanter dışı etkin/kapalı MCP kayıtları silinmez: aday listesine yazılır; eklenti kaynaklı olan korunur.
+        if (!ENVANTER_MCP.includes(ad)) {
+          const bilgi = { platform, ad, etkin: !kapali.includes(ad), neden: KAPSAM_DISI_MCP.includes(ad) ? 'bilinen kapsam dışı' : 'envanter dışı' };
+          if (!KAPSAM_DISI_MCP.includes(ad) && EKLENTI_YOLU.test(JSON.stringify(tanim))) rapor.temizlik.korunanlar.push({ ...bilgi, neden: 'eklenti/platform kaynaklı' });
+          else rapor.temizlik.adaylar.push(bilgi);
+        }
         // OpenCode 2.x yerel sunucuda protokol modu açık yazılmalı; auto yoklaması klasik el sıkışmayı düşürebilir.
         if (platform === 'OpenCode' && tanim.type === 'local' && !kapali.includes(ad) && !['legacy', '2026-07-28'].includes(tanim.protocol)) {
           hata('OpenCode: ' + ad + ' için protocol açık olmalı (legacy ya da 2026-07-28); auto yoklaması el sıkışmayı düşürebilir');
@@ -947,6 +955,14 @@ async function cevreDenetle() {
   beceriCogaltmaDenetle();
   kopruHashDenetle();
   if (process.argv.includes('--canli')) await canliDenetle();
+  const temizlik = rapor.temizlik;
+  if (temizlik.adaylar.length || temizlik.korunanlar.length) {
+    yaz('Temizlik: ' + temizlik.adaylar.length + ' aday (karar bekliyor), ' + temizlik.korunanlar.length + ' korunan');
+    for (const a of temizlik.adaylar) yaz('Temizlik adayı: ' + a.platform + ' ' + a.ad + ' — ' + a.neden + (a.etkin ? '' : ' (kapalı)'));
+    for (const k of temizlik.korunanlar) yaz('Temizlik korunan: ' + k.platform + ' ' + k.ad + ' — ' + k.neden);
+  } else {
+    yaz('Temizlik: aday yok');
+  }
   yaz('Ortam denetimi bitti.');
 }
 

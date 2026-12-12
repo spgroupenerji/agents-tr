@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612121823"
+version: "v202612121849"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -39,7 +39,7 @@ version: "v202612121823"
       - `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/`: kullanıcı incelemesi ve referans içindir; kurulmaz, değiştirilmez ve kurulum/güncelleme sırasında ajan tarafından açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
   14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
-- **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: kullanıcının temizlenmesini istediği `09-denenecekler/` ve `10-alternatifler/` araçlarının MCP girdileri, hook'ları ve becerileri; yanlışlıkla global ajana eklenmiş eski kapsam dışı MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). Eşleşme gerekirse yalnız `linkler.md` ad listelerinden yapılır; normal kurulum/güncellemede `02`–`08`, `09`, `10` ve `11` dizinleri hiç açılmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
+- **Silme ve temizlik kuralı:** Hiçbir kayıt kendiliğinden silinmez. Aşama 5'te `dogrula --cevre --json` çıktısındaki `temizlik.adaylar` listesi platform, ad, durum ve nedenle sunulur; kullanıcı **tümünü kaldır / hepsi dursun / numarayla seç** seçeneklerinden birini açıkça seçmedikçe silme yapılmaz, seçim yoksa hiçbiri silinmez. Şu sınıflar aday listesine yazılmaz ve silinmez: platformun kendi yerleşik araç/eklenti/kancaları, eklenti veya pazar kaynaklı kayıtlar, kullanıcının açıkça eklediği kayıtlar, `.env`, kullanıcı verisi ve çalışma dosyaları. Onaylı silme yalnız `09-denenecekler/` ve `10-alternatifler/` bağlantı listelerindeki araçlar, eski kategori yönetimi kalıntıları ve kullanıcının seçtiği envanter dışı MCP/beceri kayıtları için yapılır; her hedefin en yeni iki yedeği saklanır. Eşleşme gerekirse yalnız `linkler.md` ad listeleri okunur; normal kurulum/güncellemede `02`–`08`, `09`, `10` ve `11` dizinleri açılmaz.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedek adı `<ad>.yedek-<damga>-<pid>` biçimindedir; her hedefte en yeni iki yedek saklanır.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse aracın resmî dokümanının yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
@@ -124,7 +124,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 2. `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları ve plan aşamasında onaylanan opsiyonel MCP sunucuları kurulu platformlarda **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz); onaylanmayan opsiyonel sunucu yapılandırmaya hiç yazılmaz.
 3. `araclar/olcum.mjs`, `araclar/skills-yukle.mjs` ve `araclar/proje-kur.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala. `araclar/proje-kur/` içindeki `PROJE-KURULUM.md`, `katalog.json` ve `paketler/` dizinini önce hedefi silip `~/.agents/agents-tr/proje-kur/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz).
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
-5. Kalıntı temizliği yalnız kullanıcı istediğinde ve §0'daki **silme kuralı** ile uygulanır: aynı hedefin yedeklerinden en yeni ikisini bırak; `09-denenecekler/` ve `10-alternatifler/` listelerindeki araçların MCP girdilerini, hook'larını, becerilerini ve yapılandırma yedeklerini sil; varsa eski kategori yönetimi kalıntılarını (`kategori.mjs`, `kategoriler.md`, `kategori-durum.json`, `kategori-yonetimi`) ve yanlışlıkla global ajana eklenmiş kapsam dışı MCP girdilerini temizle (`02`–`08` proje dizinleri kendi kendine taranmaz). `.env`, kullanıcı verisi ve çalışma dosyaları silinmez; silinenler listelenir.
+5. Temizlik adaylarını **silme**; Aşama 5'te `dogrula --cevre` listesinden çıkar ve kullanıcı kararına sun. Yalnız kullanıcı "tümünü kaldır" der ya da seçtiği adları açıkça söylerse §0 silme kuralıyla uygula; "hepsi dursun" derse hiçbirini silme. `02`–`08` proje dizinleri kendi kendine taranmaz.
 
 ### Aşama 3c — Kapanış denetimi (Antigravity)
 
@@ -157,6 +157,8 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 
 Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 
+**Hibrit kapanış (tek tur):** Makine durumunu yalnız `node araclar/dogrula.mjs --cevre --json` çıktısından al; yeniden tarama yapma. Araçla görülemeyen dört şeyi kendin denetle: (1) plan/onay eşleşmesi, (2) istenen kapsam dışında dosya değişikliği, (3) secret/kişisel veri sızıntısı, (4) temizlik kararı. Kırmızı varsa düzelt ya da "karar bekleyen" olarak raporla; ikinci tur açma.
+
 | Ölçüt | Beklenen |
 | --- | --- |
 | Global kural dosyası SHA256 | `AGENTS-en.md` ile eşit |
@@ -164,9 +166,11 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Kural dosyasında eski kalıntı | yok |
 | Kurulan skill sayısı | çekirdek + onaylanan opsiyonel skill satırı − atlanan; hepsi `~/.agents/skills/` altında aktif |
 | Güncellenen satır | mevcut sürümden yükseltilen satır sayısı, liste halinde |
-| MCP girişleri | `01-yuklenecekler/` kapsamındaki çekirdek MCP satırları ve onaylanan opsiyonel satırlarla eşleşir ve hepsi etkin; onaylanmayan opsiyonel için giriş yok; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; kapsam dışı MCP yok |
+| MCP girişleri | `01-yuklenecekler/` kapsamındaki çekirdek MCP satırları ve onaylanan opsiyonel satırlarla eşleşir ve hepsi etkin; onaylanmayan opsiyonel için giriş yok; her `command` mutlak yol, her paket kurulumda çözülen en güncel kararlı sürümlü; kapsam dışı MCP yalnız temizlik adayı olarak listeli |
 | Opsiyonel satırlar | yalnız onaylananlar kurulu; onaylanmayanlar için MCP girdisi, beceri, CLI ve bağımlılık yok; hepsi raporda listeli |
-| Kapsam dışı kalıntı | envanterde olmayan MCP girdisi ve yasak hook yok |
+| Kapsam dışı kalıntı | `temizlik.adaylar` listelenir, kendiliğinden silinmez; yasak hook yok |
+| Korunan kayıt | platform/eklenti/kullanıcı kaynaklılar aday listesinde yok, dokunulmadı |
+| Temizlik kararı | kullanıcıya "tümünü kaldır / hepsi dursun / numarayla seç" sunuldu; seçim yoksa hiçbiri silinmedi |
 | Kaynak indeksi satırı | envanterdeki kaynak satırıyla eşit |
 | Yedek dosyası | var ve yolu raporlandı |
 | Araç sahipliği | her rolde tek sahip, çakışan yok |
@@ -177,10 +181,10 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Kapanış kancası | Antigravity `~/.gemini/config/hooks.json` içinde `kapanis-denetle.mjs` Stop girdisi var; `node --check` çıkış 0; denetçi uyumsuz örnekte `decision: continue`, uyumlu örnekte `allow` verir |
 | Yapılandırma denetimi | `node araclar/dogrula.mjs --cevre` hatasız; köprü kopyası hash'i, beceri sayısı/yinelenen ad, anayasa boyutu ve `--agent` kuralı dâhil |
 | Canlı MCP | `node araclar/dogrula.mjs --canli --json` çıkış 0; eksik ikili uyarı, çalışan sunucudaki hata çıkış 1 |
-| Kalıntı | kapsam dışı MCP girdisi yok; her hedefte en fazla 2 yedek |
+| Kalıntı | onaylanmış temizlik dışında silme yok; her hedefte en fazla 2 yedek |
 | Atlanan / hatalı satır | liste halinde |
 
-Rapor; platform adı, kaynak etiket ve commit SHA, klon zamanı, kurulan `AGENTS-en.md` damgası, kural dosyası yolu, yedek yolu ve saklanan yedek sayısı, kurulan/güncellenen/atlanan/hatalı sayıları, canlı MCP el sıkışma sonuçlarını, her satır için **yöntem kaynağı** (hangi skill ya da hangi doküman, erişim tarihi) ve yeniden çalıştırma komutunu içerir. Rapor hassas veri (token, şifre, kişisel veri) taşımaz.
+Rapor; platform adı, kaynak etiket ve commit SHA, klon zamanı, kurulan `AGENTS-en.md` damgası, kural dosyası yolu, yedek yolu ve saklanan yedek sayısı, kurulan/güncellenen/atlanan/hatalı sayıları, canlı MCP el sıkışma sonuçlarını, her satır için **yöntem kaynağı** (hangi skill ya da hangi doküman, erişim tarihi) ve yeniden çalıştırma komutunu içerir. Sonunda **Temizlik** bloğu yer alır: adaylar (platform, ad, durum, neden), korunanlar ve kullanıcı kararı; karar yoksa "soruldu, seçim bekleniyor" yazılır. Rapor hassas veri (token, şifre, kişisel veri) taşımaz.
 
 ## 9. Yeniden çalıştırma ve geri alma
 
@@ -209,9 +213,11 @@ Kapsam: yalnız 01-yuklenecekler çekirdeği ve tek soruyla onayladığım opsiy
 
 Akış: önkoşul -> etkin platform -> plan ve onay -> uygula -> dogrula --cevre + yerel-araclar --kendini-dene. Plan onaylanmadan hiçbir dosyaya yazma.
 
+Temizlik: envanter dışı MCP/beceri adaylarını finalde listele ve "tümünü kaldır / hepsi dursun / numarayla seç" diye sor; kendiliğinden silme.
+
 Bağlayıcı sınırlar: KURULUM.md §0 ve §10'daki güncel kararlı sürüm, kapalı telemetri, Chrome, Trail-Code/ripwire, context-mode, beceri tek kök ve harici dizin yasağı kuralları aynen uygulanır.
 
 Raporu Türkçe ver: platform, etiket/commit, kural dosyası, yedek, kurulan/güncellenen/atlanan/hatalı satırlar; secret ve kişisel veri yok.
 ```
 
-İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, opsiyonel paketlerin tek soruyla seçimi (onaylanmayan hiç kurulmaz), platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, sürekli aktif kurulum, harici dizin yasağı, yedekleme, kanıt komutları ve raporlama.
+İstem metni şu davranışları ajana zorunlu kılar: etiketli ve doğrulanmış erişim, plan ve onay, opsiyonel paketlerin tek soruyla seçimi (onaylanmayan hiç kurulmaz), platforma göre esnek kurulum yöntemi, güncel kararlı sürüm, tarayıcı ve kod zekâsı sınırlarına tam uyum, sürekli aktif kurulum, harici dizin yasağı, yedekleme, kanıt komutları, temizlik adaylarını sorma ve raporlama.

@@ -1,6 +1,6 @@
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612121823"
+version: "v202612121849"
 ---
 
 # Kurulum Komutları
@@ -20,6 +20,7 @@ Yalnız 01-yuklenecekler çekirdeğini ve tek soruyla onayladığım opsiyonelle
 Sürümü kurulum anında resmî kaynaktan çöz; plan -> onay -> uygula.
 Kurulum sonrası `dogrula --cevre` ve `yerel-araclar --kendini-dene` kanıtını raporla.
 Bağlayıcı sınırlar: KURULUM.md §0 ve §10'daki kurallar aynen uygulanır.
+Temizlik: envanter dışı MCP/beceri adaylarını finalde listele ve "tümünü kaldır / hepsi dursun / numarayla seç" diye sor; kendiliğinden silme.
 ```
 
 Bu kurulum `proje-kur` çalışma zamanını ve katalog altyapısını `~/.agents/agents-tr/` altına bırakır; bölüm araçlarını kurmaz.
