@@ -285,11 +285,75 @@ function kurulumKomutDenetle() {
   const komutlar = readFileSync(yol, 'utf8').replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('KOMUTLAR.md proje/global varsayılanını yazmıyor');
   const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
+  // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
+  const repoKoku = (u) => {
+    let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+    const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
+    const govde = s.indexOf('/blob/'); if (govde > 0) s = s.slice(0, govde);
+    return s;
+  };
+  const kayitRepolar = new Set();
+  const kopyaBecerileri = new Map();
+  const dislananRepolar = new Set();
+  const paketKaynaklari = new Map();
+  try {
+    const katalog = JSON.parse(readFileSync(join(KOK, 'araclar', 'proje-kur', 'katalog.json'), 'utf8'));
+    for (const k of katalog.kayitlar || []) {
+      if (k.repo) kayitRepolar.add(repoKoku(k.repo));
+      for (const a of k.adimlar || []) {
+        if (a.repo) kayitRepolar.add(repoKoku(a.repo));
+        if (a.tip === 'kopyala') {
+          const r = repoKoku(a.repo || k.repo);
+          const parca = a.yol ? a.yol.split(/[\\/]/).filter(Boolean).pop() : '';
+          if (!kopyaBecerileri.has(r)) kopyaBecerileri.set(r, new Set());
+          if (a.beceri || parca) kopyaBecerileri.get(r).add(a.beceri || parca);
+        }
+      }
+    }
+    for (const d of katalog.dislananlar || []) if (d.repo) dislananRepolar.add(repoKoku(d.repo));
+    const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
+    if (existsSync(paketKoku)) {
+      for (const dosya of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
+        const veri = JSON.parse(readFileSync(join(paketKoku, dosya), 'utf8'));
+        for (const k of veri.kaynaklar || []) {
+          if (!k.repo) continue;
+          const r = repoKoku(k.repo);
+          if (!paketKaynaklari.has(r)) paketKaynaklari.set(r, []);
+          paketKaynaklari.get(r).push({ paket: dosya.slice(0, -5), beceri: k.beceri || '' });
+        }
+      }
+    }
+  } catch { /* şema hatası katalog/paket denetimlerinde ayrıca raporlanır */ }
   for (const d of PROJE_DIZINLERI) {
     if (!komutlar.includes(d + '/linkler.md')) hata('KOMUTLAR.md bölüm bağlantısı eksik: ' + d);
-    if (!hazirIstemler.some((b) => b.includes(d + '/linkler.md'))) hata('KOMUTLAR.md hazır istem bloğu eksik: ' + d);
+    const blok = hazirIstemler.find((b) => b.includes(d + '/linkler.md'));
+    if (!blok) hata('KOMUTLAR.md hazır istem bloğu eksik: ' + d);
+    else if (!blok.includes('global kurma') || !blok.includes('durup bildir') || !blok.includes('paket-only satır') || !blok.includes('onay')) {
+      hata('KOMUTLAR.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
+    }
     const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
-    if (!metin.includes('yalnız çalıştığın projeye kur') || !metin.includes('global kurma')) hata('Bölüm istemi proje bazlı değil: ' + d);
+    if (!metin.includes('KOMUTLAR.md')) hata('Bölüm README istemi KOMUTLAR.md bloğuna yönlendirmiyor: ' + d);
+    const gorulen = new Set();
+    for (const satir of metin.split('\n')) {
+      if (!satir.startsWith('| ') || !satir.endsWith(' |')) continue;
+      const h = satir.split('|');
+      if (h.length !== 8) continue;
+      const m = /\((https?:[^)]+)\)/.exec(h[1]);
+      if (m) gorulen.add(repoKoku(m[1]));
+    }
+    const kayitVar = [...gorulen].some((r) => kayitRepolar.has(r));
+    if (kayitVar && blok && !blok.includes('proje-kur.mjs kur')) hata('KOMUTLAR.md katalog komutu eksik: ' + d);
+    const paketler = new Set();
+    for (const r of gorulen) {
+      if (dislananRepolar.has(r)) continue;
+      for (const kaynak of paketKaynaklari.get(r) || []) {
+        if (!kayitRepolar.has(r)) { paketler.add(kaynak.paket); continue; }
+        const kopyalar = kopyaBecerileri.get(r);
+        // Katalog kaydı beceriyi kopyalamıyorsa (ör. yalnız pip) beceri paketten gelir; hepsi/adsız kaynakta kapsam kanıtlanamaz.
+        if (!kaynak.beceri || !kopyalar || !kopyalar.has(kaynak.beceri)) paketler.add(kaynak.paket);
+      }
+    }
+    for (const p of paketler) if (!blok || !blok.includes('yukle ' + p)) hata('KOMUTLAR.md paket komutu eksik: ' + d + ' -> ' + p);
   }
 }
 kurulumKomutDenetle();

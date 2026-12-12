@@ -124,3 +124,65 @@ test('paketYukle: manifest uyarısı sonuca taşınır, geçersiz uyarı reddedi
   fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: kaynak, beceri: 'uyari-beceri', uyari: 42 }] }), 'utf8');
   assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /geçersiz uyarı/);
 });
+
+test('paketYukle: kayıt türünü yazar ve proje-kur kaydıyla ad çakışmasını reddeder', (t) => {
+  const { paketKoku, hedefKok } = ortam(t);
+  paketYukle({ paket: 'oyun', paketKoku, hedefKok });
+  const manifest = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler.oyun.tur, 'skills-yukle');
+  const cakisan = { surum: 1, paketler: { video: { tur: 'proje-kur', beceriler: ['brag'], ozetler: {} } } };
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify(cakisan), 'utf8');
+  assert.throws(() => paketYukle({ paket: 'video', paketKoku, hedefKok }), /proje-kur kaydıyla çakışıyor/);
+  const korunan = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.equal(korunan.paketler.video.tur, 'proje-kur');
+});
+
+test('paketKaldir: proje-kur kaydını silmeyi reddeder', (t) => {
+  const { hedefKok } = ortam(t);
+  fs.mkdirSync(hedefKok, { recursive: true });
+  const manifest = { surum: 1, paketler: { 'proje-kaydi': { tur: 'proje-kur', beceriler: ['elle'], ozetler: {} } } };
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify(manifest), 'utf8');
+  assert.throws(() => paketKaldir({ paket: 'proje-kaydi', hedefKok }), /proje-kur ile kurulmuş/);
+  const sonra = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.ok(sonra.paketler['proje-kaydi']);
+});
+
+test('paketYukle + paketKaldir: proje-kur becerisine dokunmaz, ortak manifesti korur', (t) => {
+  const { paketKoku, hedefKok } = ortam(t);
+  beceriOlustur(path.join(hedefKok, 'skills'), 'ortak');
+  beceriOlustur(path.join(paketKoku, 'karma'), 'ortak');
+  beceriOlustur(path.join(paketKoku, 'karma'), 'yeni');
+  fs.mkdirSync(hedefKok, { recursive: true });
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify({ surum: 1, paketler: { 'demo-kayit': { tur: 'proje-kur', beceriler: ['ortak'], ozetler: {} } } }), 'utf8');
+  const sonuc = paketYukle({ paket: 'karma', paketKoku, hedefKok });
+  assert.deepEqual(sonuc.tasinan, ['yeni']);
+  assert.deepEqual(sonuc.atlanan, [{ beceri: 'ortak', neden: 'baska-paket' }]);
+  const manifest = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler['demo-kayit'].tur, 'proje-kur');
+  assert.equal(manifest.paketler.karma.tur, 'skills-yukle');
+  assert.deepEqual(manifest.paketler.karma.beceriler, ['yeni']);
+  const silme = paketKaldir({ paket: 'karma', hedefKok });
+  assert.deepEqual(silme.silinen, ['yeni']);
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'ortak', 'SKILL.md')));
+  const sonra = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.ok(sonra.paketler['demo-kayit']);
+  assert.equal(sonra.paketler.karma, undefined);
+});
+
+test('paketYukle: hepsi/desen doğrulaması ve boş desen hatası', (t) => {
+  const { dizin, hedefKok } = ortam(t);
+  const kaynak = path.join(dizin, 'kaynak-desen');
+  beceriOlustur(kaynak, 'demo-beceri');
+  execFileSync('git', ['init', '-q'], { cwd: kaynak });
+  execFileSync('git', ['add', '.'], { cwd: kaynak });
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kaynak });
+  const manifestKoku = path.join(dizin, 'manifestler-desen');
+  fs.mkdirSync(manifestKoku, { recursive: true });
+  const yaz = (kaynaklar) => fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar }), 'utf8');
+  yaz([{ repo: kaynak, hepsi: true, beceri: 'demo-beceri' }]);
+  assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /hepsi:true ile beceri/);
+  yaz([{ repo: kaynak, hepsi: false }]);
+  assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /hepsi:false için beceri/);
+  yaz([{ repo: kaynak, desen: 'yok-*' }]);
+  assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /deseni hiçbir beceriyle eşleşmedi/);
+});

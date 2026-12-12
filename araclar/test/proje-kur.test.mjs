@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, calistirVarsayilan } from '../proje-kur.mjs';
+import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, temizle, calistirVarsayilan } from '../proje-kur.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'proje-kur-'));
@@ -127,6 +127,7 @@ test('kur: pip ve mcp adımları venv yolunu ve proje MCP girdisini yazar', asyn
   assert.equal(yapilandirma.mcp.servers['demo-mcp'].enabled, true);
   assert.ok(yapilandirma.mcp.servers['demo-mcp'].command.includes('demo-mcp'));
   const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler['demo-mcp-paketi'].tur, 'proje-kur');
   assert.equal(manifest.paketler['demo-mcp-paketi'].surum, '1.2.3');
   assert.deepEqual(manifest.paketler['demo-mcp-paketi'].pipPaketleri, [{ paket: 'demo-paket', venv: '.agents/araclar/venv' }]);
   const silme = kaldir({ ad: 'demo-mcp-paketi', proje, platform: 'zcode', calistir });
@@ -167,6 +168,35 @@ test('kur: OpenCode MCP girdisi yerel şema, environment ve açık protocol ile 
   assert.ok(silme.silinen.includes('mcp:demo-mcp'));
   const silinmis = JSON.parse(fs.readFileSync(path.join(proje, 'opencode.json'), 'utf8'));
   assert.equal(silinmis.mcp.servers['demo-mcp'], undefined);
+});
+
+test('proje-kur: skills-yukle kaydıyla ad çakışmasını ve kaldırmayı reddeder', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(proje, '.agents'), { recursive: true });
+  const manifest = { surum: 1, paketler: { video: { tur: 'skills-yukle', beceriler: ['brag'], ozetler: {} } } };
+  fs.writeFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), JSON.stringify(manifest), 'utf8');
+  const kayit = { ad: 'video', repo: 'https://ornek/video', adimlar: [{ tip: 'komut', komut: ['true'] }] };
+  const { calistir } = sahteCalistir();
+  await assert.rejects(() => kur({ kayit, proje, platform: 'zcode', calistir }), /skills-yukle paketine ait/);
+  assert.throws(() => kaldir({ ad: 'video', proje, platform: 'zcode', calistir }), /skills-yukle paketine ait/);
+});
+
+test('proje-kur: temizle yalnız kendi kayıtlarını siler, skills-yukle kaydını korur', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(proje, '.agents'), { recursive: true });
+  const manifest = { surum: 1, paketler: {
+    demo: { tur: 'proje-kur', beceriler: [], mcp: [], pipPaketleri: [], npmPaketleri: [], indirilenler: [], ozetler: {} },
+    video: { tur: 'skills-yukle', beceriler: ['brag'], ozetler: {} }
+  } };
+  fs.writeFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), JSON.stringify(manifest), 'utf8');
+  const { calistir } = sahteCalistir();
+  const sonuc = temizle({ proje, platform: 'zcode', calistir });
+  assert.ok(sonuc.atlanan.some((a) => a.ad === 'video' && a.neden === 'skills-yukle-kaydi'));
+  const sonra = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(sonra.paketler.demo, undefined);
+  assert.ok(sonra.paketler.video);
 });
 
 test('kur: doğrulama hatası manifestte işaretlenir ve hata fırlatılır', async (t) => {

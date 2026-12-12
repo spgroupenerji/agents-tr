@@ -9,6 +9,15 @@ import { parseArgs } from 'node:util';
 
 export const MANIFEST_ADI = 'tr-yukleme.json';
 export const PAKET_DESENI = /^[\w.-]{1,80}$/;
+
+// Kayıt türü: yeni kayıtlarda `tur`; eski kayıtlarda kaynak/yüklenme alanlarından çıkarılır.
+export function manifestKayitTuru(kayit) {
+  if (kayit && (kayit.tur === 'proje-kur' || kayit.tur === 'skills-yukle')) return kayit.tur;
+  const kaynak = String((kayit && kayit.kaynak) || '');
+  if (/[\\/]paketler[\\/][^\\/]+\.json$/i.test(kaynak)) return 'skills-yukle';
+  if (kayit && kayit.yuklenme && !kayit.mcp && !kayit.pipPaketleri && !kayit.npmPaketleri && !kayit.indirilenler) return 'skills-yukle';
+  return 'proje-kur';
+}
 export function varsayilanPaketKoku() {
   const depo = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'paketler');
   return fs.existsSync(depo) ? depo : path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'paketler');
@@ -151,6 +160,9 @@ export function manifestPaketOku(paketKoku, paket) {
   for (const k of veri.kaynaklar) {
     if (!k || typeof k.repo !== 'string' || !k.repo || k.repo.startsWith('-')) throw new Error('paket manifestinde geçersiz repo: ' + paket);
     if (k.uyari !== undefined && (typeof k.uyari !== 'string' || !k.uyari.trim())) throw new Error('paket manifestinde geçersiz uyarı: ' + paket);
+    if (k.hepsi !== undefined && typeof k.hepsi !== 'boolean') throw new Error('paket manifestinde hepsi boolean olmalı: ' + paket);
+    if (k.hepsi === true && k.beceri) throw new Error('paket manifestinde hepsi:true ile beceri birlikte olamaz: ' + paket);
+    if (k.hepsi === false && !k.beceri) throw new Error('paket manifestinde hepsi:false için beceri zorunlu: ' + paket);
   }
   return veri;
 }
@@ -198,12 +210,16 @@ export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tas
     if (ozetler) ozetler[beceri] = dosyaOzetleri(hedef);
   }
   tasinan.push(beceri);
+  // Aynı çalıştırmada ikinci kaynak aynı adı üretirse sahiplik haritası güncel kalmalı; yoksa yanlış "yonetilmiyor" raporlanır.
+  if (sahip && typeof sahip.set === 'function') sahip.set(beceri, paket);
 }
 
 function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
   const veri = manifestPaketOku(paketKoku, paket);
   if (!veri) throw new Error('paket bulunamadı ya da boş: ' + paket);
   const manifest = manifestOku(hedefKok);
+  const mevcut = manifest.paketler[paket];
+  if (mevcut && manifestKayitTuru(mevcut) !== 'skills-yukle') throw new Error('paket adı proje-kur kaydıyla çakışıyor: ' + paket);
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
@@ -234,6 +250,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
         const desen = new RegExp('^' + kaynak.desen.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
         dizinler = dizinler.filter((d) => desen.test(path.basename(d)));
       }
+      if (!dizinler.length) throw new Error('paket deseni hiçbir beceriyle eşleşmedi: ' + (kaynak.desen || kaynak.beceri) + ' (' + kaynak.repo + ')');
       for (const dizin of dizinler) {
         const temel = kaynak.beceri ? kaynak.beceri : path.basename(dizin);
         const ad = yeniden[temel] || temel;
@@ -246,6 +263,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
   if (!kuruCalisma) {
     const onceki = manifest.paketler[paket]?.beceriler || [];
     manifest.paketler[paket] = {
+      tur: 'skills-yukle',
       kaynak: path.join(paketKoku, paket + '.json'),
       yuklenme: new Date().toISOString(),
       beceriler: [...new Set([...onceki, ...tasinan])].sort(),
@@ -262,6 +280,8 @@ export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) 
   const beceriler = paketBecerileri(kaynak);
   if (!beceriler.length) return manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma });
   const manifest = manifestOku(hedefKok);
+  const mevcut = manifest.paketler[paket];
+  if (mevcut && manifestKayitTuru(mevcut) !== 'skills-yukle') throw new Error('paket adı proje-kur kaydıyla çakışıyor: ' + paket);
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
@@ -272,6 +292,7 @@ export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) 
   if (!kuruCalisma) {
     const onceki = manifest.paketler[paket]?.beceriler || [];
     manifest.paketler[paket] = {
+      tur: 'skills-yukle',
       kaynak,
       yuklenme: new Date().toISOString(),
       beceriler: [...new Set([...onceki, ...tasinan])].sort(),
@@ -288,6 +309,7 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
   const manifest = manifestOku(hedefKok);
   const kayit = manifest.paketler[paket];
   if (!kayit) throw new Error('bu depoda yüklü değil: ' + paket);
+  if (manifestKayitTuru(kayit) !== 'skills-yukle') throw new Error('bu kayıt proje-kur ile kurulmuş; kaldırmak için proje-kur.mjs kaldir kullan: ' + paket);
   if ((kayit.pipPaketleri || []).length || (kayit.npmPaketleri || []).length || (kayit.mcp || []).length) {
     throw new Error('bu kayıt proje-kur ile kurulmuş (pip/npm/mcp içerir); kaldırmak için proje-kur.mjs kaldir kullan: ' + paket);
   }
@@ -404,6 +426,10 @@ async function ana() {
     const manifest = manifestOku(hedefKok);
     const sonuc = { silinen: [], atlanan: [] };
     for (const ad of Object.keys(manifest.paketler)) {
+      if (manifestKayitTuru(manifest.paketler[ad]) !== 'skills-yukle') {
+        sonuc.atlanan.push({ beceri: ad, neden: 'proje-kur-kaydi' });
+        continue;
+      }
       const r = paketKaldir({ paket: ad, hedefKok, kuruCalisma: values['kuru-calisma'] });
       sonuc.silinen.push(...r.silinen);
       sonuc.atlanan.push(...r.atlanan);

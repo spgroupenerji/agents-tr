@@ -1,12 +1,12 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612121738"
+version: "v202612121922"
 ---
 
 # 06. Programatik Video (Kodla Video Üretimi)
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md)
-> Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [KOMUTLAR.md](../KOMUTLAR.md) §2'deki "06 — Programatik video" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> Sade bağlantı listesi: [linkler.md](linkler.md) · ham liste: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 

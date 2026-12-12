@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612121841"
+version: "v202612121922"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -39,7 +39,7 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 | `mcp` | Proje MCP yapılandırmasına sunucu girdisi yazar | `ad`, `komut`; isteğe bağlı `venv`, `args`, `env`, `cwd`, `protokol` (`legacy` veya `2026-07-28`; varsayılan `legacy`, yalnız OpenCode) |
 | `komut` | Katalog satırına özgü kurulum komutunu çalıştırır | `komut` |
 
-Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`). README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. Eski `paketler/` manifestleri `skills-yukle` akışı için korunur; yeni kurulumda `proje-kur` kullanılır.
+Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`). README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. `paketler/` manifestleri yalnız katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırlar için korunur: bu satırlar `skills-yukle.mjs yukle <paket>` ile paket bütünü olarak kurulur, katalog kayıtlarından sonra çalıştırılır ve ortak manifest sahipliği nedeniyle kurulmuş becerileri atlar. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini, `beceri` tek beceriyi, `desen` ad filtresini seçer; `hepsi:true` ile `beceri` birlikte kullanılamaz, eşleşmeyen `desen` hata verir.
 
 ## 4. Platform MCP
 

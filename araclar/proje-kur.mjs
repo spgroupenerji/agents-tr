@@ -13,6 +13,7 @@ import {
   klonla,
   manifestOku,
   manifestYaz,
+  manifestKayitTuru,
   sahipler,
   beceriDiziniMi,
   beceriDizinleri,
@@ -494,6 +495,7 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
   const hedefKok = path.join(hedefProje, '.agents');
   const manifest = manifestOku(hedefKok);
   const mevcut = manifest.paketler[kayit.ad];
+  if (mevcut && manifestKayitTuru(mevcut) === 'skills-yukle') throw new Error('bu ad skills-yukle paketine ait; farklı ad kullan: ' + kayit.ad);
   if (mevcut && !guncelle && !zorla && !kuruCalisma) {
     return { ad: kayit.ad, durum: 'zaten-yuklu', hedef: hedefKok, platform: p, onceki: mevcut };
   }
@@ -522,6 +524,7 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
   const kayitYaz = (durumMetni) => {
     manifest.paketler[kayit.ad] = {
       ...(manifest.paketler[kayit.ad] || {}),
+      tur: 'proje-kur',
       kaynak: kayit.repo || '',
       tarih: new Date().toISOString(),
       durum: durumMetni,
@@ -572,6 +575,7 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
   const yollar = [...new Set([...(onceki.yol ? [onceki.yol] : []), ...baglam.yollar])].filter(Boolean);
   manifest.paketler[kayit.ad] = {
     ...onceki,
+    tur: 'proje-kur',
     kaynak: kayit.repo || onceki.kaynak || '',
     surum: surumler.join(', '),
     yol: yollar.join(', '),
@@ -621,6 +625,7 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   const manifest = manifestOku(hedefKok);
   const kayit = manifest.paketler[ad];
   if (!kayit) throw new Error('bu depoda yüklü değil: ' + ad);
+  if (manifestKayitTuru(kayit) !== 'proje-kur') throw new Error('bu kayıt skills-yukle paketine ait; skills-yukle.mjs kaldir kullan: ' + ad);
   const digerleri = new Set();
   for (const [digerAd, diger] of Object.entries(manifest.paketler)) {
     if (digerAd === ad) continue;
@@ -686,6 +691,10 @@ export function temizle({ proje, platform = '', kuruCalisma = false, calistir = 
   const manifest = manifestOku(path.join(hedefProje, '.agents'));
   const sonuc = { silinen: [], atlanan: [] };
   for (const ad of Object.keys(manifest.paketler)) {
+    if (manifestKayitTuru(manifest.paketler[ad]) !== 'proje-kur') {
+      sonuc.atlanan.push({ ad, neden: 'skills-yukle-kaydi' });
+      continue;
+    }
     try {
       const r = kaldir({ ad, proje: hedefProje, platform, kuruCalisma, calistir, uv, npm });
       sonuc.silinen.push(...r.silinen);
