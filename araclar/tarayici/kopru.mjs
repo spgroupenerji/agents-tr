@@ -3,6 +3,8 @@ import net from 'node:net';
 export const BASLIK_SINIRI_BAYT = 16384;
 export const TEMBEL_BASLATMA_ZAMAN_ASIMI_MS = 30000;
 export const BEKLETME_TAMAMLAMA_MS = 50;
+export const YUKARI_BAGLANTI_ZAMAN_ASIMI_MS = 5000;
+export const HTTP_BOS_ZAMAN_ASIMI_MS = 120000;
 
 // Arabelleğin sonu, yeniden yazılacak dizginin başlangıcı olabiliyorsa o kadar bayt tutulur; tutulan kısım sonraki parçayla birleşir.
 function bekletmeUzunlugu(metin, eski) {
@@ -28,7 +30,11 @@ function akisYenidenYaz(kaynak, hedef, eski, yeni) {
     if (zamanlayici) clearTimeout(zamanlayici);
     const tum = Buffer.concat([beklet, parca]);
     beklet = tum.subarray(tum.length - bekletmeUzunlugu(tum.toString('latin1'), eski));
-    hedef.write(temizle(tum.subarray(0, tum.length - beklet.length)), 'latin1');
+    // Geri basınç: hedef tamponu doluysa kaynağı durdur, boşalınca sürdür.
+    if (!hedef.write(temizle(tum.subarray(0, tum.length - beklet.length)), 'latin1')) {
+      kaynak.pause();
+      hedef.once('drain', () => kaynak.resume());
+    }
     if (beklet.length) zamanlayici = setTimeout(tamamla, BEKLETME_TAMAMLAMA_MS);
   });
   kaynak.on('end', tamamla);
@@ -38,29 +44,44 @@ function akisYenidenYaz(kaynak, hedef, eski, yeni) {
 
 // İstemci başlığını gerçek porta çevirir ve gerçek örneğin sağlıklı olduğu çevrim adresine bağlanır: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
 async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
+  let yukari = null;
+  let istemciKapandi = false;
+  // Erken kapatma: gerçek port beklenirken istemci kapanırsa upstream denemesi sahipsiz kalmaz.
+  const erkenKapanis = () => { istemciKapandi = true; if (yukari) yukari.destroy(); };
+  istemci.once('close', erkenKapanis);
   let gercek;
   try {
     gercek = await gercekPortAl();
   } catch (e) {
-    const govde = JSON.stringify({ hata: e.message });
-    istemci.end('HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
+    // İç hata ayrıntısı istemciye sızdırılmaz; günlük sunucu tarafında kalır.
+    console.error('Köprü: gerçek port alınamadı: ' + (e instanceof Error ? e.message : String(e)));
+    const govde = JSON.stringify({ hata: 'Köprü yukarı akışa bağlanamadı' });
+    if (!istemciKapandi) istemci.end('HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
     return;
   }
-  const satirlar = baslik.toString('latin1').split('\r\n');
+  if (istemciKapandi) return;
+  const satirlar = baslik.toString('latin1').replace(/\r\n/g, '\n').split('\n');
   const yukseltme = satirlar.some((s) => /^connection:/i.test(s) && /upgrade/i.test(s));
   const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercek.port : s))].join('\r\n');
-  const yukari = net.connect({ host: gercek.host, port: gercek.port });
+  yukari = net.connect({ host: gercek.host, port: gercek.port });
+  const baglantiZamanlayici = setTimeout(() => yukari.destroy(new Error('upstream bağlantı zaman aşımı')), YUKARI_BAGLANTI_ZAMAN_ASIMI_MS);
   yukari.once('connect', () => {
-    istemci.setTimeout(0);
+    clearTimeout(baglantiZamanlayici);
+    const bosSure = yukseltme ? 0 : HTTP_BOS_ZAMAN_ASIMI_MS;
+    istemci.setTimeout(bosSure);
+    yukari.setTimeout(bosSure);
     yukari.write(Buffer.concat([Buffer.from(yeniden, 'latin1'), kalan]));
     if (yukseltme) yukari.pipe(istemci);
     else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercek.port + '/', '127.0.0.1:' + istemci.localPort + '/');
     istemci.pipe(yukari);
     istemci.resume();
   });
-  yukari.on('error', () => istemci.destroy());
-  yukari.on('close', () => istemci.end());
-  istemci.on('close', () => yukari.destroy());
+  const bosKapat = () => { istemci.destroy(); if (yukari) yukari.destroy(); };
+  istemci.on('timeout', bosKapat);
+  yukari.on('timeout', bosKapat);
+  yukari.on('error', () => { clearTimeout(baglantiZamanlayici); istemci.destroy(); });
+  yukari.on('close', () => { clearTimeout(baglantiZamanlayici); istemci.end(); });
+  istemci.on('close', () => { if (yukari) yukari.destroy(); });
 }
 
 // Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu ve adresini sorar, baytları iki yönde aktarır.
@@ -72,7 +93,10 @@ export function gecikmeliKopru({ gercekPortAl }) {
     const ilerle = (parca) => {
       if (baglandi) return;
       tampon = Buffer.concat([tampon, parca]);
-      const son = tampon.indexOf('\r\n\r\n');
+      const sonCrLf = tampon.indexOf('\r\n\r\n');
+      const sonLf = sonCrLf < 0 ? tampon.indexOf('\n\n') : -1;
+      const son = sonCrLf >= 0 ? sonCrLf : sonLf;
+      const sonUzunluk = sonCrLf >= 0 ? 4 : 2;
       if (son < 0) {
         if (tampon.length > BASLIK_SINIRI_BAYT) istemci.destroy();
         return;
@@ -80,8 +104,8 @@ export function gecikmeliKopru({ gercekPortAl }) {
       baglandi = true;
       istemci.pause();
       istemci.removeListener('data', ilerle);
-      const baslik = tampon.subarray(0, son + 4);
-      const kalan = tampon.subarray(son + 4);
+      const baslik = tampon.subarray(0, son + sonUzunluk);
+      const kalan = tampon.subarray(son + sonUzunluk);
       tampon = null;
       baglantiKur(istemci, baslik, kalan, gercekPortAl);
     };

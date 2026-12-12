@@ -17,7 +17,8 @@ import {
   beceriDiziniMi,
   beceriDizinleri,
   beceriBul,
-  beceriKopyala
+  beceriKopyala,
+  ozetDegistiMi
 } from './skills-yukle.mjs';
 
 export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut'];
@@ -42,33 +43,63 @@ export function katalogOku(yol = varsayilanKatalog()) {
   const adlar = new Set();
   for (const kayit of veri.kayitlar) {
     if (!kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim()) throw new Error('katalog kaydı adsız');
-    if (adlar.has(kayit.ad)) throw new Error('katalogda yinelenen ad: ' + kayit.ad);
-    adlar.add(kayit.ad);
+    const anaAd = kayit.ad.toLowerCase();
+    if (adlar.has(anaAd)) throw new Error('katalogda yinelenen ad: ' + kayit.ad);
+    adlar.add(anaAd);
+    for (const takma of kayit.takmaAdlar || []) {
+      const t = String(takma).toLowerCase();
+      if (adlar.has(t)) throw new Error('katalogda takma ad çakışması: ' + takma);
+      adlar.add(t);
+    }
     if (!Array.isArray(kayit.adimlar) || !kayit.adimlar.length) throw new Error('katalog kaydı adımsız: ' + kayit.ad);
     for (const adim of kayit.adimlar) {
       if (!adim || !ADIM_TIPLERI.includes(adim.tip)) throw new Error('geçersiz adım: ' + kayit.ad + ' -> ' + JSON.stringify(adim));
       if (adim.tip === 'kopyala' && (typeof adim.repo !== 'string' || !adim.repo)) throw new Error('kopyala adımı repo ister: ' + kayit.ad);
       if (adim.tip === 'pip' && (typeof adim.spec !== 'string' || !adim.spec)) throw new Error('pip adımı spec ister: ' + kayit.ad);
+      if (adim.tip === 'pip' && !/(==|@\d|https?:\/\/.*\d+\.\d+)/.test(adim.spec)) throw new Error('pip adımı sürümlü olmalı (==x.y.z ya da sürümlü URL): ' + kayit.ad);
       if (adim.tip === 'npm' && (typeof adim.spec !== 'string' || !adim.spec)) throw new Error('npm adımı spec ister: ' + kayit.ad);
+      if (adim.tip === 'npm' && !/@\d+\.\d+\.\d+/.test(adim.spec)) throw new Error('npm adımı tam sürümlü olmalı (@x.y.z): ' + kayit.ad);
       if (adim.tip === 'indir' && (typeof adim.url !== 'string' || !adim.url || typeof adim.hedef !== 'string' || !adim.hedef)) throw new Error('indir adımı url ve hedef ister: ' + kayit.ad);
+      if (adim.tip === 'indir' && !/^[0-9a-f]{64}$/i.test(String(adim.sha256 || ''))) throw new Error('indir adımı 64 haneli sha256 ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && (typeof adim.ad !== 'string' || !adim.ad || typeof adim.komut !== 'string' || !adim.komut)) throw new Error('mcp adımı ad ve komut ister: ' + kayit.ad);
       if (adim.tip === 'komut' && (!Array.isArray(adim.komut) || !adim.komut.length)) throw new Error('komut adımı komut dizisi ister: ' + kayit.ad);
     }
     for (const dogrula of kayit.dogrula || []) {
       if (!dogrula || !DOGRULAMA_TIPLERI.includes(dogrula.tip)) throw new Error('geçersiz doğrulama: ' + kayit.ad + ' -> ' + JSON.stringify(dogrula));
+      if (dogrula.tip === 'mcp' && (typeof dogrula.ad !== 'string' || !dogrula.ad)) throw new Error('mcp doğrulaması ad ister: ' + kayit.ad);
+      if ((dogrula.tip === 'dosya' || dogrula.tip === 'json') && (typeof dogrula.yol !== 'string' || !dogrula.yol)) throw new Error(dogrula.tip + ' doğrulaması yol ister: ' + kayit.ad);
+      if (dogrula.tip === 'komut' && !Array.isArray(dogrula.komut)) throw new Error('komut doğrulaması komut dizisi ister: ' + kayit.ad);
+    }
+    for (const adim of kayit.adimlar) {
+      if (adim.tip === 'mcp' && !(kayit.dogrula || []).some((d) => d.tip === 'mcp' && d.ad === adim.ad)) {
+        throw new Error('mcp adımına karşılık mcp doğrulaması yok: ' + kayit.ad + ' -> ' + adim.ad);
+      }
     }
     if (JSON.stringify(kayit).includes('@latest')) throw new Error('katalogda yüzen @latest yasak: ' + kayit.ad);
   }
   return veri;
 }
 
+function repoKoku(metin) {
+  let s = String(metin || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+  const agac = s.indexOf('/tree/');
+  if (agac > 0) s = s.slice(0, agac);
+  const blob = s.indexOf('/blob/');
+  if (blob > 0) s = s.slice(0, blob);
+  return s;
+}
+
 export function kayitBul(katalog, adVeyaRepo) {
-  const aranan = String(adVeyaRepo || '').trim().replace(/\/+$/, '');
-  return katalog.kayitlar.find((kayit) => {
-    if (kayit.ad === aranan) return true;
-    if ((kayit.takmaAdlar || []).includes(aranan)) return true;
-    return typeof kayit.repo === 'string' && kayit.repo.replace(/\/+$/, '') === aranan;
-  }) || null;
+  const ham = String(adVeyaRepo || '').trim();
+  const aranan = ham.toLowerCase().replace(/\/+$/, '');
+  const kokAranan = repoKoku(ham);
+  const eslesmeler = katalog.kayitlar.filter((kayit) => {
+    if (kayit.ad.toLowerCase() === aranan) return true;
+    if ((kayit.takmaAdlar || []).some((t) => String(t).toLowerCase() === aranan)) return true;
+    return typeof kayit.repo === 'string' && repoKoku(kayit.repo) === kokAranan;
+  });
+  if (eslesmeler.length > 1) throw new Error('birden çok kayıt eşleşti: ' + ham);
+  return eslesmeler[0] || null;
 }
 
 function kok(proje) {
@@ -222,7 +253,8 @@ function adimKopyala(adim, baglam) {
       atlanan,
       kuruCalisma: baglam.kuruCalisma,
       haric: adim.haric || [],
-      zorla: baglam.zorla
+      zorla: baglam.zorla,
+      ozetler: baglam.ozetler || (baglam.ozetler = {})
     });
     if (atlanan.length) throw new Error('kopyala atlandı: ' + JSON.stringify(atlanan));
     const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: gecici, encoding: 'utf8' }).trim();
@@ -277,6 +309,7 @@ async function adimIndir(adim, baglam) {
   }
   fs.writeFileSync(hedef, veri);
   baglam.yollar.push(adim.hedef);
+  baglam.indirilenler.push(adim.hedef);
   return { yol: adim.hedef };
 }
 
@@ -321,7 +354,10 @@ function dogrulaDosya(adim, baglam) {
 
 function dogrulaKomut(adim, baglam) {
   const dizi = komutDizisi(adim, baglam);
-  baglam.calistir(dizi[0], dizi.slice(1), { cwd: adim.cwd ? hedefYol(baglam.proje, adim.cwd) : baglam.proje });
+  const cikti = baglam.calistir(dizi[0], dizi.slice(1), { cwd: adim.cwd ? hedefYol(baglam.proje, adim.cwd) : baglam.proje });
+  if (adim.ciktiDeseni && !new RegExp(adim.ciktiDeseni).test(String(cikti ?? ''))) {
+    throw new Error('komut doğrulama çıktısı desenle uyuşmuyor: ' + adim.ciktiDeseni);
+  }
   return { komut: dizi.join(' ') };
 }
 
@@ -436,17 +472,43 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     yollar: [],
     pipPaketleri: [],
     npmPaketleri: [],
-    mcp: []
+    mcp: [],
+    indirilenler: [],
+    geriAlinamaz: [],
+    ozetler: {}
   };
   if (kuruCalisma) return { ...planCikar(kayit, { proje: hedefProje, platform: p }), durum: 'plan', hedef: hedefKok };
-  for (const adim of kayit.adimlar) {
-    if (adim.tip === 'kopyala') adimKopyala(adim, baglam);
-    else if (adim.tip === 'pip') adimPip(adim, baglam);
-    else if (adim.tip === 'npm') adimNpm(adim, baglam);
-    else if (adim.tip === 'indir') await adimIndir(adim, baglam);
-    else if (adim.tip === 'mcp') adimMcp(adim, baglam);
-    else if (adim.tip === 'komut') adimKomut(adim, baglam);
-    else throw new Error('bilinmeyen adım: ' + adim.tip);
+  const kayitYaz = (durumMetni) => {
+    manifest.paketler[kayit.ad] = {
+      ...(manifest.paketler[kayit.ad] || {}),
+      kaynak: kayit.repo || '',
+      tarih: new Date().toISOString(),
+      durum: durumMetni,
+      beceriler: [...new Set([...((manifest.paketler[kayit.ad] || {}).beceriler || []), ...baglam.beceriler])].sort(),
+      mcp: [...(((manifest.paketler[kayit.ad] || {}).mcp) || []), ...baglam.mcp],
+      pipPaketleri: [...(((manifest.paketler[kayit.ad] || {}).pipPaketleri) || []), ...baglam.pipPaketleri],
+      npmPaketleri: [...new Set([...(((manifest.paketler[kayit.ad] || {}).npmPaketleri) || []), ...baglam.npmPaketleri])],
+      indirilenler: [...new Set([...(((manifest.paketler[kayit.ad] || {}).indirilenler) || []), ...baglam.indirilenler])],
+      geriAlinamaz: baglam.geriAlinamaz,
+      ozetler: { ...(((manifest.paketler[kayit.ad] || {}).ozetler) || {}), ...baglam.ozetler }
+    };
+    manifestYaz(hedefKok, manifest);
+  };
+  // Niyet kaydı: adım ortasında çökülürse kalıntı kayıtsız kalmaz, kaldir bulabilir.
+  kayitYaz('kuruluyor');
+  try {
+    for (const adim of kayit.adimlar) {
+      if (adim.tip === 'kopyala') adimKopyala(adim, baglam);
+      else if (adim.tip === 'pip') adimPip(adim, baglam);
+      else if (adim.tip === 'npm') adimNpm(adim, baglam);
+      else if (adim.tip === 'indir') await adimIndir(adim, baglam);
+      else if (adim.tip === 'mcp') adimMcp(adim, baglam);
+      else if (adim.tip === 'komut') { const r = adimKomut(adim, baglam); baglam.geriAlinamaz.push('komut: ' + (Array.isArray(adim.komut) ? adim.komut.join(' ') : String(adim.komut || ''))); }
+      else throw new Error('bilinmeyen adım: ' + adim.tip);
+    }
+  } catch (e) {
+    kayitYaz('yarim');
+    throw e;
   }
   const dogrulama = [];
   let hata = null;
@@ -478,7 +540,10 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     beceriler: [...new Set([...(onceki.beceriler || []), ...baglam.beceriler])].sort(),
     mcp: [...(onceki.mcp || []), ...baglam.mcp],
     pipPaketleri: [...(onceki.pipPaketleri || []), ...baglam.pipPaketleri],
-    npmPaketleri: [...new Set([...(onceki.npmPaketleri || []), ...baglam.npmPaketleri])]
+    npmPaketleri: [...new Set([...(onceki.npmPaketleri || []), ...baglam.npmPaketleri])],
+    indirilenler: [...new Set([...(onceki.indirilenler || []), ...baglam.indirilenler])],
+    geriAlinamaz: baglam.geriAlinamaz,
+    ozetler: { ...(onceki.ozetler || {}), ...baglam.ozetler }
   };
   manifestYaz(hedefKok, manifest);
   if (hata) throw new Error(kayit.ad + ' doğrulama başarısız: ' + (hata instanceof Error ? hata.message : String(hata)));
@@ -495,6 +560,15 @@ export function durum({ proje, platform = '' }) {
     for (const beceri of kayit.beceriler || []) if (!fs.existsSync(path.join(hedefKok, 'skills', beceri, 'SKILL.md'))) eksik.push('skills/' + beceri);
     for (const m of kayit.mcp || []) if (m.platform === p && !mcpGirdiVarMi(hedefProje, p, m.ad)) eksik.push('mcp/' + m.ad);
     for (const pk of kayit.pipPaketleri || []) if (!fs.existsSync(venvPython(hedefProje, pk.venv))) eksik.push('venv/' + pk.venv);
+    for (const paket of kayit.npmPaketleri || []) {
+      let varMi = false;
+      try {
+        const pj = jsonOku(path.join(hedefProje, 'package.json'));
+        varMi = !!(pj && ((pj.dependencies || {})[paket] || (pj.devDependencies || {})[paket]));
+      } catch { varMi = false; }
+      if (!varMi) eksik.push('npm/' + paket);
+    }
+    for (const yol of kayit.indirilenler || []) if (!fs.existsSync(hedefYol(hedefProje, yol))) eksik.push('indir/' + yol);
     return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: kayit.durum || 'ok', eksik };
   });
 }
@@ -516,13 +590,17 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   for (const beceri of kayit.beceriler || []) {
     if (digerleri.has(beceri)) { atlanan.push({ beceri, neden: 'baska-paket' }); continue; }
     const yol = path.join(hedefKok, 'skills', beceri);
+    if (fs.existsSync(yol) && ozetDegistiMi(yol, kayit.ozetler?.[beceri])) { atlanan.push({ beceri, neden: 'degismis' }); continue; }
     if (!kuruCalisma && fs.existsSync(yol)) fs.rmSync(yol, { recursive: true, force: true });
     silinen.push(beceri);
   }
   for (const m of kayit.mcp || []) {
-    if (m.platform !== p) continue;
-    if (!kuruCalisma) mcpSil(hedefProje, p, m.ad);
+    if (!kuruCalisma) { try { mcpSil(hedefProje, m.platform || p, m.ad); } catch (e) { atlanan.push({ mcp: m.ad, neden: e instanceof Error ? e.message : String(e) }); continue; } }
     silinen.push('mcp:' + m.ad);
+  }
+  for (const yol of kayit.indirilenler || []) {
+    if (!kuruCalisma) fs.rmSync(hedefYol(hedefProje, yol), { force: true });
+    silinen.push('indir:' + yol);
   }
   for (const pk of kayit.pipPaketleri || []) {
     const digerPip = Object.entries(manifest.paketler).some(([digerAd, diger]) => digerAd !== ad && (diger.pipPaketleri || []).some((x) => x.paket === pk.paket && x.venv === pk.venv));
@@ -538,6 +616,8 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     silinen.push('pip:' + pk.paket);
   }
   for (const paket of kayit.npmPaketleri || []) {
+    const digerNpm = Object.entries(manifest.paketler).some(([digerAd, diger]) => digerAd !== ad && (diger.npmPaketleri || []).includes(paket));
+    if (digerNpm) { atlanan.push({ paket, neden: 'baska-paket' }); continue; }
     if (!kuruCalisma) {
       try {
         calistir(npm, ['uninstall', paket], { cwd: hedefProje });
@@ -548,11 +628,16 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     }
     silinen.push('npm:' + paket);
   }
+  const hataVar = atlanan.some((a) => a.neden !== 'baska-paket');
   if (!kuruCalisma) {
-    delete manifest.paketler[ad];
+    if (hataVar) {
+      manifest.paketler[ad] = { ...kayit, durum: 'kaldir-hatasi' };
+    } else {
+      delete manifest.paketler[ad];
+    }
     manifestYaz(hedefKok, manifest);
   }
-  return { ad, silinen, atlanan };
+  return { ad, silinen, atlanan, durum: hataVar ? 'kaldir-hatasi' : 'kaldirildi', geriAlinamaz: kayit.geriAlinamaz || [] };
 }
 
 export function temizle({ proje, platform = '', kuruCalisma = false, calistir = execFileSync, uv = 'uv', npm = 'npm' }) {
@@ -560,9 +645,14 @@ export function temizle({ proje, platform = '', kuruCalisma = false, calistir = 
   const manifest = manifestOku(path.join(hedefProje, '.agents'));
   const sonuc = { silinen: [], atlanan: [] };
   for (const ad of Object.keys(manifest.paketler)) {
-    const r = kaldir({ ad, proje: hedefProje, platform, kuruCalisma, calistir, uv, npm });
-    sonuc.silinen.push(...r.silinen);
-    sonuc.atlanan.push(...r.atlanan);
+    try {
+      const r = kaldir({ ad, proje: hedefProje, platform, kuruCalisma, calistir, uv, npm });
+      sonuc.silinen.push(...r.silinen);
+      sonuc.atlanan.push(...r.atlanan);
+      if (r.durum === 'kaldir-hatasi') sonuc.atlanan.push({ ad, neden: 'kaldir-hatasi' });
+    } catch (e) {
+      sonuc.atlanan.push({ ad, neden: e instanceof Error ? e.message : String(e) });
+    }
   }
   return sonuc;
 }

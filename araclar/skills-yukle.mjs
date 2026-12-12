@@ -9,7 +9,11 @@ import { parseArgs } from 'node:util';
 
 export const MANIFEST_ADI = 'tr-yukleme.json';
 export const PAKET_DESENI = /^[\w.-]{1,80}$/;
-export const VARSAYILAN_PAKET_KOKU = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'paketler');
+export function varsayilanPaketKoku() {
+  const depo = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'paketler');
+  return fs.existsSync(depo) ? depo : path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'paketler');
+}
+export const VARSAYILAN_PAKET_KOKU = varsayilanPaketKoku();
 
 // Depo kökünü git'ten, yoksa .git dizinini yukarı arayarak bulur; ikisi de yoksa çalışma dizini kullanılır.
 export function depoKoku(baslangic = process.cwd()) {
@@ -42,17 +46,64 @@ export function paketBecerileri(paketDizini) {
 
 export function manifestOku(hedefKok) {
   const yol = path.join(hedefKok, MANIFEST_ADI);
+  if (!fs.existsSync(yol)) return { surum: 1, paketler: {} };
+  let veri;
   try {
-    const veri = JSON.parse(fs.readFileSync(yol, 'utf8'));
-    return veri && veri.surum === 1 && veri.paketler && typeof veri.paketler === 'object' ? veri : { surum: 1, paketler: {} };
-  } catch {
-    return { surum: 1, paketler: {} };
+    veri = JSON.parse(fs.readFileSync(yol, 'utf8'));
+  } catch (e) {
+    throw manifestBozuk(yol, e);
   }
+  if (!veri || veri.surum !== 1 || !veri.paketler || typeof veri.paketler !== 'object') {
+    throw manifestBozuk(yol, new Error('şema sürüm 1 değil'));
+  }
+  return veri;
+}
+
+function manifestBozuk(yol, hata) {
+  try { fs.copyFileSync(yol, yol + '.bozuk'); } catch { /* yedek yazılamazsa hata yine de yükselir */ }
+  return new Error('manifest çözülemedi (yedek: ' + yol + '.bozuk): ' + yol + ' (' + (hata instanceof Error ? hata.message : String(hata)) + ')');
 }
 
 export function manifestYaz(hedefKok, manifest) {
   fs.mkdirSync(hedefKok, { recursive: true });
-  fs.writeFileSync(path.join(hedefKok, MANIFEST_ADI), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  const yol = path.join(hedefKok, MANIFEST_ADI);
+  const gecici = yol + '.gecici-' + process.pid;
+  fs.writeFileSync(gecici, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  try {
+    fs.renameSync(gecici, yol);
+  } catch {
+    fs.rmSync(yol, { force: true });
+    fs.renameSync(gecici, yol);
+  }
+}
+
+import { createHash } from 'node:crypto';
+
+// Dizindeki dosyaların göreli yol -> sha256 özetini döner; .git hariç.
+export function dosyaOzetleri(dizin) {
+  const ozetler = {};
+  const gez = (kok, gore) => {
+    let ogeler;
+    try { ogeler = fs.readdirSync(kok, { withFileTypes: true }); } catch { return; }
+    for (const oge of ogeler) {
+      if (oge.name === '.git') continue;
+      const tam = path.join(kok, oge.name);
+      const rel = gore ? gore + '/' + oge.name : oge.name;
+      if (oge.isDirectory()) gez(tam, rel);
+      else if (oge.isFile()) ozetler[rel] = createHash('sha256').update(fs.readFileSync(tam)).digest('hex');
+    }
+  };
+  gez(dizin, '');
+  return ozetler;
+}
+
+export function ozetDegistiMi(dizin, kayitli) {
+  if (!kayitli || !Object.keys(kayitli).length) return false;
+  const simdiki = dosyaOzetleri(dizin);
+  for (const [rel, ozet] of Object.entries(kayitli)) {
+    if (simdiki[rel] !== ozet) return true;
+  }
+  return false;
 }
 
 export function sahipler(manifest) {
@@ -112,27 +163,35 @@ export function klonla(repo) {
   }
 }
 
-export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false }) {
+export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false, ozetler = null }) {
   const hedef = path.join(hedefKok, 'skills', beceri);
   const mevcutSahip = sahip.get(beceri);
-  if (fs.existsSync(hedef)) {
-    if (mevcutSahip === paket) {
-      if (!zorla) return;
-      if (!kuruCalisma) fs.rmSync(hedef, { recursive: true, force: true });
-    } else {
-      atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
-      return;
-    }
+  if (fs.existsSync(hedef) && mevcutSahip !== paket) {
+    atlanan.push({ beceri, neden: mevcutSahip ? 'baska-paket' : 'yonetilmiyor' });
+    return;
   }
+  if (fs.existsSync(hedef) && mevcutSahip === paket && !zorla) return;
   if (!kuruCalisma) {
+    // Önce geçici dizine kopyala; yarıda patlarsa mevcut sürüm yerinde kalır.
     fs.mkdirSync(path.dirname(hedef), { recursive: true });
-    fs.cpSync(kaynakDizin, hedef, {
-      recursive: true,
-      filter: (kaynak) => {
-        const parca = path.relative(kaynakDizin, kaynak).split(path.sep)[0];
-        return !parca || !haric.includes(parca);
-      }
-    });
+    const gecici = hedef + '.gecici-' + process.pid;
+    fs.rmSync(gecici, { recursive: true, force: true });
+    try {
+      const dislanan = new Set([...haric, '.git']);
+      fs.cpSync(kaynakDizin, gecici, {
+        recursive: true,
+        filter: (kaynak) => {
+          const parca = path.relative(kaynakDizin, kaynak).split(path.sep)[0];
+          return !parca || !dislanan.has(parca);
+        }
+      });
+      fs.rmSync(hedef, { recursive: true, force: true });
+      fs.renameSync(gecici, hedef);
+    } catch (e) {
+      fs.rmSync(gecici, { recursive: true, force: true });
+      throw e;
+    }
+    if (ozetler) ozetler[beceri] = dosyaOzetleri(hedef);
   }
   tasinan.push(beceri);
 }
@@ -144,6 +203,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
+  const ozetHaritasi = {};
   const yeniden = veri.yeniden_adlandir || {};
   for (const kaynak of veri.kaynaklar) {
     const gecici = klonla(kaynak.repo);
@@ -171,7 +231,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
       for (const dizin of dizinler) {
         const temel = kaynak.beceri ? kaynak.beceri : path.basename(dizin);
         const ad = yeniden[temel] || temel;
-        beceriKopyala({ kaynakDizin: dizin, beceri: ad, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric: kaynak.haric || [] });
+        beceriKopyala({ kaynakDizin: dizin, beceri: ad, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric: kaynak.haric || [], ozetler: ozetHaritasi });
       }
     } finally {
       fs.rmSync(gecici, { recursive: true, force: true });
@@ -182,7 +242,8 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
     manifest.paketler[paket] = {
       kaynak: path.join(paketKoku, paket + '.json'),
       yuklenme: new Date().toISOString(),
-      beceriler: [...new Set([...onceki, ...tasinan])].sort()
+      beceriler: [...new Set([...onceki, ...tasinan])].sort(),
+      ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi }
     };
     manifestYaz(hedefKok, manifest);
   }
@@ -198,15 +259,17 @@ export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) 
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
+  const ozetHaritasi = {};
   for (const beceri of beceriler) {
-    beceriKopyala({ kaynakDizin: path.join(kaynak, beceri), beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma });
+    beceriKopyala({ kaynakDizin: path.join(kaynak, beceri), beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, ozetler: ozetHaritasi });
   }
   if (!kuruCalisma) {
     const onceki = manifest.paketler[paket]?.beceriler || [];
     manifest.paketler[paket] = {
       kaynak,
       yuklenme: new Date().toISOString(),
-      beceriler: [...new Set([...onceki, ...tasinan])].sort()
+      beceriler: [...new Set([...onceki, ...tasinan])].sort(),
+      ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi }
     };
     manifestYaz(hedefKok, manifest);
   }
@@ -219,6 +282,9 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
   const manifest = manifestOku(hedefKok);
   const kayit = manifest.paketler[paket];
   if (!kayit) throw new Error('bu depoda yüklü değil: ' + paket);
+  if ((kayit.pipPaketleri || []).length || (kayit.npmPaketleri || []).length || (kayit.mcp || []).length) {
+    throw new Error('bu kayıt proje-kur ile kurulmuş (pip/npm/mcp içerir); kaldırmak için proje-kur.mjs kaldir kullan: ' + paket);
+  }
   const digerSahip = new Map();
   for (const [ad, veri] of Object.entries(manifest.paketler)) {
     if (ad === paket) continue;
@@ -229,10 +295,15 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
   for (const beceri of kayit.beceriler || []) {
     if (digerSahip.has(beceri)) { atlanan.push({ beceri, neden: 'baska-paket' }); continue; }
     const hedef = path.join(hedefKok, 'skills', beceri);
+    if (fs.existsSync(hedef) && ozetDegistiMi(hedef, kayit.ozetler?.[beceri])) {
+      atlanan.push({ beceri, neden: 'degismis' });
+      continue;
+    }
     if (!kuruCalisma && fs.existsSync(hedef)) fs.rmSync(hedef, { recursive: true, force: true });
     silinen.push(beceri);
   }
-  if (!kuruCalisma) {
+  const degisenVar = atlanan.some((a) => a.neden === 'degismis');
+  if (!kuruCalisma && !degisenVar) {
     delete manifest.paketler[paket];
     manifestYaz(hedefKok, manifest);
   }

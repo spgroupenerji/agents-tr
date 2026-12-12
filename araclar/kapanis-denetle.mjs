@@ -82,18 +82,35 @@ export function raporDenetle(metin) {
   return { gecerli: nedenler.length === 0, nedenler, satir, tablo };
 }
 
-// Antigravity transcript.jsonl içinden son boş olmayan model raporunu okur; bulunamazsa null.
+export const TRANSCRIPT_SON_BAYT = 2 * 1024 * 1024;
+
+// Antigravity transcript.jsonl içinden EN YENİ model kaydını okur.
+// En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
 export function sonRaporuBul(transcriptYolu) {
   if (!transcriptYolu || !fs.existsSync(transcriptYolu)) return null;
   let metin;
-  try { metin = fs.readFileSync(transcriptYolu, 'utf8'); } catch { return null; }
+  try {
+    // Sondan sınırlı pencere: tüm transcript belleğe alınmaz.
+    const fd = fs.openSync(transcriptYolu, 'r');
+    try {
+      const boyut = fs.fstatSync(fd).size;
+      const baslangic = Math.max(0, boyut - TRANSCRIPT_SON_BAYT);
+      const tampon = Buffer.alloc(boyut - baslangic);
+      if (tampon.length) fs.readSync(fd, tampon, 0, tampon.length, baslangic);
+      metin = tampon.toString('utf8');
+      if (baslangic > 0) {
+        const ilkSatirSonu = metin.indexOf('\n');
+        if (ilkSatirSonu >= 0) metin = metin.slice(ilkSatirSonu + 1);
+      }
+    } finally { fs.closeSync(fd); }
+  } catch { return null; }
   const satirlar = metin.split(/\r?\n/);
   for (let i = satirlar.length - 1; i >= 0; i--) {
     if (!satirlar[i].trim()) continue;
     let kayit;
     try { kayit = JSON.parse(satirlar[i]); } catch { continue; }
-    if (kayit && kayit.type === 'PLANNER_RESPONSE' && kayit.source === 'MODEL' && typeof kayit.content === 'string' && kayit.content.trim()) {
-      return kayit.content;
+    if (kayit && kayit.type === 'PLANNER_RESPONSE' && kayit.source === 'MODEL') {
+      return typeof kayit.content === 'string' && kayit.content.trim() ? kayit.content : null;
     }
   }
   return null;
@@ -118,9 +135,13 @@ export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK } = {}) 
   return { karar: 'continue', reason: nedenMetni(denetim), denetim };
 }
 
+const KAPANIS_LOG_SINIRI_BAYT = 10 * 1024 * 1024;
 function logla(girdi, sonuc) {
   try {
     fs.mkdirSync(path.dirname(KAPANIS_LOG), { recursive: true });
+    try {
+      if (fs.statSync(KAPANIS_LOG).size > KAPANIS_LOG_SINIRI_BAYT) fs.renameSync(KAPANIS_LOG, KAPANIS_LOG + '.1');
+    } catch { /* dosya yoksa sorun değil */ }
     fs.appendFileSync(KAPANIS_LOG, JSON.stringify({
       zaman: new Date().toISOString(),
       kaynak: 'stop-hook',
@@ -137,14 +158,43 @@ function logla(girdi, sonuc) {
   }
 }
 
+const KANCA_GIRDI_SINIRI_BAYT = 1024 * 1024;
+const KANCA_DEADLINE_MS = 5000;
+
+function sinirliOku(fd, sinirBayt, deadlineMs) {
+  return new Promise((cozum) => {
+    const parcalar = [];
+    let toplam = 0;
+    let bitti = false;
+    const bitir = (metin) => { if (!bitti) { bitti = true; cozum(metin); } };
+    const zamanlayici = setTimeout(() => { try { process.stdin.destroy(); } catch { /* yoksay */ } bitir(null); }, deadlineMs);
+    process.stdin.on('data', (parca) => {
+      toplam += parca.length;
+      if (toplam > sinirBayt) { clearTimeout(zamanlayici); try { process.stdin.destroy(); } catch { /* yoksay */ } bitir(null); return; }
+      parcalar.push(parca);
+    });
+    process.stdin.on('end', () => { clearTimeout(zamanlayici); bitir(Buffer.concat(parcalar).toString('utf8')); });
+    process.stdin.on('error', () => { clearTimeout(zamanlayici); bitir(null); });
+  });
+}
+
 async function main() {
   let girdi = {};
-  try { girdi = JSON.parse(fs.readFileSync(0, 'utf8')); } catch { console.log(JSON.stringify({ decision: 'allow' })); return; }
+  let ham = null;
+  try { ham = await sinirliOku(0, KANCA_GIRDI_SINIRI_BAYT, KANCA_DEADLINE_MS); } catch { ham = null; }
+  if (ham === null) { console.log(JSON.stringify({ decision: 'allow' })); return; }
+  try { girdi = ham.trim() ? JSON.parse(ham) : {}; } catch { console.log(JSON.stringify({ decision: 'allow' })); return; }
   const sonuc = kararVer(girdi);
   logla(girdi, sonuc);
   console.log(JSON.stringify(sonuc.karar === 'continue' ? { decision: 'continue', reason: sonuc.reason } : { decision: 'allow' }));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  await main();
+function ayniDosyaMi(a, b) {
+  const norm = (x) => { try { return fs.realpathSync(x); } catch { return path.resolve(x); } };
+  const ka = norm(a), kb = norm(b);
+  return process.platform === 'win32' || process.platform === 'darwin' ? ka.toLowerCase() === kb.toLowerCase() : ka === kb;
+}
+
+if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.url))) {
+  main().catch(() => { try { console.log(JSON.stringify({ decision: 'allow' })); } catch { /* stdout kapaliysa cik */ } });
 }

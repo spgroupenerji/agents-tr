@@ -4,7 +4,9 @@
   "kayitlar": [
     {
       "ad": "seo-expert",
-      "takmaAdlar": ["seo"],
+      "takmaAdlar": [
+        "seo"
+      ],
       "repo": "https://github.com/eyaprak/skills",
       "kapsam": "proje",
       "sinir": "Node (kalite kapısı), ağ.",
@@ -17,13 +19,21 @@
         }
       ],
       "dogrula": [
-        { "tip": "dosya", "yol": ".agents/skills/seo-expert/SKILL.md" },
-        { "tip": "dosya", "yol": ".agents/skills/seo-expert/scripts/quality-gate.mjs" }
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/seo-expert/SKILL.md"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/seo-expert/scripts/quality-gate.mjs"
+        }
       ]
     },
     {
       "ad": "geo-optimizer",
-      "takmaAdlar": ["geo"],
+      "takmaAdlar": [
+        "geo"
+      ],
       "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
       "kapsam": "proje",
       "sinir": "Python; MCP için [mcp] eki; ağ.",
@@ -33,7 +43,9 @@
           "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
           "yol": "plugins/geo-optimizer/skills/geo-optimizer",
           "beceri": "geo-optimizer",
-          "haric": ["plugins"]
+          "haric": [
+            "plugins"
+          ]
         },
         {
           "tip": "pip",
@@ -48,32 +60,27 @@
         }
       ],
       "dogrula": [
-        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["geo", "--version"] },
-        { "tip": "mcp", "venv": ".agents/araclar/venv", "komut": "geo-mcp" }
-      ]
-    },
-    {
-      "ad": "agent-reach",
-      "takmaAdlar": ["reach"],
-      "repo": "https://github.com/Panniantong/Agent-Reach",
-      "kapsam": "proje",
-      "sinir": "Python; resmî wheel; ağ.",
-      "adimlar": [
         {
-          "tip": "pip",
-          "spec": "https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.1/agent_reach-1.6.1-py3-none-any.whl",
-          "paket": "agent-reach",
-          "surum": "1.6.1",
-          "venv": ".agents/araclar/venv"
+          "tip": "komut",
+          "venv": ".agents/araclar/venv",
+          "komut": [
+            "geo",
+            "--version"
+          ]
+        },
+        {
+          "tip": "mcp",
+          "venv": ".agents/araclar/venv",
+          "komut": "geo-mcp",
+          "ad": "geo-mcp"
         }
-      ],
-      "dogrula": [
-        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["agent-reach", "version"] }
       ]
     },
     {
       "ad": "mcp-gsc",
-      "takmaAdlar": ["gsc"],
+      "takmaAdlar": [
+        "gsc"
+      ],
       "repo": "https://github.com/AminForou/mcp-gsc",
       "kapsam": "proje",
       "sinir": "Python; Google kimlik bilgisi; ağ.",
@@ -91,7 +98,21 @@
         }
       ],
       "dogrula": [
-        { "tip": "komut", "venv": ".agents/araclar/venv", "komut": ["python", "-c", "import gsc_server"] }
+        {
+          "tip": "komut",
+          "venv": ".agents/araclar/venv",
+          "komut": [
+            "python",
+            "-c",
+            "import gsc_server"
+          ]
+        },
+        {
+          "tip": "mcp",
+          "ad": "mcp-gsc",
+          "venv": ".agents/araclar/venv",
+          "komut": "mcp-gsc"
+        }
       ]
     }
   ]

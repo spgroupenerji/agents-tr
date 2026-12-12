@@ -8,10 +8,10 @@ import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 // Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da bir sembolün çağıranlarını göreceksen `trail` (harita, cagri); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da kesin LSP referansı (tek sembol, tek sıçrama) için serena `find_referencing_symbols`; geçişli çağrı grafi (derinlik > 1 ya da zincir sorusu) için `trail` (cagri); etki alanı/test seçimi için `ripwire` (etki, test_sec); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
   ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
   ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Sembol/LSP işi (tanıma gitme, çağıranları bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena araçlarını kullan: `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol`.' +
+  ' Sembol/LSP işi (tanıma gitme, tek sıçrama çağıran bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena araçlarını kullan: `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol`. Kırma kuralı: kesin referans → serena; geçişli grafik → trail cagri; etki/test → ripwire.' +
   ' Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`.' +
   ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
@@ -78,10 +78,16 @@ function yaz(nesne) {
 
 // Ölçüm kaydı yalnız çağrı üst verisidir: araç, eylem, çıkış kodu, çıktı baytı, süre ve platform.
 // Mesaj, dosya içeriği ya da kullanıcı verisi yazılmaz; kayıt yazılamazsa araç çağrısı düşmez.
+const KULLANIM_SINIRI_BAYT = 10 * 1024 * 1024;
 function kullanimYaz(kayit) {
   if (process.env.YEREL_KULLANIM === '0') return;
   try {
     fs.mkdirSync(path.dirname(KULLANIM_YOLU), { recursive: true });
+    // Rotasyon: günlük 10 MiB'ı aşarsa bir tur geriye kaydırılır; sınırsız büyüme engellenir.
+    try {
+      const st = fs.statSync(KULLANIM_YOLU);
+      if (st.size > KULLANIM_SINIRI_BAYT) fs.renameSync(KULLANIM_YOLU, KULLANIM_YOLU + '.1');
+    } catch { /* dosya yoksa sorun değil */ }
     fs.appendFileSync(KULLANIM_YOLU, JSON.stringify(kayit) + '\n', 'utf8');
   } catch (e) {
     process.stderr.write('[yerel-araclar] kullanım kaydı yazılamadı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
@@ -132,10 +138,19 @@ function kendiniDene() {
 }
 
 // SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.
+const KANCA_GIRDI_SINIRI_BAYT = 64 * 1024;
+const KANCA_DEADLINE_MS = 5000;
 async function talimatYaz() {
   let ham = '';
   process.stdin.setEncoding('utf8');
-  for await (const parca of process.stdin) ham += parca;
+  const baslangic = Date.now();
+  for await (const parca of process.stdin) {
+    ham += parca;
+    if (ham.length > KANCA_GIRDI_SINIRI_BAYT || Date.now() - baslangic > KANCA_DEADLINE_MS) {
+      process.stderr.write('[yerel-araclar] kanca girdisi sınır aştı, varsayılan olay kullanıldı\n');
+      break;
+    }
+  }
   let girdi = {};
   try {
     girdi = ham.trim() ? JSON.parse(ham.trim()) : {};
@@ -152,14 +167,22 @@ function ana() {
     return;
   }
   if (process.argv.includes('--talimat')) {
-    talimatYaz();
+    talimatYaz().catch((e) => {
+      process.stderr.write('[yerel-araclar] talimat yazılamadı, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+      try { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: talimatMetni({ kanca: true }) } }) + '\n'); } catch { /* stdout da kapalıysa çık */ }
+    });
     return;
   }
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   let kuyruk = Promise.resolve();
+  const SATIR_SINIRI_BAYT = 1024 * 1024;
   rl.on('line', (satir) => {
     const metin = satir.trim();
     if (!metin) return;
+    if (Buffer.byteLength(metin, 'utf8') > SATIR_SINIRI_BAYT) {
+      kuyruk = kuyruk.then(() => yaz({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'satır sınırı aşıldı' } })).catch(() => Promise.resolve());
+      return;
+    }
     kuyruk = kuyruk.then(async () => {
       let mesaj;
       try {
@@ -174,11 +197,17 @@ function ana() {
       } catch (e) {
         yaz({ jsonrpc: '2.0', id: mesaj.id, error: { code: Number.isInteger(e.kod) ? e.kod : -32603, message: e instanceof Error ? e.message : String(e) } });
       }
-    });
+    }).catch(() => Promise.resolve());
   });
   rl.on('close', () => {
-    kuyruk = kuyruk.then(() => process.exit(0));
+    kuyruk = kuyruk.then(() => process.exit(0)).catch(() => process.exit(0));
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) ana();
+function ayniDosyaMi(a, b) {
+  const norm = (x) => { try { return fs.realpathSync(x); } catch { return path.resolve(x); } };
+  const ka = norm(a), kb = norm(b);
+  return process.platform === 'win32' || process.platform === 'darwin' ? ka.toLowerCase() === kb.toLowerCase() : ka === kb;
+}
+
+if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.url))) ana();

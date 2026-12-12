@@ -78,7 +78,9 @@ async function sqliteAc(yol, { yazma = false } = {}) {
   } catch (e) {
     throw new Error('node:sqlite yüklenemedi (Node 24+ gerekli): ' + (e instanceof Error ? e.message : String(e)));
   }
-  return new mod.DatabaseSync(yol, { readOnly: !yazma });
+  const db = new mod.DatabaseSync(yol, { readOnly: !yazma });
+  try { db.exec('PRAGMA busy_timeout = 5000'); } catch { /* pragma desteklenmezse yoksay */ }
+  return db;
 }
 
 function kaynakYok(kaynak, not) {
@@ -119,9 +121,10 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
       editNedenleri[editNedeni(r.m)] += sayi(r.n);
     }
     const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+    let bozuk = 0;
     for (const r of db.prepare('select data from part where ' + partWhere + ' and json_extract(data, \'$.type\') = \'tool\' and json_extract(data, \'$.tool\') = \'Bash\'').all(...partParams)) {
       let p;
-      try { p = JSON.parse(r.data); } catch { continue; }
+      try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
       const komut = p && p.state && p.state.input ? p.state.input.command : '';
       const sinif = komutSinifi(komut);
       const bayt = baytHesapla(p && p.state ? p.state.output : '', p && p.state && p.state.metadata && p.state.metadata.serialization ? p.state.metadata.serialization.originalBytes : 0);
@@ -137,7 +140,7 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
     const kodDosyalari = new Set();
     for (const r of db.prepare('select data from part where ' + partWhere + " and json_extract(data, '$.type') = 'tool' and json_extract(data, '$.tool') in ('Edit', 'Write')").all(...partParams)) {
       let p;
-      try { p = JSON.parse(r.data); } catch { continue; }
+      try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
       const girdi = p && p.state && p.state.input ? p.state.input : {};
       const yol = girdi.file_path || girdi.filePath || '';
       if (kodDosyasiMi(yol)) kodDosyalari.add(String(yol).toLowerCase());
@@ -170,7 +173,8 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
         enBuyukIstek: sayi(istek.enBuyuk),
         ortalamaIstek: Math.round(sayi(istek.ortalama))
       },
-      compaction
+      compaction,
+      bozukKayit: bozuk
     };
   } finally {
     db.close();
@@ -178,7 +182,9 @@ export async function zcodeOku(dbYolu = ZCODE_DB, gun = VARSAYILAN_GUN, { simdi 
 }
 
 function normDizin(dizin) {
-  return String(dizin || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  const duz = String(dizin || '').replace(/\\/g, '/').replace(/\/+$/, '');
+  // Linux dizin eslesmesi buyuk/kucuk harf duyarlidir; Windows/macOS'ta degildir.
+  return process.platform === 'linux' ? duz : duz.toLowerCase();
 }
 
 function milyon(n) {
@@ -299,9 +305,10 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
     const araclar = {};
     const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
     const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+    let bozuk = 0;
     for (const r of db.prepare('select data from part where time_created >= ? and json_extract(data, \'$.type\') = \'tool\'').all(kesim)) {
       let p;
-      try { p = JSON.parse(r.data); } catch { continue; }
+      try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
       const ad = p && p.tool ? p.tool : '?';
       const durum = p && p.state && p.state.status ? p.state.status : '';
       const hata = durum !== 'completed';
@@ -322,7 +329,7 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
     const token = { istekSayisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, enBuyukIstek: 0, buyukIstek: 0, ortalamaIstek: 0 };
     for (const r of db.prepare('select data from message where json_extract(data, \'$.role\') = \'assistant\' and json_extract(data, \'$.time.created\') >= ?').all(kesim)) {
       let m;
-      try { m = JSON.parse(r.data); } catch { continue; }
+      try { m = JSON.parse(r.data); } catch { bozuk++; continue; }
       const t = m && m.tokens ? m.tokens : {};
       const girdi = sayi(t.input);
       token.istekSayisi++;
@@ -335,7 +342,7 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
     }
     token.ortalamaIstek = token.istekSayisi ? Math.round(token.girdi / token.istekSayisi) : 0;
     const compaction = db.prepare('select count(*) n from part where time_created >= ? and json_extract(data, \'$.type\') = \'compaction\'').get(kesim).n;
-    return { durum: 'ok', kaynak: dbYolu, araclar, editNedenleri, bash, token, compaction: { toplam: sayi(compaction) } };
+    return { durum: 'ok', kaynak: dbYolu, araclar, editNedenleri, bash, token, compaction: { toplam: sayi(compaction) }, bozukKayit: bozuk };
   } finally {
     db.close();
   }
@@ -373,10 +380,13 @@ export function kopruOku(logYolu = KOPRU_LOG, gun = VARSAYILAN_GUN, { simdi = Da
   const araclar = {};
   let toplam = 0;
   let hata = 0;
-  for (const satir of fs.readFileSync(logYolu, 'utf8').split(/\r?\n/)) {
+  let bozuk = 0;
+  // Günlük köprüde rotasyonlu (10 MiB) olduğundan bellek sınırı kabul edilebilir.
+  const metin = fs.readFileSync(logYolu, 'utf8');
+  for (const satir of metin.split(/\r?\n/)) {
     if (!satir.trim()) continue;
     let k;
-    try { k = JSON.parse(satir); } catch { continue; }
+    try { k = JSON.parse(satir); } catch { bozuk++; continue; }
     const zaman = Date.parse(k.zaman || '');
     if (!Number.isFinite(zaman) || zaman < kesim) continue;
     const ad = (k.arac || '?') + (k.eylem ? '/' + k.eylem : '');
@@ -388,7 +398,7 @@ export function kopruOku(logYolu = KOPRU_LOG, gun = VARSAYILAN_GUN, { simdi = Da
     if (k.hata === true || sayi(k.kod) !== 0) { o.hata++; hata++; }
     toplam++;
   }
-  return { durum: 'ok', kaynak: logYolu, toplam, hata, araclar };
+  return { durum: 'ok', kaynak: logYolu, toplam, hata, bozukKayit: bozuk, araclar };
 }
 
 export function raporMetni(rapor) {
@@ -469,16 +479,23 @@ async function ana() {
   const gun = Math.max(0, Number(values.gun) || VARSAYILAN_GUN);
   const istenen = String(values.platform || 'hepsi');
   const platformlar = {};
-  if (istenen === 'hepsi' || istenen === 'zcode') platformlar.zcode = await zcodeOku(values['zcode-db'], gun);
-  if (istenen === 'hepsi' || istenen === 'opencode') platformlar.opencode = await opencodeOku(values['opencode-db'], gun);
-  if (istenen === 'hepsi' || istenen === 'antigravity') platformlar.antigravity = await antigravityOku(values['antigravity-kok'], gun);
-  if (istenen === 'hepsi' || istenen === 'kopru' || istenen === 'dsh') platformlar.kopru = kopruOku(values['kopru-log'], gun);
+  const guvenli = async (ad, fn) => { try { return await fn(); } catch (e) { return { durum: 'hata', kaynak: ad, hata: e instanceof Error ? e.message : String(e) }; } };
+  if (istenen === 'hepsi' || istenen === 'zcode') platformlar.zcode = await guvenli('zcode', () => zcodeOku(values['zcode-db'], gun));
+  if (istenen === 'hepsi' || istenen === 'opencode') platformlar.opencode = await guvenli('opencode', () => opencodeOku(values['opencode-db'], gun));
+  if (istenen === 'hepsi' || istenen === 'antigravity') platformlar.antigravity = await guvenli('antigravity', () => antigravityOku(values['antigravity-kok'], gun));
+  if (istenen === 'hepsi' || istenen === 'kopru' || istenen === 'dsh') platformlar.kopru = await guvenli('kopru', () => kopruOku(values['kopru-log'], gun));
   const rapor = { gun, olcumZamani: new Date().toISOString(), platformlar };
   if (values.json) console.log(JSON.stringify(rapor, null, 2));
   else console.log(raporMetni(rapor));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+function ayniDosyaMi(a, b) {
+  const norm = (x) => { try { return fs.realpathSync(x); } catch { return path.resolve(x); } };
+  const ka = norm(a), kb = norm(b);
+  return process.platform === 'win32' || process.platform === 'darwin' ? ka.toLowerCase() === kb.toLowerCase() : ka === kb;
+}
+
+if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.url))) {
   ana().catch((e) => {
     console.error('Ölçüm hatası: ' + (e instanceof Error ? e.message : String(e)));
     process.exit(1);

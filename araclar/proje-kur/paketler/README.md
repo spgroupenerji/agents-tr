@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612120629"
+version: "v202612120644"
 ---
 
 # Beceri Paketleri
@@ -19,20 +19,19 @@ Bu dizin, [proje kataloğunun](../../../02-seo-geo/README.md) **beceri** satırl
 | `07-ucboyut-ve-simulasyon/` | `uc-boyut.json` | 3B/simulasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
 | `08-bagimsiz-uygulamalar/` | — | Her biri tek başına ayrı dizinde kurulur; `.agents/skills` içine kopyalanmaz, paket yok, izole/makine kurulumu |
 
-Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları katalogdaki **Kurulum stratejisi** sütunuyla kurulur; `05` ve `08` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
+Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `05` ve `08` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
 
 ## Manifest biçimi
 
-`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `hepsi`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
 
 ## Kullanım
 
 ```bash
 node ~/.agents/agents-tr/proje-kur.mjs liste
-node ~/.agents/agents-tr/proje-kur.mjs kur video --proje .
-node ~/.agents/agents-tr/proje-kur.mjs kaldir video --proje .
+node ~/.agents/agents-tr/proje-kur.mjs kur seo-expert --proje .
 
-# Eski paket akışı (korunur)
+# Paket akışı (yalnız beceri paketleri; `video` bir katalog adı değildir)
 node ~/.agents/agents-tr/skills-yukle.mjs liste
 node ~/.agents/agents-tr/skills-yukle.mjs yukle video
 node ~/.agents/agents-tr/skills-yukle.mjs kaldir video

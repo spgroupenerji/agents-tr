@@ -158,5 +158,5 @@ test('köprü: tarayıcı başlatılamazsa 502 ve açıklayıcı JSON döner', a
   kapat(kopru, t);
   const yanit = await yanitAl(http.get({ host: '127.0.0.1', port: kopruPort, path: '/json/version' }));
   assert.equal(yanit.durum, 502);
-  assert.deepEqual(JSON.parse(yanit.govde), { hata: 'Ayrılan Chrome bulunamadı' });
+  assert.deepEqual(JSON.parse(yanit.govde), { hata: 'Köprü yukarı akışa bağlanamadı' });
 });

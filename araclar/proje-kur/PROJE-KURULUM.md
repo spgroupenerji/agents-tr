@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612120629"
+version: "v202612120644"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [proje kataloğu](../../02-seo-geo/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
 
 ## 1. Kapsam ve sınırlar
 
@@ -34,7 +34,7 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 | `kopyala` | Resmî repodan beceri dizinini `<proje>/.agents/skills` altına kopyalar | `repo`; isteğe bağlı `yol`, `beceri`, `haric` |
 | `pip` | Proje venv'ine Python paketi kurar | `spec`, `venv` |
 | `npm` | Proje `package.json` bağımlılığını kurar | `spec` |
-| `indir` | Sağlama toplamı doğrulanmış dosyayı proje içine indirir | `url`, `hedef`; isteğe bağlı `sha256` |
+| `indir` | Sağlama toplamı (SHA-256) doğrulanmış dosyayı proje içine indirir | `url`, `hedef`, `sha256` (zorunlu) |
 | `mcp` | Proje MCP yapılandırmasına sunucu girdisi yazar | `ad`, `komut`; isteğe bağlı `venv`, `args`, `env`, `cwd` |
 | `komut` | Katalog satırına özgü kurulum komutunu çalıştırır | `komut` |
 
@@ -77,7 +77,7 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 }
 ```
 
-Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini ve pip/npm paketlerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz.
+Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (kurulduğu tüm platformlarda), pip/npm paketlerini ve `indir` hedeflerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası silinmez, `degismis` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
 
 ## 7. Yasaklar
 
@@ -86,3 +86,6 @@ Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini v
 - Sürüm uydurmak, `@latest` kullanmak, doğrulanmamış ikili çalıştırmak.
 - Kullanıcı onayı olmadan proje dışına yazmak.
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
+- Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
+- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 02 Agent-Reach satırı).
+- Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan satır (makine, izole, veri, kütüphane) bu sözleşmeyle kurulmaz, kullanıcıya bildirilir.

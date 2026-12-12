@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612120538"
+version: "v202612120644"
 ---
 
 # Kurulum Bağımlılıkları
@@ -21,7 +21,12 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Koşul | Neden |
 | --- | --- | --- | --- | --- |
-Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
+| FFmpeg | güncel kararlı | `ffmpeg -version` | 06 programatik video satırlarından biri onaylandığında | video render |
+| Blender (uygulama) | güncel kararlı | `blender --version` | 07 `mcp-for-blender` satırı istendiğinde | 3B köprüsü; kurulum planında ayrı soru |
+| Inkscape (uygulama) | güncel kararlı | `inkscape --version` | 08 `inkscape_mcp` satırı istendiğinde | vektör köprüsü; kurulum planında ayrı soru |
+| CMake / make | güncel | `cmake --version` / `make --version` | 03 joltphysics/Effekseer satırı elle kurulurken | C++ derleme; katalog kaydı olmadan `indir` kullanılmaz |
+| Rust/Cargo | güncel | `cargo --version` | 07 sculta satırı Rust yolu seçildiğinde | Node yolu seçilmediyse |
+Koşullu bağımlılık yalnız ilgili satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 

@@ -1,3 +1,8 @@
+---
+description: "Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler."
+version: "v202612120644"
+---
+
 # Güvenlik Politikası
 
 ## Kapsam

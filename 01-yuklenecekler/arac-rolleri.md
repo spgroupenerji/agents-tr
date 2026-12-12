@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612120629"
+version: "v202612120644"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -19,6 +19,14 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; tüm platformlarda sürekli aktif; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Chrome DevTools destek görevinde kullanılır; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
+| Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | 05 projeye kurulduğunda geçerli; global çekirdek beceriler kapanmaz, öncelik bu satırdadır |
+| Web platformu doğruluğu | modern-web-guidance | HTML/CSS/JS API kılavuzları, güncel platform davranışı | Tasarım kararı değil; API/seçici kullanımı öncesi |
+| Hareket ve mikro etkileşim kararı | emilkowalski becerileri (`animate`, `apple-design`, `mobile-native`) | Easing/süre, jest/sayfa geçişleri | `impeccable` denetimi bu kararları üretmez, denetler |
+| Arayüz denetimi (anti-slop) | impeccable | Üretilmiş görünümün tespiti ve cilası | Karar sahibi değil; emil + DESIGN.md karar verir |
+| Kod sadeliği (yapı) | ponytail | Yapısal boyut ve bağımlılık sınırı | Davranışı değiştiren temizlik yapmaz |
+| Davranışı bozmadan temizlik | simplify-codebase | Ölü kod/tekrar konsolidasyonu | Yeni bağımlılık eklemez; ponytail'in sınırında çalışır |
+| Satır konumlu kod inceleme | open-code-review (ocr) | Satır hata/güvenlik bulguları | ripwire kapısı ayrıca koşulur; aynı soruda ocr tek kez |
+| Güvenlik denetimi | vibesec | Web kodu güvenlik taraması | ocr genel incelemedir; vibesec güvenlik derinliğidir |
 
 ## Olay sahipliği (hook)
 

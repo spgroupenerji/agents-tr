@@ -172,7 +172,7 @@ test('ac: portta çalışan ayrılan Chrome yalnız ::1 üzerinden sağlıklıys
 test('ac: örnek yoksa ayrılan Chrome kendi profiliyle başlatılır', async (t) => {
   const k = kurulum(t);
   const sonuc = await k.denetci.ac();
-  assert.deepEqual(k.durum.baslatilan, [['--remote-debugging-port=9222']]);
+  assert.deepEqual(k.durum.baslatilan, [['--remote-debugging-port=9222', '--remote-debugging-address=127.0.0.1']]);
   assert.equal(sonuc.mod, MOD_PAYLASILAN);
   assert.equal(sonuc.port, 9222);
   assert.equal(sonuc.host, '127.0.0.1');
@@ -209,7 +209,7 @@ test('ac --ayri: sabit profil ve ayrı port; aynı sahip aynı örneği alır', 
   const k = kurulum(t);
   const profil = path.join(k.kok, 'tarayici-profiller', 'zcode');
   const ilk = await k.denetci.ac({ ayri: true, sahip: 'zcode' });
-  assert.deepEqual(k.durum.baslatilan, [['--remote-debugging-port=9222', '--user-data-dir=' + profil]]);
+  assert.deepEqual(k.durum.baslatilan, [['--remote-debugging-port=9222', '--remote-debugging-address=127.0.0.1', '--user-data-dir=' + profil]]);
   assert.equal(ilk.profil, profil);
   k.canlilar.delete(7001);
   k.yollar.clear();

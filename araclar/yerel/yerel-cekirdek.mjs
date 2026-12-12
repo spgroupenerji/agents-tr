@@ -42,7 +42,8 @@ export function aracKomutu(ad, { env = process.env, platform = process.platform,
   if (/\.(cmd|bat)$/i.test(yol)) {
     const js = shimIcinScript(yol);
     if (js) return { ad, komut: process.execPath, on: [js], yol };
-    return { ad, komut: 'cmd', on: ['/d', '/c', path.basename(yol)], yol };
+    // Göreli adla cmd yedeği yanlış cwd'de yanlış aracı çalıştırabilir; tam yol zorunlu.
+    throw new Error(ad + ' .cmd kısayolu çözülemedi; Node ile çalışan (' + ad + '.mjs) yolu kur ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ' mutlak yolu ver: ' + yol);
   }
   return { ad, komut: yol, on: [], yol };
 }
@@ -56,11 +57,20 @@ export function kisalt(metin, sinir = KISALTMA_SINIRI) {
 }
 
 // Tek CLI çağrısı: shell yok, argümanlar ayrık; çıkış kodu sonuçtur, yalnız çalıştırılamama hata fırlatır.
+// Çağıran zaman aşımı tam sayı aralığına kısılır; 0 ya da negatif sınırsız bekleme demek değildir.
+export function zamanAsimiSinirla(deger, varsayilan = CALISMA_ZAMAN_ASIMI_MS) {
+  const sayi = Number(deger);
+  if (!Number.isFinite(sayi) || sayi <= 0) return varsayilan;
+  return Math.min(Math.max(Math.round(sayi), 1000), INSA_ZAMAN_ASIMI_MS);
+}
+
 export function varsayilanCalistir(komut, argumanlar, { cwd, zamanAsimi = CALISMA_ZAMAN_ASIMI_MS } = {}) {
+  const sinirliSure = zamanAsimiSinirla(zamanAsimi);
   return new Promise((cozum, reddet) => {
-    execFile(komut, argumanlar, { cwd, timeout: zamanAsimi, maxBuffer: CIKTI_SINIRI_BAYT, windowsHide: true, encoding: 'utf8' }, (hata, cikti, hataCiktisi) => {
-      if (hata && (hata.code === 'ENOENT' || hata.code === 'EACCES' || hata.killed || hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')) {
-        const neden = hata.killed ? 'zaman aşımı (' + zamanAsimi + ' ms)' : hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' ? 'çıktı sınırı aşıldı' : hata.code;
+    execFile(komut, argumanlar, { cwd, timeout: sinirliSure, maxBuffer: CIKTI_SINIRI_BAYT, windowsHide: true, encoding: 'utf8' }, (hata, cikti, hataCiktisi) => {
+      // Hata kodu önce: çıktı taşması zaman aşımı sanılmasın.
+      if (hata && (hata.code === 'ENOENT' || hata.code === 'EACCES' || hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' || hata.killed)) {
+        const neden = hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' ? 'çıktı sınırı aşıldı (' + CIKTI_SINIRI_BAYT + ' bayt)' : hata.killed ? 'zaman aşımı (' + sinirliSure + ' ms)' : hata.code;
         reddet(new Error('Araç çalıştırılamadı (' + komut + '): ' + neden));
         return;
       }
@@ -108,7 +118,7 @@ export function yerelAraclar(secenek = {}) {
     if (!arac) throw new Error(ad + ' bulunamadı; KURULUM.md\'deki ' + ad + ' satırını kur (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ').');
     return arac;
   };
-  const calistirAraci = (arac, argumanlar, dizin, zamanAsimi) => calistirFn(arac.komut, [...arac.on, ...argumanlar], { cwd: dizin, zamanAsimi });
+  const calistirAraci = (arac, argumanlar, dizin, zamanAsimi) => calistirFn(arac.komut, [...arac.on, ...argumanlar], { cwd: dizin, zamanAsimi: zamanAsimiSinirla(zamanAsimi) });
 
   const sonucYaz = (arac, eylem, sonuc, tam) => ({ arac, eylem, kod: sonuc.kod, cikti: tam ? kisalt(sonuc.cikti, CIKTI_SINIRI_BAYT) : kisalt(sonuc.cikti) });
 

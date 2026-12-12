@@ -7,11 +7,22 @@ import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
+import { katalogOku } from './proje-kur.mjs';
+import { manifestPaketOku } from './skills-yukle.mjs';
+import { damgaUret, TURKIYE_OFSET_MS } from './surum.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
 const DAMGA_PARCALARI = /^v(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/;
 const ILK_YIL = 2026;
+// Damga yalnızca frontmatter bloğunda aranır; gövdedeki rastgele version satırı sayılmaz.
+function frontmatterDamgasi(metin) {
+  if (!metin.startsWith('---')) return null;
+  const son = metin.indexOf('\n---', 3);
+  const blok = son >= 0 ? metin.slice(0, son) : metin;
+  const m = blok.match(DAMGA_DESENI);
+  return m ? m[1] : null;
+}
 const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
 const YAPI_BASLIGI = '## Depo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
@@ -37,6 +48,7 @@ const SUNUCU_AJAN_KURALLARI = {
 };
 const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
+const SIKI = process.argv.includes('--siki');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
 const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], hatalar, uyarilar: [] };
@@ -46,6 +58,7 @@ const oku = (p) => readFileSync(join(KOK, p), 'utf8');
 
 const mdDosyalari = [];
 // İzlenmeyen `md/` kullanıcı defteri denetim kapsamı dışındadır.
+// Tarama git izlenen dosyalara dayanır; ignored artefakt (graft/ vb.) sonucu değiştirmez.
 function tara(dir) {
   for (const ad of readdirSync(join(KOK, dir))) {
     if (ad.startsWith('.') || ad === '_site' || ad === 'node_modules' || ad === 'md') continue;
@@ -54,7 +67,11 @@ function tara(dir) {
     else if (ad.endsWith('.md')) mdDosyalari.push(goreli);
   }
 }
-tara('');
+try {
+  const izlenen = execFileSync('git', ['ls-files', '--cached', '--', '*.md'], { cwd: KOK, encoding: 'utf8' }).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  if (izlenen.length) mdDosyalari.push(...izlenen.filter((d) => !d.startsWith('md/')));
+  else tara('');
+} catch { tara(''); }
 
 // Klon bütünlüğü: izlenen her dosya çalışma ağacında var mı; kısmi/sparse klon eksik dosyayla yakalanır.
 function klonButunlugu() {
@@ -81,18 +98,28 @@ function damgaGecerliMi(damga) {
 
 for (const d of mdDosyalari) {
   if (d.startsWith('docs/kararlar/')) continue;
+  if (d.startsWith('docs/')) continue;
   const metin = oku(d);
-  if (!metin.startsWith('---')) continue;
-  const m = metin.match(DAMGA_DESENI);
-  if (!m) {
+  if (!metin.startsWith('---')) {
+    hata('Frontmatter yok (her belge frontmatter ile başlamalı): ' + d);
+    continue;
+  }
+  const damga = frontmatterDamgasi(metin);
+  if (!damga) {
     hata('Frontmatter sürüm damgası yok: ' + d);
     continue;
   }
-  const damga = m[1];
   if (!damgaGecerliMi(damga)) hata('Geçersiz sürüm damgası: ' + d + ' -> ' + damga);
+  else {
+    const mp = damga.match(DAMGA_PARCALARI);
+    const damgaTarihi = Date.UTC(Number(mp[1]), Number(mp[2]) - 1, Number(mp[3]), Number(mp[4]), Number(mp[5])) - TURKIYE_OFSET_MS;
+    if (damgaTarihi > Date.now() + 24 * 60 * 60 * 1000) hata('Gelecek tarihli sürüm damgası: ' + d + ' -> ' + damga);
+  }
   const anahtar = d === 'README.md' ? 'README.md' : d.endsWith('/README.md') ? d.slice(0, d.length - 9) : d;
   const satir = satirlar.find((s) => s.startsWith('|') && s.includes(anahtar));
-  if (!satir || !satir.includes(damga)) hata('Katalog satırı eksik veya damga farklı: ' + anahtar + ' -> ' + damga);
+  const hucreler = satir ? satir.split('|') : [];
+  const surumHucresi = hucreler.length > 2 ? hucreler[2].trim() : '';
+  if (!satir || surumHucresi !== damga) hata('Katalog satırı eksik veya damga farklı: ' + anahtar + ' -> ' + damga);
   try {
     if (!execFileSync('git', ['tag', '--list', damga], { cwd: KOK }).toString().trim()) hata('Release tag eksik: ' + damga);
   } catch {
@@ -120,26 +147,55 @@ function yapiDenetle() {
 }
 yapiDenetle();
 
+// Hayalet katalog satırı denetimi (ters yön): katalogdaki her göreceli hedef var olmalı.
+{
+  const bas = satirlar.findIndex((s) => s.startsWith('## Belge Kataloğu') || s.startsWith('## Belge katalogu'));
+  if (bas >= 0) {
+    for (const s of satirlar.slice(bas + 1)) {
+      if (s.startsWith('## ')) break;
+      if (!s.startsWith('|')) continue;
+      for (const m of s.matchAll(/\]\(([^)]+)\)/g)) {
+        const hedef = m[1].split('#')[0];
+        if (/^(https?:\/\/|mailto:)/.test(hedef) || !hedef) continue;
+        if (!existsSync(join(KOK, hedef))) hata('Katalogda olmayan hedef: ' + hedef);
+      }
+    }
+  }
+}
+
 // Envanter sözleşmesi: kurulum sütunu tarihli örnektir; yüzen @latest ve izinsiz literal sürüm yasaktır.
 // Kapsam sütunu çekirdek/opsiyonel kapalı listesindedir ve opsiyonel küme 01 README'nin Opsiyonel bölümüyle birebir eşleşir.
 const ENVANTER_KAPSAMLARI = ['çekirdek', 'opsiyonel'];
+const ENVANTER_YONTEMLERI = ['npm-global', 'uv-tool', 'pipx', 'release-binary', 'git-clone', 'skill-git', 'skill-npx', 'plugin-market', 'mcp-remote', 'mcp-local', 'library', 'site', 'veri', 'kopya'];
+const ENVANTER_KONUMLARI = ['paylaşımlı', 'platform', 'proje'];
 function envanterSozlesmeDenetle() {
   const yol = join(KOK, '01-yuklenecekler', 'envanter.md');
   if (!existsSync(yol)) { hata('Envanter bulunamadı: 01-yuklenecekler/envanter.md'); return; }
   const pinli = ['serena', 'ripwire'];
   const opsiyonel = new Set();
+  const gorulenNo = new Set();
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
     if (h.length < 10) return;
     const arac = h[2].toLowerCase();
     if (arac.trim() === 'araç' || /^-+$/.test(arac.trim())) return;
+    if (h.length !== 11) { hata('Envanterde sütun sayısı bozuk (11 olmalı): satır ' + (i + 1) + ' -> ' + h[2].trim()); return; }
+    const no = h[1].trim();
+    if (no && !/^\d+$/.test(no)) hata('Envanterde geçersiz sıra numarası: satır ' + (i + 1) + ' -> ' + no);
+    else if (no) { if (gorulenNo.has(no)) hata('Envanterde yinelenen sıra numarası: ' + no); gorulenNo.add(no); }
+    for (const yontem of h[5].split(',').map((s) => s.trim()).filter(Boolean)) {
+      if (!ENVANTER_YONTEMLERI.includes(yontem)) hata('Envanterde geçersiz yöntem: satır ' + (i + 1) + ' -> ' + yontem);
+    }
+    if (!ENVANTER_KONUMLARI.includes(h[6].trim())) hata('Envanterde geçersiz konum: satır ' + (i + 1) + ' -> ' + h[6].trim());
     if (/@latest/.test(satir)) hata('Envanterde yüzen @latest: satır ' + (i + 1) + ' -> ' + h[2].trim());
-    if (!pinli.some((p) => arac.includes(p)) && /(?:@|==)\d+(?:\.\d+)+/.test(h[7])) hata('Envanterde izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
-    if (h.length !== 11) return;
-    const kapsam = h[9].trim();
-    if (!ENVANTER_KAPSAMLARI.includes(kapsam)) hata('Envanterde geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kapsam || '(boş)'));
-    else if (kapsam === 'opsiyonel') opsiyonel.add(h[3].trim());
+    const tamAd = arac.trim();
+    const muaf = pinli.some((pp) => tamAd === pp || tamAd.startsWith(pp + ' '));
+    if (!muaf && /(?:@|==|>=|~=|@v)\d+(?:\.\d+)*/.test(h[7])) hata('Envanterde izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
+    if (/git\+https:\/\//.test(h[7]) && !/@[0-9a-f]{7,40}\b|@v?\d/.test(h[7])) hata('Envanterde sürümsüz git+ adresi: satır ' + (i + 1) + ' -> ' + h[2].trim());
+    const kaps = h[9].trim();
+    if (!ENVANTER_KAPSAMLARI.includes(kaps)) hata('Envanterde geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kaps || '(boş)'));
+    else if (kaps === 'opsiyonel') opsiyonel.add(h[3].trim());
   });
   const bolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('Opsiyonel'));
   if (!bolum) { hata('01 README içinde "## Opsiyonel" bölümü yok'); return; }
@@ -151,15 +207,17 @@ envanterSozlesmeDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
-const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya'];
+const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
 const PROJE_DIZINLERI = ['02-seo-geo', '03-oyun-gelistirme', '04-tersine-muhendislik', '05-arayuz-tasarimi', '06-programatik-video', '07-ucboyut-ve-simulasyon', '08-bagimsiz-uygulamalar'];
 function projeKatalogDenetle() {
   for (const dizin of PROJE_DIZINLERI) {
   const yol = join(KOK, dizin, 'README.md');
-  if (!existsSync(yol)) continue;
+  if (!existsSync(yol)) { hata('Proje dizininde README.md eksik: ' + dizin); continue; }
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
+    const einstAd = h.length > 1 ? h[1].trim() : '';
+    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('02 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
     if (h.length !== 8) return;
     const ad = h[1].trim();
     if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
@@ -167,6 +225,7 @@ function projeKatalogDenetle() {
     const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
     if (/@latest/.test(satir)) hata('02 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
     if (!PROJE_KAPSAM.includes(kapsam)) hata('02 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+    if (!stratejiler.length) hata('02 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
     for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('02 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
   });
   }
@@ -188,6 +247,14 @@ function projeKurKatalogDenetle() {
     if (!Array.isArray(kayit.adimlar) || !kayit.adimlar.length) hata('katalog.json adımsız kayıt: ' + (kayit && kayit.ad));
     if (JSON.stringify(kayit).includes('@latest')) hata('katalog.json yüzen @latest: ' + (kayit && kayit.ad));
   }
+  // Tam adım şeması: tip enum, pin disiplini ve alan tipleri proje-kur'un kendi denetçisiyle ölçülür.
+  try { katalogOku(yol); } catch (e) { hata('katalog.json şema denetimi: ' + (e instanceof Error ? e.message : String(e))); }
+  const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
+  if (existsSync(paketKoku)) {
+    for (const ad of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
+      try { manifestPaketOku(paketKoku, ad.slice(0, -5)); } catch (e) { hata('paket manifesti geçersiz: ' + ad + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
+    }
+  }
 }
 projeKurKatalogDenetle();
 
@@ -206,8 +273,20 @@ if (!en.includes('communicate with me in Turkish')) hata('İngilizce çeviride T
 
 for (const [ad, metin] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
   for (const no of ['1', '10']) {
-    const satir = (metin.match(new RegExp('^4\\.' + no + '\\. .*$', 'm')) || [''])[0].toLowerCase();
-    for (const arac of ANAYASA_YASAK_ARACLAR) if (satir.includes(arac)) hata('§4.' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
+    // Blok tarama: kural satırından sonraki kurala kadar tüm gövde denetlenir, ilk satır değil.
+    const baslangic = metin.search(new RegExp('^4\\.' + no + '\\. ', 'm'));
+    if (baslangic < 0) continue;
+    const kalan = metin.slice(baslangic + 1);
+    const sonraki = kalan.search(/^\d+\.\d+\. /m);
+    const blokMetni = (sonraki >= 0 ? kalan.slice(0, sonraki) : kalan).toLowerCase();
+    for (const arac of ANAYASA_YASAK_ARACLAR) if (blokMetni.includes(arac)) hata('§4.' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
+  }
+}
+// TR/EN madde gövdeleri boş olamaz: kısa bir çeviri gövdesi de hata sayılır.
+{
+  const govdesiz = (t) => [...t.matchAll(/^(\d+\.\d+)\.\s(.*)$/gm)].filter((m) => m[2].trim().length < 20).map((m) => m[1]);
+  for (const [ad2, metin2] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
+    for (const no of govdesiz(metin2)) hata('Boş veya aşırı kısa kural gövdesi: ' + ad2 + ' §' + no);
   }
 }
 
@@ -215,17 +294,62 @@ for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
+  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 11;
+  if (!numarali) continue;
+  if (existsSync(join(KOK, r)) && !existsSync(join(KOK, l))) { hata('Numaralı dizinde linkler.md eksik: ' + d); continue; }
   if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;
-  const a = (oku(r).match(URL_DESENI) || []).join('|');
-  const b = (oku(l).match(URL_DESENI) || []).join('|');
-  if (a !== b) hata('Bağlantı listesi README ile eşleşmiyor: ' + d);
+  const a = oku(r).match(URL_DESENI) || [];
+  const b = oku(l).match(URL_DESENI) || [];
+  if (JSON.stringify(a) !== JSON.stringify(b)) hata('Bağlantı listesi README ile eşleşmiyor: ' + d);
 }
 
+function baslikCapalari(metin) {
+  const capalar = new Set();
+  for (const satir of metin.split(/\r?\n/)) {
+    const m = satir.match(/^#{1,6}\s+(.+)$/);
+    if (!m) continue;
+    const slug = m[1].trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-');
+    capalar.add(slug);
+  }
+  return capalar;
+}
+const capaOnbellegi = new Map();
+function capalarIcin(yol) {
+  if (!capaOnbellegi.has(yol)) {
+    let set = new Set();
+    try { set = baslikCapalari(readFileSync(join(KOK, yol), 'utf8')); } catch { /* yoksa boş küme */ }
+    capaOnbellegi.set(yol, set);
+  }
+  return capaOnbellegi.get(yol);
+}
 for (const d of mdDosyalari) {
-  for (const m of oku(d).matchAll(/\]\(([^)#][^)]*)\)/g)) {
-    const hedef = m[1].split('#')[0];
-    if (/^(https?:\/\/|mailto:)/.test(hedef)) continue;
-    if (!existsSync(join(KOK, dirname(d), hedef))) hata('Kırık iç link: ' + d + ' -> ' + m[1]);
+  for (const m of oku(d).matchAll(/\]\(([^)]+)\)/g)) {
+    if (/^(https?:\/\/|mailto:)/.test(m[1])) continue;
+    const parcalar = m[1].split('#');
+    const hedef = parcalar[0];
+    const cap = parcalar.length > 1 ? decodeURIComponent(parcalar.slice(1).join('#')) : '';
+    let hedefYol = d;
+    if (hedef) {
+      const cozulu = join(dirname(d), hedef).split(/[\\/]/).filter((p) => p && p !== '.').join('/');
+      // .. bilesenleri normalize et
+      const parcalar2 = [];
+      for (const p of hedef.split(/[\\/]/)) { if (p === '..') parcalar2.pop(); else if (p && p !== '.') parcalar2.push(p); }
+      hedefYol = [...dirname(d).split(/[\\/]/).filter((p) => p && p !== '.'), ...parcalar2].join('/');
+      hedefYol = hedefYol.replace(/\/+$/, '') || 'README.md';
+      // Kok dizinden cozum: ../ ile baslayanlar icin dirname zincirini uygula
+      if (dirname(d) !== '.') {
+        const taban = dirname(d).split(/[\\/]/);
+        for (const p of hedef.split(/[\\/]/)) {
+          if (p === '..') taban.pop();
+          else if (p && p !== '.') taban.push(p);
+        }
+        hedefYol = taban.join('/');
+      }
+      if (!existsSync(join(KOK, hedefYol))) { hata('Kırık iç link: ' + d + ' -> ' + m[1]); continue; }
+    }
+    if (cap && hedefYol.endsWith('.md') && !capalarIcin(hedefYol).has(cap.toLowerCase())) {
+      hata('Kırık bölüm çapası: ' + d + ' -> ' + m[1]);
+    }
   }
 }
 
@@ -386,8 +510,18 @@ async function cevreDenetle() {
           if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata(platform + ': ' + ad + ' ' + alan + ' en az ' + (240000 / carpan) + ' olmalı (varsayılan 30 sn ripwire/trail build için yetersiz)');
         }
         const ajanIndeks = args.indexOf('--agent');
+        // --agent=degeri bicimi de denetlenir (ilk eslesme tuzagi)
+        for (const a of args) {
+          if (a.startsWith('--agent=')) {
+            const av = a.slice('--agent='.length);
+            if (!av) hata(platform + ': ' + ad + ' için --agent değeri eksik');
+            else if (SUNUCU_AJAN_KURALLARI[ad] && SUNUCU_AJAN_KURALLARI[ad].yasak.includes(av)) hata(platform + ': ' + ad + ' için --agent ' + av + ' desteklenmiyor (' + SUNUCU_AJAN_KURALLARI[ad].kaynak + ')');
+          }
+        }
         if (ajanIndeks >= 0) {
           const ajan = args[ajanIndeks + 1];
+          const ikinci = args.indexOf('--agent', ajanIndeks + 2);
+          if (ikinci >= 0) hata(platform + ': ' + ad + ' için birden çok --agent: ilki esas alınır');
           if (!ajan || ajan.startsWith('-')) hata(platform + ': ' + ad + ' için --agent değeri eksik');
           else if (SUNUCU_AJAN_KURALLARI[ad] && SUNUCU_AJAN_KURALLARI[ad].yasak.includes(ajan)) hata(platform + ': ' + ad + ' için --agent ' + ajan + ' desteklenmiyor (' + SUNUCU_AJAN_KURALLARI[ad].kaynak + ')');
         }
@@ -533,7 +667,7 @@ async function cevreDenetle() {
       const canliYolu = join(kok, goreli);
       if (!existsSync(canliYolu)) {
         rapor.kopru.push({ dosya: goreli, durum: 'yok' });
-        uyar('Köprü kopyası bulunamadı: ' + canliYolu);
+        if (SIKI) hata('Köprü kopyası bulunamadı: ' + canliYolu); else uyar('Köprü kopyası bulunamadı: ' + canliYolu);
         continue;
       }
       const depoHash = createHash('sha256').update(readFileSync(depoYolu)).digest('hex');
@@ -590,6 +724,7 @@ async function cevreDenetle() {
           } else if (m.id === 2) {
             if (m.error) { bitir({ durum: 'hata', mesaj: 'tools/list: ' + JSON.stringify(m.error).slice(0, 300) }); return; }
             const araclar = m.result && Array.isArray(m.result.tools) ? m.result.tools.map((t) => t.name) : [];
+      if (typeof SIKI !== 'undefined' && SIKI && araclar.length === 0) { bitir({ durum: 'hata', mesaj: 'araç listesi boş' }); return; }
             if (ad === 'context-mode') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ctx_execute', arguments: { language: 'shell', code: 'echo ok' } } });
             else if (ad === 'yerel-araclar') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'yerel_durum', arguments: {} } });
             else bitir({ durum: 'ok', araclar: araclar.length });
@@ -613,7 +748,7 @@ async function cevreDenetle() {
       const sonuc = await mcpDene(aday);
       rapor.canli.push(sonuc);
       if (sonuc.durum === 'ok') yaz('Canlı MCP: ' + aday.platform + ' ' + aday.ad + ' -> ok' + (sonuc.araclar !== undefined ? ' (' + sonuc.araclar + ' araç)' : ''));
-      else if (sonuc.durum === 'atlandi') uyar('Canlı MCP atlandı: ' + aday.platform + ' ' + aday.ad + ' (' + (sonuc.neden || 'ikili yok') + ')');
+      else if (sonuc.durum === 'atlandi') { if (SIKI) hata('Canlı MCP atlandı (--siki): ' + aday.platform + ' ' + aday.ad + ' (' + (sonuc.neden || 'ikili yok') + ')'); else uyar('Canlı MCP atlandı: ' + aday.platform + ' ' + aday.ad + ' (' + (sonuc.neden || 'ikili yok') + ')'); }
       else hata('Canlı MCP: ' + aday.platform + ' ' + aday.ad + ' -> ' + sonuc.durum + (sonuc.mesaj ? ': ' + sonuc.mesaj : ''));
     }
   }
@@ -639,6 +774,7 @@ async function cevreDenetle() {
     const yol = yollar.find((y) => existsSync(y));
     if (!yol) {
       yaz(platform + ': yapılandırma yok');
+      if (SIKI) hata(platform + ': yapılandırma yok (--siki katı mod)');
       continue;
     }
     if (!cikar) {

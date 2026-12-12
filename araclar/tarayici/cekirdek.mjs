@@ -192,7 +192,8 @@ function jsonOku(yol) {
   if (!ham.trim()) return [];
   try {
     const ayrilmis = JSON.parse(ham);
-    return Array.isArray(ayrilmis) ? ayrilmis : [ayrilmis];
+    const liste = Array.isArray(ayrilmis) ? ayrilmis : [ayrilmis];
+    return liste.filter((k) => k && Number.isInteger(k.pid) && k.pid > 0 && Number.isInteger(k.port) && k.port >= 1 && k.port <= EN_BUYUK_PORT);
   } catch (e) {
     throw new Error('Kayıt dosyası JSON çözülemedi (' + yol + '): ' + e.message);
   }
@@ -239,9 +240,9 @@ export function dinleyiciAyristir(platform, cikti) {
 }
 
 // Harici komutu çalıştırır; yalnız kabul edilen çıkış kodları başarılı sayılır, diğerleri hataya dönüşür.
-function calistir(komut, args, kabulEdilenCikislar = [0]) {
+function calistir(komut, args, kabulEdilenCikislar = [0], zamanAsimiMs = 15000) {
   return new Promise((cozum, reddet) => {
-    execFile(komut, args, { encoding: 'utf8', maxBuffer: KOMUT_CIKTI_SINIRI_BAYT, windowsHide: true }, (hata, cikti) => {
+    execFile(komut, args, { encoding: 'utf8', maxBuffer: KOMUT_CIKTI_SINIRI_BAYT, windowsHide: true, timeout: zamanAsimiMs }, (hata, cikti) => {
       if (!hata) cozum(cikti || '');
       else if (kabulEdilenCikislar.includes(hata.code)) cozum(cikti || '');
       else {
@@ -272,6 +273,7 @@ export function devtoolsSaglikli(port) {
 // Gerçek işletim sisteminde süreç, port ve yol sorgularını uygular; testler bunun yerine sahte bir ortam verir.
 export function gercekOrtam(platform = process.platform) {
   const canli = async (pid) => {
+    if (!Number.isInteger(pid) || pid <= 0) return false;
     try {
       process.kill(pid, 0);
     } catch (e) {
@@ -281,12 +283,13 @@ export function gercekOrtam(platform = process.platform) {
     try {
       const ham = fs.readFileSync('/proc/' + pid + '/stat', 'utf8');
       return !ham.slice(ham.lastIndexOf(')') + 2).startsWith('Z');
-    } catch {
-      return true;
+    } catch (e) {
+      return e.code !== 'ENOENT';
     }
   };
 
   const yol = async (pid) => {
+    if (!Number.isInteger(pid) || pid <= 0) return '';
     if (platform === 'linux') {
       try {
         return fs.readlinkSync('/proc/' + pid + '/exe').replace(/ \(deleted\)$/, '');
@@ -425,7 +428,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
   // Kilidi yalnız belirteci eşleşiyorsa siler: başka denetçinin arada aldığı taze kilit dokunulmaz, dosya yoksa hata vermez.
   const kilidiBirak = (yol, belirtec) => {
     const kilit = kilidiOku(yol);
-    if (kilit && kilit.belirtec === belirtec) fs.rmSync(yol, { force: true });
+    if (!kilit || kilit.belirtec !== belirtec) return;
+    const tekrar = kilidiOku(yol);
+    if (tekrar && tekrar.belirtec === belirtec && tekrar.zaman === kilit.zaman) fs.rmSync(yol, { force: true });
   };
   // İki denetçi aynı anda ilk örneği açmasın: kayıt dosyasının yanında yalnız özel oluşturma (`wx`) ile alınan, belirteçli kilit; sahibi ölmüş ya da zaman aşımına uğramış kilit yenilenir, okunamayan kilit kısa süre bekletilip düzelmezse kaldırılır.
   const kilitDolastir = async (calistir) => {
@@ -441,8 +446,15 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
         if (e.code !== 'EEXIST') throw e;
         const sahibi = kilidiOku(yol);
         if (!sahibi) {
-          if (fs.existsSync(yol) && ++okunamayan >= KILIT_OKUMA_DENEMESI) fs.rmSync(yol, { force: true });
-          else await ortam.uyu(BEKLEME_ADIM_MS);
+          if (fs.existsSync(yol) && ++okunamayan >= KILIT_OKUMA_DENEMESI) {
+            let ham1 = '';
+            try { ham1 = fs.readFileSync(yol, 'utf8'); } catch { /* yoksa silme gerekmez */ }
+            await ortam.uyu(BEKLEME_ADIM_MS);
+            let ham2 = null;
+            try { ham2 = fs.readFileSync(yol, 'utf8'); } catch { ham2 = null; }
+            if (ham1 && ham2 === ham1) fs.rmSync(yol, { force: true });
+            else okunamayan = 0;
+          } else await ortam.uyu(BEKLEME_ADIM_MS);
           continue;
         }
         okunamayan = 0;
@@ -454,9 +466,19 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
         kilidiBirak(yol, sahibi.belirtec);
       }
     }
+    const nabiz = setInterval(() => {
+      try {
+        const simdiki = kilidiOku(yol);
+        if (simdiki && simdiki.belirtec === belirtec) {
+          fs.writeFileSync(yol, JSON.stringify({ pid: process.pid, zaman: Date.now(), belirtec }));
+        }
+      } catch { /* sonraki turda yeniden denenir */ }
+    }, Math.max(1000, Math.floor(KILIT_ZAMAN_ASIMI_MS / 3)));
+    if (typeof nabiz.unref === 'function') nabiz.unref();
     try {
       return await calistir();
     } finally {
+      clearInterval(nabiz);
       kilidiBirak(yol, belirtec);
     }
   };
@@ -474,22 +496,30 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
   };
 
   async function baslat(port, profil) {
-    const args = ['--remote-debugging-port=' + port];
+    const args = ['--remote-debugging-port=' + port, '--remote-debugging-address=127.0.0.1'];
     if (profil) {
       fs.mkdirSync(profil, { recursive: true });
       args.push('--user-data-dir=' + profil);
     }
     const surec = ortam.baslat(config.uygulama, args);
+    // Ön kayıt: wrapper sağlık kontrolünde ölürse bile süreç kayıtsız/sahipsiz kalmaz.
+    const onKayit = { pid: surec.pid, port, host: '', mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] };
+    try { kayitEkle(onKayit); } catch { /* kayıt yazılamazsa açılış yine de sürer; durum() canlı kaydı ayrıca bulur */ }
+    const kaydiDusur = () => { try { kayitlariYaz(kayitlariOku().filter((k) => k.pid !== surec.pid)); } catch { /* yoksay */ } };
     for (let gecen = 0; gecen < ACILIS_SURE_MS; gecen += ACILIS_ADIM_MS) {
       await ortam.uyu(ACILIS_ADIM_MS);
       const host = await ortam.saglikli(port);
       if (host) {
-        return kayitEkle({ pid: surec.pid, port, host, mod: profil ? MOD_AYRI : MOD_PAYLASILAN, profil, basladi: new Date().toISOString(), sahipler: [] });
+        onKayit.host = host;
+        kayitlariYaz(kayitlariOku().map((k) => (k.pid === surec.pid ? onKayit : k)));
+        return onKayit;
       }
       if (surec.ciktiMi()) {
+        kaydiDusur();
         throw new Error('Ayrılan Chrome bu profille uzaktan hata ayıklama kapalı olarak zaten açık; ' + port + ' portu açılamadı. Örneği kapatıp yeniden deneyin ya da --ayri kullanın.');
       }
     }
+    kaydiDusur();
     await ortam.sonlandir(surec.pid);
     throw new Error('Tarayıcı ' + port + ' portunda hazır olmadı');
   }
@@ -587,6 +617,10 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
 
     // Ölü sürece kalan kayıtları budar ve sağ kalan örnekleri raporlar.
     async durum() {
+      return kilitDolastir(async () => this._durumKilissiz());
+    },
+
+    async _durumKilissiz() {
       const liste = kayitlariOku();
       let kiraBudandi = false;
       for (const kayit of liste) if (await sahipleriBudala(kayit)) kiraBudandi = true;

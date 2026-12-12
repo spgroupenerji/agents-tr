@@ -19,6 +19,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         node: ["24", "26"]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - name: Depoyu cek
         uses: actions/checkout@v7
@@ -45,3 +46,9 @@ jobs:
 
       - name: Talimat kancasini bos olayla dene
         run: echo '{}' | node araclar/yerel/yerel-araclar.mjs --talimat
+
+      - name: Link saglik ve uretici sozdizimi (PR kapisi)
+        run: |
+          node --check araclar/link-saglik.mjs
+          node --check araclar/llms-uret.mjs
+          node araclar/link-saglik.mjs

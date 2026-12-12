@@ -22,7 +22,11 @@ function cevreDenetimi(t, dosyalar, bayraklar = ['--cevre']) {
     fs.mkdirSync(path.dirname(path.join(ev, yol)), { recursive: true });
     fs.writeFileSync(path.join(ev, yol), metin);
   }
-  const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs'), ...bayraklar], { cwd: KOK, env: { ...process.env, [EV_ANAHTARI]: ev }, encoding: 'utf8' });
+  // İki anahtar birlikte: Windows'ta USERPROFILE boş/yoksa libuv HOME'u yok sayar (102/9 sınıfı).
+  const env = { ...process.env, [EV_ANAHTARI]: ev, USERPROFILE: ev, HOME: ev };
+  delete env.HOMEDRIVE;
+  delete env.HOMEPATH;
+  const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs'), ...bayraklar], { cwd: KOK, env, encoding: 'utf8' });
   return { kod: sonuc.status, cikti: (sonuc.stdout + sonuc.stderr).replace(/\r/g, '') };
 }
 
@@ -38,6 +42,11 @@ const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad
 const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
 const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
 const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']", ekler: [['toolCallTimeoutMs: 240000', 6]] });
+
+test('ortam denetimi canary: çocuk süreç geçici evi kullanır', (t) => {
+  const sonuc = cevreDenetimi(t, {});
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+});
 
 test('ortam denetimi: DSH yamasında sürümsüz paket hatadır', (t) => {
   const yama = ['- insert:', blok({ id: 'mcp-context7', ad: 'context7', komut: 'npx', args: "['-y', '@upstash/context7-mcp']" }), blok({ id: 'mcp-ornek', ad: 'ornek', komut: 'uvx', args: "['--from', 'ornek-paket', 'ornek']" })].join('\n') + '\n';

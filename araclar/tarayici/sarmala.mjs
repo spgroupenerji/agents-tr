@@ -132,15 +132,34 @@ async function ana() {
     }
     process.exit(kod);
   };
+  let sinyalSayaci = 0;
   for (const sinyal of ['SIGINT', 'SIGTERM']) {
     process.on(sinyal, () => {
-      if (!cocuk.killed) cocuk.kill(sinyal);
+      sinyalSayaci++;
+      if (sinyalSayaci === 1 && !cocuk.killed) {
+        cocuk.kill(sinyal);
+        // Yükseltme: kısa sürede kapanmazsa zorla bitir; Windows'ta süreç ağacı (cmd/npx torunları).
+        setTimeout(() => {
+          if (cocuk.exitCode === null && !cocuk.killed) {
+            if (process.platform === 'win32' && cocuk.pid) {
+              try { spawn('taskkill', ['/PID', String(cocuk.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch { /* yoksay */ }
+            }
+            cocuk.kill('SIGKILL');
+          }
+          bitir(1);
+        }, 3000).unref?.();
+      } else if (sinyalSayaci >= 2) {
+        bitir(1);
+      }
     });
   }
-  cocuk.on('error', (e) => hata('MCP başlatılamadı: ' + e.message));
+  sunucu.on('error', (e) => console.error('Sarmalayıcı: köprü sunucu hatası: ' + e.message));
+  cocuk.on('error', async (e) => { console.error('Sarmalayıcı: MCP başlatılamadı: ' + e.message); await bitir(1); });
   cocuk.on('exit', (kod) => { bitir(kod === null ? 1 : kod); });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+import { realpathSync } from 'node:fs';
+function ayniDosyaMi(a, b) { const norm = (x) => { try { return realpathSync(x); } catch { return path.resolve(x); } }; const ka = norm(a), kb = norm(b); return process.platform === 'win32' || process.platform === 'darwin' ? ka.toLowerCase() === kb.toLowerCase() : ka === kb; }
+if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.url))) {
   ana().catch((e) => hata(e instanceof Error ? e.message : String(e)));
 }
