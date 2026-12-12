@@ -281,8 +281,10 @@ function kurulumKomutDenetle() {
   if (!existsSync(yol)) { hata('Kurulum komut merkezi eksik: KOMUTLAR.md'); return; }
   const komutlar = readFileSync(yol, 'utf8').replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('KOMUTLAR.md proje/global varsayılanını yazmıyor');
+  const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
   for (const d of PROJE_DIZINLERI) {
     if (!komutlar.includes(d + '/linkler.md')) hata('KOMUTLAR.md bölüm bağlantısı eksik: ' + d);
+    if (!hazirIstemler.some((b) => b.includes(d + '/linkler.md'))) hata('KOMUTLAR.md hazır istem bloğu eksik: ' + d);
     const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
     if (!metin.includes('yalnız çalıştığın projeye kur') || !metin.includes('global kurma')) hata('Bölüm istemi proje bazlı değil: ' + d);
   }
@@ -550,6 +552,10 @@ async function cevreDenetle() {
         if (KAPSAM_DISI_MCP.includes(ad)) uyar(platform + ': kapsam dışı araç kalıntısı: ' + ad);
         const { komut, args, env } = calistirmaBilgisi(tanim);
         kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args });
+        // OpenCode 2.x yerel sunucuda protokol modu açık yazılmalı; auto yoklaması klasik el sıkışmayı düşürebilir.
+        if (platform === 'OpenCode' && tanim.type === 'local' && !kapali.includes(ad) && !['legacy', '2026-07-28'].includes(tanim.protocol)) {
+          hata('OpenCode: ' + ad + ' için protocol açık olmalı (legacy ya da 2026-07-28); auto yoklaması el sıkışmayı düşürebilir');
+        }
         if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
           tarayiciKatmaniKurulu = true;
           const cevre = (tanim.env || tanim.environment) || {};

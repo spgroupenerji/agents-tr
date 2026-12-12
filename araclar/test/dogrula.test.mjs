@@ -162,8 +162,8 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     serena: { command: NODE_YOLU, args: serenaBayraklari(tam, 'antigravity'), ...(tam ? { timeoutSeconds: 300 } : {}) }
   } });
   const opencode = (tam) => JSON.stringify({ mcp: {
-    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: 240000 } : {}) },
-    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: 240000 } : {}) }
+    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: 240000, protocol: 'legacy' } : {}) },
+    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: 240000, protocol: 'legacy' } : {}) }
   } });
   const dsh = (tam) => {
     const kopru = ['- id: mcp-yerel-araclar', "  name: '@deepseek-ai/dsh-mcp-client'", '  config:', '    serverName: yerel-araclar', '    transport: stdio', "    command: 'node'", `    args: ['${kopruYolu}']`];
@@ -186,6 +186,22 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     assert.match(eksik.cikti, /timeout|timeoutMs|timeoutSeconds|toolCallTimeoutMs/);
     assert.match(eksik.cikti, /--agent-interface tools/);
   }
+});
+
+test('ortam denetimi: OpenCode yerel MCP girdileri açık protocol ister', (t) => {
+  const config = (protokol) => JSON.stringify({ mcp: {
+    'yerel-araclar': { type: 'local', command: ['node', kalici('yerel', 'yerel-araclar.mjs')], timeout: 240000, ...(protokol ? { protocol: protokol } : {}) },
+    context7: { type: 'remote', url: 'https://mcp.context7.com/mcp' }
+  } });
+  const eksik = cevreDenetimi(t, { '.config/opencode/opencode.json': config(undefined) });
+  assert.equal(eksik.kod, 1);
+  assert.match(eksik.cikti, /OpenCode: yerel-araclar için protocol açık olmalı/);
+  const auto = cevreDenetimi(t, { '.config/opencode/opencode.json': config('auto') });
+  assert.equal(auto.kod, 1);
+  const legacy = cevreDenetimi(t, { '.config/opencode/opencode.json': config('legacy') });
+  assert.equal(legacy.kod, 0, legacy.cikti);
+  const yeni = cevreDenetimi(t, { '.config/opencode/opencode.json': config('2026-07-28') });
+  assert.equal(yeni.kod, 0, yeni.cikti);
 });
 
 test('ortam denetimi: altı yeni platformda köprü/Serena zaman aşımı kuralları', (t) => {

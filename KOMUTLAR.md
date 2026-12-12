@@ -1,6 +1,6 @@
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612121805"
+version: "v202612121823"
 ---
 
 # Kurulum Komutları
@@ -26,22 +26,56 @@ Bu kurulum `proje-kur` çalışma zamanını ve katalog altyapısını `~/.agent
 
 ## 2. Proje bölümü (02–08)
 
-Proje dizininde ajanına bölümün `linkler.md` ham bağlantısını ver. Hazır istem:
+Proje dizininde ajanına aşağıdaki bloklardan **yalnız birini** olduğu gibi yapıştır. Her blok kendi başına tamdır; ayrıca bağlantı, cümle veya dosya eklemen gerekmez.
+
+**02 — SEO/GEO**
 
 ```text
-Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
-<ham linkler.md bağlantısı>
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md
 ```
 
-| Bölüm | Ham bağlantı |
-| --- | --- |
-| 02 SEO/GEO | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkler.md` |
-| 03 Oyun geliştirme | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md` |
-| 04 Tersine mühendislik | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md` |
-| 05 Arayüz tasarımı | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/linkler.md` |
-| 06 Programatik video | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md` |
-| 07 3B ve simülasyon | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md` |
-| 08 Bağımsız uygulamalar | `https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md` |
+**03 — Oyun geliştirme**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md
+```
+
+**04 — Tersine mühendislik**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md
+```
+
+**05 — Arayüz tasarımı**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarimi/linkler.md
+```
+
+**06 — Programatik video**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md
+```
+
+**07 — 3B ve simülasyon**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md
+```
+
+**08 — Bağımsız uygulamalar**
+
+```text
+Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir:
+https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md
+```
 
 Ajan bağlantıyı ham okur, `katalog.json` kayıtlarını ve `dislananlar` listesini uygular; yalnız hedef projenin `.agents/`, `.zcode/` veya `.agents/mcp_config.json` yüzeylerine yazar.
 
