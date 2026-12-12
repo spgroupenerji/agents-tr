@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/sarmala.mjs';
 
@@ -46,6 +47,45 @@ export function aracKomutu(ad, { env = process.env, platform = process.platform,
     throw new Error(ad + ' .cmd kısayolu çözülemedi; Node ile çalışan (' + ad + '.mjs) yolu kur ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ' mutlak yolu ver: ' + yol);
   }
   return { ad, komut: yol, on: [], yol };
+}
+
+// Hazırlık kanıtı: yalnız yerel dosya/PATH varlığını okur, süreç başlatmaz ve ağ kullanmaz.
+// `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail check canlı doğrulama ister.
+export function hazirlikOlc({ env = process.env, platform = process.platform, home = os.homedir(), dizin = process.cwd(), bul } = {}) {
+  const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
+  const kanit = [];
+  const ekle = (ad, durum, aciklama) => kanit.push({ ad, durum, kanit: aciklama });
+  const aracDurum = (ad) => {
+    try {
+      const arac = bulFn(ad);
+      return { var: Boolean(arac), yol: arac ? (arac.yol || arac.komut || '') : '', hata: '' };
+    } catch (e) {
+      return { var: false, yol: '', hata: e instanceof Error ? e.message : String(e) };
+    }
+  };
+  const ripwire = aracDurum('ripwire');
+  ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'));
+  const trail = aracDurum('trail');
+  if (!trail.var) ekle('trail', 'yok', trail.hata || 'ikili bulunamadı');
+  else {
+    const projeTrail = fs.existsSync(path.join(dizin, '.trail'));
+    const kisiselTrail = fs.existsSync(path.join(home, '.trail'));
+    if (projeTrail || kisiselTrail) ekle('trail', 'var', 'ikili: ' + trail.yol + '; ' + (projeTrail ? 'proje .trail' : '~/.trail') + ' var');
+    else ekle('trail', 'proje-yok', 'ikili: ' + trail.yol + '; proje .trail yok; init proje yazımıdır');
+  }
+  const serena = aracDurum('serena');
+  ekle('serena', serena.var ? 'canli-dogrulanmadi' : 'yok', serena.var ? 'ikili: ' + serena.yol + '; MCP/LSP canlı doğrulanmadı' : (serena.hata || 'serena ikilisi bulunamadı'));
+  const beceriKoku = path.join(home, '.agents', 'skills');
+  const matt = ['ask-matt', 'setup-matt-pocock-skills'].filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
+  if (matt.length === 2) ekle('matt', 'var', 'beceri: ' + matt.join(', '));
+  else if (matt.length === 1) ekle('matt', 'kismi', 'beceri: ' + matt[0] + '; eksik: ' + (matt[0] === 'ask-matt' ? 'setup-matt-pocock-skills' : 'ask-matt'));
+  else ekle('matt', 'yok', 'ask-matt ve setup-matt-pocock-skills yok');
+  const calismaZamani = path.join(home, '.agents', 'agents-tr');
+  const projeKur = path.join(calismaZamani, 'proje-kur.mjs');
+  const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');
+  if (fs.existsSync(projeKur) && fs.existsSync(katalog)) ekle('proje-kur', 'var', 'çalışma zamanı: ' + calismaZamani);
+  else ekle('proje-kur', 'yok', 'çalışma zamanı eksik: ' + calismaZamani);
+  return { dizin, kanit, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'] };
 }
 
 // Sınırı aşan çıktıdan baş ve son korunur, ortası sayaçla belirtilir; kanıt gerektiren sayı/liste için `tam` kullanılır.
@@ -122,8 +162,9 @@ export function yerelAraclar(secenek = {}) {
 
   const sonucYaz = (arac, eylem, sonuc, tam) => ({ arac, eylem, kod: sonuc.kod, cikti: tam ? kisalt(sonuc.cikti, CIKTI_SINIRI_BAYT) : kisalt(sonuc.cikti) });
 
-  const durum = async () => {
-    const sonuc = { calismaDizini: varsayilanDizin() };
+  const durum = async (istek = {}) => {
+    const calisma = dizinCoz(istek.dizin);
+    const sonuc = { calismaDizini: calisma };
     for (const ad of ARAC_ADLARI) {
       let arac = null;
       try {
@@ -142,6 +183,7 @@ export function yerelAraclar(secenek = {}) {
         }
       }
     }
+    sonuc.hazirlik = hazirlikOlc({ env, platform, home: secenek.home, dizin: calisma, bul: bulFn });
     return sonuc;
   };
 

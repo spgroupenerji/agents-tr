@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { aracKomutu, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import { aracKomutu, hazirlikOlc, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
 import { ARACLAR, talimatMetni } from '../yerel/yerel-araclar.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
@@ -149,6 +149,33 @@ test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildir
   assert.equal(sonuc.trail.surum, '0.30.5');
   const yok = await yerelAraclar({ bul: () => null }).durum();
   assert.equal(yok.ripwire.bulundu, false);
+  assert.ok(sonuc.hazirlik);
+  assert.ok(Array.isArray(sonuc.hazirlik.kanit));
+  assert.ok(sonuc.hazirlik.canliDogrulanmadi.includes('serena-mcp'));
+});
+
+test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', (t) => {
+  const dizin = geciciDizin(t);
+  const home = path.join(dizin, 'home');
+  for (const ad of ['ask-matt', 'setup-matt-pocock-skills']) {
+    fs.mkdirSync(path.join(home, '.agents', 'skills', ad), { recursive: true });
+    fs.writeFileSync(path.join(home, '.agents', 'skills', ad, 'SKILL.md'), '---\nname: ' + ad + '\n---\n');
+  }
+  fs.mkdirSync(path.join(dizin, '.trail'), { recursive: true });
+  fs.mkdirSync(path.join(home, '.agents', 'agents-tr', 'proje-kur'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents', 'agents-tr', 'proje-kur.mjs'), '');
+  fs.writeFileSync(path.join(home, '.agents', 'agents-tr', 'proje-kur', 'katalog.json'), '{}');
+  const bul = (ad) => ({ ad, komut: '/sahte/' + ad, on: [], yol: '/sahte/' + ad });
+  const dolu = hazirlikOlc({ home, dizin, bul, env: {}, platform: 'win32' });
+  const durum = (ad) => dolu.kanit.find((k) => k.ad === ad).durum;
+  assert.equal(durum('ripwire'), 'var');
+  assert.equal(durum('trail'), 'var');
+  assert.equal(durum('serena'), 'canli-dogrulanmadi');
+  assert.equal(durum('matt'), 'var');
+  assert.equal(durum('proje-kur'), 'var');
+  assert.deepEqual(dolu.canliDogrulanmadi, ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake']);
+  const bos = hazirlikOlc({ home: path.join(dizin, 'bos'), dizin: path.join(dizin, 'bos'), bul: () => null, env: {}, platform: 'win32' });
+  assert.ok(bos.kanit.every((k) => k.durum === 'yok'));
 });
 
 test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı döner', async () => {
@@ -246,6 +273,9 @@ test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode s
   assert.match(metin, /serena/);
   assert.match(metin, /`find_symbol`/);
   assert.match(metin, /`find_referencing_symbols`/);
+  assert.match(metin, /yerel_durum/);
+  assert.match(metin, /canli-dogrulanmadi/);
+  assert.match(metin, /4\.8/);
   assert.doesNotMatch(metin, /kategori/);
   assert.match(metin, /100 model isteği/);
   assert.doesNotMatch(metin, /ToolSearch/);

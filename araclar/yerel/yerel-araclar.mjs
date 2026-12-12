@@ -3,15 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
+import { ARAC_ADLARI, aracKomutu, hazirlikOlc, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 // Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da kesin LSP referansı (tek sembol, tek sıçrama) için serena `find_referencing_symbols`; geçişli çağrı grafi (derinlik > 1 ya da zincir sorusu) için `trail` (cagri); etki alanı/test seçimi için `ripwire` (etki, test_sec); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Görev başında yalnız dokunacağın araçların varlığını `yerel_durum` ile doğrula; `yok` ise 4.8 uygulanır (dur, onay iste). `canli-dogrulanmadi` işaretini MCP araç listesi ya da `dogrula --canli` ile doğrula; doğrulanamıyorsa düşen kanıtı raporla.' +
+  ' Karar anları: depoya yabancıysan `trail` (harita); geçişli çağrı grafi (derinlik > 1) için `trail` (cagri); kesin LSP referansı/yeniden adlandırma için serena `find_symbol`/`find_referencing_symbols`/`rename_symbol`; etki alanı/test seçimi için `ripwire` (etki, test_sec); değişiklik öncesi `ripwire` (kod_ara), sonrası `ripwire` (kapi); commit öncesi `trail` (kontrol); kullanıcı düzeltmesi/elenen yol/güç kararında `trail` (not).' +
   ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
   ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Sembol/LSP işi (tanıma gitme, tek sıçrama çağıran bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena araçlarını kullan: `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol`. Kırma kuralı: kesin referans → serena; geçişli grafik → trail cagri; etki/test → ripwire.' +
   ' Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`.' +
   ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
@@ -29,8 +29,14 @@ export function talimatMetni({ kanca = false } = {}) {
 export const ARACLAR = Object.freeze([
   {
     name: 'yerel_durum',
-    description: 'Yerel araç köprüsünün durumu: ripwire ve trail bulunuyor mu, sürümleri ne, çalışma dizini neresi. Bir araç "bulunamadı" derse kurulum satırını (KURULUM.md) kontrol et; araç yokken iş yapma.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+    description: 'Yerel araç köprüsünün durumu ve görev başı hazırlık kanıtı: ripwire/trail/serena/Matt/proje-kur için var|yok|kismi|proje-yok|canli-dogrulanmadi. Statik varlık canlı MCP/LSP el sıkışması yerine geçmez; yok ise 4.8 uygulanır, canli-dogrulanmadi ise MCP araç listesi ya da dogrula --canli ile doğrulanır.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dizin: { type: 'string', description: 'Hazırlık kontrolünde proje kökü, mutlak yol; verilmezse çalışma dizini' }
+      },
+      additionalProperties: false
+    }
   },
   {
     name: 'ripwire',
@@ -116,7 +122,7 @@ async function isle(mesaj) {
     if (!ARACLAR.some((a) => a.name === ad)) throw new Error('Bilinmeyen araç: ' + ad);
     const bas = Date.now();
     try {
-      const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
+      const sonuc = ad === 'yerel_durum' ? await araclar.durum(argumanlar) : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
       const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
       if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, sonuc.eylem || argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };
@@ -134,7 +140,7 @@ async function isle(mesaj) {
 function kendiniDene() {
   const durum = {};
   for (const ad of ARAC_ADLARI) durum[ad] = Boolean(aracKomutu(ad));
-  yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd() });
+  yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd(), hazirlik: hazirlikOlc({ dizin: process.cwd() }) });
 }
 
 // SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.

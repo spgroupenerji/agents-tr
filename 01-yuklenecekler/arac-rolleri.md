@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612120751"
+version: "v202612122006"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -27,6 +27,10 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Davranışı bozmadan temizlik | simplify-codebase | Ölü kod/tekrar konsolidasyonu | Yeni bağımlılık eklemez; ponytail'in sınırında çalışır |
 | Satır konumlu kod inceleme | open-code-review (ocr) | Satır hata/güvenlik bulguları | ripwire kapısı ayrıca koşulur; aynı soruda ocr tek kez |
 | Güvenlik denetimi | vibesec | Web kodu güvenlik taraması | ocr genel incelemedir; vibesec güvenlik derinliğidir |
+
+## Hazırlık kanıtı
+
+Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` varlık kanıtı verir: `var`, `yok`, `kismi`, `proje-yok`, `canli-dogrulanmadi`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`). `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz. Trail `init` proje yazımıdır (`agents-tr` içinde yasak); Matt becerisi ve proje-kur çalışma zamanı önkoşuldur, rol değildir.
 
 ## Olay sahipliği (hook)
 

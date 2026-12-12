@@ -358,6 +358,18 @@ function kurulumKomutDenetle() {
 }
 kurulumKomutDenetle();
 
+// Hazırlık kanıtı tek kaynaktan taşınır: köprü çıktısı, rol tablosu ve kurulum doğrulaması aynı sözleşmeyi taşımalı.
+function hazirlikDenetle() {
+  const kopru = readFileSync(join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs'), 'utf8');
+  if (!kopru.includes('canli-dogrulanmadi') || !kopru.includes('yerel_durum')) hata('TALIMAT hazırlık kanıtı sözleşmesini taşımıyor');
+  if (/en ucuza|kapanışta kullanmadığın/i.test(kopru)) hata('TALIMAT kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
+  const roller = readFileSync(join(KOK, '01-yuklenecekler', 'arac-rolleri.md'), 'utf8');
+  if (!roller.includes('## Hazırlık kanıtı')) hata('arac-rolleri.md hazırlık kanıtı bölümü yok');
+  const kurulum = readFileSync(join(KOK, 'KURULUM.md'), 'utf8');
+  if (!kurulum.includes('Hazırlık kanıtı')) hata('KURULUM.md hazırlık doğrulaması yok');
+}
+hazirlikDenetle();
+
 // Çalıştırılabilir proje kataloğu: kayıtlar sıralı adım taşır; yüzen sürüm yasak.
 function projeKurKatalogDenetle() {
   const yol = join(KOK, 'araclar', 'proje-kur', 'katalog.json');

@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612121922 | AGENTS-en=v202612100336 | README=v202612121953
+Sürümler: KURULUM=v202612122006 | AGENTS-en=v202612100336 | README=v202612122006
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -23,7 +23,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612121922"
+version: "v202612122006"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -200,6 +200,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247, VS Code 9264–9267, Qoder 9268–9271, CodeBuddy 9272–9275, Cline 9276–9279, Codex 9280–9283, Gemini 9284–9287) |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; Trail kancası yok |
 | Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı (`yerel_durum`, `ripwire`, `trail`) listeler; MCP listesinde `yerel-araclar` etkin; ayrı `trail` girdisi yok; ZCode'da `timeoutMs` ≥ 240000, Antigravity'de `timeoutSeconds` ≥ 300, OpenCode'da `timeout` ≥ 240000 ve yerel girdilerde `protocol: legacy`, DSH'de `toolCallTimeoutMs` ≥ 240000 ve tüm platformlarda `serena --agent-interface tools`; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir; ZCode'da aynı komut talimat kancasını bildirir |
+| Hazırlık kanıtı | `yerel_durum.hazirlik` dokunulan araçlar için `var/yok/kismi/proje-yok/canli-dogrulanmadi` ve `canliDogrulanmadi` listesi verir; canlı MCP/LSP el sıkışması ayrıca `dogrula --canli` ile doğrulanır; `yok` satırında 4.8 uygulanır |
 | Proje beceri yükleyicisi | `node ~/.agents/agents-tr/skills-yukle.mjs liste` yalnız `02`–`08` proje dizinlerindeki paketleri listeler |
 | Kapanış kancası | Antigravity `~/.gemini/config/hooks.json` içinde `kapanis-denetle.mjs` Stop girdisi var; `node --check` çıkış 0; denetçi uyumsuz örnekte `decision: continue`, uyumlu örnekte `allow` verir |
 | Yapılandırma denetimi | `node araclar/dogrula.mjs --cevre` hatasız; köprü kopyası hash'i, beceri sayısı/yinelenen ad, anayasa boyutu ve `--agent` kuralı dâhil |
@@ -778,7 +779,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612120751"
+version: "v202612122006"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -805,6 +806,10 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Davranışı bozmadan temizlik | simplify-codebase | Ölü kod/tekrar konsolidasyonu | Yeni bağımlılık eklemez; ponytail'in sınırında çalışır |
 | Satır konumlu kod inceleme | open-code-review (ocr) | Satır hata/güvenlik bulguları | ripwire kapısı ayrıca koşulur; aynı soruda ocr tek kez |
 | Güvenlik denetimi | vibesec | Web kodu güvenlik taraması | ocr genel incelemedir; vibesec güvenlik derinliğidir |
+
+## Hazırlık kanıtı
+
+Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` varlık kanıtı verir: `var`, `yok`, `kismi`, `proje-yok`, `canli-dogrulanmadi`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`). `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz. Trail `init` proje yazımıdır (`agents-tr` içinde yasak); Matt becerisi ve proje-kur çalışma zamanı önkoşuldur, rol değildir.
 
 ## Olay sahipliği (hook)
 
@@ -1953,15 +1958,15 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { ARAC_ADLARI, aracKomutu, yerelAraclar } from './yerel-cekirdek.mjs';
+import { ARAC_ADLARI, aracKomutu, hazirlikOlc, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 // Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Karar anları: depoya yabancıysan ya da kesin LSP referansı (tek sembol, tek sıçrama) için serena `find_referencing_symbols`; geçişli çağrı grafi (derinlik > 1 ya da zincir sorusu) için `trail` (cagri); etki alanı/test seçimi için `ripwire` (etki, test_sec); kod değişikliğine başlamadan `ripwire` (kod_ara) ile doğru dosyaları bul, değişikliğin ulaştığı yeri `ripwire` (etki) ile gör; değişiklik bitince `ripwire` (kapi) ile test kapısını geç; commit öncesi `trail` (kontrol) çalıştır; kullanıcı düzeltmesi, elenen yol ya da güç karar anında `trail` (not) yaz. `dizin` verilmezse çalışma dizini kullanılır; çıktılar kısaltılır, `tam: true` tam çıktı verir.' +
+export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Görev başında yalnız dokunacağın araçların varlığını `yerel_durum` ile doğrula; `yok` ise 4.8 uygulanır (dur, onay iste). `canli-dogrulanmadi` işaretini MCP araç listesi ya da `dogrula --canli` ile doğrula; doğrulanamıyorsa düşen kanıtı raporla.' +
+  ' Karar anları: depoya yabancıysan `trail` (harita); geçişli çağrı grafi (derinlik > 1) için `trail` (cagri); kesin LSP referansı/yeniden adlandırma için serena `find_symbol`/`find_referencing_symbols`/`rename_symbol`; etki alanı/test seçimi için `ripwire` (etki, test_sec); değişiklik öncesi `ripwire` (kod_ara), sonrası `ripwire` (kapi); commit öncesi `trail` (kontrol); kullanıcı düzeltmesi/elenen yol/güç kararında `trail` (not).' +
   ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
   ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Sembol/LSP işi (tanıma gitme, tek sıçrama çağıran bulma, güvenli yeniden adlandırma, gövde okuma) geldiğinde serena araçlarını kullan: `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol`. Kırma kuralı: kesin referans → serena; geçişli grafik → trail cagri; etki/test → ripwire.' +
   ' Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`.' +
   ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
 // ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
@@ -1979,8 +1984,14 @@ export function talimatMetni({ kanca = false } = {}) {
 export const ARACLAR = Object.freeze([
   {
     name: 'yerel_durum',
-    description: 'Yerel araç köprüsünün durumu: ripwire ve trail bulunuyor mu, sürümleri ne, çalışma dizini neresi. Bir araç "bulunamadı" derse kurulum satırını (KURULUM.md) kontrol et; araç yokken iş yapma.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+    description: 'Yerel araç köprüsünün durumu ve görev başı hazırlık kanıtı: ripwire/trail/serena/Matt/proje-kur için var|yok|kismi|proje-yok|canli-dogrulanmadi. Statik varlık canlı MCP/LSP el sıkışması yerine geçmez; yok ise 4.8 uygulanır, canli-dogrulanmadi ise MCP araç listesi ya da dogrula --canli ile doğrulanır.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dizin: { type: 'string', description: 'Hazırlık kontrolünde proje kökü, mutlak yol; verilmezse çalışma dizini' }
+      },
+      additionalProperties: false
+    }
   },
   {
     name: 'ripwire',
@@ -2066,7 +2077,7 @@ async function isle(mesaj) {
     if (!ARACLAR.some((a) => a.name === ad)) throw new Error('Bilinmeyen araç: ' + ad);
     const bas = Date.now();
     try {
-      const sonuc = ad === 'yerel_durum' ? await araclar.durum() : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
+      const sonuc = ad === 'yerel_durum' ? await araclar.durum(argumanlar) : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
       const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
       if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, sonuc.eylem || argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };
@@ -2084,7 +2095,7 @@ async function isle(mesaj) {
 function kendiniDene() {
   const durum = {};
   for (const ad of ARAC_ADLARI) durum[ad] = Boolean(aracKomutu(ad));
-  yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd() });
+  yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd(), hazirlik: hazirlikOlc({ dizin: process.cwd() }) });
 }
 
 // SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.
@@ -2168,6 +2179,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yere
 ================================================================================
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/sarmala.mjs';
 
@@ -2214,6 +2226,45 @@ export function aracKomutu(ad, { env = process.env, platform = process.platform,
     throw new Error(ad + ' .cmd kısayolu çözülemedi; Node ile çalışan (' + ad + '.mjs) yolu kur ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ' mutlak yolu ver: ' + yol);
   }
   return { ad, komut: yol, on: [], yol };
+}
+
+// Hazırlık kanıtı: yalnız yerel dosya/PATH varlığını okur, süreç başlatmaz ve ağ kullanmaz.
+// `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail check canlı doğrulama ister.
+export function hazirlikOlc({ env = process.env, platform = process.platform, home = os.homedir(), dizin = process.cwd(), bul } = {}) {
+  const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
+  const kanit = [];
+  const ekle = (ad, durum, aciklama) => kanit.push({ ad, durum, kanit: aciklama });
+  const aracDurum = (ad) => {
+    try {
+      const arac = bulFn(ad);
+      return { var: Boolean(arac), yol: arac ? (arac.yol || arac.komut || '') : '', hata: '' };
+    } catch (e) {
+      return { var: false, yol: '', hata: e instanceof Error ? e.message : String(e) };
+    }
+  };
+  const ripwire = aracDurum('ripwire');
+  ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'));
+  const trail = aracDurum('trail');
+  if (!trail.var) ekle('trail', 'yok', trail.hata || 'ikili bulunamadı');
+  else {
+    const projeTrail = fs.existsSync(path.join(dizin, '.trail'));
+    const kisiselTrail = fs.existsSync(path.join(home, '.trail'));
+    if (projeTrail || kisiselTrail) ekle('trail', 'var', 'ikili: ' + trail.yol + '; ' + (projeTrail ? 'proje .trail' : '~/.trail') + ' var');
+    else ekle('trail', 'proje-yok', 'ikili: ' + trail.yol + '; proje .trail yok; init proje yazımıdır');
+  }
+  const serena = aracDurum('serena');
+  ekle('serena', serena.var ? 'canli-dogrulanmadi' : 'yok', serena.var ? 'ikili: ' + serena.yol + '; MCP/LSP canlı doğrulanmadı' : (serena.hata || 'serena ikilisi bulunamadı'));
+  const beceriKoku = path.join(home, '.agents', 'skills');
+  const matt = ['ask-matt', 'setup-matt-pocock-skills'].filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
+  if (matt.length === 2) ekle('matt', 'var', 'beceri: ' + matt.join(', '));
+  else if (matt.length === 1) ekle('matt', 'kismi', 'beceri: ' + matt[0] + '; eksik: ' + (matt[0] === 'ask-matt' ? 'setup-matt-pocock-skills' : 'ask-matt'));
+  else ekle('matt', 'yok', 'ask-matt ve setup-matt-pocock-skills yok');
+  const calismaZamani = path.join(home, '.agents', 'agents-tr');
+  const projeKur = path.join(calismaZamani, 'proje-kur.mjs');
+  const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');
+  if (fs.existsSync(projeKur) && fs.existsSync(katalog)) ekle('proje-kur', 'var', 'çalışma zamanı: ' + calismaZamani);
+  else ekle('proje-kur', 'yok', 'çalışma zamanı eksik: ' + calismaZamani);
+  return { dizin, kanit, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'] };
 }
 
 // Sınırı aşan çıktıdan baş ve son korunur, ortası sayaçla belirtilir; kanıt gerektiren sayı/liste için `tam` kullanılır.
@@ -2290,8 +2341,9 @@ export function yerelAraclar(secenek = {}) {
 
   const sonucYaz = (arac, eylem, sonuc, tam) => ({ arac, eylem, kod: sonuc.kod, cikti: tam ? kisalt(sonuc.cikti, CIKTI_SINIRI_BAYT) : kisalt(sonuc.cikti) });
 
-  const durum = async () => {
-    const sonuc = { calismaDizini: varsayilanDizin() };
+  const durum = async (istek = {}) => {
+    const calisma = dizinCoz(istek.dizin);
+    const sonuc = { calismaDizini: calisma };
     for (const ad of ARAC_ADLARI) {
       let arac = null;
       try {
@@ -2310,6 +2362,7 @@ export function yerelAraclar(secenek = {}) {
         }
       }
     }
+    sonuc.hazirlik = hazirlikOlc({ env, platform, home: secenek.home, dizin: calisma, bul: bulFn });
     return sonuc;
   };
 
