@@ -180,12 +180,13 @@ export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tas
     const gecici = hedef + '.gecici-' + process.pid;
     fs.rmSync(gecici, { recursive: true, force: true });
     try {
-      const dislanan = new Set([...haric, '.git']);
+      // haric: üst düzey ad ya da göreli yol öneki (ör. docs/demos); eşleşen dizin bütünüyle atlanır.
+      const dislanan = [...haric, '.git'].map((d) => String(d).replace(/\\/g, '/').replace(/\/+$/, ''));
       fs.cpSync(kaynakDizin, gecici, {
         recursive: true,
         filter: (kaynak) => {
-          const parca = path.relative(kaynakDizin, kaynak).split(path.sep)[0];
-          return !parca || !dislanan.has(parca);
+          const goreli = path.relative(kaynakDizin, kaynak).split(path.sep).join('/');
+          return !goreli || !dislanan.some((d) => goreli === d || goreli.startsWith(d + '/'));
         }
       });
       fs.rmSync(hedef, { recursive: true, force: true });

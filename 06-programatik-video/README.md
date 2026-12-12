@@ -1,6 +1,6 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612120804"
+version: "v202612121351"
 ---
 
 # 06. Programatik Video (Kodla Video Üretimi)
@@ -20,3 +20,4 @@ Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
 | [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
 | [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | CLI / kütüphane / MCP / skill | proje | Doğal dille istenen ses efektini kodla render eder: 922 tasarımlı katalog, eksik sesi kayıtlı parçalardan `earshot build` ile kurar; video ve arayüz sesleri için. **Sınır:** MIT; Python; CPU-only, ses modeli yok; PyPI'daki aynı ad başka projeye ait, GitHub'dan kurulur. | python-venv | `earshot make "gravel footsteps" -o step.ogg` ses dosyası üretir |
+| [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | skill / MCP | proje | Ajanın yerel FFmpeg ile video ve ses düzenlemesini sağlar: kesme, birleştirme, yeniden çerçeveleme, hız, altyazı, kaplama, sessizlik temizliği, senkron, loudness, HDR→SDR ve teslim kontrolleri; 41 tipli araç, makine-okur sözleşme ve önce ölçüp sonra doğrulayan akış. **Sınır:** MIT; FFmpeg 6.1+ ve `ffprobe` PATH'te; Python 3.10+ standart kütüphane; Node 16+ yalnız `npx` kurulumu için; bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru ilk kullanımda model indirir; MCP sunucusu paket içindedir, proje MCP girdisi ayrıca elle bağlanır. | skill-paketi (video) | `.agents/skills/ffmpeg-skill/SKILL.md` · `python .agents/skills/ffmpeg-skill/scripts/_contract.py doctor` · `ffmpeg -version` |

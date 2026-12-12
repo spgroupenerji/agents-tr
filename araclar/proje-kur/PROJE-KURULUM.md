@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612120751"
+version: "v202612121351"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -32,7 +32,7 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 
 | Adım | Anlam | Zorunlu alan |
 | --- | --- | --- |
-| `kopyala` | Resmî repodan beceri dizinini `<proje>/.agents/skills` altına kopyalar | `repo`; isteğe bağlı `yol`, `beceri`, `haric` |
+| `kopyala` | Resmî repodan beceri dizinini `<proje>/.agents/skills` altına kopyalar | `repo`; isteğe bağlı `yol`, `beceri`, `haric` (üst düzey ad ya da `docs/demos` gibi göreli yol; eşleşen dizin bütünüyle atlanır) |
 | `pip` | Proje venv'ine Python paketi kurar | `spec`, `venv` |
 | `npm` | Proje `package.json` bağımlılığını kurar | `spec` |
 | `indir` | Sağlama toplamı (SHA-256) doğrulanmış dosyayı proje içine indirir | `url`, `hedef`, `sha256` (zorunlu) |

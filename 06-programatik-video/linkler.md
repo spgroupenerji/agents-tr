@@ -1,6 +1,6 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120644"
+version: "v202612121351"
 ---
 
 # Bağlantılar
@@ -17,3 +17,4 @@ version: "v202612120644"
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/leodavincs/maskot
 - https://github.com/Leonxlnx/earshot
+- https://github.com/kajisho5/ffmpeg-skill
