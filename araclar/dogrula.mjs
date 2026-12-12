@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
+import { TALIMAT } from './yerel/yerel-araclar.mjs';
 import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { damgaUret, TURKIYE_OFSET_MS } from './surum.mjs';
@@ -360,9 +361,10 @@ kurulumKomutDenetle();
 
 // Hazırlık kanıtı tek kaynaktan taşınır: köprü çıktısı, rol tablosu ve kurulum doğrulaması aynı sözleşmeyi taşımalı.
 function hazirlikDenetle() {
-  const kopru = readFileSync(join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs'), 'utf8');
-  if (!kopru.includes('canli-dogrulanmadi') || !kopru.includes('yerel_durum')) hata('TALIMAT hazırlık kanıtı sözleşmesini taşımıyor');
-  if (/en ucuza|kapanışta kullanmadığın/i.test(kopru)) hata('TALIMAT kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
+  const cekirdek = readFileSync(join(KOK, 'araclar', 'yerel', 'yerel-cekirdek.mjs'), 'utf8');
+  if (!cekirdek.includes('export function hazirlikOlc')) hata('Hazırlık kanıtı üreticisi eksik');
+  if (!TALIMAT.includes('canli-dogrulanmadi') || !TALIMAT.includes('yerel_durum')) hata('TALIMAT hazırlık kanıtı sözleşmesini taşımıyor');
+  if (/en ucuza|kapanışta kullanmadığın/i.test(TALIMAT)) hata('TALIMAT kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
   const roller = readFileSync(join(KOK, '01-yuklenecekler', 'arac-rolleri.md'), 'utf8');
   if (!roller.includes('## Hazırlık kanıtı')) hata('arac-rolleri.md hazırlık kanıtı bölümü yok');
   const kurulum = readFileSync(join(KOK, 'KURULUM.md'), 'utf8');

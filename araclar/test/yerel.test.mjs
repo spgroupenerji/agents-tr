@@ -141,7 +141,7 @@ test('yerelAraclar: araç yoksa açıklayıcı hata, geçersiz eylem ve dizin re
   await assert.rejects(araclar.trail({ eylem: 'not', baslik: 'a', metin: 'b', dizin: path.join(os.tmpdir(), 'yok-boyle-dizin') }), /dizin olmalı/);
 });
 
-test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildirir', async () => {
+test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildirir', async (t) => {
   const s = sahte([{ cikti: 'ripwire 0.7.0 (Release)\nayrıntı' }, { cikti: '0.30.5' }]);
   const sonuc = await yerelAraclar(s).durum();
   assert.equal(sonuc.ripwire.bulundu, true);
@@ -152,6 +152,10 @@ test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildir
   assert.ok(sonuc.hazirlik);
   assert.ok(Array.isArray(sonuc.hazirlik.kanit));
   assert.ok(sonuc.hazirlik.canliDogrulanmadi.includes('serena-mcp'));
+  const istenen = geciciDizin(t);
+  const hedefli = await yerelAraclar(s).durum({ dizin: istenen });
+  assert.equal(hedefli.calismaDizini, istenen);
+  assert.equal(hedefli.hazirlik.dizin, istenen);
 });
 
 test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', (t) => {
@@ -176,6 +180,19 @@ test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', 
   assert.deepEqual(dolu.canliDogrulanmadi, ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake']);
   const bos = hazirlikOlc({ home: path.join(dizin, 'bos'), dizin: path.join(dizin, 'bos'), bul: () => null, env: {}, platform: 'win32' });
   assert.ok(bos.kanit.every((k) => k.durum === 'yok'));
+});
+
+test('hazirlikOlc: proje-yok ve kismi dallarını ayırır', (t) => {
+  const dizin = geciciDizin(t);
+  const home = path.join(dizin, 'home');
+  fs.mkdirSync(path.join(home, '.agents', 'skills', 'ask-matt'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents', 'skills', 'ask-matt', 'SKILL.md'), '---\nname: ask-matt\n---\n');
+  const bul = (ad) => ({ ad, komut: '/sahte/' + ad, on: [], yol: '/sahte/' + ad });
+  const sonuc = hazirlikOlc({ home, dizin, bul, env: {}, platform: 'win32' });
+  const durum = (ad) => sonuc.kanit.find((k) => k.ad === ad).durum;
+  assert.equal(durum('trail'), 'proje-yok');
+  assert.equal(durum('matt'), 'kismi');
+  assert.equal(durum('proje-kur'), 'yok');
 });
 
 test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı döner', async () => {
@@ -263,6 +280,9 @@ test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili
   const veri = JSON.parse(sonuc);
   assert.deepEqual(veri.araclar, ['yerel_durum', 'ripwire', 'trail']);
   assert.equal(typeof veri.ripwire, 'boolean');
+  assert.ok(veri.hazirlik);
+  assert.ok(Array.isArray(veri.hazirlik.kanit));
+  assert.ok(veri.hazirlik.canliDogrulanmadi.includes('serena-mcp'));
 });
 
 test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode satırı yalnız kancada verilir', () => {
