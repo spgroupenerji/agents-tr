@@ -1,6 +1,6 @@
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612121849"
+version: "v202612121852"
 ---
 
 # Kurulum Komutları
