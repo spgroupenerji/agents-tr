@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612121755 | AGENTS-en=v202612100336 | README=v202612121755
+Sürümler: KURULUM=v202612121755 | AGENTS-en=v202612100336 | README=v202612121805
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -245,7 +245,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KOMUTLAR.md
 ================================================================================
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612121755"
+version: "v202612121805"
 ---
 
 # Kurulum Komutları
@@ -264,7 +264,7 @@ Yalnız 01-yuklenecekler çekirdeğini ve tek soruyla onayladığım opsiyonelle
 02-08, 09, 10 ve 11 dizinlerini okuma, kurma ve global yapılandırmaya ekleme.
 Sürümü kurulum anında resmî kaynaktan çöz; plan -> onay -> uygula.
 Kurulum sonrası `dogrula --cevre` ve `yerel-araclar --kendini-dene` kanıtını raporla.
-Bağlayıcı sınırlar: KURULUM.md §0 ve §11.
+Bağlayıcı sınırlar: KURULUM.md §0 ve §10'daki kurallar aynen uygulanır.
 ```
 
 Bu kurulum `proje-kur` çalışma zamanını ve katalog altyapısını `~/.agents/agents-tr/` altına bırakır; bölüm araçlarını kurmaz.
