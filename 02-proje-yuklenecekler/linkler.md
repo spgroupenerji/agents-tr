@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120559"
+version: "v202612120603"
 ---
 
 # Bağlantılar
@@ -32,8 +32,6 @@ version: "v202612120559"
 - https://github.com/Nutlope/hallmark
 - https://smokich.gosem.dev/stil/
 - https://github.com/motiondivision/motion
-- https://github.com/leodavincs/maskot
-- https://github.com/aravindev/inkscape_mcp
 
 ## 5. Programatik Video (Kodla Video Üretimi ve Analizi)
 
@@ -43,8 +41,8 @@ version: "v202612120559"
 - https://github.com/leodavincs/kalem
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/omergocmen/anything2explainer
-- https://github.com/rany2/edge-tts
 - https://github.com/JuneYaooo/rea-video
+- https://github.com/leodavincs/maskot
 
 ## 6. 3B Modelleme ve Teknik Simülasyon
 
@@ -57,6 +55,7 @@ version: "v202612120559"
 
 - https://github.com/calesthio/OpenMontage
 - https://github.com/storytold/craft-anything
+- https://github.com/aravindev/inkscape_mcp
 
 ## 8. Metin ve İçerik Temizleme
 

@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612120559"
+version: "v202612120603"
 ---
 
 # Beceri Paketleri
@@ -14,7 +14,7 @@ Bu dizin, [proje kataloğunun](../README.md) **beceri** satırlarını paketleye
 | 1. SEO, GEO ve Web Araştırma | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
 | 2. Oyun Geliştirme | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
 | 3. Tersine Mühendislik | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
-| 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi | `tasarim.json` | `hallmark` ve `maskot` becerileri; veri, site ve MCP satırları katalog stratejisiyle kurulur |
+| 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi | `tasarim.json` | `hallmark` becerisi; veri, site ve MCP satırları katalog stratejisiyle kurulur |
 | 5. Programatik Video | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
 | 6. 3B Modelleme ve Teknik Simülasyon | `uc-boyut.json` | 3B/simulasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
 | 7. Bağımsız Stüdyo ve Uygulamalar | — | `OpenMontage` ve `craft-anything` `.agents/skills` içine kopyalanmaz; paket yok, izole/makine kurulumu |

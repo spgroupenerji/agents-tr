@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612120538"
+version: "v202612120603"
 ---
 
 # Alternatifler
@@ -36,6 +36,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | CLI | 79 aranabilir arayüz stili, renk paleti ve tipografi kuralıyla ajanın profesyonel tasarım sistemleri üretmesini sağlayan beceri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npm i -g ui-ux-pro-max-cli@2.15.0` + `uipro init --ai <etkin ajan>` ya da `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`. | `npm i -g ui-ux-pro-max-cli@2.15.0` | alternatif |
 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | skill | Kodlama ajanına sanat yönetimi, referans görsel ve tarayıcı kontrolü kazandırarak jenerik AI sayfası yerine özgün arayüz ürettiren beceri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` ya da `/plugin marketplace add Leonxlnx/taste-skill`. | `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` | alternatif |
 | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md) | skill | Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx @borghei/claude-skills add design-auditor` ya da `/plugin marketplace add borghei/Claude-Skills`. | `npx @borghei/claude-skills add design-auditor` | alternatif |
+| [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | Edge nöral TTS: MP3 ve SRT üretir, hız/perde/ses seçimi sunar (Python ≥3.9; GPL-3.0; ağ üzerinden Edge hizmeti). 2026-12-12'de `02-proje-yuklenecekler/` programatik video bölümünden buraya taşındı; video seslendirmesinde alternatif olarak ihtiyaç halinde proje venv'ine kurulur. | `pip install edge-tts` (proje venv) | alternatif |
 
 ## 3. Metin ve İçerik Alternatifleri
 

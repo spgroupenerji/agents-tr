@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı/stil/canlı web hareketi, programatik video (kodla video), 3B modelleme ve teknik simülasyon, SEO/GEO, oyun geliştirme ve tersine mühendislik; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612120559"
+version: "v202612120603"
 ---
 
 # Proje Kataloğu
@@ -56,8 +56,7 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | proje | AI kalıbı görünümünü reddeden tasarım becerisi; 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim. **Sınır:** MIT; tarayıcı doğrulaması. | skill-paketi (tasarim) | `.agents/skills/hallmark/SKILL.md` |
 | [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site / skill | site | 11 hazır video stili ve `/stil` becerisi; storyboard, ses ve efekt istemi üretir. **Sınır:** Tarayıcı; headless Chrome + FFmpeg; sesli videoda Whisper. | site + skill-paketi | Site erişilebilir · `.agents/skills/stil/SKILL.md` ve `out/final.mp4` |
 | [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion); canlı web arayüzünde mikro etkileşimler için. **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
-| [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; arayüz içi etkileşimli karakter olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (tasarim) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
-| [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | MCP | proje+makine | Ajanın Inkscape'i canlı pencereyle ya da başsız CLI ile sürmesi; vektör çizimi, efekt, dışa aktarma ve belge sorgusu MCP araçlarıyla. **Sınır:** MIT; Inkscape kurulu (1.4.4 ile sınanmış); PyPI paketi `inkscape-mcp`; Python. | python-venv + python-mcp | Proje MCP listesinde `inkscape_mcp` · `tools/list` ve `diagnostics` içinde köprü yeniden başlatma gerektirmez |
+
 
 ## 5. Programatik Video (Kodla Video Üretimi ve Analizi)
 
@@ -71,8 +70,8 @@ Kod yazarak doğrudan MP4/video render eden, seslendiren ve videoyu analiz edip 
 | [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
-| [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | proje | Edge nöral TTS: MP3 ve SRT, hız/perde/ses seçimi; üretilen videoların seslendirmesi. **Sınır:** Python ≥3.9; GPL-3.0; ağ (Edge hizmeti). | python-venv | `edge-tts --help` · örnek MP3 üretimi |
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve kodla yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
+| [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
 
 ## 6. 3B Modelleme ve Teknik Simülasyon
 
@@ -93,6 +92,7 @@ Kod yazarak doğrudan MP4/video render eden, seslendiren ve videoyu analiz edip 
 | --- | --- | --- | --- | --- | --- |
 | [calesthio/OpenMontage](https://github.com/calesthio/OpenMontage) | stüdyo / CLI | makine | 12 üretim hattı ve 700+ ajan becerisi/üretim bilgisi dosyasıyla ajanı tam video üretim stüdyosuna çevirir. **Kritik sınır:** Kendi izole klasöründe bağımsız çalışır; proje `.agents/skills` içine kurulursa diğer becerileri boğar. AGPL-3.0; Python 3.10+, Node 18+, FFmpeg, make; ağ. | proje-kopya (izole klasör) | Kendi klasöründe kurulum betiği hatasız biter · bir üretim hattı örnek çıktısı üretir |
 | [storytold/craft-anything](https://github.com/storytold/craft-anything) | masaüstü uygulama | makine | Yazılımın çalışmasını inceleyip ajanla kendi sürümünü kurmayı sağlayan Rust uygulaması; 320 araç. **Kritik sınır:** Ajan becerisi değildir; `.agents/skills` içine kopyalanmaz. Apache-2.0; erken alfa; Rust 1.97+ ile `cargo run --release` derlenip bağımsız masaüstü uygulaması olarak açılır. | makine (cargo derleme) | Uygulama açılır · `craft-anything-cli --version` · `doctor` |
+| [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | MCP / bağımsız uygulama | proje+makine | Ajanın Inkscape'i canlı pencereyle ya da başsız CLI ile sürmesi; vektör çizimi, efekt, dışa aktarma ve belge sorgusu MCP araçlarıyla. **Kritik sınır:** Beceri değildir; Inkscape'in kendisi makinede bağımsız uygulama olarak kurulur ve MCP sunucusu ona bağlanır, proje `.agents/skills` içine kopyalanmaz. MIT; Inkscape kurulu (1.4.4 ile sınanmış); PyPI paketi `inkscape-mcp`; Python. | python-venv + python-mcp | Proje MCP listesinde `inkscape_mcp` · `tools/list` ve `diagnostics` içinde köprü yeniden başlatma gerektirmez |
 
 ## 8. Metin ve İçerik Temizleme
 
