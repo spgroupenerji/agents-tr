@@ -40,7 +40,11 @@ const BECERI_KOKLERI = [
   ['.config/opencode/skills', 'OpenCode ek'],
   ['.qoder/skills', 'Qoder uyumluluk'],
   ['.workbuddy/skills', 'WorkBuddy bağlantı'],
-  ['.codebuddy/skills', 'WorkBuddy eski CLI']
+  ['.codebuddy/skills', 'WorkBuddy eski CLI'],
+  ['.copilot/skills', 'VS Code'],
+  ['.cline/skills', 'Cline'],
+  ['.codex/skills', 'Codex'],
+  ['.gemini/skills', 'Gemini CLI']
 ];
 // Sürüme bağlı istisnalar: context-mode 2.2.4 kaynağı antigravity'yi UNSUPPORTED_HOSTS içinde tutuyor (2026-12-03 canlı stdio probe).
 const SUNUCU_AJAN_KURALLARI = {
@@ -116,7 +120,9 @@ for (const d of mdDosyalari) {
     if (damgaTarihi > Date.now() + 24 * 60 * 60 * 1000) hata('Gelecek tarihli sürüm damgası: ' + d + ' -> ' + damga);
   }
   const anahtar = d === 'README.md' ? 'README.md' : d.endsWith('/README.md') ? d.slice(0, d.length - 9) : d;
-  const satir = satirlar.find((s) => s.startsWith('|') && s.includes(anahtar));
+  // Katalog satırı düz metin geçişiyle değil bağlantı hedefiyle bulunur (Birleşim satırındaki aynı dosya adı metni yanlış satırı seçtirmesin).
+  const anahtarTaban = anahtar.replace(/\/+$/, '');
+  const satir = satirlar.find((s) => s.startsWith('|') && (s.includes('](' + anahtarTaban + ')') || s.includes('](' + anahtarTaban + '/)') || s.includes('](' + anahtarTaban + '/README.md)')));
   const hucreler = satir ? satir.split('|') : [];
   const surumHucresi = hucreler.length > 2 ? hucreler[2].trim() : '';
   if (!satir || surumHucresi !== damga) hata('Katalog satırı eksik veya damga farklı: ' + anahtar + ' -> ' + damga);
@@ -210,6 +216,34 @@ const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
 const PROJE_DIZINLERI = ['02-seo-geo', '03-oyun-gelistirme', '04-tersine-muhendislik', '05-arayuz-tasarimi', '06-programatik-video', '07-ucboyut-ve-simulasyon', '08-bagimsiz-uygulamalar'];
 function projeKatalogDenetle() {
+  // Sınıflandırma bütünlüğü: her 02–08 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
+  const repoKoku = (u) => {
+    let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+    const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
+    const govde = s.indexOf('/blob/'); if (govde > 0) s = s.slice(0, govde);
+    return s;
+  };
+  const kayitRepolar = new Set();
+  const dislananRepolar = new Set();
+  try {
+    const katalog = katalogOku(join(KOK, 'araclar', 'proje-kur', 'katalog.json'));
+    for (const kayit of katalog.kayitlar) {
+      if (kayit.repo) kayitRepolar.add(repoKoku(kayit.repo));
+      for (const adim of kayit.adimlar || []) if (adim.repo) kayitRepolar.add(repoKoku(adim.repo));
+    }
+    for (const kayit of katalog.dislananlar || []) dislananRepolar.add(repoKoku(kayit.repo));
+  } catch { /* şema hatası projeKurKatalogDenetle'de raporlanır; sınıflandırma kümesi boş kalır */ }
+  const paketRepolar = new Set();
+  const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
+  if (existsSync(paketKoku)) {
+    for (const ad of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
+      try {
+        const veri = JSON.parse(readFileSync(join(paketKoku, ad), 'utf8'));
+        for (const kaynak of veri.kaynaklar || []) if (kaynak.repo) paketRepolar.add(repoKoku(kaynak.repo));
+      } catch { /* manifest hatası ayrıca raporlanır */ }
+    }
+  }
+  const gorulenRepolar = new Set();
   for (const dizin of PROJE_DIZINLERI) {
   const yol = join(KOK, dizin, 'README.md');
   if (!existsSync(yol)) { hata('Proje dizininde README.md eksik: ' + dizin); continue; }
@@ -227,8 +261,17 @@ function projeKatalogDenetle() {
     if (!PROJE_KAPSAM.includes(kapsam)) hata('02 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
     if (!stratejiler.length) hata('02 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
     for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('02 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+    const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
+    if (baglanti) {
+      const repo = repoKoku(baglanti[1]);
+      gorulenRepolar.add(repo);
+      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('02-08 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
+    }
   });
   }
+  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 02–08 tablosunda satırı yok: ' + repo);
+  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 02–08 tablosunda satırı yok: ' + repo);
+  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 02–08 tablosunda satırı yok: ' + repo);
 }
 projeKatalogDenetle();
 
@@ -246,6 +289,8 @@ function projeKurKatalogDenetle() {
     else adlar.add(kayit.ad);
     if (!Array.isArray(kayit.adimlar) || !kayit.adimlar.length) hata('katalog.json adımsız kayıt: ' + (kayit && kayit.ad));
     if (JSON.stringify(kayit).includes('@latest')) hata('katalog.json yüzen @latest: ' + (kayit && kayit.ad));
+    // Telemetri disiplini (PROJE-KURULUM §7): pip/npm adımı taşıyan kayıt telemetri kapatma yolunu ya da doğrulanmalı işaretini sinir alanında belirtmeli.
+    if (kayit && Array.isArray(kayit.adimlar) && kayit.adimlar.some((a) => a.tip === 'pip' || a.tip === 'npm') && !/telemetri/i.test(String(kayit.sinir || ''))) hata('katalog.json telemetri notu eksik: ' + kayit.ad);
   }
   // Tam adım şeması: tip enum, pin disiplini ve alan tipleri proje-kur'un kendi denetçisiyle ölçülür.
   try { katalogOku(yol); } catch (e) { hata('katalog.json şema denetimi: ' + (e instanceof Error ? e.message : String(e))); }
@@ -322,35 +367,39 @@ function capalarIcin(yol) {
   }
   return capaOnbellegi.get(yol);
 }
-for (const d of mdDosyalari) {
-  for (const m of oku(d).matchAll(/\]\(([^)]+)\)/g)) {
-    if (/^(https?:\/\/|mailto:)/.test(m[1])) continue;
-    const parcalar = m[1].split('#');
-    const hedef = parcalar[0];
-    const cap = parcalar.length > 1 ? decodeURIComponent(parcalar.slice(1).join('#')) : '';
-    let hedefYol = d;
-    if (hedef) {
-      const cozulu = join(dirname(d), hedef).split(/[\\/]/).filter((p) => p && p !== '.').join('/');
-      // .. bilesenleri normalize et
+function icHedefDenetle(d, ham) {
+  if (/^(https?:\/\/|mailto:)/.test(ham)) return;
+  const parcalar = ham.split('#');
+  const hedef = parcalar[0];
+  const cap = parcalar.length > 1 ? decodeURIComponent(parcalar.slice(1).join('#')) : '';
+  let hedefYol = d;
+  if (hedef) {
+    // Kok dizinden cozum: ../ ile baslayanlar icin dirname zincirini uygula
+    if (dirname(d) !== '.') {
+      const taban = dirname(d).split(/[\\/]/);
+      for (const p of hedef.split(/[\\/]/)) {
+        if (p === '..') taban.pop();
+        else if (p && p !== '.') taban.push(p);
+      }
+      hedefYol = taban.join('/');
+    } else {
       const parcalar2 = [];
       for (const p of hedef.split(/[\\/]/)) { if (p === '..') parcalar2.pop(); else if (p && p !== '.') parcalar2.push(p); }
-      hedefYol = [...dirname(d).split(/[\\/]/).filter((p) => p && p !== '.'), ...parcalar2].join('/');
-      hedefYol = hedefYol.replace(/\/+$/, '') || 'README.md';
-      // Kok dizinden cozum: ../ ile baslayanlar icin dirname zincirini uygula
-      if (dirname(d) !== '.') {
-        const taban = dirname(d).split(/[\\/]/);
-        for (const p of hedef.split(/[\\/]/)) {
-          if (p === '..') taban.pop();
-          else if (p && p !== '.') taban.push(p);
-        }
-        hedefYol = taban.join('/');
-      }
-      if (!existsSync(join(KOK, hedefYol))) { hata('Kırık iç link: ' + d + ' -> ' + m[1]); continue; }
+      hedefYol = parcalar2.join('/');
     }
-    if (cap && hedefYol.endsWith('.md') && !capalarIcin(hedefYol).has(cap.toLowerCase())) {
-      hata('Kırık bölüm çapası: ' + d + ' -> ' + m[1]);
-    }
+    hedefYol = hedefYol.replace(/\/+$/, '') || 'README.md';
+    if (!existsSync(join(KOK, hedefYol))) { hata('Kırık iç link: ' + d + ' -> ' + ham); return; }
   }
+  if (cap && hedefYol.endsWith('.md') && !capalarIcin(hedefYol).has(cap.toLowerCase())) {
+    hata('Kırık bölüm çapası: ' + d + ' -> ' + ham);
+  }
+}
+for (const d of mdDosyalari) {
+  const metin = oku(d);
+  for (const m of metin.matchAll(/\]\(([^)]+)\)/g)) icHedefDenetle(d, m[1]);
+  // Referans tanımları ve ham <a href> bağlantıları da aynı denetimden geçer.
+  for (const m of metin.matchAll(/^\[[^\]]+\]:\s*(\S+)/gm)) icHedefDenetle(d, m[1].replace(/^<|>$/g, ''));
+  for (const m of metin.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) icHedefDenetle(d, m[1]);
 }
 
 const eksikLlmsKaynak = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR].filter((d) => !existsSync(join(KOK, d.yol)));
@@ -467,9 +516,9 @@ async function cevreDenetle() {
   }
 
   // chrome-devtools köprüsünün ajan başına port aralığını seçen kimlik; platform MCP girdisinde `env.TARAYICI_AJAN` olarak yazılır.
-  const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh' };
-  // Her platformun MCP zaman aşımı alanı ve milisaniyeye çevrim katsayısı; köprü ve Serena en az 240 sn olmalı.
-  const ZAMAN_ASIMI_ALANLARI = { ZCode: ['timeoutMs', 1], Antigravity: ['timeoutSeconds', 1000], OpenCode: ['timeout', 1], 'DeepSeek Harness': ['toolCallTimeoutMs', 1] };
+  const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh', 'VS Code (Copilot)': 'vscode', Qoder: 'qoder', 'Tencent WorkBuddy': 'codebuddy', Cline: 'cline', 'ChatGPT/Codex': 'codex', 'Gemini CLI': 'gemini' };
+  // Her platformun MCP zaman aşımı alanı ve milisaniyeye çevrim katsayısı; köprü ve Serena en az 240 sn olmalı. Alanı olmayan platformlar (VS Code editör yüzeyi, CodeBuddy CLI) listede yoktur: platform varsayılanı geçerlidir (platformlar.md normalizasyon tablosu).
+  const ZAMAN_ASIMI_ALANLARI = { ZCode: ['timeoutMs', 1], Antigravity: ['timeoutSeconds', 1000], OpenCode: ['timeout', 1], 'DeepSeek Harness': ['toolCallTimeoutMs', 1], Qoder: ['timeout', 1], Cline: ['timeout', 1000], 'ChatGPT/Codex': ['tool_timeout_sec', 1000], 'Gemini CLI': ['timeout', 1] };
   let tarayiciKatmaniKurulu = false;
 
   function girdileriYaz(platform, girdiler) {
@@ -508,6 +557,10 @@ async function cevreDenetle() {
           const [alan, carpan] = ZAMAN_ASIMI_ALANLARI[platform];
           const zamanAsimi = Number(tanim[alan]) * carpan;
           if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata(platform + ': ' + ad + ' ' + alan + ' en az ' + (240000 / carpan) + ' olmalı (varsayılan 30 sn ripwire/trail build için yetersiz)');
+        }
+        // VS Code'da yalnız Copilot native yüzeyi timeout alanı taşır; alan varsa en az 240 sn olmalı, editör yüzeyinde alan yoktur.
+        if ((ad === 'yerel-araclar' || ad === 'serena') && !kapali.includes(ad) && platform === 'VS Code (Copilot)' && tanim.timeout !== undefined) {
+          if (!Number.isFinite(Number(tanim.timeout)) || Number(tanim.timeout) < 240000) hata(platform + ': ' + ad + ' timeout en az 240000 olmalı (ms, Copilot native yüzeyi)');
         }
         const ajanIndeks = args.indexOf('--agent');
         // --agent=degeri bicimi de denetlenir (ilk eslesme tuzagi)
@@ -631,7 +684,10 @@ async function cevreDenetle() {
     const kurallar = [
       { goreli: '.gemini/config/skills', ad: 'Antigravity', baglantiBeklenir: false },
       { goreli: '.qoder/skills', ad: 'Qoder', baglantiBeklenir: false },
-      { goreli: '.workbuddy/skills', ad: 'WorkBuddy', baglantiBeklenir: true }
+      { goreli: '.workbuddy/skills', ad: 'WorkBuddy', baglantiBeklenir: true },
+      { goreli: '.copilot/skills', ad: 'VS Code', baglantiBeklenir: false },
+      { goreli: '.cline/skills', ad: 'Cline', baglantiBeklenir: false },
+      { goreli: '.codex/skills', ad: 'Codex', baglantiBeklenir: false }
     ];
     for (const kural of kurallar) {
       const dizin = join(ev, kural.goreli);
@@ -760,6 +816,49 @@ async function cevreDenetle() {
     const deger = mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp;
     return Array.isArray(deger) ? deger.map((t) => [t.name, t]) : Object.entries(deger);
   };
+  // Codex TOML: [mcp_servers.<id>] tabloları ve .env alt tabloları; değerler dize/sayı/bool/dizi/inline tablo biçiminde çözülür.
+  function codexGirdileri(metin) {
+    const deger = (s) => {
+      s = s.trim();
+      if (s.startsWith("'")) { const son = s.indexOf("'", 1); return son > 0 ? s.slice(1, son) : s.slice(1); }
+      if (s.startsWith('"')) {
+        const eslesme = /^"(?:\\.|[^"\\])*"/.exec(s);
+        if (eslesme) { try { return JSON.parse(eslesme[0]); } catch { return eslesme[0].slice(1, -1); } }
+        return s.slice(1);
+      }
+      if (s.startsWith('true')) return true;
+      if (s.startsWith('false')) return false;
+      const sayi = /^-?\d+(?:\.\d+)?/.exec(s);
+      if (sayi && /^[\s#]/.test(s.slice(sayi[0].length) || ' ')) return Number(sayi[0]);
+      if (s.startsWith('[')) return [...s.matchAll(/'(?:[^']*)'|"(?:\\.|[^"\\])*"/g)].map((m) => deger(m[0]));
+      if (s.startsWith('{')) {
+        const nesne = {};
+        for (const m of s.matchAll(/([\w.-]+)\s*=\s*('(?:[^']*)'|"(?:\\.|[^"\\])*")/g)) nesne[m[1]] = deger(m[2]);
+        return nesne;
+      }
+      return s;
+    };
+    const girdiler = new Map();
+    let aktif = null;
+    for (const satir of metin.split(/\r?\n/)) {
+      const bolum = /^\s*\[mcp_servers\.(?:"([^"]+)"|'([^']+)'|([\w.-]+))(\.env)?\]\s*(?:#.*)?$/.exec(satir);
+      if (bolum) {
+        const ad = bolum[1] || bolum[2] || bolum[3];
+        if (!girdiler.has(ad)) girdiler.set(ad, {});
+        aktif = { tanim: girdiler.get(ad), envAlt: !!bolum[4] };
+        continue;
+      }
+      if (/^\s*\[/.test(satir)) { aktif = null; continue; }
+      if (!aktif) continue;
+      const alan = /^\s*([\w.-]+)\s*=\s*(.+?)\s*$/.exec(satir);
+      if (!alan) continue;
+      const v = deger(alan[2]);
+      if (aktif.envAlt) aktif.tanim.env = { ...(aktif.tanim.env || {}), [alan[1]]: v };
+      else aktif.tanim[alan[1]] = v;
+    }
+    return [...girdiler.entries()];
+  }
+
   const platformlar = [
     ['ZCode', [join(ev, '.zcode', 'cli', 'config.json')], (v) => ham(v), (v, yol) => {
       const kancalar = JSON.stringify(v.hooks || {});
@@ -768,7 +867,13 @@ async function cevreDenetle() {
     }],
     ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers')],
-    ['DeepSeek Harness', [join(ev, '.dsh', 'cordis.patch.yml')], null]
+    ['DeepSeek Harness', [join(ev, '.dsh', 'cordis.patch.yml')], null],
+    ['VS Code (Copilot)', [join(ev, '.copilot', 'mcp-config.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'mcp.json'), join(ev, 'Library', 'Application Support', 'Code', 'User', 'mcp.json')], (v) => Object.entries((v && (v.mcpServers || v.servers)) || {})],
+    ['Qoder', [join(ev, '.qoder', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
+    ['Tencent WorkBuddy', [join(ev, '.codebuddy', '.mcp.json')], (v) => Object.entries((v && v.mcpServers) || {})],
+    ['Cline', [join(ev, '.cline', 'data', 'settings', 'cline_mcp_settings.json'), join(ev, '.cline', 'cline_mcp_settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
+    ['ChatGPT/Codex', [join(ev, '.codex', 'config.toml')], null],
+    ['Gemini CLI', [join(ev, '.gemini', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})]
   ];
   for (const [platform, yollar, cikar, ek] of platformlar) {
     const yol = yollar.find((y) => existsSync(y));
@@ -778,7 +883,7 @@ async function cevreDenetle() {
       continue;
     }
     if (!cikar) {
-      girdileriYaz(platform, dshGirdileri(readFileSync(yol, 'utf8')));
+      girdileriYaz(platform, platform === 'ChatGPT/Codex' ? codexGirdileri(readFileSync(yol, 'utf8')) : dshGirdileri(readFileSync(yol, 'utf8')));
       continue;
     }
     const okunan = jsonOku(yol);

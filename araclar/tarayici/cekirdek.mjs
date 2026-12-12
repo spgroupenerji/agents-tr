@@ -11,7 +11,7 @@ export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
 export const EN_BUYUK_PORT = 65535;
 export const VARSAYILAN_CHROME_PORTLARI = Object.freeze({ alt: 9222, ust: 9228 });
-export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
+export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244, vscode: 9264, qoder: 9268, codebuddy: 9272, cline: 9276, codex: 9280, gemini: 9284 });
 export const VARSAYILAN_GENEL_KOPRU_PORTLARI = Object.freeze({ alt: 9248, ust: 9260 });
 export const KOPRU_GENISLIGI = 4;
 export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
@@ -379,7 +379,7 @@ function gorunum(kayit, host = kayit.host || '') {
 }
 
 // Denetçi: ayrılan Chrome'u kendi profiliyle başlatır, çalışan örneği bulur, kiralar ve yalnız kendi başlattığı örnekleri kapatır.
-export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KILIT_BEKLEME_MS }) {
+export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KILIT_BEKLEME_MS, kilitSuresiMs = KILIT_ZAMAN_ASIMI_MS }) {
   const kayitlariOku = () => jsonOku(kayitYolu);
   const kayitlariYaz = (liste) => jsonYaz(kayitYolu, liste);
   const kayitEkle = (kayit) => {
@@ -458,7 +458,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
           continue;
         }
         okunamayan = 0;
-        if (Date.now() - sahibi.zaman < KILIT_ZAMAN_ASIMI_MS && (await ortam.canli(sahibi.pid))) {
+        if (Date.now() - sahibi.zaman < kilitSuresiMs && (await ortam.canli(sahibi.pid))) {
           if (Date.now() >= bitis) throw new Error('Tarayıcı açma kiliti bırakılmadı: PID ' + sahibi.pid);
           await ortam.uyu(BEKLEME_ADIM_MS);
           continue;
@@ -473,7 +473,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
           fs.writeFileSync(yol, JSON.stringify({ pid: process.pid, zaman: Date.now(), belirtec }));
         }
       } catch { /* sonraki turda yeniden denenir */ }
-    }, Math.max(1000, Math.floor(KILIT_ZAMAN_ASIMI_MS / 3)));
+    }, Math.max(50, Math.floor(kilitSuresiMs / 3)));
     if (typeof nabiz.unref === 'function') nabiz.unref();
     try {
       return await calistir();

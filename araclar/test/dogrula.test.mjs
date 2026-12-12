@@ -110,7 +110,7 @@ test('ortam denetimi: tarayıcı katmanı kuruluysa tarayici.json ve ayrılan Ch
   assert.match(chromeYok.cikti, /Tarayıcı: ayrılan Chrome bulunamadı/);
   const tam = cevreDenetimi(t, { ...girdi, '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG) });
   assert.equal(tam.kod, 0, tam.cikti);
-  assert.match(tam.cikti, /Tarayıcı: ayrılan Chrome .*; Chrome portları 9222-9228; köprü başlangıçları dsh=9232, zcode=9236, antigravity=9240, opencode=9244; genel köprü 9248-9260/);
+  assert.match(tam.cikti, /Tarayıcı: ayrılan Chrome .*; Chrome portları 9222-9228; köprü başlangıçları dsh=9232, zcode=9236, antigravity=9240, opencode=9244, vscode=9264, qoder=9268, codebuddy=9272, cline=9276, codex=9280, gemini=9284; genel köprü 9248-9260/);
 });
 
 test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) => {
@@ -186,6 +186,62 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     assert.match(eksik.cikti, /timeout|timeoutMs|timeoutSeconds|toolCallTimeoutMs/);
     assert.match(eksik.cikti, /--agent-interface tools/);
   }
+});
+
+test('ortam denetimi: altı yeni platformda köprü/Serena zaman aşımı kuralları', (t) => {
+  const kopruYolu = kalici('yerel', 'yerel-araclar.mjs');
+  const sunucular = (alan, deger, ek = {}) => ({
+    'yerel-araclar': { command: 'node', args: [kopruYolu], ...(deger === undefined ? {} : { [alan]: deger }) },
+    serena: { command: NODE_YOLU, args: ['start-mcp-server', '--context', 'ide', '--agent-interface', 'tools'], ...(deger === undefined ? {} : { [alan]: deger }) },
+    ...ek
+  });
+  // Qoder: timeout ms zorunlu; chrome-devtools ajan kimliği qoder olmalı
+  const qoderTam = cevreDenetimi(t, { '.qoder/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240000) }) });
+  assert.equal(qoderTam.kod, 0, 'Qoder: ' + qoderTam.cikti);
+  const qoderEksik = cevreDenetimi(t, { '.qoder/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', undefined) }) });
+  assert.equal(qoderEksik.kod, 1);
+  assert.match(qoderEksik.cikti, /Qoder: serena timeout en az 240000/);
+  const qoderAjan = cevreDenetimi(t, {
+    '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG),
+    '.qoder/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240000, { 'chrome-devtools': { command: 'node', args: [kalici('sarmala.mjs')], env: { TARAYICI_AJAN: 'dsh' }, timeout: 240000 } }) })
+  });
+  assert.equal(qoderAjan.kod, 1);
+  assert.match(qoderAjan.cikti, /Qoder: chrome-devtools girdisinde TARAYICI_AJAN=dsh; beklenen: qoder/);
+  // Cline: timeout saniye
+  const clineTam = cevreDenetimi(t, { '.cline/data/settings/cline_mcp_settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240) }) });
+  assert.equal(clineTam.kod, 0, 'Cline: ' + clineTam.cikti);
+  const clineEksik = cevreDenetimi(t, { '.cline/data/settings/cline_mcp_settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 60) }) });
+  assert.equal(clineEksik.kod, 1);
+  assert.match(clineEksik.cikti, /Cline: serena timeout en az 240 olmalı/);
+  // Gemini CLI: timeout ms
+  const geminiTam = cevreDenetimi(t, { '.gemini/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240000) }) });
+  assert.equal(geminiTam.kod, 0, 'Gemini CLI: ' + geminiTam.cikti);
+  // VS Code: native timeout alanı varsa denetlenir, editör yüzeyinde alan yok
+  const vscodeNativeEksik = cevreDenetimi(t, { '.copilot/mcp-config.json': JSON.stringify({ mcpServers: sunucular('timeout', 30000) }) });
+  assert.equal(vscodeNativeEksik.kod, 1);
+  assert.match(vscodeNativeEksik.cikti, /VS Code \(Copilot\): serena timeout en az 240000/);
+  const vscodeEditorTam = cevreDenetimi(t, { 'AppData/Roaming/Code/User/mcp.json': JSON.stringify({ servers: sunucular('timeout', undefined) }) });
+  assert.equal(vscodeEditorTam.kod, 0, 'VS Code editör: ' + vscodeEditorTam.cikti);
+  // WorkBuddy (CodeBuddy CLI): timeout alanı yok, kurallı denetim uygulanmaz
+  const workbuddyTam = cevreDenetimi(t, { '.codebuddy/.mcp.json': JSON.stringify({ mcpServers: sunucular('timeout', undefined) }) });
+  assert.equal(workbuddyTam.kod, 0, 'WorkBuddy: ' + workbuddyTam.cikti);
+  // Codex: TOML tool_timeout_sec saniye
+  const codexToml = (sn) => [
+    '[mcp_servers.yerel-araclar]',
+    "command = 'node'",
+    `args = ['${kopruYolu}']`,
+    'enabled = true',
+    `tool_timeout_sec = ${sn}`,
+    '[mcp_servers.serena]',
+    `command = '${NODE_YOLU}'`,
+    "args = ['start-mcp-server', '--context', 'codex', '--agent-interface', 'tools']",
+    `tool_timeout_sec = ${sn}`
+  ].join('\n') + '\n';
+  const codexTam = cevreDenetimi(t, { '.codex/config.toml': codexToml(300) });
+  assert.equal(codexTam.kod, 0, 'Codex: ' + codexTam.cikti);
+  const codexEksik = cevreDenetimi(t, { '.codex/config.toml': codexToml(60) });
+  assert.equal(codexEksik.kod, 1);
+  assert.match(codexEksik.cikti, /ChatGPT\/Codex: yerel-araclar tool_timeout_sec en az 240 olmalı/);
 });
 
 test('ortam denetimi: yerel-araclar girdisi yoksa hata verilir', (t) => {

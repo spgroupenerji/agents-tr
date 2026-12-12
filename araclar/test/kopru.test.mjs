@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import { gecikmeliKopru } from '../tarayici/kopru.mjs';
 
 function dinle(sunucu, host = '127.0.0.1') {
@@ -58,6 +59,25 @@ function sahteTarayici(t, host = '127.0.0.1') {
   kapat(sunucu, t);
   return { sunucu, gorunen, host };
 }
+
+test('köprü: yabancı Host başlığıyla gelen istek reddedilir, tarayıcıya dokunulmaz', async (t) => {
+  const tarayici = sahteTarayici(t);
+  const gercekPort = await dinle(tarayici.sunucu, tarayici.host);
+  let sorgu = 0;
+  const kopru = gecikmeliKopru({ gercekPortAl: async () => (sorgu++, { port: gercekPort, host: '127.0.0.1' }) });
+  kapat(kopru, t);
+  const kopruPort = await dinle(kopru);
+  const yanit = await new Promise((cozum) => {
+    const soket = net.connect(kopruPort, '127.0.0.1', () => soket.write('GET /json/version HTTP/1.1\r\nHost: saldirgan.example\r\nConnection: close\r\n\r\n'));
+    let veri = '';
+    soket.setEncoding('utf8');
+    soket.on('data', (parca) => (veri += parca));
+    soket.on('end', () => cozum(veri));
+    soket.on('error', () => cozum(veri));
+  });
+  assert.match(yanit, /^HTTP\/1\.1 403/);
+  assert.equal(sorgu, 0);
+});
 
 test('köprü: ilk bağlantıya kadar tarayıcıya dokunmaz, HTTP yanıtında gerçek port köprü portuyla değiştirilir', async (t) => {
   const tarayici = sahteTarayici(t);

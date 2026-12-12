@@ -148,7 +148,10 @@ export function manifestPaketOku(paketKoku, paket) {
   let veri;
   try { veri = JSON.parse(fs.readFileSync(yol, 'utf8')); } catch (e) { throw new Error('paket manifesti okunamadı: ' + paket + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
   if (!veri || veri.paket !== paket || !Array.isArray(veri.kaynaklar) || !veri.kaynaklar.length) throw new Error('paket manifesti geçersiz: ' + paket);
-  for (const k of veri.kaynaklar) if (!k || typeof k.repo !== 'string' || !k.repo || k.repo.startsWith('-')) throw new Error('paket manifestinde geçersiz repo: ' + paket);
+  for (const k of veri.kaynaklar) {
+    if (!k || typeof k.repo !== 'string' || !k.repo || k.repo.startsWith('-')) throw new Error('paket manifestinde geçersiz repo: ' + paket);
+    if (k.uyari !== undefined && (typeof k.uyari !== 'string' || !k.uyari.trim())) throw new Error('paket manifestinde geçersiz uyarı: ' + paket);
+  }
   return veri;
 }
 
@@ -203,9 +206,11 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
   const sahip = sahipler(manifest);
   const tasinan = [];
   const atlanan = [];
+  const uyarilar = [];
   const ozetHaritasi = {};
   const yeniden = veri.yeniden_adlandir || {};
   for (const kaynak of veri.kaynaklar) {
+    if (kaynak.uyari) uyarilar.push(kaynak.uyari);
     const gecici = klonla(kaynak.repo);
     try {
       const kok = kaynak.yol ? path.join(gecici, kaynak.yol) : gecici;
@@ -247,7 +252,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
     };
     manifestYaz(hedefKok, manifest);
   }
-  return { paket, kaynak: path.join(paketKoku, paket + '.json'), hedef: path.join(hedefKok, 'skills'), tasinan, atlanan };
+  return { paket, kaynak: path.join(paketKoku, paket + '.json'), hedef: path.join(hedefKok, 'skills'), tasinan, atlanan, uyarilar };
 }
 
 export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) {
@@ -356,6 +361,7 @@ function yaz(sonuc, json) {
   }
   if (sonuc.tasinan) {
     console.log(sonuc.paket + ' -> ' + sonuc.hedef + ' | taşınan ' + sonuc.tasinan.length + ' | atlanan ' + sonuc.atlanan.length);
+    for (const u of sonuc.uyarilar || []) console.log('  uyarı: ' + u);
     for (const a of sonuc.atlanan) console.log('  atlandı: ' + a.beceri + ' (' + a.neden + ')');
     console.log('İpucu: .agents/ dizinini depo .gitignore\'ına ekle ya da bilinçli commit et; beceriler yeni oturumda okunur.');
     return;

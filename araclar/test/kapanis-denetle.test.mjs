@@ -132,6 +132,32 @@ test('kararVer: basit oturum ve devam eden tur durdurulmaz', () => {
   assert.equal(kararVer(girdi, { oku: () => null }).karar, 'allow');
 });
 
+test('sonRaporuBul: en yeni PLANNER_RESPONSE boşsa eski rapora düşülmez', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const dosya = path.join(dizin, 'transcript.jsonl');
+  fs.writeFileSync(dosya, [
+    JSON.stringify({ type: 'PLANNER_RESPONSE', source: 'MODEL', content: 'eski rapor' }),
+    JSON.stringify({ type: 'PLANNER_RESPONSE', source: 'MODEL', content: '   ' })
+  ].join('\n'));
+  assert.equal(sonRaporuBul(dosya), null);
+});
+
+test('kararVer: continue üst sınırına ulaşınca bırakılır, geçerli rapor sayacı sıfırlar', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const durumYolu = path.join(dizin, 'durum.json');
+  const girdi = { hookEventName: 'Stop', executionNum: 50, conversationId: 'oturum-1' };
+  const secenek = { oku: () => UYUMSUZ, durumYolu };
+  assert.equal(kararVer(girdi, secenek).karar, 'continue');
+  assert.equal(kararVer(girdi, secenek).karar, 'continue');
+  assert.equal(kararVer(girdi, secenek).karar, 'allow');
+  // Sınırda bırakma sayacı temizler: sonraki turda yeniden iki itme hakkı doğar.
+  assert.equal(kararVer(girdi, secenek).karar, 'continue');
+  assert.equal(kararVer(girdi, { oku: () => UYUMLU, durumYolu }).karar, 'allow');
+  assert.equal(kararVer(girdi, secenek).karar, 'continue');
+});
+
 test('kararVer: karmaşık oturumda uyumsuz raporu bir kez geri iter', () => {
   const girdi = { hookEventName: 'Stop', executionNum: 50, continuationActive: false };
   const kotu = kararVer(girdi, { oku: () => UYUMSUZ });

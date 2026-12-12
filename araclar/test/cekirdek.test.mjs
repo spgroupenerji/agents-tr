@@ -37,7 +37,7 @@ function kurulum(t, secenek = {}) {
     uyu: async () => {}
   };
   const kayitYolu = path.join(kok, 'kayit.json');
-  return { kok, ajanUygulama, kisiselUygulama, denetci: tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs: secenek.kilitBeklemeMs }), durum, canlilar, yollar, saglikli, ortam, kayitYolu };
+  return { kok, ajanUygulama, kisiselUygulama, config, denetci: tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs: secenek.kilitBeklemeMs, kilitSuresiMs: secenek.kilitSuresiMs }), durum, canlilar, yollar, saglikli, ortam, kayitYolu };
 }
 
 test('argumanlariCoz: geçerli biçimler okunur', () => {
@@ -60,7 +60,7 @@ test('argumanlariCoz: geçersiz komut, seçenek ve değer reddedilir', () => {
 test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
   assert.deepEqual(config.chromePortlari, { alt: 9222, ust: 9228 });
-  assert.deepEqual(config.kopruBaslangiclari, { dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244 });
+  assert.deepEqual(config.kopruBaslangiclari, { dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244, vscode: 9264, qoder: 9268, codebuddy: 9272, cline: 9276, codex: 9280, gemini: 9284 });
   assert.deepEqual(config.genelKopruPortlari, { alt: 9248, ust: 9260 });
   assert.equal(config.arkaPlanSekmeleri, true);
   assert.equal(config.chromeDevtoolsSurum, '1.15.0');
@@ -291,6 +291,34 @@ test('ac: bayat kilit kararı ile silme arasında dosya kaybolursa açılış de
   };
   const sonuc = await k.denetci.ac();
   assert.equal(sonuc.pid, 7001);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('ac: iki denetçi aynı anda açmaya kalkarsa örnek tek kez başlar, öbürü benimser', async (t) => {
+  const k = kurulum(t);
+  const ikinci = tarayiciOlustur({ config: k.config, kayitYolu: k.kayitYolu, ortam: k.ortam });
+  k.ortam.canli = async (pid) => pid === process.pid || k.canlilar.has(pid);
+  k.ortam.uyu = (ms) => new Promise((r) => setTimeout(r, ms || 10));
+  const saglikliAsil = k.ortam.saglikli;
+  k.ortam.saglikli = async (port) => { await new Promise((r) => setTimeout(r, 80)); return saglikliAsil(port); };
+  const [a, b] = await Promise.all([k.denetci.ac(), ikinci.ac()]);
+  assert.equal(a.pid, 7001);
+  assert.equal(b.pid, 7001);
+  assert.equal(k.durum.baslatilan.length, 1);
+  assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
+});
+
+test('ac: uzun kritik bölümde nabız kilidi taze tutar, bekleyen denetçi kilidi çalmaz', async (t) => {
+  const k = kurulum(t, { kilitSuresiMs: 300 });
+  const ikinci = tarayiciOlustur({ config: k.config, kayitYolu: k.kayitYolu, ortam: k.ortam, kilitBeklemeMs: 8000, kilitSuresiMs: 300 });
+  k.ortam.canli = async (pid) => pid === process.pid || k.canlilar.has(pid);
+  k.ortam.uyu = (ms) => new Promise((r) => setTimeout(r, ms || 10));
+  const saglikliAsil = k.ortam.saglikli;
+  k.ortam.saglikli = async (port) => { await new Promise((r) => setTimeout(r, 900)); return saglikliAsil(port); };
+  const [a, b] = await Promise.all([k.denetci.ac(), ikinci.ac()]);
+  assert.equal(a.pid, 7001);
+  assert.equal(b.pid, 7001);
+  assert.equal(k.durum.baslatilan.length, 1);
   assert.equal(fs.existsSync(k.kayitYolu + '.kilit'), false);
 });
 

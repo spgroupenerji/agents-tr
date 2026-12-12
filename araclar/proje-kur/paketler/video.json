@@ -8,7 +8,8 @@
     {
       "repo": "https://github.com/lemomo-ai/lemo-opuscar",
       "yol": "plugin/skills/lemo-opuscar",
-      "beceri": "lemo-opuscar"
+      "beceri": "lemo-opuscar",
+      "uyari": "lemo-opuscar ilk kullanımda kütüphaneyi proje dışı ~/lemo-opuscar altına indirir; plan adımında açık onay gerekir, kurulum bu yan etkiyi ayrıca bildirir."
     },
     {
       "repo": "https://github.com/omergocmen/anything2explainer",
@@ -18,7 +19,8 @@
     {
       "repo": "https://github.com/leodavincs/kalem",
       "yol": ".claude/skills/kalem",
-      "beceri": "kalem"
+      "beceri": "kalem",
+      "uyari": "kalem motor paketleri beceri dizini içindeki kurulum.sh ile kurulur (motorlar/*/ ve ses/ altında npm install); proje kökü npm adımı değildir ve katalog kaydı gerektirmez."
     },
     {
       "repo": "https://github.com/leodavincs/kalem",

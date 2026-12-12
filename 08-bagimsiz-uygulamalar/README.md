@@ -1,11 +1,11 @@
 ---
 description: "Bağımsız stüdyo ve masaüstü uygulamalar proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612120644"
+version: "v202612120751"
 ---
 
 # 08. Bağımsız Stüdyo ve Uygulamalar
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md)
+> **Bu bölümü projeye kur (kopyala-yapıştır):** Ajanına şunu yaz: "Şu bağlantı listesindeki araçları yalnız çalıştığın projeye kur, global kurma, başka bölümleri kurma; katalog/paket kaydı olan satırları kur, katalog.json dislananlar listesindeki satırları gerekçesiyle atla, sınıflandırılmamış satır görürsen kurulumu durdurup bildir: (https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md)
 > Sade bağlantı listesi: [linkler.md](linkler.md). Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 > **Bu bölümdeki araçlar proje `.agents/skills` dizinine kopyalanmaz.** Normal bir kod projesinin içine beceri olarak gömülmeye uygun değildir; her biri kullanıcı tarafından **tek tek, ayrı dizinde bağımsız uygulama/stüdyo olarak kurulur** ve yalnız ihtiyaç anında kullanılır. Kod deposu bu araçları taşımaz; işler kendi çalışma dizininde yapılır (ör. tasarım web kodu reposu dışında, kendi tasarım dizininde), **yalnız final çıktılar repoya verilir**. Proje standardına uymayanlar (OpenMontage'ın 700+ becerisi, craft-anything'in masaüstü uygulaması) özellikle bu yüzden ayrı tutulur.

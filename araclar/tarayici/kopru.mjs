@@ -44,6 +44,14 @@ function akisYenidenYaz(kaynak, hedef, eski, yeni) {
 
 // İstemci başlığını gerçek porta çevirir ve gerçek örneğin sağlıklı olduğu çevrim adresine bağlanır: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
 async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
+  // DNS yeniden bağlama koruması: gelen Host, köprünün kendi döngü adresi olmalı; yabancı Host tarayıcıya hiç ulaşmadan reddedilir.
+  const gelenHost = (/^host:\s*(.+)$/im.exec(baslik.toString('latin1')) || [])[1];
+  const beklenenHostlar = new Set(['127.0.0.1:' + istemci.localPort, 'localhost:' + istemci.localPort, '[::1]:' + istemci.localPort]);
+  if (!gelenHost || !beklenenHostlar.has(gelenHost.trim().toLowerCase())) {
+    const govde = JSON.stringify({ hata: 'Köprü yalnız kendi döngü adresinden gelen isteği kabul eder' });
+    istemci.end('HTTP/1.1 403 Forbidden\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
+    return;
+  }
   let yukari = null;
   let istemciKapandi = false;
   // Erken kapatma: gerçek port beklenirken istemci kapanırsa upstream denemesi sahipsiz kalmaz.

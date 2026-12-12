@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612120644"
+version: "v202612120751"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -15,6 +15,7 @@ Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindek
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
 - Katalog §7'deki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir.
+- Her 02–08 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
 
 ## 2. Akış
 
@@ -27,7 +28,7 @@ Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindek
 
 ## 3. Katalog kaydı
 
-Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve `dogrula` taşır.
+Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve `dogrula` taşır. `pip`/`npm` adımı taşıyan kayıt `sinir` alanında telemetri kapatma yolunu ya da `telemetri: doğrulanmalı` işaretini belirtir (§7). Kayıt olmayan satırların gerekçeli listesi `dislananlar` alanındadır (`ad`, `repo`, `neden`); `proje-kur liste` dışlananları da gösterir.
 
 | Adım | Anlam | Zorunlu alan |
 | --- | --- | --- |
@@ -88,4 +89,4 @@ Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
 - Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
 - Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 02 Agent-Reach satırı).
-- Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan satır (makine, izole, veri, kütüphane) bu sözleşmeyle kurulmaz, kullanıcıya bildirilir.
+- Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan ve `dislananlar` listesinde gerekçesiyle sayılmayan satır bu sözleşmeyle kurulmaz, kullanıcıya bildirilir. `dislananlar` satırları gerekçesi okunarak atlanır; gerekçesiz dışlama yapılmaz.

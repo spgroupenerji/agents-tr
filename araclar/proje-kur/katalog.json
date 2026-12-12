@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "guncelleme": "2026-12-08",
+  "guncelleme": "2026-12-12",
   "kayitlar": [
     {
       "ad": "seo-expert",
@@ -36,7 +36,7 @@
       ],
       "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
       "kapsam": "proje",
-      "sinir": "Python; MCP için [mcp] eki; ağ.",
+      "sinir": "Python; MCP için [mcp] eki; ağ; telemetri: doğrulanmalı.",
       "adimlar": [
         {
           "tip": "kopyala",
@@ -83,7 +83,7 @@
       ],
       "repo": "https://github.com/AminForou/mcp-gsc",
       "kapsam": "proje",
-      "sinir": "Python; Google kimlik bilgisi; ağ.",
+      "sinir": "Python; Google kimlik bilgisi; ağ; telemetri: doğrulanmalı.",
       "adimlar": [
         {
           "tip": "pip",
@@ -114,6 +114,276 @@
           "komut": "mcp-gsc"
         }
       ]
+    },
+    {
+      "ad": "motion",
+      "repo": "https://github.com/motiondivision/motion",
+      "kapsam": "proje",
+      "sinir": "Proje bağımlılığı (kütüphane); telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "npm",
+          "spec": "motion@15.0.2"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "komut": [
+            "npm",
+            "ls",
+            "motion"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "kapsam": "proje",
+      "sinir": "Node ≥22.19 ve FFmpeg önkoşulu; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "npm",
+          "spec": "hyperframes@0.10.36"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "komut": [
+            "npx",
+            "--no-install",
+            "hyperframes",
+            "doctor"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "remotion",
+      "repo": "https://github.com/remotion-dev/remotion",
+      "kapsam": "proje",
+      "sinir": "Node; Chrome önkoşulu; Remotion şirket lisansı; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "npm",
+          "spec": "@remotion/cli@4.0.549"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "komut": [
+            "npx",
+            "--no-install",
+            "remotion",
+            "--version"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "earshot",
+      "repo": "https://github.com/Leonxlnx/earshot",
+      "kapsam": "proje",
+      "sinir": "Python; PyPI'daki aynı ad başka proje — GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+          "venv": ".agents/araclar/venv"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "venv": ".agents/araclar/venv",
+          "komut": [
+            "earshot",
+            "--help"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "anything2explainer",
+      "repo": "https://github.com/omergocmen/anything2explainer",
+      "kapsam": "proje",
+      "sinir": "Beceri bölüm paketiyle kurulur; python bağımlılıkları bu kayıtla kurulur. edge-tts metni Microsoft Edge TTS hizmetine gönderir; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "edge-tts==7.2.8",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "pip",
+          "spec": "numpy==2.5.5",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "pip",
+          "spec": "pillow==13.0.0",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "pip",
+          "spec": "scipy==1.18.1",
+          "venv": ".agents/araclar/venv"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "venv": ".agents/araclar/venv",
+          "komut": [
+            "python",
+            "-c",
+            "import edge_tts, numpy, PIL, scipy"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "maskot",
+      "repo": "https://github.com/leodavincs/maskot",
+      "kapsam": "proje",
+      "sinir": "Beceri bölüm paketiyle kurulur; python paketi bu kayıtla GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "git+https://github.com/leodavincs/maskot@16e49504cae0e57a35deeb00b517a5e180a278e2",
+          "venv": ".agents/araclar/venv"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "komut",
+          "venv": ".agents/araclar/venv",
+          "komut": [
+            "maskot",
+            "doctor"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "sculta",
+      "repo": "https://github.com/wrong-nebula/sculta",
+      "kapsam": "proje",
+      "sinir": "Node; GPL-3.0; telemetri: doğrulanmalı.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/wrong-nebula/sculta",
+          "yol": ".",
+          "beceri": "sculta"
+        },
+        {
+          "tip": "npm",
+          "spec": "sculta-3d@0.4.6"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/sculta/SKILL.md"
+        },
+        {
+          "tip": "komut",
+          "komut": [
+            "npm",
+            "ls",
+            "sculta-3d"
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "mcp-for-blender",
+      "takmaAdlar": [
+        "blender-mcp"
+      ],
+      "repo": "https://github.com/ahujasid/mcp-for-blender",
+      "kapsam": "proje",
+      "sinir": "Blender kurulu ve MCP for Blender eklentisi etkin olmalı (makine önkoşulu; kayıt adımı değildir); GPL-3.0. Telemetri DISABLE_TELEMETRY=true ile kapatılır.",
+      "adimlar": [
+        {
+          "tip": "pip",
+          "spec": "mcp-for-blender==2.5.2",
+          "venv": ".agents/araclar/venv"
+        },
+        {
+          "tip": "mcp",
+          "ad": "blender",
+          "venv": ".agents/araclar/venv",
+          "komut": "mcp-for-blender",
+          "env": {
+            "DISABLE_TELEMETRY": "true"
+          }
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "mcp",
+          "ad": "blender",
+          "venv": ".agents/araclar/venv",
+          "komut": "mcp-for-blender"
+        }
+      ]
+    }
+  ],
+  "dislananlar": [
+    {
+      "ad": "agent-reach",
+      "repo": "https://github.com/Panniantong/Agent-Reach",
+      "neden": "Kişisel Chrome girişini özel tarayıcıya kopyalar; bağlayıcı sınır ihlali, kurulmaz."
+    },
+    {
+      "ad": "joltphysics",
+      "repo": "https://github.com/jrouwe/JoltPhysics",
+      "neden": "C++ kütüphanesi elle derlenir (sabit commit + SHA-256 pinli asset yok); proje-kur adım şemasına girmez."
+    },
+    {
+      "ad": "effekseer",
+      "repo": "https://github.com/effekseer/Effekseer",
+      "neden": "Makine düzeyi editör + kütüphane; proje-kur adım şemasına girmez."
+    },
+    {
+      "ad": "awesome-design-md",
+      "repo": "https://github.com/VoltAgent/awesome-design-md",
+      "neden": "Veri satırı; hedef .agents/veri altıdır, şemadaki beceri kopyalama hedefine girmez."
+    },
+    {
+      "ad": "stil",
+      "repo": "https://smokich.gosem.dev/stil/",
+      "neden": "Site satırı; GitHub deposu ve SKILL.md kaynağı yok, repo bekleyen kopyala adımı kurulamaz."
+    },
+    {
+      "ad": "openmontage",
+      "repo": "https://github.com/calesthio/OpenMontage",
+      "neden": "Makine düzeyi; kendi izole klasöründe bağımsız kurulur, proje .agents/skills içine girmez."
+    },
+    {
+      "ad": "craft-anything",
+      "repo": "https://github.com/storytold/craft-anything",
+      "neden": "Makine düzeyi Rust masaüstü uygulaması (cargo derleme); proje-kur adımı değildir."
+    },
+    {
+      "ad": "inkscape-mcp",
+      "repo": "https://github.com/aravindev/inkscape_mcp",
+      "neden": "Makine + proje; Inkscape makinede kurulur, sunucu ona bağlanır (sözleşme bölüm 1 kapsamına girmez)."
+    },
+    {
+      "ad": "rea-video",
+      "repo": "https://github.com/JuneYaooo/rea-video",
+      "neden": "Makine düzeyi; kendi çalışma dizininde tek başına kurulur, projeye kopyalanmaz."
+    },
+    {
+      "ad": "watermarks-remover",
+      "repo": "https://github.com/guillaumemeyer/watermarks-remover",
+      "neden": "Makine düzeyi servis + beceri tek paketi; projeye kopyalanmaz, servis yalnız kullanım anında başlatılır."
     }
   ]
 }

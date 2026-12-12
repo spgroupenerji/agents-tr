@@ -77,6 +77,22 @@ export function katalogOku(yol = varsayilanKatalog()) {
     }
     if (JSON.stringify(kayit).includes('@latest')) throw new Error('katalogda yüzen @latest yasak: ' + kayit.ad);
   }
+  // Dışlananlar: kayıt değil, gerekçeli kapsam dışı listesi. Her satırın neden dışlandığı yazılı ve ad kayıtlarla çakışmaz.
+  if (veri.dislananlar !== undefined) {
+    if (!Array.isArray(veri.dislananlar)) throw new Error('katalog geçersiz: dislananlar dizisi olmalı');
+    const gorulenRepo = new Set();
+    for (const kayit of veri.dislananlar) {
+      if (!kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim()) throw new Error('katalog dışlananı adsız');
+      if (typeof kayit.repo !== 'string' || !kayit.repo.trim()) throw new Error('katalog dışlananının reposu yok: ' + kayit.ad);
+      if (typeof kayit.neden !== 'string' || !kayit.neden.trim()) throw new Error('katalog dışlananının nedeni yok: ' + kayit.ad);
+      const anaAd = kayit.ad.toLowerCase();
+      if (adlar.has(anaAd)) throw new Error('katalog dışlanan adı kayıtla çakışıyor: ' + kayit.ad);
+      adlar.add(anaAd);
+      const repoKoku = kayit.repo.trim().toLowerCase().replace(/\/+$/, '');
+      if (gorulenRepo.has(repoKoku)) throw new Error('katalogda yinelenen dışlanan repo: ' + kayit.repo);
+      gorulenRepo.add(repoKoku);
+    }
+  }
   return veri;
 }
 
@@ -678,7 +694,7 @@ function yaz(sonuc, json) {
       } else if (oge.eksik) {
         console.log(oge.ad + ' | ' + (oge.surum || '-') + ' | ' + (oge.eksik.length ? 'eksik: ' + oge.eksik.join(', ') : 'tam'));
       } else {
-        console.log(oge.ad + ' | ' + (oge.tip || '') + ' | ' + (oge.kapsam || 'proje') + ' | ' + (oge.yuklu ? 'yüklü' : 'yüklü değil'));
+        console.log(oge.ad + ' | ' + (oge.tip || '') + ' | ' + (oge.kapsam || 'proje') + ' | ' + (oge.yuklu ? 'yüklü' : 'yüklü değil') + (oge.neden ? ' | neden: ' + oge.neden : ''));
       }
     }
     return;
@@ -717,7 +733,10 @@ async function ana() {
   const katalog = katalogOku(katalogYolu);
   if (komut === 'liste') {
     const manifest = manifestOku(path.join(proje, '.agents'));
-    yaz(katalog.kayitlar.map((kayit) => ({ ad: kayit.ad, tip: kayit.adimlar.map((a) => a.tip).join('+'), kapsam: kayit.kapsam || 'proje', yuklu: Boolean(manifest.paketler[kayit.ad]) })), values.json);
+    yaz([
+      ...katalog.kayitlar.map((kayit) => ({ ad: kayit.ad, tip: kayit.adimlar.map((a) => a.tip).join('+'), kapsam: kayit.kapsam || 'proje', yuklu: Boolean(manifest.paketler[kayit.ad]) })),
+      ...(katalog.dislananlar || []).map((kayit) => ({ ad: kayit.ad, tip: 'dislanan', kapsam: 'dislandi', yuklu: false, neden: kayit.neden }))
+    ], values.json);
     return;
   }
   if (komut === 'durum') { yaz(durum({ proje, platform }), values.json); return; }

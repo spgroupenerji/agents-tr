@@ -199,7 +199,7 @@ export async function zcodeOturumOku(dbYolu = ZCODE_DB, oturumId = '') {
 export async function oturumBul(dbYolu = ZCODE_DB, oturumId = '') {
   if (!oturumId || !fs.existsSync(dbYolu)) return null;
   let db;
-  try { db = await sqliteAc(dbYolu); } catch { return null; }
+  try { db = await sqliteAc(dbYolu); } catch (e) { throw new Error('veritabanı açılamadı: ' + dbYolu + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
   try {
     return db.prepare('select id, title, directory, time_created, time_updated from session where id = ?').get(oturumId) || null;
   } catch {
@@ -214,7 +214,7 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
   if (!fs.existsSync(dbYolu)) return null;
   const kesim = simdi - sayi(saat) * 3600 * 1000;
   let db;
-  try { db = await sqliteAc(dbYolu); } catch { return null; }
+  try { db = await sqliteAc(dbYolu); } catch (e) { throw new Error('veritabanı açılamadı: ' + dbYolu + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
   try {
     const hedef = normDizin(dizin);
     for (const r of db.prepare('select id, title, directory, time_created, time_updated from session where time_updated >= ? order by time_updated desc limit 100').all(kesim)) {

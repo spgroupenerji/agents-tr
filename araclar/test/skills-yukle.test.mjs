@@ -103,3 +103,19 @@ test('paketYukle: manifestteki upstream kaynaktan beceriyi klonlar ve listeler',
   assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'SKILL.md')));
   assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'plugins')));
 });
+
+test('paketYukle: manifest uyarısı sonuca taşınır, geçersiz uyarı reddedilir', (t) => {
+  const { dizin, hedefKok } = ortam(t);
+  const kaynak = path.join(dizin, 'kaynak-uyari');
+  beceriOlustur(kaynak, 'uyari-beceri');
+  execFileSync('git', ['init', '-q'], { cwd: kaynak });
+  execFileSync('git', ['add', '.'], { cwd: kaynak });
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kaynak });
+  const manifestKoku = path.join(dizin, 'manifestler-uyari');
+  fs.mkdirSync(manifestKoku, { recursive: true });
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: kaynak, beceri: 'uyari-beceri', uyari: 'Bu beceri proje dışına yazar; onay gerekir.' }] }), 'utf8');
+  const sonuc = paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok });
+  assert.deepEqual(sonuc.uyarilar, ['Bu beceri proje dışına yazar; onay gerekir.']);
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: kaynak, beceri: 'uyari-beceri', uyari: 42 }] }), 'utf8');
+  assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /geçersiz uyarı/);
+});

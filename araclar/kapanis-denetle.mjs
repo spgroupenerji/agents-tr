@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const KARMA_ESIK = 10;
+export const MAKS_CONTINUE = 2;
+export const KAPANIS_DURUM = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'kapanis-durum.json');
 export const SATIR_SINIRI = 12;
 export const TABLO_SATIR_SINIRI = 8;
 export const KAPANIS_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'kapanis-denetle.jsonl');
@@ -123,15 +125,45 @@ export function nedenMetni(denetim) {
     'Her başlık kendi satırında başlasın; satır içi başlık kullanılmasın. Tablo dışındaki satırlar 12\'yi aşmasın.';
 }
 
+// Continue sayacı: süreç tek atımlık olduğundan dosya (ya da bellek) üzerinden tutulur; oturum başına en fazla MAKS_CONTINUE itme yapılır, sonrası bırakılır (sonsuz döngü yok).
+const bellekDurumu = {};
+function durumOku(durumYolu) {
+  if (!durumYolu) return bellekDurumu;
+  try { return JSON.parse(fs.readFileSync(durumYolu, 'utf8')) || {}; } catch { return {}; }
+}
+function durumYaz(durumYolu, durum) {
+  if (!durumYolu) return;
+  try {
+    fs.mkdirSync(path.dirname(durumYolu), { recursive: true });
+    const gecici = durumYolu + '.tmp';
+    fs.writeFileSync(gecici, JSON.stringify(durum));
+    fs.renameSync(gecici, durumYolu);
+  } catch { /* sayaç yazılamazsa itme yine de bir kez yapılır; sonraki süreçte sayaç sıfırdan başlar */ }
+}
+
 // Stop girdisinden karar üretir: basit oturum, devam eden tur ve okunamayan transcript durdurulmaz.
-export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK } = {}) {
+export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
   if (!girdi || (girdi.hookEventName && girdi.hookEventName !== 'Stop')) return { karar: 'allow' };
   if (girdi.continuationActive === true) return { karar: 'allow' };
   if (!Number.isFinite(Number(girdi.executionNum)) || Number(girdi.executionNum) < esik) return { karar: 'allow' };
   const metin = oku(girdi.transcriptPath);
   if (!metin) return { karar: 'allow' };
   const denetim = raporDenetle(metin);
-  if (denetim.gecerli) return { karar: 'allow', denetim };
+  const anahtar = String(girdi.conversationId || girdi.transcriptPath || 'varsayilan');
+  if (denetim.gecerli) {
+    const durum = durumOku(durumYolu);
+    if (durum[anahtar]) { delete durum[anahtar]; durumYaz(durumYolu, durum); }
+    return { karar: 'allow', denetim };
+  }
+  const durum = durumOku(durumYolu);
+  const adet = (durum[anahtar] && durum[anahtar].adet) || 0;
+  if (adet >= MAKS_CONTINUE) {
+    delete durum[anahtar];
+    durumYaz(durumYolu, durum);
+    return { karar: 'allow', denetim };
+  }
+  durum[anahtar] = { adet: adet + 1, sonExecutionNum: Number(girdi.executionNum) };
+  durumYaz(durumYolu, durum);
   return { karar: 'continue', reason: nedenMetni(denetim), denetim };
 }
 
@@ -184,7 +216,7 @@ async function main() {
   try { ham = await sinirliOku(0, KANCA_GIRDI_SINIRI_BAYT, KANCA_DEADLINE_MS); } catch { ham = null; }
   if (ham === null) { console.log(JSON.stringify({ decision: 'allow' })); return; }
   try { girdi = ham.trim() ? JSON.parse(ham) : {}; } catch { console.log(JSON.stringify({ decision: 'allow' })); return; }
-  const sonuc = kararVer(girdi);
+  const sonuc = kararVer(girdi, { durumYolu: KAPANIS_DURUM });
   logla(girdi, sonuc);
   console.log(JSON.stringify(sonuc.karar === 'continue' ? { decision: 'continue', reason: sonuc.reason } : { decision: 'allow' }));
 }
