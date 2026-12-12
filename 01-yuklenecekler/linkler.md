@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612120611"
+version: "v202612120623"
 ---
 
 # Bağlantılar
@@ -22,8 +22,7 @@ version: "v202612120611"
 - https://github.com/pbakaus/impeccable
 - https://github.com/emilkowalski/skills
 - https://github.com/GoogleChrome/modern-web-guidance
-- https://github.com/meodai/skill.color-expert
-- https://github.com/spgroupenerji/skills
+
 
 ## Opsiyonel paketler
 
@@ -33,3 +32,5 @@ Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç 
 - https://github.com/iOfficeAI/OfficeCLI
 - https://github.com/docling-project/docling-mcp
 - https://github.com/yucezerey/turkish-anti-ai-skill
+- https://github.com/meodai/skill.color-expert
+- https://github.com/spgroupenerji/skills

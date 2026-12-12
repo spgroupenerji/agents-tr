@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612120619"
+version: "v202612120623"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -36,7 +36,7 @@ version: "v202612120619"
   13. **Global kurulum ve güncelleme dışı dizinler:**
       - `02`–`08` proje dizinleri: kullanıcı içindir; depoyu kurarken veya güncellerken ajan bu dizinlerin **içeriğini okumaz ve kurmaz**; yalnız paylaşılan altyapıyı (`02-seo-geo/` içindeki `README.md`, `linkler.md`, `PROJE-KURULUM.md`, `katalog.json` ve `paketler/`) `~/.agents/agents-tr/proje-katalog/` altına bayt kopyası olarak alır. Kullanıcı bir bölümün linkini yapıştırıp açıkça istediğinde ajan cache'teki o bölümün girişini okur ve yalnız o bölümün araçlarını ilgili projeye kurar; global yapılandırmaya yazmaz.
       - `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/`: kullanıcı incelemesi ve referans içindir; kurulmaz, değiştirilmez ve kurulum/güncelleme sırasında ajan tarafından açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
-  14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır.
+  14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
 - **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: kullanıcının temizlenmesini istediği `09-denenecekler/` ve `10-alternatifler/` araçlarının MCP girdileri, hook'ları ve becerileri; yanlışlıkla global ajana eklenmiş eski kapsam dışı MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). Eşleşme gerekirse yalnız `linkler.md` ad listelerinden yapılır; normal kurulum/güncellemede `02`–`08`, `09`, `10` ve `11` dizinleri hiç açılmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
@@ -208,7 +208,7 @@ Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine ta
 Sıra:
 1) Önkoşulları denetle (Node >= 22.13, Python 3, git; onaylanan satırlara göre uv, FFmpeg, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
-3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Envanterde Kapsam=opsiyonel olan dört satırı (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill) tek soruda öner; onaylananları plana `kur`, diğerlerini `atla (opsiyonel)` yaz. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
+3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Envanterde Kapsam=opsiyonel olan altı satırı (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills) tek soruda öner; onaylananları plana `kur`, diğerlerini `atla (opsiyonel)` yaz. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
 4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
 
 Bağlayıcı sınırlar (atlanamaz):
