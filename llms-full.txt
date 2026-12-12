@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612100336 | AGENTS-en=v202612100336 | README=v202612100336
+Sürümler: KURULUM=v202612120538 | AGENTS-en=v202612100336 | README=v202612120538
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -11,10 +11,10 @@ Sürümler: KURULUM=v202612100336 | AGENTS-en=v202612100336 | README=v2026121003
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode'da SessionStart kancasıyla taşınır.
 - `ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook'suz, yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.
-- `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` altı satır (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
+- `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` üç satır (OfficeCLI, docling-mcp, obsidian-skills) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.
 - Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `03-denenecekler/` + `04-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
 - `02-proje-yuklenecekler/`, `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02-proje-yuklenecekler/` kullanıcı içindir; yalnızca kullanıcı buradan bağlantı seçip ayrıca komut verirse istenen araç projeye kurulur; `03`/`04` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.
-- Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; FFmpeg yalnız onaylanan HyperFrames (opsiyonel) için gerekir; platform komutları `01-yuklenecekler/bagimliliklar.md`.
+- Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ içindir. 02-proje-yuklenecekler/ (kullanıcı içindir; yalnız kullanıcı açıkça komut verirse projeye kurulur), 03-denenecekler/, 04-alternatifler/ ve 05-dokumantasyon/ kurulumda okunmaz ve kurulmaz.
 
 ================================================================================
@@ -23,7 +23,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612100336"
+version: "v202612120538"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -59,7 +59,7 @@ version: "v202612100336"
   13. **Global kurulum ve güncelleme dışı dizinler:**
       - `02-proje-yuklenecekler/`: kullanıcı içindir; depoyu kurarken veya güncellerken ajan bu dizinin **içeriğini okumaz ve kurmaz**; yalnız `README.md`, `linkler.md`, `PROJE-KURULUM.md` ve `paketler/` dizinini `~/.agents/agents-tr/proje-katalog/` altına bayt kopyası olarak alır. Kullanıcı açıkça istediğinde ajan cache'teki girişi okur ve yalnız istenen aracı ilgili projeye kurar; global yapılandırmaya yazmaz.
       - `03-denenecekler/`, `04-alternatifler/` ve `05-dokumantasyon/`: kullanıcı incelemesi ve referans içindir; kurulmaz, değiştirilmez ve kurulum/güncelleme sırasında ajan tarafından açılmaz. Yalnız kullanıcı silme istediğinde eşleşme için `linkler.md` ad listeleri okunur, `README.md` dosyaları açılmaz. Envanterde `doğrulanmalı` satırları kurulmaz.
-  14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır; `02-proje-yuklenecekler/` ile ilgisi yoktur.
+  14. **Opsiyonel paketler:** envanterde `Kapsam` sütunu `opsiyonel` olan satırlar (OfficeCLI, docling-mcp, obsidian-skills) plan aşamasında kullanıcıya **tek soruyla** önerilir. Onaylanan satır çekirdek satırla aynı kuralla global ve sürekli etkin kurulur; onaylanmayan satır hiç kurulmaz ve rapora `atlandı (opsiyonel)` yazılır. Varsayılan seçim yoktur; kullanıcı onaylamadıkça opsiyonel satır kurulmaz. Bu satırların sürümü, yöntemi ve doğrulaması çekirdekle aynıdır.
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
 - **Silme kuralı:** Silme yalnız plana yazılan ve şu kümelerden birine giren öğeler için yapılır: kullanıcının temizlenmesini istediği `03-denenecekler/` ve `04-alternatifler/` araçlarının MCP girdileri, hook'ları ve becerileri; yanlışlıkla global ajana eklenmiş eski kapsam dışı MCP girdileri; envanterde olmayan ve kullanıcı tarafından bırakılmış kayıtlar (yedek alındıktan sonra). Eşleşme gerekirse yalnız `linkler.md` ad listelerinden yapılır; normal kurulum/güncellemede `02`, `03`, `04` ve `05` dizinleri hiç açılmaz. `.env`, kullanıcı verisi ve çalışma dosyaları silinmez.
 - **Depo salt kaynaktır:** kurulum sırasında depo dosyaları değiştirilmez; değişiklik depoda yapılıp kurulum yenilenir.
@@ -231,7 +231,7 @@ Erişim: terminal/git varsa arama motoruna başvurmadan depoyu geçici dizine ta
 Sıra:
 1) Önkoşulları denetle (Node >= 22.13, Python 3, git; onaylanan satırlara göre uv, FFmpeg, ayrılmış Chrome).
 2) Etkin platformunu belirle. Kullanıcı "tüm kurulu ajanlar için kur" demedikçe yalnız kendi platformunu kur/güncelle; çoklu istendiyse yalnız makinede gerçekten kurulu ve platformlar.md matrisinde olan platformlara kur.
-3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Envanterde Kapsam=opsiyonel olan altı satırı (OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender, HyperFrames) tek soruda öner; onaylananları plana `kur`, diğerlerini `atla (opsiyonel)` yaz. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
+3) PLAN ÇIKAR VE ONAY AL: kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar. Envanterde Kapsam=opsiyonel olan üç satırı (OfficeCLI, docling-mcp, obsidian-skills) tek soruda öner; onaylananları plana `kur`, diğerlerini `atla (opsiyonel)` yaz. Kullanıcı açıkça "onaysız kur" demedikçe onaydan önce hiçbir dosyaya yazma, hiçbir süreç başlatma.
 4) Onaydan sonra planı uygula; her satırda mevcut durumu tespit et (kurulu ve en güncel kararlı olanı atla, eksiki kur, eskiyi güncelle).
 
 Bağlayıcı sınırlar (atlanamaz):
@@ -456,7 +456,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Sürekli aktif araç kataloğunun kurulum envanteri: kapsam (çekirdek/opsiyonel), tür, kurulum yöntemi ve doğrulama."
-version: "v202612091616"
+version: "v202612120538"
 ---
 
 # Kurulum Envanteri
@@ -473,8 +473,8 @@ Kurulum yöntemi seçilirken önce aracın resmî deposundaki önerilen yöntem 
 | --- | --- | --- | --- |
 | Global CLI (0 bağlam) | redhat-et/ripwire, trailhq/Trail-Code, alibaba/open-code-review, browser-use/jev-ultrafast | npm / uv / release | Her repoda çağrılabilir; repoya kopyalanmaz |
 | Sürekli Aktif MCP (çekirdek) | upstash/context7, bu depo (yerel-araclar), ChromeDevTools/chrome-devtools-mcp, mksglu/context-mode, oraios/serena | platform yapılandırması | Tüm kurulu ajanlarda her oturumda açık (`enabled: true` / `disabled: false`) |
-| Global Aktif Beceriler (çekirdek) | GoogleChrome/modern-web-guidance, mattpocock/skills, DietrichGebert/ponytail, tt-a1i/simplify-codebase, spgroupenerji/skills, pbakaus/impeccable, nutlope/hallmark, emilkowalski/skills, meodai/skill.color-expert, yucezerey/turkish-anti-ai-skill, guillaumemeyer/watermarks-remover, BehiSecc/VibeSec-Skill, redhat-et/ripwire | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
-| Opsiyonel (onaylanırsa) | iOfficeAI/OfficeCLI, docling-project/docling-mcp, obsidianmd/obsidian-skills, aravindev/inkscape_mcp, ahujasid/mcp-for-blender, heygen-com/hyperframes | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
+| Global Aktif Beceriler (çekirdek) | GoogleChrome/modern-web-guidance, mattpocock/skills, DietrichGebert/ponytail, tt-a1i/simplify-codebase, spgroupenerji/skills, pbakaus/impeccable, emilkowalski/skills, meodai/skill.color-expert, BehiSecc/VibeSec-Skill, redhat-et/ripwire | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
+| Opsiyonel (onaylanırsa) | iOfficeAI/OfficeCLI, docling-project/docling-mcp, obsidianmd/obsidian-skills | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
 
 ### Yedek Yöntemler
 
@@ -501,10 +501,7 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 | 18 | VibeSec-Skill | https://github.com/BehiSecc/VibeSec-Skill | skill | skill-git | paylaşımlı | `git clone --depth 1 https://github.com/BehiSecc/VibeSec-Skill` + `SKILL.md`, `references/`, `LICENSE` dosyalarını `~/.agents/skills/vibesec/` altına kopyala (frontmatter `name` alanı `vibesec` olarak normalleştirilir) | `~/.agents/skills/vibesec/SKILL.md` · ajan beceri listesinde `vibesec` | çekirdek |
 | 23 | impeccable | https://github.com/pbakaus/impeccable | skill | skill-npx,npm-global | paylaşımlı | `npx impeccable@<sürüm> install` (beceriyi `~/.agents/skills/impeccable/` altına kurar) · CLI ayrıca `npm i -g impeccable@<sürüm>` | `impeccable --version` (4.13.2) · `~/.agents/skills/impeccable/SKILL.md` | çekirdek |
 | 26 | emilkowalski/skills | https://github.com/emilkowalski/skills | skill | skill-npx | paylaşımlı | `npx skills add emilkowalski/skills -g` · alternatif: clone + `skills/` altındaki tüm becerileri `~/.agents/skills/` altına kopyala | `~/.agents/skills/` altında tüm beceriler (ör. `animate`, `apple-design`, `mobile-native`) | çekirdek |
-| 28 | hallmark | https://github.com/nutlope/hallmark | skill | skill-npx,plugin-market | paylaşımlı | `npx skills add nutlope/hallmark -g` · veya `npm i -g hallmark@<sürüm>` | `~/.agents/skills/hallmark/SKILL.md` (npm 5.0.2) | çekirdek |
 | 29 | color-expert | https://github.com/meodai/skill.color-expert | skill | skill-npx | paylaşımlı | `npx skills add meodai/skill.color-expert -g` · alternatif: clone + `~/.agents/skills/color-expert` | `~/.agents/skills/color-expert/SKILL.md` | çekirdek |
-| 59 | turkish-anti-ai-skill | https://github.com/yucezerey/turkish-anti-ai-skill | skill | skill-git | paylaşımlı | Sürümlü: `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit `2abf2ff`) + `SKILL.md`, `references/`, `scripts/`, `dist/`, `LICENSE`, `README.md` kanonik `~/.agents/skills/turkish-anti-ai-skill` dizinine kopyalanır (MIT) | `~/.agents/skills/turkish-anti-ai-skill/SKILL.md` · `python -I scripts/detect_tr_ai.py -h` kullanımı yazar | çekirdek |
-| 61 | watermarks-remover | https://github.com/guillaumemeyer/watermarks-remover | skill | git-clone,skill-git | paylaşımlı | `git clone --depth 1 https://github.com/guillaumemeyer/watermarks-remover` + `remove-ai-marks` ve `clean-user-facing-text` becerileri `~/.agents/skills/` altına · hizmet: `python3 service/scripts/server.py --host 127.0.0.1 --port 8765` | `~/.agents/skills/remove-ai-marks/SKILL.md` ve `clean-user-facing-text/SKILL.md` · `GET http://127.0.0.1:8765/health` 200 | çekirdek |
 | 68 | obsidian-skills | https://github.com/obsidianmd/obsidian-skills | skill | skill-git,plugin-market | paylaşımlı | Sürümlü: `git clone --depth 1 --branch 1.2.3 https://github.com/obsidianmd/obsidian-skills` (commit `a53f591`) + `plugins/obsidian/skills/` altındaki yedi beceri klasörünü `~/.agents/skills/` altına kopyala | `~/.agents/skills/` içinde yedi `SKILL.md` (`obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap`) · MIT · 1.2.3 | opsiyonel |
 
 ## Araçlar
@@ -519,9 +516,6 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 | 19 | Chrome DevTools MCP | https://github.com/ChromeDevTools/chrome-devtools-mcp | MCP | npm-global,mcp-local | paylaşımlı | `npm i -g chrome-devtools-mcp@<sürüm>` · MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <dsh / zcode / antigravity / opencode>}}` — `araclar/tarayici/` dizini `~/.agents/agents-tr/tarayici/` içine kopyalanır. **Tüm platformlarda aktif.** Yalnız ayrılan test Chrome (`~/.agents/tarayici.json` Aşama 3a) kullanılır, kişisel Chrome'a hiç dokunulmaz. Eşzamanlı ajanlar `new_page` → `pageId` → `close_page` ile paylaşır | `npx chrome-devtools-mcp@1.15.0 --version` · MCP listesinde `chrome-devtools` açık (33 araç) · `tarayici.mjs durum` çalışır · `TARAYICI_AJAN` doğru · `list_pages` yanıt verir | çekirdek |
 | 20 | context-mode | https://github.com/mksglu/context-mode | MCP | npm-global,mcp-local | paylaşımlı | Sürümlü: `npm i -g context-mode@<sürüm>` + MCP girdisi `{command: <context-mode/node mutlak yolu>, args: [<cli.mjs>, server, --agent, <etkin ajan>]}` · `--agent` tanınan kimlikle verilir (`zcode`, `opencode`, `gemini` Antigravity için); doğrudan listede olmayan ajanlarda (DSH, Qoder) `cwd` çözümü için `--agent codex` verilir · **Hook olarak kurulmaz** · **Tüm platformlarda aktif.** Sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir | `context-mode --version` (2.2.7) · MCP listesinde `context-mode` açık · `ctx_execute`/`ctx_search` canlı el sıkışmada yanıt verir · ayar dosyasında context-mode kancası yok | çekirdek |
 | 21 | Jev Ultrafast | https://github.com/browser-use/jev-ultrafast | CLI | uv-tool | paylaşımlı | Sürümlü: `uv tool install --with-executables-from browser-harness "git+https://github.com/browser-use/jev-ultrafast@cf3c406f0fc4becff8986ed4d4d37b7b9f102e45"` (`browser-harness==<sürüm>`, Python ≥3.12). Yalnız `tarayici.mjs ac --sahib jev` + `BU_CDP_URL` ile bağlanır; gizli veri içeren sayfada kullanılmaz; `browser-harness-mcp` kaydedilmez; `BH_TELEMETRY=0` | `uv tool list` `jev-ultrafast v0.1.0` · `jev` ve `browser-harness` PATH'te bulunur | çekirdek |
-| 35 | Inkscape MCP | https://github.com/aravindev/inkscape_mcp | MCP | uv-tool,mcp-local | paylaşımlı | `uv tool install inkscape-mcp==<sürüm>` · MCP girdisi `{command: <inkscape-mcp mutlak yolu>, args: [--mode, stdio]}` (`INKSCAPE_BIN` Windows'ta `C:\Program Files\Inkscape\bin\inkscape.exe`). **Seçilirse tüm platformlarda etkin.** | `inkscape-mcp --help` · MCP listesinde `inkscape` açık (8 araç) · headless + PNG dışa aktarma çalışır | opsiyonel |
-| 46 | HyperFrames | https://github.com/heygen-com/hyperframes | CLI | npm-global,skill-npx | paylaşımlı | `npm i -g hyperframes@<sürüm>` · beceriler (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `hyperframes-studio`, `media-use`, `remotion-to-hyperframes`, `slideshow`, `figma`, `style-sampling`, `reverse-any-video`) kanonik `~/.agents/skills/` altına kurulur. **Seçilirse global ve sürekli etkin.** | `hyperframes --version` (0.10.15) · `~/.agents/skills/hyperframes/SKILL.md` | opsiyonel |
-| 52 | mcp-for-blender | https://github.com/ahujasid/mcp-for-blender | MCP | uv-tool,mcp-local | paylaşımlı | `uv tool install mcp-for-blender==<sürüm>` + MCP girdisi `{command: <mcp-for-blender mutlak yolu>, args: [], env: {DISABLE_TELEMETRY: "true"}}` · Blender eklentisi `uvx mcp-for-blender@<sürüm> install-addon`. **Seçilirse tüm platformlarda etkin.** | MCP listesinde `blender` açık · `get_addon_status` yanıt verir (PyPI 2.4.1) | opsiyonel |
 | 56 | Docling MCP | https://github.com/docling-project/docling-mcp | MCP | uv-tool,mcp-local | paylaşımlı | `uv tool install "docling-mcp[local]==<sürüm>" --with onnxruntime` · MCP girdisi `{command: <docling-mcp-server mutlak yolu>, args: [--transport, stdio], env: {DOCLING_MCP_CONVERSION_MODE: local, DOCLING_MCP_OCR_ENGINE: rapidocr, DOCLING_MCP_OCR_LANG: "iso:tr,iso:en", DOCLING_MCP_DO_TABLE_STRUCTURE: "true", HF_HUB_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1"}}`. **Seçilirse tüm platformlarda etkin.** | `uv tool list` `docling-mcp 3.5.1` · MCP listesinde `docling` açık (21 araç) · anchor-first okuma çalışır | opsiyonel |
 | 57 | OfficeCLI | https://github.com/iOfficeAI/OfficeCLI | MCP | npm-global,mcp-local | paylaşımlı | `npm install -g @officecli/officecli@<sürüm>` · macOS: `brew install officecli` · MCP girdisi `{command: <officecli mutlak yolu>, args: [mcp]}`. **Seçilirse tüm platformlarda etkin.** | `officecli --version` (1.0.163) · MCP listesinde `officecli` açık · docx/xlsx/pptx okuma/düzenleme çalışır | opsiyonel |
 | 67 | Yerel araç köprüsü | (bu depo) | MCP | kopya,mcp-local | paylaşımlı | **Tüm platformlarda aktif.** Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; platforma özgü 240 sn zaman aşımı: ZCode `timeoutMs: 240000`, Antigravity `timeoutSeconds: 300`, OpenCode `timeout: 240000`, DSH `toolCallTimeoutMs: 240000` (varsayılan 30 sn ripwire/trail build için yetersiz); ayrı `trail mcp` girdisi kurulmaz (tek yüzey). Üç kaba araç (`yerel_durum`, `ripwire`, `trail`) ripwire ve Trail'in tek ajan yüzeyidir. Tetikleyici tek kaynak köprü talimatında yaşar (`TALIMAT`): şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`yerel-araclar.mjs --talimat`; `hooks.enabled: true`), anayasa araç adı taşımaz. `araclar.mjs` code-mode modülü aynı işlevleri betik içinde verir. Her çağrı `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına üst veri yazar | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · MCP listesinde `yerel-araclar` (3 araç) açık · `dogrula.mjs --cevre --canli --json` temiz | çekirdek |
@@ -531,9 +525,10 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 - Kaynaklar: resmî depoların README ve kurulum sayfaları, GitHub Contents ve Trees API, npm registry, PyPI JSON API. Bağlantı sağlığı haftalık CI işi ile izlenir (`araclar/link-saglik.mjs`).
 - Docling doğrulaması 2026-11-18'de CPU'da yapıldı: 15 sayfalık çift sütunlu arXiv PDF'i 95 sn'de 49.393 karakter Markdown ve ~6,8 KB anchor ağacı üretti; 1 sayfalık taranmış fatura 26,5 sn'de OCR ile okundu.
 - Tür dağılımı envanter satırlarından türetilir (skill, MCP, CLI, kütüphane, site, veri); belgeye sabit sayı yazılmaz.
+- 2026-12-12 güncellemesi: hallmark (#28), turkish-anti-ai-skill (#59) ve watermarks-remover (#61) çekirdek satırları ile Inkscape MCP (#35), HyperFrames (#46) ve mcp-for-blender (#52) opsiyonel satırları bu envanterden çıkarıldı; hepsi artık yalnız `02-proje-yuklenecekler/` proje kataloğundadır (turkish orada yalnız opsiyonel kısmi bağlantıdır). Opsiyonel küme OfficeCLI, docling-mcp ve obsidian-skills olarak kaldı.
 - 2026-12-09 güncellemesi: `Kapsam` sütunu eklendi. OfficeCLI, docling-mcp, obsidian-skills, Inkscape MCP, mcp-for-blender ve HyperFrames `opsiyonel` olarak işaretlendi: kurulum planında tek soruyla önerilir, onaylanan çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Çekirdek MCP kümesi `context7`, `yerel-araclar`, `serena`, `context-mode` ve `chrome-devtools` olarak kaldı.
 - 2026-12-07 güncellemesi: `awesome-design-md` ve `Motion` 01'den çıkarılıp `02-proje-yuklenecekler/` kataloğuna taşındı; Motion `Hareket ve Animasyon`, awesome-design-md `Arayüz Tasarımı` bölümündedir; 01'de kütüphane, site ve veri türü kalmadı.
-- 2026-12-06 güncellemesi: aktif/pasif ve kategori yönetimi kaldırıldı; `01-yuklenecekler/` içindeki tüm MCP, CLI ve beceriler bütün kurulu ajanlarda sürekli aktif duruma getirildi, proje bazlı 15 araç `02-proje-yuklenecekler/` altına taşındı (`be-ambitious`, `plannotator` ve `strix` `04-alternatifler/` havuzuna alındı ve yerel ajanlardan kaldırıldı). Sürümler kayıt defterinden doğrulandı: `context7-mcp` 4.9.5, `context-mode` 2.2.7, `open-code-review` 1.14.9, `impeccable` 4.13.2, `hyperframes` 0.10.15, `motion` 15.0.1, `mcp-for-blender` 2.4.1, `docling-mcp` 3.5.1, `officecli` 1.0.163, `chrome-devtools-mcp` 1.15.0, `trail-code` 0.30.5, `serena` 2.1.0, `ripwire` 0.7.0, `inkscape-mcp` 2.0.0.
+- 2026-12-06 güncellemesi: aktif/pasif ve kategori yönetimi kaldırıldı; `01-yuklenecekler/` içindeki tüm MCP, CLI ve beceriler bütün kurulu ajanlarda sürekli aktif duruma getirildi, proje bazlı 15 araç `02-proje-yuklenecekler/` altına taşındı (`be-ambitious`, `plannotator` ve `strix` `04-alternatifler/` havuzuna alındı ve yerel ajanlardan kaldırıldı). Sürümler kayıt defterinden doğrulandı: `context7-mcp` 4.9.5, `context-mode` 2.2.7, `open-code-review` 1.14.9, `impeccable` 4.13.2, `motion` 15.0.1, `docling-mcp` 3.5.1, `officecli` 1.0.163, `chrome-devtools-mcp` 1.15.0, `trail-code` 0.30.5, `serena` 2.1.0, `ripwire` 0.7.0.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/bagimliliklar.md
@@ -541,7 +536,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612091616"
+version: "v202612120538"
 ---
 
 # Kurulum Bağımlılıkları
@@ -562,11 +557,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Koşul | Neden |
 | --- | --- | --- | --- | --- |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | Yalnız HyperFrames (opsiyonel) onaylanırsa | video ve medya üretimi |
-| Blender | güncel kararlı | uygulama yolu | Yalnız mcp-for-blender (opsiyonel) onaylanırsa | 3B modelleme eklentisi |
-| Inkscape | güncel kararlı | uygulama yolu / `INKSCAPE_BIN` | Yalnız Inkscape MCP (opsiyonel) onaylanırsa | SVG ve vektör işleme |
-
-Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Aşağıdaki platform komutlarında FFmpeg satırı yalnız HyperFrames onaylanırsa uygulanır. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
+Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 
@@ -576,7 +567,6 @@ Komutlar kullanıcı kapsamında çalışır; kurulumdan sonra PATH'in yenilenme
 winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
 winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements
 winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
-winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements
 winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements
 winget install --id Google.Chrome -e --accept-source-agreements --accept-package-agreements
 ```
@@ -587,7 +577,7 @@ Proje bazlı kurulumlarda gerektiğinde: `winget install --id ezwinports.make -e
 
 ```bash
 xcode-select --install          # git, make ve derleyici
-brew install node python git ffmpeg uv pipx cmake
+brew install node python git uv pipx cmake
 brew install --cask google-chrome
 ```
 
@@ -599,7 +589,7 @@ Debian/Ubuntu:
 
 ```bash
 sudo apt update
-sudo apt install -y git ffmpeg make cmake python3 python3-venv python3-pip pipx
+sudo apt install -y git make cmake python3 python3-venv python3-pip pipx
 curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 sudo apt install -y nodejs
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -610,7 +600,7 @@ sudo apt install -y ./google-chrome-stable_current_amd64.deb
 Fedora:
 
 ```bash
-sudo dnf install -y git ffmpeg make cmake python3 python3-pip pipx
+sudo dnf install -y git make cmake python3 python3-pip pipx
 curl -fsSL https://rpm.nodesource.com/setup_26.x | sudo bash -
 sudo dnf install -y nodejs
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -625,7 +615,7 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 2. Eksik zorunlu bağımlılığı plana yaz; kullanıcı onayından sonra paket yöneticisiyle kur ve çözülen sürümü rapora yaz.
 3. Paket yöneticisinde bulunmayan resmî yükleyicileri (uv, Chrome) yalnız kullanıcı onayıyla çalıştır.
 4. Yüzen `@latest` ve sürümsüz `npx -y` kullanma; paket yöneticisinin sürümü en az sürümün altındaysa resmî kaynaktan güncel kararlı sürümü kur.
-5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `ffmpeg -version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.
+5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-rolleri.md
@@ -633,7 +623,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612091616"
+version: "v202612120538"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -710,7 +700,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Araç yüzeyi ve taşıyıcı
 
-- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`, `inkscape`, `blender`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
+- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
 - `02-proje-yuklenecekler/` kurulum/güncelleme kapsamı dışındadır ve global ajan yapılandırmasına yazılmaz; yalnızca kullanıcı ayrıca komut verdiğinde istenen araç ilgili projede kurulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.

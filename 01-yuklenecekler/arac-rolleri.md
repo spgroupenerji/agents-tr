@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612091616"
+version: "v202612120538"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -77,7 +77,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Araç yüzeyi ve taşıyıcı
 
-- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`, `inkscape`, `blender`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
+- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
 - `02-proje-yuklenecekler/` kurulum/güncelleme kapsamı dışındadır ve global ajan yapılandırmasına yazılmaz; yalnızca kullanıcı ayrıca komut verdiğinde istenen araç ilgili projede kurulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.

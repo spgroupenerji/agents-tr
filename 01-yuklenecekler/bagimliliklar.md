@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612091616"
+version: "v202612120538"
 ---
 
 # Kurulum Bağımlılıkları
@@ -21,11 +21,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Koşul | Neden |
 | --- | --- | --- | --- | --- |
-| FFmpeg | güncel kararlı | `ffmpeg -version` | Yalnız HyperFrames (opsiyonel) onaylanırsa | video ve medya üretimi |
-| Blender | güncel kararlı | uygulama yolu | Yalnız mcp-for-blender (opsiyonel) onaylanırsa | 3B modelleme eklentisi |
-| Inkscape | güncel kararlı | uygulama yolu / `INKSCAPE_BIN` | Yalnız Inkscape MCP (opsiyonel) onaylanırsa | SVG ve vektör işleme |
-
-Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Aşağıdaki platform komutlarında FFmpeg satırı yalnız HyperFrames onaylanırsa uygulanır. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
+Koşullu bağımlılık yalnız ilgili opsiyonel satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 
 ## Windows (winget)
 
@@ -35,7 +31,6 @@ Komutlar kullanıcı kapsamında çalışır; kurulumdan sonra PATH'in yenilenme
 winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
 winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements
 winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
-winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements
 winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements
 winget install --id Google.Chrome -e --accept-source-agreements --accept-package-agreements
 ```
@@ -46,7 +41,7 @@ Proje bazlı kurulumlarda gerektiğinde: `winget install --id ezwinports.make -e
 
 ```bash
 xcode-select --install          # git, make ve derleyici
-brew install node python git ffmpeg uv pipx cmake
+brew install node python git uv pipx cmake
 brew install --cask google-chrome
 ```
 
@@ -58,7 +53,7 @@ Debian/Ubuntu:
 
 ```bash
 sudo apt update
-sudo apt install -y git ffmpeg make cmake python3 python3-venv python3-pip pipx
+sudo apt install -y git make cmake python3 python3-venv python3-pip pipx
 curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 sudo apt install -y nodejs
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -69,7 +64,7 @@ sudo apt install -y ./google-chrome-stable_current_amd64.deb
 Fedora:
 
 ```bash
-sudo dnf install -y git ffmpeg make cmake python3 python3-pip pipx
+sudo dnf install -y git make cmake python3 python3-pip pipx
 curl -fsSL https://rpm.nodesource.com/setup_26.x | sudo bash -
 sudo dnf install -y nodejs
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -84,4 +79,4 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 2. Eksik zorunlu bağımlılığı plana yaz; kullanıcı onayından sonra paket yöneticisiyle kur ve çözülen sürümü rapora yaz.
 3. Paket yöneticisinde bulunmayan resmî yükleyicileri (uv, Chrome) yalnız kullanıcı onayıyla çalıştır.
 4. Yüzen `@latest` ve sürümsüz `npx -y` kullanma; paket yöneticisinin sürümü en az sürümün altındaysa resmî kaynaktan güncel kararlı sürümü kur.
-5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `ffmpeg -version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.
+5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.

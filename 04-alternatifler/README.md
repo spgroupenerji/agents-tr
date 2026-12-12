@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612070854"
+version: "v202612120538"
 ---
 
 # Alternatifler
@@ -41,7 +41,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
-| [SHADOWPR0/beautiful_prose](https://github.com/SHADOWPR0/beautiful_prose) | skill | İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı. | — | alternatif |
+| [SHADOWPR0/beautiful_prose](https://github.com/SHADOWPR0/beautiful_prose) | skill | İngilizce düzyazıyı modern yapay zekâ kalıplarından (em dash, "şu değil bu" kurgusu, terapötik ton, dolgu) arındıran katı üslup sözleşmesi; her isteğe kayıt, yoğunluk, sıcaklık ve uzunluk etiketiyle yön verilir. 2026-12-03'te zorunlu katalogdan çıkarıldı; yerine Türkçe `turkish-anti-ai-skill` kataloğa alındı, 2026-12-12'de o da `02-proje-yuklenecekler/` kataloğuna taşındı. | — | alternatif |
 | [blader/humanizer](https://github.com/blader/humanizer) | skill | Yapay zekâ yazımının izlerini silen ajan becerisi; Wikipedia'nın "AI yazımı belirtileri" rehberine dayanır, anlamı değiştirmez. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx skills add blader/humanizer --global --agent '*'` ya da Claude Code'da `/plugin marketplace add blader/humanizer`. | `npx skills add blader/humanizer --global --agent '*'` | alternatif |
 
 ## 4. Yöntem ve Metodoloji Alternatifleri

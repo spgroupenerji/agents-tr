@@ -1,0 +1,10 @@
+{
+  "paket": "tasarim",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/Nutlope/hallmark",
+      "yol": "skills/hallmark",
+      "beceri": "hallmark"
+    }
+  ]
+}

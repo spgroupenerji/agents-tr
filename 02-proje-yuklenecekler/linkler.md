@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612090732"
+version: "v202612120538"
 ---
 
 # Bağlantılar
@@ -25,11 +25,12 @@ version: "v202612090732"
 
 - https://github.com/aicodeking/leanrea
 - https://github.com/Jakeschincariol/replica-skill
-- https://github.com/storytold/craft-anything
 
 ## 4. Arayüz Tasarımı
 
 - https://github.com/VoltAgent/awesome-design-md
+- https://github.com/Nutlope/hallmark
+- https://github.com/aravindev/inkscape_mcp
 
 ## 5. Hareket ve Animasyon
 
@@ -39,7 +40,8 @@ version: "v202612090732"
 ## 6. Video, 3B ve Simülasyon
 
 - https://github.com/latent-spaces/brag
-- https://github.com/calesthio/OpenMontage
+- https://github.com/heygen-com/hyperframes
+- https://github.com/ahujasid/mcp-for-blender
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/img2threejs/img2threejs
@@ -50,3 +52,13 @@ version: "v202612090732"
 - https://github.com/leodavincs/kalem
 - https://github.com/JuneYaooo/rea-video
 - https://github.com/wrong-nebula/sculta
+
+## 7. Bağımsız Stüdyo ve Uygulamalar
+
+- https://github.com/calesthio/OpenMontage
+- https://github.com/storytold/craft-anything
+
+## 8. Metin ve İçerik Temizleme
+
+- https://github.com/guillaumemeyer/watermarks-remover
+- https://github.com/yucezerey/turkish-anti-ai-skill (opsiyonel, kısmi bağlantı)

@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612090732"
+version: "v202612120538"
 ---
 
 # Proje Kataloğu
@@ -45,13 +45,14 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | --- | --- | --- | --- | --- | --- |
 | [aicodeking/leanrea](https://github.com/aicodeking/leanrea) | skill | proje | Hedef türüne göre en hızlı tersine mühendislik komutunu seçtirir. **Sınır:** Harici araçlar (`otool`, `jadx`, `binwalk`); platform. | skill-paketi (tersine-muhendislik) | `.agents/skills/leanrea/SKILL.md` |
 | [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) | skill | proje | Uygulamayı inceleyip yeniden kuran 12 `replica-*` becerisi. **Sınır:** Harici derleme/inceleme araçları; platform. | skill-paketi (tersine-muhendislik) | `.agents/skills/replica-recon/SKILL.md` ve `replica-build/SKILL.md` |
-| [storytold/craft-anything](https://github.com/storytold/craft-anything) | CLI / MCP | proje | Yazılımın çalışmasını inceleyip ajanla kendi sürümünü kuran Rust motoru; 320 araç. **Sınır:** Apache-2.0; erken alfa; Rust ikilisi; platform. | ikili | `craft-anything-cli --version` · `doctor` |
 
 ## 4. Arayüz Tasarımı
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | veri | proje | Marka tasarım dillerini `DESIGN.md` olarak toplayan arşiv; proje köküne kopyalanan dosya ile ajan o standartta arayüz üretir. **Sınır:** yalnız Markdown; araç ve bağımlılık yok. | veri | `.agents/veri/awesome-design-md/design-md/` altında 84+ `DESIGN.md` · proje kökünde seçilen `DESIGN.md` |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | proje | AI kalıbı görünümünü reddeden tasarım becerisi; 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim. **Sınır:** MIT; tarayıcı doğrulaması. | skill-paketi (tasarim) | `.agents/skills/hallmark/SKILL.md` |
+| [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | MCP | proje+makine | Ajanın Inkscape'i canlı pencereyle ya da başsız CLI ile sürmesi; vektör çizimi, efekt, dışa aktarma ve belge sorgusu MCP araçlarıyla. **Sınır:** MIT; Inkscape kurulu (1.4.4 ile sınanmış); PyPI paketi `inkscape-mcp`; Python. | python-venv + python-mcp | Proje MCP listesinde `inkscape_mcp` · `tools/list` ve `diagnostics` içinde köprü yeniden başlatma gerektirmez |
 
 ## 5. Hareket ve Animasyon
 
@@ -65,7 +66,8 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [latent-spaces/brag](https://github.com/latent-spaces/brag) | skill | proje | Projeyi tek komutla kısa lansman videosuna çevirir; üretimi HyperFrames'e devreder. **Sınır:** Node 22+, FFmpeg, `npx hyperframes`, ağ. | skill-paketi (video) | `.agents/skills/brag/SKILL.md` · `ffmpeg -version` · `npx hyperframes doctor` |
-| [calesthio/OpenMontage](https://github.com/calesthio/OpenMontage) | CLI | proje | Remotion, FFmpeg ve video/ses modellerini 12 üretim hattında orkestre eder. **Sınır:** Python 3.10+, Node 18+, FFmpeg, make; ağ. | proje-kopya | Kurulum betiği hatasız biter · OpenMontage becerileri projede görünür |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | kütüphane / CLI / skill | proje | HTML/CSS/JS ve animasyondan deterministik MP4 video üreten açık kaynak video çerçevesi; `brag` üretimini buna devreder. **Sınır:** Apache-2.0; Node ≥22.19; FFmpeg. | node-proje | `npx hyperframes doctor` · örnek proje MP4 render eder |
+| [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | MCP / eklenti | proje+makine | Seçilen LLM ile Blender 3B sahnesini kurma ve düzenleme; eskiden `blender-mcp`, PyPI paketi `mcp-for-blender`. **Sınır:** GPL-3.0; Blender kurulu ve eklenti Blender içinde etkin; resmî Blender Foundation ürünü değil. | makine (Blender eklentisi) + python-mcp | Proje MCP `tools/list` yanıtı · Blender içinde eklenti paneli görünür |
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
 | [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs) | skill | proje | Referans görselden animasyona hazır prosedürel Three.js kodu üretir. **Sınır:** Node; npm paketi; ağ. | skill-paketi (video) | `.agents/skills/img2threejs/SKILL.md` |
@@ -77,6 +79,23 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | CLI / MCP / kütüphane / skill | proje | Ajanlar için saf Rust başsız 3B modelleme motoru; başsız Blender'a bağımsız alternatif: B-rep, manifold CSG, bevel/shell/subdivision, deklaratif pipe dili; GLB, OBJ, STL, STEP ve 3MF dışa aktarım, GPU'suz PNG render ve SVG plan. **Sınır:** Node (npx/npm) veya Rust/Cargo; GPL-3.0-or-later; GPU gerekmez. | node-proje + skill-paketi | `.agents/skills/sculta/SKILL.md` · `npx -y sculta-3d --version` |
 
+## 7. Bağımsız Stüdyo ve Uygulamalar
+
+> **Bu bölümdeki araçlar proje `.agents/skills` dizinine kopyalanmaz.** Normal bir kod projesinin içine beceri olarak gömülmeye uygun değildir; ayrı izole klasörde bağımsız stüdyo/uygulama olarak çalıştırılır, proje yalnız çıktıya bağlanır.
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
+| [calesthio/OpenMontage](https://github.com/calesthio/OpenMontage) | stüdyo / CLI | makine | 12 üretim hattı ve 700+ ajan becerisi/üretim bilgisi dosyasıyla ajanı tam video üretim stüdyosuna çevirir. **Kritik sınır:** Kendi izole klasöründe bağımsız çalışır; proje `.agents/skills` içine kurulursa diğer becerileri boğar. AGPL-3.0; Python 3.10+, Node 18+, FFmpeg, make; ağ. | proje-kopya (izole klasör) | Kendi klasöründe kurulum betiği hatasız biter · bir üretim hattı örnek çıktısı üretir |
+| [storytold/craft-anything](https://github.com/storytold/craft-anything) | masaüstü uygulama | makine | Yazılımın çalışmasını inceleyip ajanla kendi sürümünü kurmayı sağlayan Rust uygulaması; 320 araç. **Kritik sınır:** Ajan becerisi değildir; `.agents/skills` içine kopyalanmaz. Apache-2.0; erken alfa; Rust 1.97+ ile `cargo run --release` derlenip bağımsız masaüstü uygulaması olarak açılır. | makine (cargo derleme) | Uygulama açılır · `craft-anything-cli --version` · `doctor` |
+
+## 8. Metin ve İçerik Temizleme
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
+| [guillaumemeyer/watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) | skill + servis | proje | Kendi içeriğinizdeki çok satıcılı AI provenans izlerini kaldırır: görünmez Unicode katmanı, istatistiksel metin filigranı için yeniden yazım ve dosya metadata katmanı (C2PA/EXIF/XMP; görsel, belge, ses ve video dosyaları). **Sınır:** MIT; yalnız kendi içeriğiniz için; Python 3.10+ stdlib servis HTTP üzerinden çalışır, beceri kodu servise devreder. | skill-paketi (icerik-temizleme) + python-venv (servis) | `.agents/skills/remove-ai-marks/SKILL.md` · servis ayağa kalkar |
+
+**Opsiyonel (kısmi):** [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) — Türkçe metindeki AI izlerini, çeviri kokusunu ve TDK hatalarını temizleyen beceri. 01'den buraya taşındı; burada yalnız opsiyonel kısmi bağlantıdır, pakete ve tabloya tam satır olarak girmez. Proje kopyası istenirse `skill-paketi` ile `.agents/skills/turkish-anti-ai-skill/` altına kurulur ve `scripts/detect_tr_ai.py` ile doğrulanır.
+
 ## Paketler
 
-Beceri paketi manifestleri `paketler/` altındadır. Beceri içermeyen bölümler (Arayüz Tasarımı, Hareket ve Animasyon) paket manifesti almaz; bu satırlar katalogdaki strateji sınıfıyla kurulur. Bölüm-paket eşlemesi ve manifest biçimi: [paketler/README.md](paketler/README.md).
+Beceri paketi manifestleri `paketler/` altındadır. Beceri içermeyen bölümler (Hareket ve Animasyon, Bağımsız Stüdyo ve Uygulamalar) paket manifesti almaz; bu satırlar katalogdaki strateji sınıfıyla kurulur. Bölüm-paket eşlemesi ve manifest biçimi: [paketler/README.md](paketler/README.md).
