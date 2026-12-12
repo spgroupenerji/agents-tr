@@ -206,45 +206,6 @@
       ]
     },
     {
-      "ad": "anything2explainer",
-      "repo": "https://github.com/omergocmen/anything2explainer",
-      "kapsam": "proje",
-      "sinir": "Beceri bölüm paketiyle kurulur; python bağımlılıkları bu kayıtla kurulur. edge-tts metni Microsoft Edge TTS hizmetine gönderir; telemetri: doğrulanmalı.",
-      "adimlar": [
-        {
-          "tip": "pip",
-          "spec": "edge-tts==7.2.8",
-          "venv": ".agents/araclar/venv"
-        },
-        {
-          "tip": "pip",
-          "spec": "numpy==2.5.5",
-          "venv": ".agents/araclar/venv"
-        },
-        {
-          "tip": "pip",
-          "spec": "pillow==13.0.0",
-          "venv": ".agents/araclar/venv"
-        },
-        {
-          "tip": "pip",
-          "spec": "scipy==1.18.1",
-          "venv": ".agents/araclar/venv"
-        }
-      ],
-      "dogrula": [
-        {
-          "tip": "komut",
-          "venv": ".agents/araclar/venv",
-          "komut": [
-            "python",
-            "-c",
-            "import edge_tts, numpy, PIL, scipy"
-          ]
-        }
-      ]
-    },
-    {
       "ad": "maskot",
       "repo": "https://github.com/leodavincs/maskot",
       "kapsam": "proje",

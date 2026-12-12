@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612120619"
+version: "v202612121423"
 ---
 
 # Alternatifler
@@ -38,6 +38,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills/blob/main/engineering/design-auditor/SKILL.md) | skill | Arayüz tasarımını 12 kategoride puanlayan, yapay zekâ slop kalıplarını ve WCAG renk uyumunu yakalayan, tasarım token'ı uyumunu ölçen ajan becerisi; borghei/Claude-Skills deposundaki 383 beceriden biri. 2026-12-03'te zorunlu katalogdan çıkarıldı; ihtiyaç halinde `npx @borghei/claude-skills add design-auditor` ya da `/plugin marketplace add borghei/Claude-Skills`. | `npx @borghei/claude-skills add design-auditor` | alternatif |
 | [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | Edge nöral TTS: MP3 ve SRT üretir, hız/perde/ses seçimi sunar (Python ≥3.9; GPL-3.0; ağ üzerinden Edge hizmeti). 2026-12-12'de `06-programatik-video/` bölümünden buraya taşındı; video seslendirmesinde alternatif olarak ihtiyaç halinde proje venv'ine kurulur. | `pip install edge-tts` (proje venv) | alternatif |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | AI kalıbı görünümünü reddeden tasarım becerisi: 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim (MIT). 2026-12-12'de `05-arayuz-tasarimi/` proje kataloğundan buraya taşındı; ihtiyaç halinde `npx skills add Nutlope/hallmark` ile beceri dizinine kurulur. | `npx skills add Nutlope/hallmark` | alternatif |
+| [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | Konuyu seslendirmeli, altyazılı ve bölüm kartlı animasyon anlatımına çevirir; Remotion şablonu, TTS, altyazı ve QC araçlarıyla Türkçe dahil üç dil. 2026-12-12'de `06-programatik-video/` bölümünden buraya taşındı: **PolyForm Noncommercial 1.0.0** — ticari kullanım yazarın ön iznine bağlı; zsh/macOS varsayımları, İngilizce seslendirme için kokoro/espeak-ng ve Python venv'inde `edge-tts==7.2.8` + numpy/pillow/scipy ister. İhtiyaç halinde `git clone --depth 1` + beceri dizinine bağlantı/kopya. | `git clone --depth 1` | alternatif |
 
 ## 3. Metin ve İçerik Alternatifleri
 

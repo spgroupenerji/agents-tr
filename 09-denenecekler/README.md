@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612120619"
+version: "v202612121423"
 ---
 
 # Denemediklerim
@@ -39,6 +39,8 @@ version: "v202612120619"
 | [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) | skill | Düzyazıdaki yapay zekâ izlerini silen tek dosyalık beceri; İngilizce metin için (MIT, ~19 bin yıldız; henüz denenmedi). | — | denenecek |
 | [AgriciDaniel/claude-ads](https://github.com/AgriciDaniel/claude-ads) | skill | Claude Code için ücretli medya operasyonları becerisi: 12 reklam platformunda kaynak temelli denetim, deterministik bulgular, sürümlü JSON raporları ve yetki kapılı hesap değişiklikleri (Python, MIT; henüz denenmedi). | — | denenecek |
 | [openaccountants/openaccountants](https://github.com/openaccountants/openaccountants) | MCP | AI için açık vergi becerileri: 190+ ülke ve eyalet için 2.000+ beceri, her rakam kanun kaynağına bağlı; ChatGPT, Claude, Cursor ve MCP istemcilerinde çalışır (AGPL-3.0; henüz denenmedi). | — | denenecek |
+| [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) | skill | Kodlama ajanına kısa ürün filmi yönetme disiplini verir: Remotion kitinde 192 hareket parçası, yönetmen yöntemi, ritim/ölçüm araçları ve iki geçişli parlatma; lansman, güncelleme, teaser ve sosyal klip (MIT; henüz denenmedi). **Sınır:** Node 22+, ffmpeg 6+ (ffprobe); Chromium/headless shell ilk render'da iner; 3 kişiden büyük ekipte Remotion lisansı gerekir; ses/müzik/logo için ağ. | `npx skills add Leonxlnx/cinetic` | denenecek |
+| [deanpeters/Product-Manager-Skills](https://github.com/deanpeters/Product-Manager-Skills) | skill | Ürün yönetimi için 97 hazır beceri ve 6 komut iş akışı: strateji, keşif, tanımlama, geliştirme, teslim, paydaş ve kariyer; yaşam döngüsü paketleri ve `pm-skills-navigator` yönlendiricisi (v0.87, henüz denenmedi). **Sınır:** CC BY-NC-SA 4.0; şirket içi kullanım serbest, becerileri satmak/yeniden paketlemek yazılı izin ister, uyarlamalar aynı lisans ve atıfla paylaşılır; çalışma zamanı bağımlılığı yok. | `pm-skills-codex.zip` → `.agents/skills` · `skills/*` kopyası | denenecek |
 
 ## 3. Katalog ve Liste Kaynakları
 

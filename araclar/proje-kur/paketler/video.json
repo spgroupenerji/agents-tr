@@ -11,10 +11,6 @@
       "beceri": "lemo-opuscar",
       "uyari": "lemo-opuscar ilk kullanımda kütüphaneyi proje dışı ~/lemo-opuscar altına indirir; plan adımında açık onay gerekir, kurulum bu yan etkiyi ayrıca bildirir."
     },
-    {
-      "repo": "https://github.com/omergocmen/anything2explainer",
-      "beceri": "anything2explainer"
-    },
 
     {
       "repo": "https://github.com/leodavincs/kalem",
