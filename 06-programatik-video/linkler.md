@@ -1,6 +1,6 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612121423"
+version: "v202612121738"
 ---
 
 # Bağlantılar
@@ -11,7 +11,7 @@ version: "v202612121423"
 
 - https://github.com/heygen-com/hyperframes
 - https://github.com/remotion-dev/remotion
-- https://github.com/latent-spaces/brag
+- https://github.com/Leonxlnx/cinetic
 - https://github.com/leodavincs/kalem
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/leodavincs/maskot

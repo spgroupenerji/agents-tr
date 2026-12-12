@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612121423"
+version: "v202612121738"
 ---
 
 # Bağlantılar
@@ -32,7 +32,7 @@ version: "v202612121423"
 - https://github.com/hardikpandya/stop-slop
 - https://github.com/AgriciDaniel/claude-ads
 - https://github.com/openaccountants/openaccountants
-- https://github.com/Leonxlnx/cinetic
+- https://github.com/latent-spaces/brag
 - https://github.com/deanpeters/Product-Manager-Skills
 - https://github.com/public-apis/public-apis
 - https://github.com/sindresorhus/awesome

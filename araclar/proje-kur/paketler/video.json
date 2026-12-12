@@ -2,8 +2,9 @@
   "paket": "video",
   "kaynaklar": [
     {
-      "repo": "https://github.com/latent-spaces/brag",
-      "beceri": "brag"
+      "repo": "https://github.com/Leonxlnx/cinetic",
+      "yol": "skills/cinetic",
+      "beceri": "cinetic"
     },
     {
       "repo": "https://github.com/lemomo-ai/lemo-opuscar",

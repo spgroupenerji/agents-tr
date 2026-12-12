@@ -183,6 +183,44 @@
       ]
     },
     {
+      "ad": "cinetic",
+      "repo": "https://github.com/Leonxlnx/cinetic",
+      "kapsam": "proje",
+      "sinir": "MIT; Node 22+; ffmpeg 6+ (ffprobe); Chromium/headless shell ilk render'da iner; 3 kişiden büyük ekipte Remotion lisansı; ses/müzik/logo için ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/Leonxlnx/cinetic",
+          "yol": "skills/cinetic",
+          "beceri": "cinetic"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/cinetic/SKILL.md"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/cinetic/kit/scripts/new-film.mjs"
+        },
+        {
+          "tip": "komut",
+          "komut": [
+            "node",
+            "--version"
+          ]
+        },
+        {
+          "tip": "komut",
+          "komut": [
+            "ffmpeg",
+            "-version"
+          ]
+        }
+      ]
+    },
+    {
       "ad": "earshot",
       "repo": "https://github.com/Leonxlnx/earshot",
       "kapsam": "proje",
