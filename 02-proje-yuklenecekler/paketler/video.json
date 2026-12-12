@@ -14,19 +14,7 @@
       "repo": "https://github.com/omergocmen/anything2explainer",
       "beceri": "anything2explainer"
     },
-    {
-      "repo": "https://github.com/img2threejs/img2threejs",
-      "beceri": "img2threejs"
-    },
-    {
-      "repo": "https://github.com/elvarofficial/teardown",
-      "beceri": "teardown"
-    },
-    {
-      "repo": "https://github.com/leodavincs/maskot",
-      "yol": "skills/maskot",
-      "beceri": "maskot"
-    },
+
     {
       "repo": "https://github.com/leodavincs/kalem",
       "yol": ".claude/skills/kalem",

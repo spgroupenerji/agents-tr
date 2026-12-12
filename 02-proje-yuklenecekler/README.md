@@ -1,6 +1,6 @@
 ---
-description: "Proje kataloğu: arayüz tasarımı, hareket ve animasyon, SEO/GEO, oyun geliştirme, tersine mühendislik ve video/3B araçları; global kurulmaz, açık taleple projeye kurulur."
-version: "v202612120538"
+description: "Proje kataloğu: arayüz tasarımı/stil/canlı web hareketi, programatik video (kodla video), 3B modelleme ve teknik simülasyon, SEO/GEO, oyun geliştirme ve tersine mühendislik; global kurulmaz, açık taleple projeye kurulur."
+version: "v202612120559"
 ---
 
 # Proje Kataloğu
@@ -46,38 +46,44 @@ Kayıt biçimi, adım tipleri ve platform MCP hedefleri [PROJE-KURULUM.md](PROJE
 | [aicodeking/leanrea](https://github.com/aicodeking/leanrea) | skill | proje | Hedef türüne göre en hızlı tersine mühendislik komutunu seçtirir. **Sınır:** Harici araçlar (`otool`, `jadx`, `binwalk`); platform. | skill-paketi (tersine-muhendislik) | `.agents/skills/leanrea/SKILL.md` |
 | [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) | skill | proje | Uygulamayı inceleyip yeniden kuran 12 `replica-*` becerisi. **Sınır:** Harici derleme/inceleme araçları; platform. | skill-paketi (tersine-muhendislik) | `.agents/skills/replica-recon/SKILL.md` ve `replica-build/SKILL.md` |
 
-## 4. Arayüz Tasarımı
+## 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi
+
+Çıktısı tarayıcıda çalışan canlı arayüz, tasarım sistemi, stil rehberi, vektör ya da mikro etkileşim olanlar.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | veri | proje | Marka tasarım dillerini `DESIGN.md` olarak toplayan arşiv; proje köküne kopyalanan dosya ile ajan o standartta arayüz üretir. **Sınır:** yalnız Markdown; araç ve bağımlılık yok. | veri | `.agents/veri/awesome-design-md/design-md/` altında 84+ `DESIGN.md` · proje kökünde seçilen `DESIGN.md` |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | proje | AI kalıbı görünümünü reddeden tasarım becerisi; 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim. **Sınır:** MIT; tarayıcı doğrulaması. | skill-paketi (tasarim) | `.agents/skills/hallmark/SKILL.md` |
+| [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site / skill | site | 11 hazır video stili ve `/stil` becerisi; storyboard, ses ve efekt istemi üretir. **Sınır:** Tarayıcı; headless Chrome + FFmpeg; sesli videoda Whisper. | site + skill-paketi | Site erişilebilir · `.agents/skills/stil/SKILL.md` ve `out/final.mp4` |
+| [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion); canlı web arayüzünde mikro etkileşimler için. **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
+| [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; arayüz içi etkileşimli karakter olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (tasarim) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
 | [aravindev/inkscape_mcp](https://github.com/aravindev/inkscape_mcp) | MCP | proje+makine | Ajanın Inkscape'i canlı pencereyle ya da başsız CLI ile sürmesi; vektör çizimi, efekt, dışa aktarma ve belge sorgusu MCP araçlarıyla. **Sınır:** MIT; Inkscape kurulu (1.4.4 ile sınanmış); PyPI paketi `inkscape-mcp`; Python. | python-venv + python-mcp | Proje MCP listesinde `inkscape_mcp` · `tools/list` ve `diagnostics` içinde köprü yeniden başlatma gerektirmez |
 
-## 5. Hareket ve Animasyon
+## 5. Programatik Video (Kodla Video Üretimi ve Analizi)
+
+Kod yazarak doğrudan MP4/video render eden, seslendiren ve videoyu analiz edip yeniden üretim planı çıkaranlar.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
-| [motiondivision/motion](https://github.com/motiondivision/motion) | kütüphane | proje | React, Vue ve JavaScript için gesture, yay, layout geçişi ve scroll bağlantılı animasyon kütüphanesi (eski adı Framer Motion). **Sınır:** proje bağımlılığı; sürüm upstream. | node-proje | `package.json` bağımlılığında `motion` · `npm ls motion` |
-| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | kütüphane | proje | React bileşenleriyle programatik video. **Sınır:** Node; Chrome; Remotion şirket lisansı; sürüm upstream. | node-proje | `npx remotion --version` · `package.json` bağımlılığı |
-
-## 6. Video, 3B ve Simülasyon
-
-| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
-| --- | --- | --- | --- | --- | --- |
-| [latent-spaces/brag](https://github.com/latent-spaces/brag) | skill | proje | Projeyi tek komutla kısa lansman videosuna çevirir; üretimi HyperFrames'e devreder. **Sınır:** Node 22+, FFmpeg, `npx hyperframes`, ağ. | skill-paketi (video) | `.agents/skills/brag/SKILL.md` · `ffmpeg -version` · `npx hyperframes doctor` |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | kütüphane / CLI / skill | proje | HTML/CSS/JS ve animasyondan deterministik MP4 video üreten açık kaynak video çerçevesi; `brag` üretimini buna devreder. **Sınır:** Apache-2.0; Node ≥22.19; FFmpeg. | node-proje | `npx hyperframes doctor` · örnek proje MP4 render eder |
-| [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | MCP / eklenti | proje+makine | Seçilen LLM ile Blender 3B sahnesini kurma ve düzenleme; eskiden `blender-mcp`, PyPI paketi `mcp-for-blender`. **Sınır:** GPL-3.0; Blender kurulu ve eklenti Blender içinde etkin; resmî Blender Foundation ürünü değil. | makine (Blender eklentisi) + python-mcp | Proje MCP `tools/list` yanıtı · Blender içinde eklenti paneli görünür |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | kütüphane | proje | React bileşenleriyle programatik video render eder. **Sınır:** Node; Chrome; Remotion şirket lisansı; sürüm upstream. | node-proje | `npx remotion --version` · `package.json` bağımlılığı |
+| [latent-spaces/brag](https://github.com/latent-spaces/brag) | skill | proje | Projeyi tek komutla kısa lansman videosuna çevirir; üretimi HyperFrames'e devreder. **Sınır:** Node 22+, FFmpeg, `npx hyperframes`, ağ. | skill-paketi (video) | `.agents/skills/brag/SKILL.md` · `ffmpeg -version` · `npx hyperframes doctor` |
+| [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — kullanıcı onayı. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | proje | Konuyu seslendirmeli, altyazılı animasyon anlatımına çevirir. **Sınır:** Python (edge-tts, numpy, pillow, scipy); FFmpeg. | skill-paketi (video) + python-venv | `.agents/skills/anything2explainer/SKILL.md` ve `template/` |
-| [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs) | skill | proje | Referans görselden animasyona hazır prosedürel Three.js kodu üretir. **Sınır:** Node; npm paketi; ağ. | skill-paketi (video) | `.agents/skills/img2threejs/SKILL.md` |
-| [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | skill | proje | Makineleri sökülebilir 3B simülatöre ve videoya çevirir. **Sınır:** Node 20+, FFmpeg, Python 3, Playwright chromium; ağ. | skill-paketi (video) + node-proje | `.agents/skills/teardown/SKILL.md` ve `sims/` · `node sims/build.mjs v8-live` |
-| [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site / skill | site | 11 hazır video stili ve `/stil` becerisi; storyboard, ses ve efekt istemi üretir. **Sınır:** Tarayıcı; headless Chrome + FFmpeg; sesli videoda Whisper. | site + skill-paketi (video) | Site erişilebilir · `.agents/skills/stil/SKILL.md` ve `out/final.mp4` |
-| [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
-| [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | proje | Edge nöral TTS: MP3 ve SRT, hız/perde/ses seçimi. **Sınır:** Python ≥3.9; GPL-3.0; ağ (Edge hizmeti). | python-venv | `edge-tts --help` · örnek MP3 üretimi |
-| [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
-| [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
+| [rany2/edge-tts](https://github.com/rany2/edge-tts) | CLI / kütüphane | proje | Edge nöral TTS: MP3 ve SRT, hız/perde/ses seçimi; üretilen videoların seslendirmesi. **Sınır:** Python ≥3.9; GPL-3.0; ağ (Edge hizmeti). | python-venv | `edge-tts --help` · örnek MP3 üretimi |
+| [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | skill / CLI | proje | Videoyu sahne sahne analiz eder, çekim türünü kanıtla ayırır ve kodla yeniden çekim planı çıkarır. **Sınır:** Python 3.10+, FFmpeg, Apache-2.0; OCR eki; isteğe bağlı Gemini/Doubao. | python-venv + skill-paketi (video) | `rea-video prefs` yanıtı · `.agents/skills/rea-video/SKILL.md` |
+
+## 6. 3B Modelleme ve Teknik Simülasyon
+
+Çıktısı 3B model/CAD dosyası, Three.js 3B nesnesi ya da etkileşimli mekanik simülasyon olanlar.
+
+| Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
+| --- | --- | --- | --- | --- | --- |
 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | CLI / MCP / kütüphane / skill | proje | Ajanlar için saf Rust başsız 3B modelleme motoru; başsız Blender'a bağımsız alternatif: B-rep, manifold CSG, bevel/shell/subdivision, deklaratif pipe dili; GLB, OBJ, STL, STEP ve 3MF dışa aktarım, GPU'suz PNG render ve SVG plan. **Sınır:** Node (npx/npm) veya Rust/Cargo; GPL-3.0-or-later; GPU gerekmez. | node-proje + skill-paketi | `.agents/skills/sculta/SKILL.md` · `npx -y sculta-3d --version` |
+| [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | MCP / eklenti | proje+makine | Seçilen LLM ile Blender 3B sahnesini kurma ve düzenleme; eskiden `blender-mcp`, PyPI paketi `mcp-for-blender`. **Sınır:** GPL-3.0; Blender kurulu ve eklenti Blender içinde etkin; resmî Blender Foundation ürünü değil. | makine (Blender eklentisi) + python-mcp | Proje MCP `tools/list` yanıtı · Blender içinde eklenti paneli görünür |
+| [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs) | skill | proje | Referans görselden animasyona hazır prosedürel Three.js kodu üretir. **Sınır:** Node; npm paketi; ağ. | skill-paketi (uc-boyut) | `.agents/skills/img2threejs/SKILL.md` |
+| [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | skill | proje | Makineleri sökülebilir 3B simülatöre ve videoya çevirir. **Sınır:** Node 20+, FFmpeg, Python 3, Playwright chromium; ağ. | skill-paketi (uc-boyut) + node-proje | `.agents/skills/teardown/SKILL.md` ve `sims/` · `node sims/build.mjs v8-live` |
 
 ## 7. Bağımsız Stüdyo ve Uygulamalar
 

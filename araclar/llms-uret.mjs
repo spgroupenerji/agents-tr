@@ -43,6 +43,9 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
   { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik' },
   { yol: '02-proje-yuklenecekler/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
+  { yol: '02-proje-yuklenecekler/README.md', aciklama: 'Proje kataloğu: hedef, kritik sınır ve doğrulama tabloları (alt dizin keşfi için ham erişim)' },
+  { yol: '02-proje-yuklenecekler/linkler.md', aciklama: 'Proje kataloğunun sade bağlantı listesi (alt dizin keşfi için ham erişim)' },
+  { yol: '02-proje-yuklenecekler/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)' },
   { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
 ];
 

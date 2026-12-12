@@ -1,0 +1,13 @@
+{
+  "paket": "uc-boyut",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/img2threejs/img2threejs",
+      "beceri": "img2threejs"
+    },
+    {
+      "repo": "https://github.com/elvarofficial/teardown",
+      "beceri": "teardown"
+    }
+  ]
+}

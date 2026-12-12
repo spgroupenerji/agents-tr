@@ -1,6 +1,6 @@
 ---
 description: "Proje bazlı yüklenecek araç kataloğunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120538"
+version: "v202612120559"
 ---
 
 # Bağlantılar
@@ -26,32 +26,32 @@ version: "v202612120538"
 - https://github.com/aicodeking/leanrea
 - https://github.com/Jakeschincariol/replica-skill
 
-## 4. Arayüz Tasarımı
+## 4. Arayüz Tasarımı, Stil ve Canlı Web Hareketi
 
 - https://github.com/VoltAgent/awesome-design-md
 - https://github.com/Nutlope/hallmark
+- https://smokich.gosem.dev/stil/
+- https://github.com/motiondivision/motion
+- https://github.com/leodavincs/maskot
 - https://github.com/aravindev/inkscape_mcp
 
-## 5. Hareket ve Animasyon
+## 5. Programatik Video (Kodla Video Üretimi ve Analizi)
 
-- https://github.com/motiondivision/motion
-- https://github.com/remotion-dev/remotion
-
-## 6. Video, 3B ve Simülasyon
-
-- https://github.com/latent-spaces/brag
 - https://github.com/heygen-com/hyperframes
-- https://github.com/ahujasid/mcp-for-blender
+- https://github.com/remotion-dev/remotion
+- https://github.com/latent-spaces/brag
+- https://github.com/leodavincs/kalem
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/omergocmen/anything2explainer
+- https://github.com/rany2/edge-tts
+- https://github.com/JuneYaooo/rea-video
+
+## 6. 3B Modelleme ve Teknik Simülasyon
+
+- https://github.com/wrong-nebula/sculta
+- https://github.com/ahujasid/mcp-for-blender
 - https://github.com/img2threejs/img2threejs
 - https://github.com/elvarofficial/teardown
-- https://smokich.gosem.dev/stil/
-- https://github.com/leodavincs/maskot
-- https://github.com/rany2/edge-tts
-- https://github.com/leodavincs/kalem
-- https://github.com/JuneYaooo/rea-video
-- https://github.com/wrong-nebula/sculta
 
 ## 7. Bağımsız Stüdyo ve Uygulamalar
 

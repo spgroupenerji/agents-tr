@@ -62,6 +62,9 @@
 - [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Kullanıcı açıkça 02 paketi istediğinde projeye kopyalayan isteğe bağlı betik
 - [araclar/proje-kur.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur.mjs): Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik
 - [02-proje-yuklenecekler/katalog.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/katalog.json): Proje kataloğunun çalıştırılabilir kayıtları
+- [02-proje-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/README.md): Proje kataloğu: hedef, kritik sınır ve doğrulama tabloları (alt dizin keşfi için ham erişim)
+- [02-proje-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/linkler.md): Proje kataloğunun sade bağlantı listesi (alt dizin keşfi için ham erişim)
+- [02-proje-yuklenecekler/PROJE-KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-proje-yuklenecekler/PROJE-KURULUM.md): Proje kurulum sözleşmesi (alt dizin keşfi için ham erişim)
 - [araclar/link-saglik.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/link-saglik.mjs): Katalog bağlantılarının sağlığını denetleyen araç
 
 ## Kapsam Dışı Havuzlar
