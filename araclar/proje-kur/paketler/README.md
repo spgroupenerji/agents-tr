@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612120644"
+version: "v202612121953"
 ---
 
 # Beceri Paketleri
 
-Bu dizin, [proje kataloğunun](../../../02-seo-geo/README.md) **beceri** satırlarını paketleyen eski manifestleri tutar. Yeni yürütülebilir kayıt [`../katalog.json`](../katalog.json) dosyasıdır; `skills-yukle` yalnız buradaki paketler için korunur, yeni kurulumda `proje-kur` kullanılır. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
+Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırların paket manifestlerini tutar. Katalog kayıtları [`../katalog.json`](../katalog.json) ile `proje-kur` üzerinden, bu paketlerdeki beceriler `skills-yukle` üzerinden kurulur; sıra önce katalog kayıtları, sonra pakettir. Paket komutu ortak `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
 
 ## Bölüm-paket eşlemesi
 
@@ -23,7 +23,7 @@ Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `ve
 
 ## Manifest biçimi
 
-`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`) ve isteğe bağlı `yeniden_adlandir`. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`, `hepsi`, `uyari`) ve isteğe bağlı `yeniden_adlandir`. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini seçer ve `beceri` ile birlikte kullanılamaz; eşleşmeyen `desen` hata verir. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
 
 ## Kullanım
 
@@ -31,8 +31,9 @@ Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `ve
 node ~/.agents/agents-tr/proje-kur.mjs liste
 node ~/.agents/agents-tr/proje-kur.mjs kur seo-expert --proje .
 
-# Paket akışı (yalnız beceri paketleri; `video` bir katalog adı değildir)
+# Paket akışı (yalnız katalog kaydının kapsamadığı beceriler; `video` bir katalog adı değildir)
 node ~/.agents/agents-tr/skills-yukle.mjs liste
+node ~/.agents/agents-tr/skills-yukle.mjs yukle video --kuru-calisma
 node ~/.agents/agents-tr/skills-yukle.mjs yukle video
 node ~/.agents/agents-tr/skills-yukle.mjs kaldir video
 ```

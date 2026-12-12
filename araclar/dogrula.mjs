@@ -216,7 +216,7 @@ envanterSozlesmeDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
-const PROJE_STRATEJI = ['skill-paketi', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
+const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
 const PROJE_DIZINLERI = ['02-seo-geo', '03-oyun-gelistirme', '04-tersine-muhendislik', '05-arayuz-tasarimi', '06-programatik-video', '07-ucboyut-ve-simulasyon', '08-bagimsiz-uygulamalar'];
 function projeKatalogDenetle() {
   // Sınıflandırma bütünlüğü: her 02–08 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).

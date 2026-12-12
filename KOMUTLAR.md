@@ -1,6 +1,6 @@
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612121922"
+version: "v202612121953"
 ---
 
 # Kurulum Komutları
@@ -44,7 +44,7 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-seo-geo/linkle
 ```text
 Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; önce planı göster, onay al.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/oyun.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Bu bölümde katalog kaydı yok; `dislananlar` satırını gerekçesiyle atla.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla.
 Yalnız pakette olan satır varsa `node ~/.agents/agents-tr/skills-yukle.mjs yukle oyun --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. paket-only satır yoksa paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirme/linkler.md
@@ -55,7 +55,7 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-oyun-gelistirm
 ```text
 Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; önce planı göster, onay al.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/tersine-muhendislik.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Bu bölümde katalog kaydı yok; `dislananlar` satırını gerekçesiyle atla.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla.
 Yalnız pakette olan satır varsa `node ~/.agents/agents-tr/skills-yukle.mjs yukle tersine-muhendislik --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. paket-only satır yoksa paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-tersine-muhendislik/linkler.md
@@ -76,7 +76,7 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/05-arayuz-tasarim
 ```text
 Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; önce planı göster, onay al.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/video.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı yalnız pip/npm içeriyorsa becerisi paketten gelir.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyorsa ve beceri pakette varsa paketten gelir.
 Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle video --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, eklenen ek beceriler ve paket uyarıları raporlanır. paket-only satır yoksa paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md
@@ -87,7 +87,7 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-vi
 ```text
 Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; önce planı göster, onay al.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/uc-boyut.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı yalnız pip/npm içeriyorsa becerisi paketten gelir.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje .` ile kur; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyorsa ve beceri pakette varsa paketten gelir.
 Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle uc-boyut --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. paket-only satır yoksa paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-simulasyon/linkler.md
@@ -96,7 +96,7 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/07-ucboyut-ve-sim
 **08 — Bağımsız uygulamalar**
 
 ```text
-Bu bölümde kurulabilir satır yok; beş satırın tamamı `katalog.json` dislananlar listesinde gerekçeli. Kurulum yapma; önce planı göster, onay al, sonra her satırın gerekçesini raporla; global kurma.
+Bu bölümde kurulabilir satır yok; tüm satırlar `katalog.json` dislananlar listesinde gerekçeli. Kurulum yapma; önce planı göster, onay al, sonra her satırın gerekçesini raporla; global kurma.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar). Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir. Bu bölümde paket-only satır yok; paket kurma.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md

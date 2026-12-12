@@ -179,6 +179,9 @@ test('proje-kur: skills-yukle kaydıyla ad çakışmasını ve kaldırmayı redd
   const kayit = { ad: 'video', repo: 'https://ornek/video', adimlar: [{ tip: 'komut', komut: ['true'] }] };
   const { calistir } = sahteCalistir();
   await assert.rejects(() => kur({ kayit, proje, platform: 'zcode', calistir }), /skills-yukle paketine ait/);
+  const korunan = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(korunan.paketler.video.tur, 'skills-yukle');
+  assert.deepEqual(korunan.paketler.video.beceriler, ['brag']);
   assert.throws(() => kaldir({ ad: 'video', proje, platform: 'zcode', calistir }), /skills-yukle paketine ait/);
 });
 

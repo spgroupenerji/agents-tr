@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { depoDurumu, paketKaldir, paketListesi, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
+import { depoDurumu, manifestKayitTuru, paketKaldir, paketleriTemizle, paketListesi, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-yukle-'));
@@ -153,12 +153,18 @@ test('paketYukle + paketKaldir: proje-kur becerisine dokunmaz, ortak manifesti k
   beceriOlustur(path.join(paketKoku, 'karma'), 'ortak');
   beceriOlustur(path.join(paketKoku, 'karma'), 'yeni');
   fs.mkdirSync(hedefKok, { recursive: true });
-  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify({ surum: 1, paketler: { 'demo-kayit': { tur: 'proje-kur', beceriler: ['ortak'], ozetler: {} } } }), 'utf8');
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify({ surum: 1, paketler: {
+    'demo-kayit': { tur: 'proje-kur', beceriler: ['ortak'], mcp: [{ ad: 'x' }], pipPaketleri: [{ paket: 'p', venv: 'v' }], npmPaketleri: ['n'], indirilenler: ['i'], ozetler: {} }
+  } }), 'utf8');
   const sonuc = paketYukle({ paket: 'karma', paketKoku, hedefKok });
   assert.deepEqual(sonuc.tasinan, ['yeni']);
   assert.deepEqual(sonuc.atlanan, [{ beceri: 'ortak', neden: 'baska-paket' }]);
   const manifest = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
   assert.equal(manifest.paketler['demo-kayit'].tur, 'proje-kur');
+  assert.deepEqual(manifest.paketler['demo-kayit'].mcp, [{ ad: 'x' }]);
+  assert.deepEqual(manifest.paketler['demo-kayit'].pipPaketleri, [{ paket: 'p', venv: 'v' }]);
+  assert.deepEqual(manifest.paketler['demo-kayit'].npmPaketleri, ['n']);
+  assert.deepEqual(manifest.paketler['demo-kayit'].indirilenler, ['i']);
   assert.equal(manifest.paketler.karma.tur, 'skills-yukle');
   assert.deepEqual(manifest.paketler.karma.beceriler, ['yeni']);
   const silme = paketKaldir({ paket: 'karma', hedefKok });
@@ -185,4 +191,56 @@ test('paketYukle: hepsi/desen doğrulaması ve boş desen hatası', (t) => {
   assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /hepsi:false için beceri/);
   yaz([{ repo: kaynak, desen: 'yok-*' }]);
   assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /deseni hiçbir beceriyle eşleşmedi/);
+  yaz([{ repo: kaynak, desen: '' }]);
+  assert.throws(() => paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }), /desen boş olamaz/);
+});
+
+test('manifestKayitTuru: eski kayıtları kaynak ve yüklenme alanından ayırır', () => {
+  assert.equal(manifestKayitTuru({ tur: 'proje-kur' }), 'proje-kur');
+  assert.equal(manifestKayitTuru({ tur: 'skills-yukle' }), 'skills-yukle');
+  assert.equal(manifestKayitTuru({ kaynak: 'C:\\x\\paketler\\video.json' }), 'skills-yukle');
+  assert.equal(manifestKayitTuru({ yuklenme: '2026', beceriler: [] }), 'skills-yukle');
+  assert.equal(manifestKayitTuru({ kaynak: 'https://github.com/x/y', tarih: '2026' }), 'proje-kur');
+  assert.equal(manifestKayitTuru({ kaynak: 'https://github.com/x/y', yuklenme: '2026', mcp: [{ ad: 'm' }] }), 'proje-kur');
+});
+
+test('paketleriTemizle: yalnız skills-yukle paketlerini siler', (t) => {
+  const { paketKoku, hedefKok } = ortam(t);
+  paketYukle({ paket: 'oyun', paketKoku, hedefKok });
+  beceriOlustur(path.join(hedefKok, 'skills'), 'elle');
+  const manifest = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  manifest.paketler['proje-kaydi'] = { tur: 'proje-kur', beceriler: ['elle'], ozetler: {} };
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify(manifest), 'utf8');
+  const sonuc = paketleriTemizle({ hedefKok });
+  assert.ok(sonuc.silinen.includes('godot-2d'));
+  assert.ok(sonuc.atlanan.some((a) => a.beceri === 'proje-kaydi' && a.neden === 'proje-kur-kaydi'));
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'elle', 'SKILL.md')));
+  const sonra = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.ok(sonra.paketler['proje-kaydi']);
+  assert.equal(sonra.paketler.oyun, undefined);
+});
+
+test('paketYukle: yeniden_adlandir, hepsi+desen ve aynı adı üreten iki kaynak', (t) => {
+  const { dizin, hedefKok } = ortam(t);
+  const depo = (ad, beceriler) => {
+    const kok = path.join(dizin, ad);
+    for (const beceri of beceriler) beceriOlustur(kok, beceri);
+    execFileSync('git', ['init', '-q'], { cwd: kok });
+    execFileSync('git', ['add', '.'], { cwd: kok });
+    execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kok });
+    return kok;
+  };
+  const bir = depo('kaynak-bir', ['eski', 'd1', 'd2']);
+  const iki = depo('kaynak-iki', ['ayni']);
+  const uc = depo('kaynak-uc', ['ayni']);
+  const manifestKoku = path.join(dizin, 'manifestler-karisik');
+  fs.mkdirSync(manifestKoku, { recursive: true });
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: bir, beceri: 'eski' }], yeniden_adlandir: { eski: 'yeni-ad' } }), 'utf8');
+  assert.deepEqual(paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }).tasinan, ['yeni-ad']);
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: bir, hepsi: true, desen: 'd1' }] }), 'utf8');
+  assert.deepEqual(paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok }).tasinan, ['d1']);
+  fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: iki }, { repo: uc }] }), 'utf8');
+  const cift = paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok });
+  assert.deepEqual(cift.tasinan, ['ayni']);
+  assert.deepEqual(cift.atlanan, [{ beceri: 'ayni', neden: 'ayni-ad' }]);
 });
