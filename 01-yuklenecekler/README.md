@@ -1,13 +1,13 @@
 ---
-description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612120623"
+description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
+version: "v202612141314"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki altı paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki altı paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
 
 ## Kod zekâsı, yöntem ve inceleme
 
@@ -41,6 +41,12 @@ Bu altı paket çekirdek kapsamda değildir. Kurulum planında tek soruyla öner
 - https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT.
 - https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası.
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; mimari, tasarım, görsel tedarik, fatura/teklif ve medya becerilerini içerir.
+
+## İşletim sistemine özgü araçlar
+
+Bu bölümdeki `çekirdek-windows` satırları yalnız Windows 10/11 x64/ARM64'te zorunlu ve sürekli etkindir; diğer işletim sistemlerinde satır `atlandı (işletim sistemi)` olarak raporlanır ve hiçbir yapılandırmaya yazılmaz. Bugün katalogda yalnız Windows satırı vardır.
+
+- https://github.com/QwinkleTee/fastsh - Windows 10/11 için tek dosyalık Rust ikilisi (MIT): komutları kalıcı süreçte çalıştırıp kabuk başlatma ve boru (pipe) bekleme gecikmesini kaldırır; 59 yerleşik komut, `run_batch` ile paralel toplu yürütme, web çıktısını yapısal haritaya indirgeyen `fetch` ve `run`, `run_batch`, `session` araçlı MCP sunucusu. MCP-only kurulur (`fastsh install --only <platform>`); upstream `--with-rules` seçeneği ikinci kural katmanı ve PreToolUse kancası yazdığı için kullanılmaz. Yalnız Windows 10/11 x64/ARM64.
 
 ## Yerel altyapı
 

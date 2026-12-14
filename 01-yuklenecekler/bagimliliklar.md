@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612120644"
+version: "v202612141314"
 ---
 
 # Kurulum Bağımlılıkları
@@ -85,3 +85,4 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 3. Paket yöneticisinde bulunmayan resmî yükleyicileri (uv, Chrome) yalnız kullanıcı onayıyla çalıştır.
 4. Yüzen `@latest` ve sürümsüz `npx -y` kullanma; paket yöneticisinin sürümü en az sürümün altındaysa resmî kaynaktan güncel kararlı sürümü kur.
 5. Kurulumdan sonra `node --version`, `python3 --version`, `git --version`, `uv --version` ve gerekiyorsa `make --version` ile Chrome yolunu doğrula.
+6. fastsh tek dosyalık Windows release ikilisidir; ek çalışma zamanı bağımlılığı yoktur ve yalnız Windows 10/11 x64/ARM64'te kurulur.

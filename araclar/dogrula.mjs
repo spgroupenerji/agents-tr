@@ -29,9 +29,9 @@ const YAPI_BASLIGI = '## Depo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
-const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli'];
+const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
-const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'plannotator'];
+const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'plannotator', 'fastsh'];
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
@@ -175,7 +175,7 @@ yapiDenetle();
 
 // Envanter sözleşmesi: kurulum sütunu tarihli örnektir; yüzen @latest ve izinsiz literal sürüm yasaktır.
 // Kapsam sütunu çekirdek/opsiyonel kapalı listesindedir ve opsiyonel küme 01 README'nin Opsiyonel bölümüyle birebir eşleşir.
-const ENVANTER_KAPSAMLARI = ['çekirdek', 'opsiyonel'];
+const ENVANTER_KAPSAMLARI = ['çekirdek', 'çekirdek-windows', 'opsiyonel'];
 const ENVANTER_YONTEMLERI = ['npm-global', 'uv-tool', 'pipx', 'release-binary', 'git-clone', 'skill-git', 'skill-npx', 'plugin-market', 'mcp-remote', 'mcp-local', 'library', 'site', 'veri', 'kopya'];
 const ENVANTER_KONUMLARI = ['paylaşımlı', 'platform', 'proje'];
 function envanterSozlesmeDenetle() {
@@ -183,6 +183,7 @@ function envanterSozlesmeDenetle() {
   if (!existsSync(yol)) { hata('Envanter bulunamadı: 01-yuklenecekler/envanter.md'); return; }
   const pinli = ['serena', 'ripwire'];
   const opsiyonel = new Set();
+  const windows = new Set();
   const gorulenNo = new Set();
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
@@ -206,12 +207,20 @@ function envanterSozlesmeDenetle() {
     const kaps = h[9].trim();
     if (!ENVANTER_KAPSAMLARI.includes(kaps)) hata('Envanterde geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kaps || '(boş)'));
     else if (kaps === 'opsiyonel') opsiyonel.add(h[3].trim());
+    else if (kaps === 'çekirdek-windows') windows.add(h[3].trim());
   });
   const bolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('Opsiyonel'));
   if (!bolum) { hata('01 README içinde "## Opsiyonel" bölümü yok'); return; }
   const readmeOpsiyonel = new Set((bolum.match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, '')));
   for (const u of opsiyonel) if (!readmeOpsiyonel.has(u)) hata('Opsiyonel envanter satırı README bölümünde yok: ' + u);
   for (const u of readmeOpsiyonel) if (!opsiyonel.has(u)) hata('README opsiyonel bağlantısı envanterde opsiyonel değil: ' + u);
+  const winBolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('İşletim sistemine özgü'));
+  if (!winBolum) hata('01 README içinde "## İşletim sistemine özgü" bölümü yok');
+  else {
+    const readmeWindows = new Set((winBolum.match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, '')));
+    for (const u of windows) if (!readmeWindows.has(u)) hata('Windows envanter satırı README bölümünde yok: ' + u);
+    for (const u of readmeWindows) if (!windows.has(u)) hata('README Windows bağlantısı envanterde çekirdek-windows değil: ' + u);
+  }
 }
 envanterSozlesmeDenetle();
 

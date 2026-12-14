@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612122006"
+version: "v202612141314"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -16,6 +16,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın); ajan yüzeyi yerel araç köprüsü (`trail` aracı) |
 | Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sürekli aktif ve köprü dışı: kendi LSP sürecini korur, `yerel-araclar.mjs` içine alınmaz (tek atımlık sarmalama soğuk başlatma cezası üretir); sembol/LSP işinde doğrudan çağrılır; `tools` yüzeyi korunur (v2 REPL token kazancına karşı kısıtlamanın güvenlik sınırı olmaması ve kurulu ajanların 21 araçlık yüzeyi beklemesi nedeniyle); Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
 | Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Yalnız büyük dış çıktı/log için; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
+| Windows komut yürütme ve web özeti | fastsh | Kalıcı süreçte komut yürütme, `run_batch` ile paralel toplu komut ve `fetch` ile web içeriğini yapısal haritaya indirme | Yalnız Windows 10/11; MCP-only kurulur (kural/kanca yok); komut çıktısı fastsh'ın çıktı bütçesiyle sınırlanır, context-mode yalnız fastsh dışı büyük çıktıda çağrılır; doküman gerçeği context7'de kalır |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; tüm platformlarda sürekli aktif; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
 | Tarayıcı eylem desteği | jev-ultrafast (`jev` + `browser-harness`) | `chrome-devtools` için destekleyici hızlı tıklama/yazma/form otomasyonu | Chrome DevTools destek görevinde kullanılır; yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; gizli veri içeren sayfada kullanılmaz |
@@ -37,7 +38,7 @@ Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `
 | Olay | Sahip | Kural |
 | --- | --- | --- |
 | SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire, Trail-Code ve context-mode'un SessionStart kancası kaldırılır |
-| UserPromptSubmit, PreToolUse, PostToolUse | çekirdek araçlarda yok | ripwire, Trail-Code ve context-mode hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| UserPromptSubmit, PreToolUse, PostToolUse | çekirdek araçlarda yok | ripwire, Trail-Code, context-mode ve fastsh hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
 | Stop | kapanış denetçisi (`araclar/kapanis-denetle.mjs`; yalnız Antigravity) | Son `PLANNER_RESPONSE`'u §2.8 biçimine göre denetler; `executionNum` ≥ 10 olan karmaşık kapanışta uymayan raporu bir kez geri iter; `continuationActive` ve basit yanıt durdurulmaz. Diğer platformlarda taşıyıcı doğrulanmadı |
 
 ## Depo sahipliği
@@ -89,7 +90,7 @@ Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `
 
 ## Araç yüzeyi ve taşıyıcı
 
-- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
+- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) tüm kurulu ajanlarda, Windows'ta ayrıca `fastsh` **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Opsiyonel MCP'ler (`docling`, `officecli`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur; onaylanmayan hiç kurulmaz.
 - `02`–`08` proje dizinleri kurulum/güncelleme kapsamı dışındadır ve global ajan yapılandırmasına yazılmaz; yalnızca kullanıcı bir bölümün linkini yapıştırıp ayrıca komut verdiğinde yalnız o bölümün araçları ilgili projede kurulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu ve sunucu başına izinli `--agent` değeri denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 11); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.

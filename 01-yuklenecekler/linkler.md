@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612120623"
+version: "v202612141314"
 ---
 
 # Bağlantılar
@@ -34,3 +34,9 @@ Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç 
 - https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/meodai/skill.color-expert
 - https://github.com/spgroupenerji/skills
+
+## İşletim sistemine özgü
+
+Yalnız Windows 10/11'de kurulur.
+
+- https://github.com/QwinkleTee/fastsh
