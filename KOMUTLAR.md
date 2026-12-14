@@ -1,6 +1,6 @@
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Kurulum Komutları
@@ -116,7 +116,7 @@ node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket> --kuru-calisma
 node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>
 ```
 
-Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü release ikilisinden `fastsh install --only <kurulu platform kimlikleri>` (ör. `zcode,antigravity,opencode,dsh,qoder-cli`); MCP-only kurulur, `--with-rules` kullanılmaz.
+Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü release ikilisinden `<indirilen fastsh.exe> install --only <kurulu platform kimlikleri>` (ör. `zcode,antigravity,opencode,dsh,qoder-cli`); MCP-only kurulur, `--with-rules` kullanılmaz.
 
 `katalog.json` kaydı olan satır `proje-kur` ile tek tek kurulur. `paketler/<bölüm>.json` içinde olan ve katalog kaydının kapsamadığı beceri satırı `skills-yukle yukle <paket>` ile paket bütünü olarak kurulur; komut paketteki tüm becerileri getirir, `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar, `uyari` satırlarını basar. Sıra: önce katalog kayıtları, sonra paket. Üç kaynağın (katalog, paket, dislananlar) hiçbirinde olmayan satır sınıflandırılmamıştır: kurulum durur ve satır bildirilir; yalnız `dislananlar` satırı gerekçesiyle atlanır.
 

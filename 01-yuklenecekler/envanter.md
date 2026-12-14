@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows/opsiyonel), tür, kurulum yöntemi ve doğrulama."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Kurulum Envanteri
@@ -72,7 +72,7 @@ Yalnız Windows 10/11 x64/ARM64'te kurulur; diğer işletim sistemlerinde satır
 
 | # | Araç | Bağlantı | Tür | Yöntem | Konum | Kurulum | Doğrulama | Kapsam |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 70 | fastsh | https://github.com/QwinkleTee/fastsh | MCP,CLI | release-binary,mcp-local | paylaşımlı | Sürümlü: resmî release ikilisi (`fastsh-windows-x86_64.exe` / `fastsh-windows-arm64.exe`) + `SHA256SUMS.txt` doğrulaması; `fastsh install --only <platform kimlikleri>` (desteklenen platformlarda; desteklenmeyen yüzeylerde elle MCP girdisi) ile MCP girdisi (kural ve PreToolUse kancası kurulmaz: `--with-rules` kullanılmaz); ikili `%LOCALAPPDATA%\fastsh\fastsh.exe`; MCP girdisi `{command: <mutlak yol>, args: [mcp]}`; OpenCode'ta `protocol: legacy`. **Yalnız Windows 10/11 x64/ARM64.** | `fastsh --version` (1.4.3) · `fastsh doctor` · MCP listesinde `fastsh` açık (3 araç: `run`, `run_batch`, `session`) · SHA256 eşit | çekirdek-windows |
+| 70 | fastsh | https://github.com/QwinkleTee/fastsh | MCP,CLI | release-binary,mcp-local | paylaşımlı | Sürümlü: resmî release ikilisi (`fastsh-windows-x86_64.exe` / `fastsh-windows-arm64.exe`) + `SHA256SUMS.txt` doğrulaması; indirilen ikiliden `<indirilen fastsh.exe> install --only <platform kimlikleri>` (desteklenen platformlarda; desteklenmeyen yüzeylerde elle MCP girdisi) ile MCP girdisi (kural ve PreToolUse kancası kurulmaz: `--with-rules` kullanılmaz); ikili `%LOCALAPPDATA%\fastsh\fastsh.exe` (PATH'e eklenmez); MCP girdisi `{command: <mutlak yol>, args: [mcp]}`; OpenCode'ta `protocol: legacy`. **Yalnız Windows 10/11 x64/ARM64.** | `%LOCALAPPDATA%\fastsh\fastsh.exe --version` (1.4.3) · aynı ikili `doctor` · MCP listesinde `fastsh` açık (3 araç: `run`, `run_batch`, `session`) · SHA256 eşit | çekirdek-windows |
 
 ## Doğrulama Yöntemi
 

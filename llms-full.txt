@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612141314 | AGENTS-en=v202612100336 | README=v202612141314
+Sürümler: KURULUM=v202612141320 | AGENTS-en=v202612100336 | README=v202612141320
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -23,7 +23,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -53,7 +53,7 @@ version: "v202612141314"
   6. **context-mode:** hook olarak kurulmaz (resmî PostToolUse hook'u dahil); yalnızca `context-mode server` alt komutuyla çalışır. Antigravity'de `--agent gemini` kimliğiyle yazılır (`--agent antigravity` desteklenmez); DSH, Qoder, WorkBuddy ve Cline gibi tanınmayan ajanlarda `cwd` üzerinden proje çözümlemesi için `--agent codex` ödünç değeri verilir (aksi hâlde `context-mode@2.2.7` `NO_PROJECT` hatası döndürür; WorkBuddy/Cline ödünç değeri 2026-12-12 canlı probuyla doğrulandı (`--agent codex` ctx_execute ok, `--agent`sız project-source hatası)). Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
   7. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) kurulu her platformda, Windows'ta ayrıca `fastsh` (MCP-only; kural ve PreToolUse kancası kurulmaz) **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz; hangi alanın hangi platformda geçerli olduğu [platformlar.md](platformlar.md) normalizasyon tablosundadır). Normalizasyon tablosundaki değerler resmî doküman ve 2026-12-12 canlı probuyla doğruludur; WorkBuddy masaüstünde MCP dosyası yazılmaz (yalnız UI bağlayıcısı; vendor dokümanı dosya yolu tanımlamaz). Opsiyonel MCP sunucuları (`docling`, `officecli`) yalnız kurulum planında onaylanırsa kurulur ve onaylandıklarında çekirdeklerle aynı kuralla global ve sürekli etkin yazılır; onaylanmayan satır hiç kurulmaz. Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` çekirdek becerileri ve onaylanan opsiyonel beceriler kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç açıklamaları şemayı erteleyen platformda karar anında görünmez; ZCode ayrıca MCP `instructions` alanını modele iletmez (2026-12-02 oturum ölçümü). Bu yüzden yerel araç köprüsünün talimatı ZCode'da `SessionStart` kancasıyla taşınır (Aşama 3); Antigravity ve OpenCode'da eşdeğer taşıyıcı doğrulanmadı, oralarda kanca kurulmaz ve bu durum rapora yazılır.
   8. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
-  9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi); `fastsh install` yalnız `--only <platform>` ile çalıştırılır.
+  9. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine elle MCP girdisi); `fastsh install` indirilen ikiliden yalnız `--only <platform>` ile çalıştırılır.
   10. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
   11. **Beceri tek kök:** ZCode, DSH, OpenCode, Antigravity ve Qoder global `~/.agents/skills` kökünü okur (Antigravity 2026-12-03 dil sunucusu günlüğü, Qoder `user-agents` kaynağı + uyumluluk belgesi; diğer üçü belgelenmiş). `01-yuklenecekler/` becerileri yalnız buraya kurulur; `~/.gemini/config/skills` yalnız Antigravity eklenti becerileri içindir. WorkBuddy bu kökü okumaz: kendi `~/.workbuddy/skills` dizini (proje: `.workbuddy/skills`) kanonik köke **dizin bağlantısıyla** bağlanır (tarayıcısı symlink izler), gerçek kopya yalnız eklenti/pazar becerisinde olur. Platform dizinlerindeki kanonik kopya ve gereksiz bağlantılar kaldırılır; eklenti becerileri korunur. Çalıştırılabilir biçimi (MCP/CLI) olan araç skill olarak kurulmaz.
   12. **Global kural dosyası:** yalnız `AGENTS-en.md` içeriği yedek alınarak sıfırdan ve birebir yazılır; ikinci kural katmanı eklenmez.
@@ -252,7 +252,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KOMUTLAR.md
 ================================================================================
 ---
 description: "Kopyala-yapıştır kurulum komutları: 01 global kurulum, 02–08 proje bölümü kurulumu, tek araç ve paket komutları."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Kurulum Komutları
@@ -368,7 +368,7 @@ node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket> --kuru-calisma
 node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket>
 ```
 
-Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü release ikilisinden `fastsh install --only <kurulu platform kimlikleri>` (ör. `zcode,antigravity,opencode,dsh,qoder-cli`); MCP-only kurulur, `--with-rules` kullanılmaz.
+Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü release ikilisinden `<indirilen fastsh.exe> install --only <kurulu platform kimlikleri>` (ör. `zcode,antigravity,opencode,dsh,qoder-cli`); MCP-only kurulur, `--with-rules` kullanılmaz.
 
 `katalog.json` kaydı olan satır `proje-kur` ile tek tek kurulur. `paketler/<bölüm>.json` içinde olan ve katalog kaydının kapsamadığı beceri satırı `skills-yukle yukle <paket>` ile paket bütünü olarak kurulur; komut paketteki tüm becerileri getirir, `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar, `uyari` satırlarını basar. Sıra: önce katalog kayıtları, sonra paket. Üç kaynağın (katalog, paket, dislananlar) hiçbirinde olmayan satır sınıflandırılmamıştır: kurulum durur ve satır bildirilir; yalnız `dislananlar` satırı gerekçesiyle atlanır.
 
@@ -608,7 +608,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Sürekli aktif araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows/opsiyonel), tür, kurulum yöntemi ve doğrulama."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Kurulum Envanteri
@@ -680,7 +680,7 @@ Yalnız Windows 10/11 x64/ARM64'te kurulur; diğer işletim sistemlerinde satır
 
 | # | Araç | Bağlantı | Tür | Yöntem | Konum | Kurulum | Doğrulama | Kapsam |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 70 | fastsh | https://github.com/QwinkleTee/fastsh | MCP,CLI | release-binary,mcp-local | paylaşımlı | Sürümlü: resmî release ikilisi (`fastsh-windows-x86_64.exe` / `fastsh-windows-arm64.exe`) + `SHA256SUMS.txt` doğrulaması; `fastsh install --only <platform kimlikleri>` (desteklenen platformlarda; desteklenmeyen yüzeylerde elle MCP girdisi) ile MCP girdisi (kural ve PreToolUse kancası kurulmaz: `--with-rules` kullanılmaz); ikili `%LOCALAPPDATA%\fastsh\fastsh.exe`; MCP girdisi `{command: <mutlak yol>, args: [mcp]}`; OpenCode'ta `protocol: legacy`. **Yalnız Windows 10/11 x64/ARM64.** | `fastsh --version` (1.4.3) · `fastsh doctor` · MCP listesinde `fastsh` açık (3 araç: `run`, `run_batch`, `session`) · SHA256 eşit | çekirdek-windows |
+| 70 | fastsh | https://github.com/QwinkleTee/fastsh | MCP,CLI | release-binary,mcp-local | paylaşımlı | Sürümlü: resmî release ikilisi (`fastsh-windows-x86_64.exe` / `fastsh-windows-arm64.exe`) + `SHA256SUMS.txt` doğrulaması; indirilen ikiliden `<indirilen fastsh.exe> install --only <platform kimlikleri>` (desteklenen platformlarda; desteklenmeyen yüzeylerde elle MCP girdisi) ile MCP girdisi (kural ve PreToolUse kancası kurulmaz: `--with-rules` kullanılmaz); ikili `%LOCALAPPDATA%\fastsh\fastsh.exe` (PATH'e eklenmez); MCP girdisi `{command: <mutlak yol>, args: [mcp]}`; OpenCode'ta `protocol: legacy`. **Yalnız Windows 10/11 x64/ARM64.** | `%LOCALAPPDATA%\fastsh\fastsh.exe --version` (1.4.3) · aynı ikili `doctor` · MCP listesinde `fastsh` açık (3 araç: `run`, `run_batch`, `session`) · SHA256 eşit | çekirdek-windows |
 
 ## Doğrulama Yöntemi
 

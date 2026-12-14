@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612141314"
+version: "v202612141320"
 ---
 
 # Ajan Araçları Kataloğu
@@ -46,7 +46,7 @@ Bu altı paket çekirdek kapsamda değildir. Kurulum planında tek soruyla öner
 
 Bu bölümdeki `çekirdek-windows` satırları yalnız Windows 10/11 x64/ARM64'te zorunlu ve sürekli etkindir; diğer işletim sistemlerinde satır `atlandı (işletim sistemi)` olarak raporlanır ve hiçbir yapılandırmaya yazılmaz. Bugün katalogda yalnız Windows satırı vardır.
 
-- https://github.com/QwinkleTee/fastsh - Windows 10/11 için tek dosyalık Rust ikilisi (MIT): komutları kalıcı süreçte çalıştırıp kabuk başlatma ve boru (pipe) bekleme gecikmesini kaldırır; 59 yerleşik komut, `run_batch` ile paralel toplu yürütme, web çıktısını yapısal haritaya indirgeyen `fetch` ve `run`, `run_batch`, `session` araçlı MCP sunucusu. MCP-only kurulur (`fastsh install --only <platform>`); upstream `--with-rules` seçeneği ikinci kural katmanı ve PreToolUse kancası yazdığı için kullanılmaz. Yalnız Windows 10/11 x64/ARM64.
+- https://github.com/QwinkleTee/fastsh - Windows 10/11 için tek dosyalık Rust ikilisi (MIT): komutları kalıcı süreçte çalıştırıp kabuk başlatma ve boru (pipe) bekleme gecikmesini kaldırır; 59 yerleşik komut, `run_batch` ile paralel toplu yürütme, web çıktısını yapısal haritaya indirgeyen `fetch` ve `run`, `run_batch`, `session` araçlı MCP sunucusu. MCP-only kurulur (indirilen ikiliden `install --only <platform>`); upstream `--with-rules` seçeneği ikinci kural katmanı ve PreToolUse kancası yazdığı için kullanılmaz. Yalnız Windows 10/11 x64/ARM64.
 
 ## Yerel altyapı
 
