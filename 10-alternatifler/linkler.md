@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612121423"
+version: "v202612141542"
 ---
 
 # Bağlantılar
@@ -30,7 +30,7 @@ version: "v202612121423"
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/blader/humanizer
-- https://github.com/obra/superpowers
+- https://github.com/mattpocock/skills
 - https://github.com/DannyMac180/skills/tree/main/be-ambitious
 - https://github.com/backnotprop/plannotator
 - https://github.com/microsoft/markitdown

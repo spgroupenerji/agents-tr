@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { aracKomutu, hazirlikOlc, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
 import { ARACLAR, talimatMetni } from '../yerel/yerel-araclar.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
@@ -161,7 +161,7 @@ test('durum: araçların varlığını, yolunu ve ilk sürüm satırını bildir
 test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', (t) => {
   const dizin = geciciDizin(t);
   const home = path.join(dizin, 'home');
-  for (const ad of ['ask-matt', 'setup-matt-pocock-skills']) {
+  for (const ad of SUPERPOWERS_BECERILERI) {
     fs.mkdirSync(path.join(home, '.agents', 'skills', ad), { recursive: true });
     fs.writeFileSync(path.join(home, '.agents', 'skills', ad, 'SKILL.md'), '---\nname: ' + ad + '\n---\n');
   }
@@ -175,7 +175,7 @@ test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', 
   assert.equal(durum('ripwire'), 'var');
   assert.equal(durum('trail'), 'var');
   assert.equal(durum('serena'), 'canli-dogrulanmadi');
-  assert.equal(durum('matt'), 'var');
+  assert.equal(durum('superpowers'), 'var');
   assert.equal(durum('proje-kur'), 'var');
   assert.deepEqual(dolu.canliDogrulanmadi, ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake']);
   const bos = hazirlikOlc({ home: path.join(dizin, 'bos'), dizin: path.join(dizin, 'bos'), bul: () => null, env: {}, platform: 'win32' });
@@ -185,13 +185,13 @@ test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', 
 test('hazirlikOlc: proje-yok ve kismi dallarını ayırır', (t) => {
   const dizin = geciciDizin(t);
   const home = path.join(dizin, 'home');
-  fs.mkdirSync(path.join(home, '.agents', 'skills', 'ask-matt'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.agents', 'skills', 'ask-matt', 'SKILL.md'), '---\nname: ask-matt\n---\n');
+  fs.mkdirSync(path.join(home, '.agents', 'skills', 'using-superpowers'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents', 'skills', 'using-superpowers', 'SKILL.md'), '---\nname: using-superpowers\n---\n');
   const bul = (ad) => ({ ad, komut: '/sahte/' + ad, on: [], yol: '/sahte/' + ad });
   const sonuc = hazirlikOlc({ home, dizin, bul, env: {}, platform: 'win32' });
   const durum = (ad) => sonuc.kanit.find((k) => k.ad === ad).durum;
   assert.equal(durum('trail'), 'proje-yok');
-  assert.equal(durum('matt'), 'kismi');
+  assert.equal(durum('superpowers'), 'kismi');
   assert.equal(durum('proje-kur'), 'yok');
 });
 

@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612121423"
+version: "v202612141542"
 ---
 
 # Alternatifler
@@ -51,7 +51,7 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
-| [obra/superpowers](https://github.com/obra/superpowers) | skill | Ajanı beyin fırtınası, şartname, planlama ve TDD adımlarından geçiren metodoloji çerçevesi (MIT). 2026-12-03'te zorunlu katalogdan çıkarıldı: TDD, kod incelemesi, hata ayıklama ve plan yürütme rolleri Matt Pocock koleksiyonuyla çakışıyordu; ZCode'da `superpowers@claude-plugins-official` eklentisi kapatıldı ve `~/.agents/skills` altındaki kopyaları kaldırıldı. İhtiyaç halinde `npx skills add obra/superpowers` veya Claude Code'da `/plugin marketplace add obra/superpowers-marketplace` ile kurulur. | `npx skills add obra/superpowers` | alternatif |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | skill | Matt Pocock'un günlük mühendislik akışından derlediği 38 becerilik koleksiyon: `grill` ve `grilling` ile gereksinim netleştirme, alan sözlüğü ve ADR, TDD, kod incelemesi, triage, spec/bilet akışı ve prototip üretimi (MIT). 2026-12-14'te zorunlu katalogdan çıkarıldı; kanonik `~/.agents/skills` kökündeki 38 beceri makineden kaldırıldı ve yerine obra/superpowers alındı. İhtiyaç halinde `npx skills add mattpocock/skills -g` (`in-progress/` globale alınmaz) ile kurulur. | `npx skills add mattpocock/skills -g` | alternatif |
 | [DannyMac180/be-ambitious](https://github.com/DannyMac180/skills/tree/main/be-ambitious) | skill | Bir görevi büyütmeden derinleştiren prompt yeniden yazıcı: uzmanın sormadığı ham maddeyi, yöntemi ve dış doğrulama ölçütünü çıkarır. 2026-12-06'da zorunlu katalogdan çıkarıldı ve yerel ajanlardan kaldırıldı; ihtiyaç halinde `git clone --depth 1` (`DannyMac180/skills`) + `be-ambitious/` klasörü beceri dizinine kopyalanır. | `git clone --depth 1` | alternatif |
 | [backnotprop/plannotator](https://github.com/backnotprop/plannotator) | CLI | Plan, belge ve diff'leri tarayıcıda satır satır işaretleyip geri bildirimi ajana tek tıkla gönderen yerel inceleme yüzeyi (Apache-2.0/MIT). 2026-12-06'da zorunlu katalogdan çıkarıldı, ikilisi, hook'ları, komutları ve eklentileri ajanlardan kaldırıldı; ihtiyaç halinde resmî yükleyici, `@plannotator/dsh` ya da `@plannotator/opencode` ile kurulur. | `plannotator.ai/install.ps1` · `@plannotator/opencode` · `@plannotator/dsh` | alternatif |
 

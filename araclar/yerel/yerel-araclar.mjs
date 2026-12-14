@@ -29,7 +29,7 @@ export function talimatMetni({ kanca = false } = {}) {
 export const ARACLAR = Object.freeze([
   {
     name: 'yerel_durum',
-    description: 'Yerel araç köprüsünün durumu ve görev başı hazırlık kanıtı: ripwire/trail/serena/Matt/proje-kur için var|yok|kismi|proje-yok|canli-dogrulanmadi. Statik varlık canlı MCP/LSP el sıkışması yerine geçmez; yok ise 4.8 uygulanır, canli-dogrulanmadi ise MCP araç listesi ya da dogrula --canli ile doğrulanır.',
+    description: 'Yerel araç köprüsünün durumu ve görev başı hazırlık kanıtı: ripwire/trail/serena/superpowers/proje-kur için var|yok|kismi|proje-yok|canli-dogrulanmadi. Statik varlık canlı MCP/LSP el sıkışması yerine geçmez; yok ise 4.8 uygulanır, canli-dogrulanmadi ise MCP araç listesi ya da dogrula --canli ile doğrulanır.',
     inputSchema: {
       type: 'object',
       properties: {

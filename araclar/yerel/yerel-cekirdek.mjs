@@ -18,6 +18,7 @@ export const DOSYA_DESENI = /^[\w./\\-]{1,300}$/;
 export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'oneri']);
 export const TRAIL_EYLEMLERI = Object.freeze(['harita', 'cagri', 'kontrol', 'not']);
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
+export const SUPERPOWERS_BECERILERI = Object.freeze(['using-superpowers', 'brainstorming', 'writing-plans', 'executing-plans', 'test-driven-development', 'systematic-debugging', 'verification-before-completion', 'requesting-code-review', 'receiving-code-review', 'dispatching-parallel-agents', 'subagent-driven-development', 'using-git-worktrees', 'finishing-a-development-branch', 'writing-skills', 'diagnosing-superpowers']);
 
 // Eylem verilmezse niyet alanlarından çıkarılır: not için baslik/metin, çağrı için sembol.
 function trailEylemi(istek = {}) {
@@ -76,10 +77,10 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const serena = aracDurum('serena');
   ekle('serena', serena.var ? 'canli-dogrulanmadi' : 'yok', serena.var ? 'ikili: ' + serena.yol + '; MCP/LSP canlı doğrulanmadı' : (serena.hata || 'serena ikilisi bulunamadı'));
   const beceriKoku = path.join(home, '.agents', 'skills');
-  const matt = ['ask-matt', 'setup-matt-pocock-skills'].filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
-  if (matt.length === 2) ekle('matt', 'var', 'beceri: ' + matt.join(', '));
-  else if (matt.length === 1) ekle('matt', 'kismi', 'beceri: ' + matt[0] + '; eksik: ' + (matt[0] === 'ask-matt' ? 'setup-matt-pocock-skills' : 'ask-matt'));
-  else ekle('matt', 'yok', 'ask-matt ve setup-matt-pocock-skills yok');
+  const superpowers = SUPERPOWERS_BECERILERI.filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
+  if (superpowers.length === SUPERPOWERS_BECERILERI.length) ekle('superpowers', 'var', SUPERPOWERS_BECERILERI.length + ' beceri: ' + beceriKoku);
+  else if (superpowers.length) ekle('superpowers', 'kismi', superpowers.length + '/' + SUPERPOWERS_BECERILERI.length + ' beceri: ' + superpowers.join(', '));
+  else ekle('superpowers', 'yok', 'superpowers becerileri yok');
   const calismaZamani = path.join(home, '.agents', 'agents-tr');
   const projeKur = path.join(calismaZamani, 'proje-kur.mjs');
   const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');

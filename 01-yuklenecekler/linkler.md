@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612141314"
+version: "v202612141542"
 ---
 
 # Bağlantılar
@@ -18,7 +18,7 @@ version: "v202612141314"
 - https://github.com/tt-a1i/simplify-codebase
 - https://github.com/BehiSecc/VibeSec-Skill
 - https://github.com/alibaba/open-code-review
-- https://github.com/mattpocock/skills
+- https://github.com/obra/superpowers
 - https://github.com/pbakaus/impeccable
 - https://github.com/emilkowalski/skills
 - https://github.com/GoogleChrome/modern-web-guidance
