@@ -219,8 +219,8 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 | [`08-bagimsiz-uygulamalar/linkler.md`](08-bagimsiz-uygulamalar/linkler.md) | v202612120644 | Bağımsız uygulamalar bağlantı listesi |
 | [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612121922 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612121953 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
-| [`09-denenecekler/`](09-denenecekler/) | v202612121738 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612121738 | Aynı havuzun bağlantı listesi |
+| [`09-denenecekler/`](09-denenecekler/) | v202612150554 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
+| [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612150554 | Aynı havuzun bağlantı listesi |
 | [`10-alternatifler/`](10-alternatifler/) | v202612141542 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`10-alternatifler/linkler.md`](10-alternatifler/linkler.md) | v202612141542 | Aynı havuzun bağlantı listesi |
 | [`11-dokumantasyon/`](11-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
