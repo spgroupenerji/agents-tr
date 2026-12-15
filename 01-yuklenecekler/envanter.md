@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows/opsiyonel), tür, kurulum yöntemi ve doğrulama."
-version: "v202612141542"
+version: "v202612150422"
 ---
 
 # Kurulum Envanteri
@@ -19,7 +19,7 @@ Kurulum yöntemi seçilirken önce aracın resmî deposundaki önerilen yöntem 
 | Windows'a özgü çekirdek | QwinkleTee/fastsh | release + MCP | Yalnız Windows 10/11 x64/ARM64; diğer işletim sistemlerinde atlanır |
 | Sürekli Aktif MCP (çekirdek) | upstash/context7, bu depo (yerel-araclar), ChromeDevTools/chrome-devtools-mcp, mksglu/context-mode, oraios/serena | platform yapılandırması | Tüm kurulu ajanlarda her oturumda açık (`enabled: true` / `disabled: false`) |
 | Global Aktif Beceriler (çekirdek) | DietrichGebert/ponytail, tt-a1i/simplify-codebase, BehiSecc/VibeSec-Skill, obra/superpowers, pbakaus/impeccable, emilkowalski/skills, GoogleChrome/modern-web-guidance, redhat-et/ripwire | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
-| Opsiyonel (onaylanırsa) | obsidianmd/obsidian-skills, iOfficeAI/OfficeCLI, docling-project/docling-mcp, yucezerey/turkish-anti-ai-skill, meodai/skill.color-expert, spgroupenerji/skills | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
+| Opsiyonel (onaylanırsa) | obsidianmd/obsidian-skills, iOfficeAI/OfficeCLI, docling-project/docling-mcp, yucezerey/turkish-anti-ai-skill, meodai/skill.color-expert, spgroupenerji/skills, garrytan/gskills | platform + `~/.agents/skills` | Kurulum planında tek soruyla önerilir; onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz |
 
 ### Yedek Yöntemler
 
@@ -50,6 +50,7 @@ Docling ve OfficeCLI satırları `opsiyonel` kapsamdadır; yedek yöntem yalnız
 | 59 | turkish-anti-ai-skill | https://github.com/yucezerey/turkish-anti-ai-skill | skill | skill-git | paylaşımlı | Sürümlü: `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit `2abf2ff`) + `SKILL.md`, `references/`, `scripts/`, `dist/`, `LICENSE`, `README.md` kanonik `~/.agents/skills/turkish-anti-ai-skill` dizinine kopyalanır (MIT). **Seçilirse global ve sürekli etkin.** | `~/.agents/skills/turkish-anti-ai-skill/SKILL.md` · `python -I scripts/detect_tr_ai.py -h` kullanımı yazar | opsiyonel |
 | 29 | color-expert | https://github.com/meodai/skill.color-expert | skill | skill-npx | paylaşımlı | `npx skills add meodai/skill.color-expert -g` · alternatif: clone + `~/.agents/skills/color-expert`. **Seçilirse global ve sürekli etkin.** | `~/.agents/skills/color-expert/SKILL.md` | opsiyonel |
 | 8 | SP GROUP skills | https://github.com/spgroupenerji/skills | skill | skill-git | paylaşımlı | `git clone --depth 1 https://github.com/spgroupenerji/skills` + kökteki tüm beceri klasörlerini (`SKILL.md` taşıyan dizinler; `sp-*`, `fatura-kutusu`, `teklif-kutusu`, `medya-tamamla`, `prd-yaz` …) `~/.agents/skills/` altına kopyala. **Seçilirse global ve sürekli etkin.** | `~/.agents/skills/` içinde depodaki her beceri için `SKILL.md`; örn. `sp-orkestra/SKILL.md` | opsiyonel |
+| 71 | gskills | https://github.com/garrytan/gskills | skill | skill-git | paylaşımlı | Sürümlü: resmî kaynaktan en güncel kararlı etiket çözülür; `git clone --depth 1 --branch <sürüm> https://github.com/garrytan/gskills ~/.agents/gskills` (tam klon; commit kayda geçer). `sets.json` ve `brain-modes.json`'dan varsayılan bağımsız küme seçilir (`brain_mode` `none`/`optional`, `opt_in_only` setler hariç; 108 beceri); her beceri klasörü `~/.agents/skills/<ad>` dizin bağlantısıyla klona bağlanır, kopyalanmaz (`lib/` göreli içe aktarmaları için tam klon korunur); aynı adlı mevcut beceri atlanır; WorkBuddy varsa `~/.workbuddy/skills/<ad>` bağlantısı kanonik girdiye eklenir. Resmî `install.mjs` Bun ve desteklenen harness ister (Claude Code, Codex, Hermes, Gemini CLI, Pi, Grok, Muse, OpenClaw, QM) ve kanca ile zamanlanmış senkron yazar; filo platformlarında upstream "Any other agent" yolu uygulanır. **Seçilirse global ve sürekli etkin.** | `~/.agents/skills/` altında 108 bağlantılı `SKILL.md` (ör. `qr-code/SKILL.md`, `diagram-design/SKILL.md`) · WorkBuddy varsa 108 ek bağlantı · `~/.agents/gskills/lib/` yerinde · `node ~/.agents/skills/qr-code/scripts/qr.mjs --svg <çıktı> https://example.com` SVG üretir · MIT · v1.0.2 (3f329a3) | opsiyonel |
 ## Araçlar
 
 | # | Araç | Bağlantı | Tür | Yöntem | Konum | Kurulum | Doğrulama | Kapsam |
@@ -76,6 +77,7 @@ Yalnız Windows 10/11 x64/ARM64'te kurulur; diğer işletim sistemlerinde satır
 
 ## Doğrulama Yöntemi
 
+- 2026-12-15 güncellemesi: garrytan/gskills (#71) opsiyonel beceri kümesine alındı; MIT lisanslı 170 beceriden GBrain'siz varsayılan 108 bağımsız beceri tam klon + `~/.agents/skills` dizin bağlantısıyla kurulur; 17 opt-in-only beceri (`hardware`, `drafting-reference`) ve 45 GBrain gerektiren beceri varsayılan dışıdır. Resmî `install.mjs` Bun ve desteklenen harness istediği için filo platformlarında upstream "Any other agent" yolu kullanılır.
 - 2026-12-14 güncellemesi: `çekirdek-windows` kapsamı ve fastsh satırı eklendi; fastsh yalnız Windows 10/11 x64/ARM64 için MIT lisanslı Rust ikilisidir, MCP-only kurulur (kural ve PreToolUse kancası kurulmaz).
 - 2026-12-14 katalog güncellemesi: obra/superpowers (#7) çekirdek beceri kümesine alındı ve 15 becerisi kanonik köke kuruldu; mattpocock/skills satırı makinedeki 38 becerisiyle birlikte kaldırılıp `10-alternatifler/` havuzuna taşındı.
 - Kaynaklar: resmî depoların README ve kurulum sayfaları, GitHub Contents ve Trees API, npm registry, PyPI JSON API. Bağlantı sağlığı haftalık CI işi ile izlenir (`araclar/link-saglik.mjs`).
