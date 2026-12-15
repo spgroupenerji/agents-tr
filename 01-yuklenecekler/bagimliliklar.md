@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612150605"
+version: "v202612150659"
 ---
 
 # Kurulum Bağımlılıkları
@@ -11,7 +11,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Neden |
 | --- | --- | --- | --- |
-| Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları ve npm ile kurulan araçlar |
+| Node.js | 22.13 (önerilen güncel LTS; context-mode hook'ları için 24.15) | `node --version` | depo araçları, npm ile kurulan araçlar ve context-mode hook'ları |
 | Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
@@ -59,22 +59,24 @@ Debian/Ubuntu:
 ```bash
 sudo apt update
 sudo apt install -y git make cmake python3 python3-venv python3-pip pipx
-curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+curl -fsSL -o /tmp/nodesource_setup.sh https://deb.nodesource.com/setup_26.x && sudo -E bash /tmp/nodesource_setup.sh
 sudo apt install -y nodejs
-curl -LsSf https://astral.sh/uv/install.sh | sh
-wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-sudo apt install -y ./google-chrome-stable_current_amd64.deb
+curl -LsSf -o /tmp/uv-install.sh https://astral.sh/uv/install.sh && sh /tmp/uv-install.sh
+wget -q -O /tmp/google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y /tmp/google-chrome-stable_current_amd64.deb
 ```
 
 Fedora:
 
 ```bash
 sudo dnf install -y git make cmake python3 python3-pip pipx
-curl -fsSL https://rpm.nodesource.com/setup_26.x | sudo bash -
+curl -fsSL -o /tmp/nodesource_setup.sh https://rpm.nodesource.com/setup_26.x && sudo bash /tmp/nodesource_setup.sh
 sudo dnf install -y nodejs
-curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -LsSf -o /tmp/uv-install.sh https://astral.sh/uv/install.sh && sh /tmp/uv-install.sh
 sudo dnf install -y https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
 ```
+
+Resmî yükleyici betikleri (`NodeSource`, `uv`) çalıştırılmadan önce indirilmiş dosya incelenir; sağlama toplamı yayımlanmıyorsa KURULUM §0'daki kullanıcı onayı kuralı uygulanır ve pipe ile doğrudan çalıştırılmaz.
 
 Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtımın Node.js sürümü 22.13'ün altındaysa NodeSource veya nvm ile güncel LTS kurulur. NodeSource ana sürümü kurulum anında `nodejs.org` üzerinden doğrulanır (2026-12 itibarıyla güncel LTS 26.x).
 

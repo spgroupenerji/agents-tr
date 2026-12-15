@@ -68,6 +68,12 @@ test('katalogOku: kayıtları doğrular; yinelenen ad, eksik adım ve @latest re
   assert.throws(() => katalogOku(yüzen), /@latest/);
   const kotuProtokol = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'mcp', ad: 'm', komut: 'x', protokol: 'auto' }], dogrula: [{ tip: 'mcp', ad: 'm' }] }]);
   assert.throws(() => katalogOku(kotuProtokol), /protokol/);
+  const disariHedef = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'indir', url: 'https://ornek/x', hedef: '../disari.bin', sha256: 'a'.repeat(64) }] }]);
+  assert.throws(() => katalogOku(disariHedef), /göreli hedef/);
+  const kabukSpec = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'npm', spec: 'paket@1.0.0 & calc' }] }]);
+  assert.throws(() => katalogOku(kabukSpec), /güvenli olmalı/);
+  const disariCwd = katalogYaz(kok, [{ ad: 'demo', adimlar: [{ tip: 'komut', komut: ['true'], cwd: '../disari' }] }]);
+  assert.throws(() => katalogOku(disariCwd), /cwd göreli/);
 });
 
 test('kayitBul: ad, takma ad ve repo URL ile bulur', (t) => {

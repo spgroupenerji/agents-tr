@@ -63,14 +63,23 @@ export function baslikSatirBasinda(metin, anahtarlar) {
 // Son model raporunu dört bölümün varlığı, sırası, tablo toplamı ve satır sınırıyla denetler.
 export function raporDenetle(metin) {
   const kucuk = kucult(metin);
+  const satirlar = String(metin || '').split(/\r?\n/);
+  const satirBaslikKonumu = (anahtar) => satirlar.findIndex((satir) => {
+    const temiz = satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+    return temiz.startsWith(anahtar);
+  });
   const nedenler = [];
   const konumlar = [];
   for (const tr of BOLUMLER) {
-    const konum = kucuk.indexOf(tr);
-    if (konum < 0) nedenler.push('eksik bölüm: ' + tr);
+    const satirKonum = satirBaslikKonumu(tr);
+    if (satirKonum >= 0) konumlar.push(satirKonum);
     else {
-      konumlar.push(konum);
-      if (!baslikSatirBasinda(metin, [tr])) nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+      const hamKonum = kucuk.indexOf(tr);
+      if (hamKonum < 0) nedenler.push('eksik bölüm: ' + tr);
+      else {
+        nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+        konumlar.push(hamKonum);
+      }
     }
   }
   if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k <= konumlar[i - 1])) {

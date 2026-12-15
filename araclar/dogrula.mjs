@@ -4,13 +4,13 @@ import { homedir } from 'node:os';
 import { join, dirname, basename, isAbsolute, resolve } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR } from './llms-uret.mjs';
+import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR, SITE_EK_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 import { TALIMAT } from './yerel/yerel-araclar.mjs';
 import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
-import { damgaUret, TURKIYE_OFSET_MS } from './surum.mjs';
+import { TURKIYE_OFSET_MS } from './surum.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
@@ -31,7 +31,7 @@ const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
 const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
-const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'context-mode', 'plannotator', 'fastsh'];
+const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'plannotator', 'fastsh'];
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
@@ -516,7 +516,7 @@ for (const d of mdDosyalari) {
   for (const m of metin.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) icHedefDenetle(d, m[1]);
 }
 
-const eksikLlmsKaynak = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR].filter((d) => !existsSync(join(KOK, d.yol)));
+const eksikLlmsKaynak = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR, ...SITE_EK_DOSYALAR].filter((d) => !existsSync(join(KOK, d.yol)));
 for (const d of eksikLlmsKaynak) hata('llms kaynağı eksik: ' + d.yol);
 if (eksikLlmsKaynak.length === 0) {
   const { llmsTxt, llmsFullTxt } = icerikleriUret();
@@ -760,6 +760,31 @@ async function cevreDenetle() {
     if (kopruBetigi && resolve(betik).toLowerCase() !== resolve(kopruBetigi).toLowerCase()) hata('ZCode: talimat kancası MCP girdisiyle aynı kalıcı kopyayı göstermeli: ' + betik);
   }
 
+  // ZCode kancaları: context-mode'un resmî hook.mjs kancası izinlidir; diğer yasak adlar reddedilir.
+  function zcodeKancalariDenetle(v, yol) {
+    const hooks = v && v.hooks && typeof v.hooks === 'object' ? v.hooks : {};
+    const kancaMetni = JSON.stringify(hooks);
+    for (const ad of YASAK_HOOK_ADLARI) if (kancaMetni.includes(ad)) hata('ZCode: yasak hook (' + yol + '): ' + ad);
+    const olaylar = hooks.events && typeof hooks.events === 'object' ? hooks.events : {};
+    const izinliOlaylar = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse'];
+    let contextModeVar = false;
+    for (const [olay, girdiler] of Object.entries(olaylar)) {
+      for (const girdi of Array.isArray(girdiler) ? girdiler : []) {
+        for (const kanca of girdi && Array.isArray(girdi.hooks) ? girdi.hooks : []) {
+          const metin = JSON.stringify(kanca || {});
+          if (!metin.includes('context-mode')) continue;
+          contextModeVar = true;
+          const komut = kanca && typeof kanca.command === 'string' ? kanca.command : '';
+          const parcalar = [...komut.matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
+          const gecerli = izinliOlaylar.includes(olay) && kanca.type === 'command' && parcalar.length === 4 && parcalar[2] === '--agent' && parcalar[3] === 'zcode' && parcalar[0] && parcalar[1] && isAbsolute(parcalar[0]) && isAbsolute(parcalar[1]) && basename(parcalar[1]).toLowerCase() === 'hook.mjs' && /(?:^|[\\/])context-mode[\\/]hook\.mjs$/i.test(parcalar[1]);
+          if (!gecerli) hata('ZCode: context-mode kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
+        }
+      }
+    }
+    const contextModeEtkin = ham(v).some(([ad, tanim]) => ad === 'context-mode' && !(tanim && (tanim.enabled === false || tanim.disabled === true)));
+    if (contextModeEtkin && hooks.enabled === true && !contextModeVar) hata('ZCode: context-mode kancası yok; context-mode setup --agents zcode ile kurulmalı');
+  }
+
   // Beceri köklerini sayar; yinelenen adları raporlar (arac-rolleri.md yüzey bütçesi).
   function beceriRaporu() {
     for (const [goreli, kapsam] of BECERI_KOKLERI) {
@@ -984,14 +1009,13 @@ async function cevreDenetle() {
 
   const platformlar = [
     ['ZCode', [join(ev, '.zcode', 'cli', 'config.json')], (v) => ham(v), (v, yol) => {
-      const kancalar = JSON.stringify(v.hooks || {});
-      for (const ad of YASAK_HOOK_ADLARI) if (kancalar.includes(ad)) hata('ZCode: yasak hook (' + yol + '): ' + ad);
+      zcodeKancalariDenetle(v, yol);
       for (const [ad, tanim] of ham(v)) for (const alan of Object.keys(tanim)) if (!ZCODE_IZINLI_ALANLAR.includes(alan)) hata('ZCode: tanınmayan alan, sunucu yüklenmez (' + ad + '): ' + alan);
     }],
     ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers')],
     ['DeepSeek Harness', [join(ev, '.dsh', 'cordis.patch.yml')], null],
-    ['VS Code (Copilot)', [join(ev, '.copilot', 'mcp-config.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'mcp.json'), join(ev, 'Library', 'Application Support', 'Code', 'User', 'mcp.json')], (v) => Object.entries((v && (v.mcpServers || v.servers)) || {})],
+    ['VS Code (Copilot)', [join(ev, '.copilot', 'mcp-config.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'mcp.json'), join(ev, 'Library', 'Application Support', 'Code', 'User', 'mcp.json'), join(ev, '.config', 'Code', 'User', 'mcp.json')], (v) => Object.entries((v && (v.mcpServers || v.servers)) || {})],
     ['Qoder', [join(ev, '.qoder', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['Tencent WorkBuddy', [join(ev, '.codebuddy', '.mcp.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['Cline', [join(ev, '.cline', 'data', 'settings', 'cline_mcp_settings.json'), join(ev, '.cline', 'cline_mcp_settings.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'settings', 'cline_mcp_settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],

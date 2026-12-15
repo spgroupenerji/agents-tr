@@ -77,6 +77,35 @@ test('paketKaldir: yalnız kendi kaydettiği becerileri siler', (t) => {
   assert.deepEqual(depoDurumu({ hedefKok }), []);
 });
 
+test('paketKaldir: dizin dışına çıkan veya kullanıcı dosyası eklenmiş beceriyi silmez', (t) => {
+  const { paketKoku, hedefKok } = ortam(t);
+  paketYukle({ paket: 'oyun', paketKoku, hedefKok });
+  fs.writeFileSync(path.join(hedefKok, 'skills', 'godot-2d', 'KULLANICI.txt'), 'ek', 'utf8');
+  const sonuc = paketKaldir({ paket: 'oyun', hedefKok });
+  assert.deepEqual(sonuc.silinen, ['unity-physics']);
+  assert.deepEqual(sonuc.atlanan, [{ beceri: 'godot-2d', neden: 'degismis' }]);
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'godot-2d', 'KULLANICI.txt')));
+  const manifestYolu = path.join(hedefKok, 'tr-yukleme.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestYolu, 'utf8'));
+  manifest.paketler.oyun.beceriler.push('../disari');
+  fs.writeFileSync(manifestYolu, JSON.stringify(manifest), 'utf8');
+  assert.throws(() => paketKaldir({ paket: 'oyun', hedefKok }), /geçersiz beceri adı/);
+});
+
+test('manifest: kaynak yolunda dizin dışına çıkışı reddeder', (t) => {
+  const { dizin, hedefKok } = ortam(t);
+  const manifestKoku = path.join(dizin, 'manifestler');
+  fs.mkdirSync(manifestKoku, { recursive: true });
+  for (const [ad, kaynak] of [
+    ['disari', { repo: 'https://ornek/x', yol: '../x', beceri: 'x' }],
+    ['beceri', { repo: 'https://ornek/x', beceri: '../x' }],
+    ['haric', { repo: 'https://ornek/x', hepsi: true, haric: ['../x'] }]
+  ]) {
+    fs.writeFileSync(path.join(manifestKoku, ad + '.json'), JSON.stringify({ paket: ad, kaynaklar: [kaynak] }), 'utf8');
+    assert.throws(() => paketYukle({ paket: ad, paketKoku: manifestKoku, hedefKok }), /geçersiz/);
+  }
+});
+
 test('paketYukle: kuru çalışma dosya ve manifest yazmaz', (t) => {
   const { paketKoku, hedefKok } = ortam(t);
   const sonuc = paketYukle({ paket: 'video', paketKoku, hedefKok, kuruCalisma: true });

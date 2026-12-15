@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +59,16 @@ export const EK_HAM_DOSYALAR = [
   { yol: '08-bagimsiz-uygulamalar/README.md', aciklama: 'Bağımsız stüdyo ve uygulamalar proje kataloğu (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },
   { yol: '08-bagimsiz-uygulamalar/linkler.md', aciklama: 'Bağımsız uygulamalar bağlantı listesi (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },
   { yol: 'araclar/proje-kur/PROJE-KURULUM.md', aciklama: 'Proje kurulum sözleşmesi (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },
-  { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' }
+  { yol: 'araclar/link-saglik.mjs', aciklama: 'Katalog bağlantılarının sağlığını denetleyen araç' },
+  { yol: 'araclar/eval/olc.mjs', aciklama: 'Davranışsal eval görevlerini çalıştıran ve ölçen betik' }
+];
+
+// Kapsam dışı referans havuzları: yalnız llms.txt dizini ve GitHub Pages insan erişimi için yayınlanır; kurulum paketine (llms-full.txt) girmez.
+export const SITE_EK_DOSYALAR = [
+  { yol: '09-denenecekler/README.md', aciklama: 'Denenmemiş araç ve kaynak havuzu (insan referansı; kurulumda okunmaz)' },
+  { yol: '09-denenecekler/linkler.md', aciklama: 'Denenmemişlerin sade bağlantı listesi (insan referansı; kurulumda okunmaz)' },
+  { yol: '10-alternatifler/README.md', aciklama: 'Alternatif araç havuzu (insan referansı; kurulumda okunmaz)' },
+  { yol: '10-alternatifler/linkler.md', aciklama: 'Alternatiflerin sade bağlantı listesi (insan referansı; kurulumda okunmaz)' }
 ];
 
 // Bağlayıcı depo sınırlarının özeti: llms.txt ve site sayfası buradan okur, ayrıntılı biçimi KURULUM.md §0 taşır.
@@ -67,12 +77,12 @@ export const SINIRLAR = [
   'Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
   '`Trail-Code`: `trail build` + CLI + proje `AGENTS.md` bölümü; ayrı `trail mcp` girdisi ve hook yok, `trail blast` yok.',
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode\u0027da SessionStart kancasıyla taşınır.',
-  '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
+  '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` desteklenen platformda resmî hook\u0027larla (ZCode pilotu: `hook.mjs`, PreToolUse/PostToolUse) büyük araç çıktısını yönlendirir, desteklenmeyen platformda yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; global kural dosyasına yalnız `AGENTS-en.md` birebir yazılır.',
   '`01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `chrome-devtools`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `Kapsam=opsiyonel` yedi satır (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills, gskills) kurulum planında tek soruyla önerilir: onaylanan satır çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kurulum ve güncelleme yalnız `01-yuklenecekler/` içindir.',
   'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `09-denenecekler/` + `10-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
   '`*02*`–`08` proje dizinleri, `09-denenecekler/`, `10-alternatifler/` ve `11-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (`02`–`08` kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; `09`/`10` yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). "doğrulanmalı" satırları kurulmaz.',
-  'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13, Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
+  'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13 (context-mode hook\u0027ları için 24.15), Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
 const lf = (metin) => metin.replace(/\r\n/g, '\n');
@@ -85,11 +95,6 @@ function surumCikar(metin) {
 
 function htmlKacis(metin) {
   return metin.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function hazirPromptCikar(kurulumMetni) {
-  const bolum = kurulumMetni.match(/## \d+\. Hazır Prompt[\s\S]*?```text\n([\s\S]*?)\n```/);
-  return bolum ? bolum[1].trim() : '';
 }
 
 // Arama indeksi olmadan her ortamın okuyabileceği llms.txt ve llms-full.txt metinlerini tek kaynaktan üretir.
@@ -202,22 +207,34 @@ function siteHtmlUret() {
     '  </div>',
     satir('Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri', PAKET_DOSYALARI),
     satir('Türkçe Kaynak ve Yardımcı Araçlar', EK_HAM_DOSYALAR),
+    satir('Kapsam Dışı Referans Havuzları (Kurulum Dışı)', SITE_EK_DOSYALAR),
     '</body>',
     '</html>',
     ''
   ].join('\n');
 }
 
-function siteUret(hedefDizin) {
+export function siteUret(hedefDizin) {
+  if (!hedefDizin || typeof hedefDizin !== 'string') throw new Error('site hedef dizini gerekli');
+  const hedef = resolve(hedefDizin);
+  const yasak = [resolve(KOK), resolve(dirname(KOK)), resolve(homedir()), resolve(dirname(process.execPath))];
+  if (yasak.includes(hedef) || hedef === resolve(hedef, '..')) throw new Error('site hedefi güvenli değil: ' + hedef);
+  const isaret = join(hedef, '.agents-tr-site');
+  if (existsSync(hedef)) {
+    let ogeler = [];
+    try { ogeler = readdirSync(hedef); } catch { throw new Error('site hedefi okunamadı: ' + hedef); }
+    if (ogeler.length && !existsSync(isaret)) throw new Error('site hedefi mevcut ve site çıktısına ait değil: ' + hedef);
+  }
   const { llmsTxt, llmsFullTxt } = icerikleriUret();
-  rmSync(hedefDizin, { recursive: true, force: true });
-  mkdirSync(hedefDizin, { recursive: true });
-  writeFileSync(join(hedefDizin, 'llms.txt'), llmsTxt, 'utf8');
+  rmSync(hedef, { recursive: true, force: true });
+  mkdirSync(hedef, { recursive: true });
+  writeFileSync(isaret, 'agents-tr-site\\n', 'utf8');
+  writeFileSync(join(hedef, 'llms.txt'), llmsTxt, 'utf8');
   writeFileSync(join(hedefDizin, 'llms-full.txt'), llmsFullTxt, 'utf8');
   writeFileSync(join(hedefDizin, 'index.html'), siteHtmlUret(), 'utf8');
   writeFileSync(join(hedefDizin, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + PAGES_KOK + '/sitemap.xml\n', 'utf8');
 
-  const tumDosyalar = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR];
+  const tumDosyalar = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR, ...SITE_EK_DOSYALAR];
   for (const d of tumDosyalar) {
     mkdirSync(dirname(join(hedefDizin, d.yol)), { recursive: true });
     writeFileSync(join(hedefDizin, d.yol), dosyaOku(d.yol), 'utf8');

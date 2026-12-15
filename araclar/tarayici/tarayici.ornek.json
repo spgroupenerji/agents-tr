@@ -16,7 +16,7 @@
     "ust": 9260
   },
   "arkaPlanSekmeleri": true,
-  "chromeDevtoolsSurum": "1.14.0",
+  "chromeDevtoolsSurum": "1.15.0",
   "slim": false,
   "headless": false,
   "ekArgumanlar": []

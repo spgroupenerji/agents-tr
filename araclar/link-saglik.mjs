@@ -14,7 +14,9 @@ const ANAHTAR = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
 const TEMEL_BASLIKLAR = { 'User-Agent': KULLANICI_AGENT, Accept: 'application/vnd.github+json, text/html;q=0.9, */*;q=0.5' };
 // Token yalnız api.github.com'a gider; katalogdaki başka bir hosta asla sızmaz.
 function basliklarIcin(hedef) {
-  return hedef.includes('api.github.com') && ANAHTAR ? { ...TEMEL_BASLIKLAR, Authorization: 'Bearer ' + ANAHTAR } : TEMEL_BASLIKLAR;
+  let anaMakine = '';
+  try { anaMakine = new URL(hedef).hostname.toLowerCase(); } catch { return TEMEL_BASLIKLAR; }
+  return anaMakine === 'api.github.com' && ANAHTAR ? { ...TEMEL_BASLIKLAR, Authorization: 'Bearer ' + ANAHTAR } : TEMEL_BASLIKLAR;
 }
 
 function katalogBaglantilari() {

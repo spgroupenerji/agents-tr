@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612150605"
+version: "v202612150659"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -15,11 +15,11 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | Yalnız CLI + beceri + yerel araç köprüsü yüzeyi (`ripwire` aracı); hook yok |
 | Sembol grafiği ve öğrenme | Trail-Code | Çağrı grafiği (`trail callers`, `trail_trace_calls`), dosya API yüzeyi, depo haritası, learnings, `trail check` | Hook yok; `trail blast` kullanılmaz (etki alanı ripwire'ın); ajan yüzeyi yerel araç köprüsü (`trail` aracı) |
 | Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sürekli aktif ve köprü dışı: kendi LSP sürecini korur, `yerel-araclar.mjs` içine alınmaz (tek atımlık sarmalama soğuk başlatma cezası üretir); sembol/LSP işinde doğrudan çağrılır; `tools` yüzeyi korunur (v2 REPL token kazancına karşı kısıtlamanın güvenlik sınırı olmaması ve kurulu ajanların 21 araçlık yüzeyi beklemesi nedeniyle); Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır | Yalnız büyük dış çıktı/log için; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir |
+| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; ZCode'da resmî hook'lar büyük Read/Bash/WebFetch çıktısını otomatik sandbox'a yönlendirir | Yalnız büyük dış çıktı/log için; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir; hook'lar yalnız desteklenen platformda (ZCode pilotu) |
 | Windows komut yürütme ve web özeti | fastsh | Kalıcı süreçte komut yürütme, `run_batch` ile paralel toplu komut ve `fetch` ile web içeriğini yapısal haritaya indirme | Yalnız Windows 10/11; MCP-only kurulur (kural/kanca yok); komut çıktısı fastsh'ın çıktı bütçesiyle sınırlanır, context-mode yalnız fastsh dışı büyük çıktıda çağrılır; doküman gerçeği context7'de kalır |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; tüm platformlarda sürekli aktif; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
-| Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | 05 projeye kurulduğunda geçerli; global çekirdek beceriler kapanmaz, öncelik bu satırdadır |
+| Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | 05 kataloğunda dışlanan veri satırıdır; elle kopyalanırsa geçerli; global çekirdek beceriler kapanmaz, öncelik bu satırdadır |
 | Web platformu doğruluğu | modern-web-guidance | HTML/CSS/JS API kılavuzları, güncel platform davranışı | Tasarım kararı değil; API/seçici kullanımı öncesi |
 | Hareket ve mikro etkileşim kararı | emilkowalski becerileri (`animate`, `apple-design`, `mobile-native`) | Easing/süre, jest/sayfa geçişleri | `impeccable` denetimi bu kararları üretmez, denetler |
 | Arayüz denetimi (anti-slop) | impeccable | Üretilmiş görünümün tespiti ve cilası | Karar sahibi değil; emil + DESIGN.md karar verir |
@@ -36,8 +36,8 @@ Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `
 
 | Olay | Sahip | Kural |
 | --- | --- | --- |
-| SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire, Trail-Code ve context-mode'un SessionStart kancası kaldırılır |
-| UserPromptSubmit, PreToolUse, PostToolUse | çekirdek araçlarda yok | ripwire, Trail-Code, context-mode ve fastsh hook'suz çalışır; ikinci bir hook kurulursa kaldırılır |
+| SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) ve context-mode (`hook.mjs`; ZCode pilotu) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire ve Trail-Code'un SessionStart kancası kaldırılır; context-mode'un resmî kancası korunur |
+| UserPromptSubmit, PreToolUse, PostToolUse | context-mode (ZCode pilotu) | Yalnız resmî `hook.mjs` mutlak Node yoluyla `--agent zcode` ile çalışır ve büyük araç çıktısını sandbox'a yönlendirir; ripwire, Trail-Code ve fastsh hook'suz çalışır; onay dışı ikinci hook kurulursa kaldırılır |
 | Stop | kapanış denetçisi (`araclar/kapanis-denetle.mjs`; yalnız Antigravity) | Son `PLANNER_RESPONSE`'u §2.8 biçimine göre denetler; `executionNum` ≥ 10 olan karmaşık kapanışta uymayan raporu bir kez geri iter; `continuationActive` ve basit yanıt durdurulmaz. Diğer platformlarda taşıyıcı doğrulanmadı |
 
 ## Depo sahipliği

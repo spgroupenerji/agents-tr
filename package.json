@@ -9,6 +9,7 @@
     "dogrula": "node araclar/dogrula.mjs",
     "cevre": "node araclar/dogrula.mjs --cevre",
     "llms": "node araclar/llms-uret.mjs",
+    "eval": "node araclar/eval/olc.mjs --kendini-dene",
     "test": "node --test \"araclar/test/*.test.mjs\"",
     "surum": "node araclar/surum.mjs",
     "link": "node araclar/link-saglik.mjs"

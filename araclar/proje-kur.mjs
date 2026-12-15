@@ -19,7 +19,8 @@ import {
   beceriDizinleri,
   beceriBul,
   beceriKopyala,
-  ozetDegistiMi
+  ozetDegistiMi,
+  beceriAdiGecerliMi
 } from './skills-yukle.mjs';
 
 // Windows'ta npm/npx bir .cmd kısayoludur; kabuksuz execFileSync onu çalıştıramaz (ENOENT/EINVAL). Node ile paketin cli girişini sürmek aynı sonucu verir.
@@ -27,6 +28,7 @@ export function calistirVarsayilan(komut, args, secenek) {
   if (process.platform === 'win32' && (komut === 'npm' || komut === 'npx')) {
     const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', komut + '-cli.js');
     if (fs.existsSync(cli)) return execFileSync(process.execPath, [cli, ...args], secenek);
+    if (!/^(npm|npx)$/.test(komut) || args.some((a) => /[&|<>^"\r\n]/.test(String(a)))) throw new Error('npm komutu güvenli olmayan argüman içeriyor');
     return execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', komut, ...args], secenek);
   }
   return execFileSync(komut, args, secenek);
@@ -66,15 +68,20 @@ export function katalogOku(yol = varsayilanKatalog()) {
     for (const adim of kayit.adimlar) {
       if (!adim || !ADIM_TIPLERI.includes(adim.tip)) throw new Error('geçersiz adım: ' + kayit.ad + ' -> ' + JSON.stringify(adim));
       if (adim.tip === 'kopyala' && (typeof adim.repo !== 'string' || !adim.repo)) throw new Error('kopyala adımı repo ister: ' + kayit.ad);
+      if (adim.tip === 'kopyala' && adim.yol !== undefined && !goreliYolGecerli(adim.yol)) throw new Error('kopyala adımı göreli yol ister: ' + kayit.ad);
+      if (adim.tip === 'kopyala' && adim.haric !== undefined && (!Array.isArray(adim.haric) || adim.haric.some((h) => !goreliYolGecerli(h)))) throw new Error('kopyala adımı haric değerleri göreli olmalı: ' + kayit.ad);
       if (adim.tip === 'pip' && (typeof adim.spec !== 'string' || !adim.spec)) throw new Error('pip adımı spec ister: ' + kayit.ad);
       if (adim.tip === 'pip' && !/(==|@\d|https?:\/\/.*\d+\.\d+)/.test(adim.spec)) throw new Error('pip adımı sürümlü olmalı (==x.y.z ya da sürümlü URL): ' + kayit.ad);
       if (adim.tip === 'npm' && (typeof adim.spec !== 'string' || !adim.spec)) throw new Error('npm adımı spec ister: ' + kayit.ad);
-      if (adim.tip === 'npm' && !/@\d+\.\d+\.\d+/.test(adim.spec)) throw new Error('npm adımı tam sürümlü olmalı (@x.y.z): ' + kayit.ad);
+      if (adim.tip === 'npm' && !/^(@[a-z0-9._-]+\/)?[a-z0-9._-]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/i.test(adim.spec)) throw new Error('npm adımı tam sürümlü ve güvenli olmalı (@x.y.z): ' + kayit.ad);
       if (adim.tip === 'indir' && (typeof adim.url !== 'string' || !adim.url || typeof adim.hedef !== 'string' || !adim.hedef)) throw new Error('indir adımı url ve hedef ister: ' + kayit.ad);
+      if (adim.tip === 'indir' && !goreliYolGecerli(adim.hedef)) throw new Error('indir adımı göreli hedef ister: ' + kayit.ad);
       if (adim.tip === 'indir' && !/^[0-9a-f]{64}$/i.test(String(adim.sha256 || ''))) throw new Error('indir adımı 64 haneli sha256 ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && (typeof adim.ad !== 'string' || !adim.ad || typeof adim.komut !== 'string' || !adim.komut)) throw new Error('mcp adımı ad ve komut ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && adim.protokol !== undefined && !['legacy', '2026-07-28'].includes(adim.protokol)) throw new Error('mcp adımı protokol değeri legacy ya da 2026-07-28 olmalı: ' + kayit.ad);
       if (adim.tip === 'komut' && (!Array.isArray(adim.komut) || !adim.komut.length)) throw new Error('komut adımı komut dizisi ister: ' + kayit.ad);
+      if (adim.cwd !== undefined && adim.cwd !== '{proje}' && !goreliYolGecerli(adim.cwd)) throw new Error('cwd göreli yol olmalı: ' + kayit.ad);
+      if (adim.venv !== undefined && !goreliYolGecerli(adim.venv)) throw new Error('venv göreli yol olmalı: ' + kayit.ad);
     }
     for (const dogrula of kayit.dogrula || []) {
       if (!dogrula || !DOGRULAMA_TIPLERI.includes(dogrula.tip)) throw new Error('geçersiz doğrulama: ' + kayit.ad + ' -> ' + JSON.stringify(dogrula));
@@ -135,7 +142,17 @@ function kok(proje) {
 }
 
 function hedefYol(proje, goreli) {
-  return path.resolve(proje, goreli);
+  if (typeof goreli !== 'string' || !goreli.trim()) throw new Error('göreli yol gerekli');
+  const kokDizin = path.resolve(proje);
+  const hedef = path.resolve(kokDizin, goreli);
+  const fark = path.relative(kokDizin, hedef);
+  if (fark.startsWith('..') || path.isAbsolute(fark)) throw new Error('yol proje dizini dışında: ' + goreli);
+  return hedef;
+}
+
+function goreliYolGecerli(yol) {
+  if (typeof yol !== 'string' || !yol.trim() || path.isAbsolute(yol)) return false;
+  return !yol.replace(/\\/g, '/').split('/').includes('..');
 }
 
 function jsonOku(yol) {
@@ -256,7 +273,7 @@ function adimKopyala(adim, baglam) {
   try {
     let kaynak;
     if (adim.yol) {
-      kaynak = path.join(gecici, adim.yol);
+      kaynak = hedefYol(gecici, adim.yol);
       if (!beceriDiziniMi(kaynak)) throw new Error('kopyala: SKILL.md yok: ' + adim.yol);
     } else if (adim.beceri) {
       kaynak = beceriBul(gecici, adim.beceri);
@@ -631,6 +648,9 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     if (digerAd === ad) continue;
     for (const beceri of diger.beceriler || []) digerleri.add(beceri);
   }
+  for (const beceri of kayit.beceriler || []) if (!beceriAdiGecerliMi(beceri)) throw new Error('manifestte geçersiz beceri adı: ' + String(beceri));
+  for (const yol of kayit.indirilenler || []) hedefYol(hedefProje, yol);
+  for (const pk of kayit.pipPaketleri || []) venvDizini(hedefProje, pk.venv);
   const silinen = [];
   const atlanan = [];
   for (const beceri of kayit.beceriler || []) {

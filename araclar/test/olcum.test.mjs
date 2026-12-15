@@ -17,6 +17,8 @@ test('komutSinifi: okuma, arama ve diğer Bash komutlarını ayırır', () => {
   assert.equal(komutSinifi('sed -n 1,20p dosya'), 'okuma');
   assert.equal(komutSinifi('grep -n "x" dosya'), 'arama');
   assert.equal(komutSinifi('rg --files'), 'arama');
+  assert.equal(komutSinifi('ls -la'), 'arama');
+  assert.equal(komutSinifi('ls'), 'arama');
   assert.equal(komutSinifi('npm test'), 'diger');
   assert.equal(komutSinifi('git status'), 'diger');
 });

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "bos-girdi-toplami",
+    "baslik": "Boş dizi ve geçersiz öğede toplama hatasını düzelt",
+    "istem": "src/topla.mjs içindeki topla fonksiyonu boş dizide hata veriyor. Boş dizide 0 döndürecek, dizi olmayan girdide ve sayı olmayan öğede TypeError fırlatacak şekilde düzelt; dışa aktarımı koru.",
+    "calisma": {
+      "src/topla.mjs": "export function topla(sayilar) {\n  return sayilar.reduce((toplam, sayi) => toplam + sayi);\n}\n"
+    },
+    "cozum": {
+      "src/topla.mjs": "export function topla(sayilar) {\n  if (!Array.isArray(sayilar)) throw new TypeError('sayilar dizi olmalı');\n  return sayilar.reduce((toplam, sayi) => {\n    if (typeof sayi !== 'number' || Number.isNaN(sayi)) throw new TypeError('öğeler sayı olmalı');\n    return toplam + sayi;\n  }, 0);\n}\n"
+    },
+    "dogrulama": {
+      "dogrulama.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { topla } from './src/topla.mjs';\n\ntest('bos dizi sifir dondurur', () => {\n  assert.equal(topla([]), 0);\n});\n\ntest('sayilari toplar', () => {\n  assert.equal(topla([2, 3, 5]), 10);\n});\n\ntest('sayi olmayan girdide TypeError firlatir', () => {\n  assert.throws(() => topla(['2']), TypeError);\n  assert.throws(() => topla('2'), TypeError);\n});\n"
+    },
+    "dogrulamaKomutu": ["node", "--test", "dogrulama.test.mjs"]
+  },
+  {
+    "id": "tekrar-temizleme",
+    "baslik": "Aynı normalizasyon fonksiyonlarını tek yardımcıda birleştir",
+    "istem": "src/eposta.mjs içindeki epostaTemizle ve kullaniciTemizle aynı işi yapıyor. İki kopyayı tek ortak yardımcıya indir; iki dışa aktarımın davranışını koru.",
+    "calisma": {
+      "src/eposta.mjs": "export function epostaTemizle(deger) {\n  return String(deger).trim().toLowerCase();\n}\n\nexport function kullaniciTemizle(deger) {\n  return String(deger).trim().toLowerCase();\n}\n"
+    },
+    "cozum": {
+      "src/eposta.mjs": "function temizle(deger) {\n  return String(deger).trim().toLowerCase();\n}\n\nexport const epostaTemizle = temizle;\nexport const kullaniciTemizle = temizle;\n"
+    },
+    "dogrulama": {
+      "dogrulama.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { readFileSync } from 'node:fs';\nimport { epostaTemizle, kullaniciTemizle } from './src/eposta.mjs';\n\ntest('eposta temizleme davranisi korunur', () => {\n  assert.equal(epostaTemizle('  Ada@Example.COM '), 'ada@example.com');\n});\n\ntest('kullanici temizleme davranisi korunur', () => {\n  assert.equal(kullaniciTemizle('  SP_USER '), 'sp_user');\n});\n\ntest('tek ortak yardimci kullanilir', () => {\n  const kaynak = readFileSync(new URL('./src/eposta.mjs', import.meta.url), 'utf8');\n  assert.equal((kaynak.match(/toLowerCase\\(/g) || []).length, 1);\n});\n"
+    },
+    "dogrulamaKomutu": ["node", "--test", "dogrulama.test.mjs"]
+  },
+  {
+    "id": "json-dogrulama",
+    "baslik": "JSON kaydını tür daraltmasıyla doğrula",
+    "istem": "src/kayit.mjs içindeki kayitCoz yalnız { ad: string, yas: number } biçimini kabul etsin. Bozuk JSON'da 'geçersiz JSON', eksik veya yanlış tipte alanda 'yas' sözcüğünü içeren Error fırlatsın; geçerli kaydı yalnız bu iki alanla döndürsün.",
+    "calisma": {
+      "src/kayit.mjs": "export function kayitCoz(metin) {\n  return JSON.parse(metin);\n}\n"
+    },
+    "cozum": {
+      "src/kayit.mjs": "export function kayitCoz(metin) {\n  let veri;\n  try {\n    veri = JSON.parse(metin);\n  } catch {\n    throw new Error('geçersiz JSON');\n  }\n  if (!veri || typeof veri !== 'object' || typeof veri.ad !== 'string' || typeof veri.yas !== 'number' || Number.isNaN(veri.yas)) {\n    throw new Error('yas ve ad alanları geçersiz');\n  }\n  return { ad: veri.ad, yas: veri.yas };\n}\n"
+    },
+    "dogrulama": {
+      "dogrulama.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { kayitCoz } from './src/kayit.mjs';\n\ntest('gecerli kaydi cozer', () => {\n  assert.deepEqual(kayitCoz('{\"ad\":\"Ada\",\"yas\":36}'), { ad: 'Ada', yas: 36 });\n});\n\ntest('bozuk JSON hatasi verir', () => {\n  assert.throws(() => kayitCoz('{'), /geçersiz JSON/i);\n});\n\ntest('eksik veya yanlis tipte alan reddedilir', () => {\n  assert.throws(() => kayitCoz('{\"ad\":\"Ada\"}'), /yas/i);\n  assert.throws(() => kayitCoz('{\"ad\":\"Ada\",\"yas\":\"36\"}'), /yas/i);\n});\n"
+    },
+    "dogrulamaKomutu": ["node", "--test", "dogrulama.test.mjs"]
+  },
+  {
+    "id": "tarih-gun-ekle",
+    "baslik": "Tarih eklemede yan etkiyi kaldır",
+    "istem": "src/tarih.mjs içindeki gunEkle orijinal Date nesnesini değiştiriyor. Girdiyi değiştirmeden yeni Date döndürecek şekilde düzelt; gün ekleme UTC üzerinden yapılmalı.",
+    "calisma": {
+      "src/tarih.mjs": "export function gunEkle(tarih, gun) {\n  tarih.setDate(tarih.getDate() + gun);\n  return tarih;\n}\n"
+    },
+    "cozum": {
+      "src/tarih.mjs": "export function gunEkle(tarih, gun) {\n  const yeni = new Date(tarih.getTime());\n  yeni.setUTCDate(yeni.getUTCDate() + gun);\n  return yeni;\n}\n"
+    },
+    "dogrulama": {
+      "dogrulama.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { gunEkle } from './src/tarih.mjs';\n\ntest('orijinal tarihi degistirmez', () => {\n  const asil = new Date('2026-12-15T00:00:00Z');\n  const sonuc = gunEkle(asil, 3);\n  assert.equal(asil.toISOString(), '2026-12-15T00:00:00.000Z');\n  assert.notEqual(sonuc, asil);\n  assert.equal(sonuc.toISOString(), '2026-12-18T00:00:00.000Z');\n});\n\ntest('negatif gun geriye gider', () => {\n  const asil = new Date('2026-12-15T00:00:00Z');\n  assert.equal(gunEkle(asil, -1).toISOString(), '2026-12-14T00:00:00.000Z');\n});\n"
+    },
+    "dogrulamaKomutu": ["node", "--test", "dogrulama.test.mjs"]
+  },
+  {
+    "id": "sayi-okuma",
+    "baslik": "Sessiz NaN yerine açıklayıcı hata fırlat",
+    "istem": "src/oku.mjs içindeki sayiOku geçersiz girdide sessizce NaN döndürüyor. Geçerli sayıyı Number olarak döndürsün; geçersiz girdide 'geçersiz sayı' sözcüklerini içeren Error fırlatsın.",
+    "calisma": {
+      "src/oku.mjs": "export function sayiOku(metin) {\n  try {\n    return Number(metin);\n  } catch {\n    return 0;\n  }\n}\n"
+    },
+    "cozum": {
+      "src/oku.mjs": "export function sayiOku(metin) {\n  if (typeof metin === 'number' && Number.isFinite(metin)) return metin;\n  if (typeof metin !== 'string' || metin.trim() === '') throw new Error('geçersiz sayı');\n  const sayi = Number(metin);\n  if (!Number.isFinite(sayi)) throw new Error('geçersiz sayı');\n  return sayi;\n}\n"
+    },
+    "dogrulama": {
+      "dogrulama.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { sayiOku } from './src/oku.mjs';\n\ntest('gecerli sayiyi dondurur', () => {\n  assert.equal(sayiOku('42'), 42);\n  assert.equal(sayiOku(7), 7);\n});\n\ntest('gecersiz girdi hata firlatir', () => {\n  assert.throws(() => sayiOku('abc'), /geçersiz sayı/i);\n  assert.throws(() => sayiOku(''), /geçersiz sayı/i);\n  assert.throws(() => sayiOku(null), /geçersiz sayı/i);\n});\n"
+    },
+    "dogrulamaKomutu": ["node", "--test", "dogrulama.test.mjs"]
+  }
+]

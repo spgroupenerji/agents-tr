@@ -96,6 +96,13 @@ test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
   assert.ok(raporDenetle(sirasiz).nedenler.includes('bölüm sırası yanlış'));
   const toplamsiz = UYUMLU.replace('**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction', '');
   assert.ok(raporDenetle(toplamsiz).nedenler.includes('ölçüm tablosunda toplam satırı yok'));
+  const govdedeAnilan = [
+    '- **Nasıl geldim?** Testler geçti; hedef bitti mi sorusu ayrı yanıtlandı.',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  assert.equal(raporDenetle(govdedeAnilan).gecerli, true, raporDenetle(govdedeAnilan).nedenler.join('; '));
 });
 
 test('tabloDenetle: sekizden fazla veri satırı sınırı aşar', () => {

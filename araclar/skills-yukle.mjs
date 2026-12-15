@@ -45,6 +45,25 @@ export function paketAdiGecerliMi(ad) {
   return typeof ad === 'string' && PAKET_DESENI.test(ad) && !ad.startsWith('-') && ad !== '.' && ad !== '..';
 }
 
+export function beceriAdiGecerliMi(ad) {
+  return typeof ad === 'string' && PAKET_DESENI.test(ad) && ad !== '.' && ad !== '..';
+}
+
+const guvenliAd = beceriAdiGecerliMi;
+
+function guvenliGoreli(yol) {
+  if (typeof yol !== 'string' || !yol.trim() || path.isAbsolute(yol)) return false;
+  return !yol.replace(/\\/g, '/').split('/').includes('..');
+}
+
+function klonIciYol(kok, goreli) {
+  if (!guvenliGoreli(goreli)) throw new Error('kaynak yolu geçersiz: ' + goreli);
+  const hedef = path.resolve(kok, goreli);
+  const fark = path.relative(path.resolve(kok), hedef);
+  if (fark.startsWith('..') || path.isAbsolute(fark)) throw new Error('kaynak yolu klon dışında: ' + goreli);
+  return hedef;
+}
+
 // Paket dizinindeki SKILL.md taşıyan beceri klasörlerini döndürür; yol adları tek parça olmalıdır.
 export function paketBecerileri(paketDizini) {
   if (!fs.existsSync(paketDizini) || !fs.statSync(paketDizini).isDirectory()) return [];
@@ -109,8 +128,8 @@ export function dosyaOzetleri(dizin) {
 export function ozetDegistiMi(dizin, kayitli) {
   if (!kayitli || !Object.keys(kayitli).length) return false;
   const simdiki = dosyaOzetleri(dizin);
-  for (const [rel, ozet] of Object.entries(kayitli)) {
-    if (simdiki[rel] !== ozet) return true;
+  for (const rel of new Set([...Object.keys(kayitli), ...Object.keys(simdiki)])) {
+    if (simdiki[rel] !== kayitli[rel]) return true;
   }
   return false;
 }
@@ -164,6 +183,15 @@ export function manifestPaketOku(paketKoku, paket) {
     if (k.hepsi === true && k.beceri) throw new Error('paket manifestinde hepsi:true ile beceri birlikte olamaz: ' + paket);
     if (k.hepsi === false && !k.beceri) throw new Error('paket manifestinde hepsi:false için beceri zorunlu: ' + paket);
     if (k.desen !== undefined && (typeof k.desen !== 'string' || !k.desen.trim())) throw new Error('paket manifestinde desen boş olamaz: ' + paket);
+    if (k.yol !== undefined && !guvenliGoreli(k.yol)) throw new Error('paket manifestinde geçersiz kaynak yolu: ' + paket);
+    if (k.beceri !== undefined && !guvenliAd(k.beceri)) throw new Error('paket manifestinde geçersiz beceri adı: ' + paket);
+    if (k.haric !== undefined && (!Array.isArray(k.haric) || k.haric.some((h) => !guvenliGoreli(h)))) throw new Error('paket manifestinde geçersiz haric değeri: ' + paket);
+  }
+  if (veri.yeniden_adlandir !== undefined) {
+    if (!veri.yeniden_adlandir || typeof veri.yeniden_adlandir !== 'object' || Array.isArray(veri.yeniden_adlandir)) throw new Error('paket manifestinde yeniden_adlandir nesne olmalı: ' + paket);
+    for (const [eski, yeni] of Object.entries(veri.yeniden_adlandir)) {
+      if (!guvenliAd(eski) || !guvenliAd(yeni)) throw new Error('paket manifestinde geçersiz yeniden_adlandir değeri: ' + paket);
+    }
   }
   return veri;
 }
@@ -180,6 +208,8 @@ export function klonla(repo) {
 }
 
 export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false, ozetler = null }) {
+  if (!guvenliAd(beceri)) throw new Error('beceri adı geçersiz: ' + String(beceri));
+  if (!Array.isArray(haric) || haric.some((h) => !guvenliGoreli(h))) throw new Error('haric değerleri göreli olmalı: ' + beceri);
   const hedef = path.join(hedefKok, 'skills', beceri);
   const mevcutSahip = sahip.get(beceri);
   if (fs.existsSync(hedef) && mevcutSahip !== paket) {
@@ -234,7 +264,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
     if (kaynak.uyari) uyarilar.push(kaynak.uyari);
     const gecici = klonla(kaynak.repo);
     try {
-      const kok = kaynak.yol ? path.join(gecici, kaynak.yol) : gecici;
+      const kok = kaynak.yol ? klonIciYol(gecici, kaynak.yol) : gecici;
       let dizinler;
       if (kaynak.beceri) {
         let bulunan = '';
@@ -325,6 +355,7 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
   const silinen = [];
   const atlanan = [];
   for (const beceri of kayit.beceriler || []) {
+    if (!guvenliAd(beceri)) throw new Error('manifestte geçersiz beceri adı: ' + String(beceri));
     if (digerSahip.has(beceri)) { atlanan.push({ beceri, neden: 'baska-paket' }); continue; }
     const hedef = path.join(hedefKok, 'skills', beceri);
     if (fs.existsSync(hedef) && ozetDegistiMi(hedef, kayit.ozetler?.[beceri])) {
@@ -446,7 +477,7 @@ async function ana() {
   throw new Error('bilinmeyen komut: ' + komut + '; liste, durum, yukle, kaldir, temizle');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase()) {
   ana().catch((e) => {
     console.error('Beceri yükleme hatası: ' + (e instanceof Error ? e.message : String(e)));
     process.exit(1);

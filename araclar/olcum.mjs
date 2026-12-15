@@ -14,7 +14,7 @@ export const ANTIGRAVITY_KOK = path.join(os.homedir(), '.gemini', 'antigravity',
 export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 
 const GUN_MS = 24 * 60 * 60 * 1000;
-const BUYUK_ISTEK_TOKEN = 200000;
+const BUYUK_ISTEK_TOKEN = 300000;
 const UZUN_TUR_ISTEK = 100;
 const KOD_UZANTILARI = new Set([
   '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.php', '.py', '.rb', '.go', '.rs',
@@ -45,7 +45,7 @@ export function komutSinifi(komut) {
   const metin = typeof komut === 'string' ? komut.trim() : '';
   if (!metin) return 'diger';
   if (/(^|\s)(cat|type|head|tail|more|less|bat|get-content|gc|sed\s+-n)\b/i.test(metin)) return 'okuma';
-  if (/(^|\s)(grep|rg|ripgrep|findstr|select-string|find|fd|dir\s+\/s|ls\s|get-childitem|gci)\b/i.test(metin)) return 'arama';
+  if (/(^|\s)(grep|rg|ripgrep|findstr|select-string|find|fd|dir\s+\/s|ls(?=\s|$)|get-childitem|gci)\b/i.test(metin)) return 'arama';
   return 'diger';
 }
 

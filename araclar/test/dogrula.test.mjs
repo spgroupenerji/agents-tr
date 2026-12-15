@@ -40,6 +40,7 @@ function blok({ id, ad, komut, args, argsListesi = [], ekler = [], yorumlu = fal
 const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 9222, ust: 9228 } };
 const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('sarmala.mjs') + "']", ekler, yorumlu });
 const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
+const CONTEXT_MODE_KANCASI = { type: 'command', command: '"' + process.execPath + '" "' + kalici('context-mode', 'hook.mjs') + '" --agent zcode', timeoutMs: 5000 };
 const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
 const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']", ekler: [['toolCallTimeoutMs: 240000', 6]] });
 
@@ -256,6 +257,8 @@ test('ortam denetimi: altı yeni platformda köprü/Serena zaman aşımı kurall
   assert.match(vscodeNativeEksik.cikti, /VS Code \(Copilot\): serena timeout en az 240000/);
   const vscodeEditorTam = cevreDenetimi(t, { 'AppData/Roaming/Code/User/mcp.json': JSON.stringify({ servers: sunucular('timeout', undefined) }) });
   assert.equal(vscodeEditorTam.kod, 0, 'VS Code editör: ' + vscodeEditorTam.cikti);
+  const vscodeEditorLinux = cevreDenetimi(t, { '.config/Code/User/mcp.json': JSON.stringify({ servers: sunucular('timeout', undefined) }) });
+  assert.equal(vscodeEditorLinux.kod, 0, 'VS Code editör Linux: ' + vscodeEditorLinux.cikti);
   // WorkBuddy (CodeBuddy CLI): timeout alanı yok, kurallı denetim uygulanmaz
   const workbuddyTam = cevreDenetimi(t, { '.codebuddy/.mcp.json': JSON.stringify({ mcpServers: sunucular('timeout', undefined) }) });
   assert.equal(workbuddyTam.kod, 0, 'WorkBuddy: ' + workbuddyTam.cikti);
@@ -342,7 +345,7 @@ test('ortam denetimi: --canli MCP el sıkışmasını dener ve hatayı yakalar',
       'context-mode': { type: 'stdio', command: process.execPath, args: ['-e', script] },
       'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 }
     } },
-    hooks: TALIMAT_KANCASI
+    hooks: { enabled: true, events: { ...TALIMAT_KANCASI.events, PreToolUse: [{ hooks: [CONTEXT_MODE_KANCASI] }] } }
   });
   const basarili = cevreDenetimi(t, { '.zcode/cli/config.json': config(sahteMcp(true)) }, ['--canli', '--json']);
   assert.equal(basarili.kod, 0, basarili.cikti);
@@ -352,4 +355,22 @@ test('ortam denetimi: --canli MCP el sıkışmasını dener ve hatayı yakalar',
   assert.equal(bozuk.kod, 1, bozuk.cikti);
   const bozukRapor = JSON.parse(bozuk.cikti);
   assert.ok(bozukRapor.hatalar.some((h) => h.includes('context-mode')));
+});
+
+test('ortam denetimi: ZCode context-mode kancası yalnız resmî hook.mjs ile serbesttir', (t) => {
+  const yerel = { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 };
+  const contextSunucu = { type: 'stdio', command: 'node', args: [kalici('cli.mjs'), 'server', '--agent', 'zcode'], timeoutMs: 120000 };
+  const yaz = (kancalar) => JSON.stringify({
+    mcp: { servers: { 'yerel-araclar': yerel, 'context-mode': contextSunucu } },
+    hooks: { enabled: true, events: { ...TALIMAT_KANCASI.events, ...kancalar } }
+  });
+  const gecerli = cevreDenetimi(t, { '.zcode/cli/config.json': yaz({ PreToolUse: [{ hooks: [CONTEXT_MODE_KANCASI] }] }) });
+  assert.equal(gecerli.kod, 0, gecerli.cikti);
+  const bozukKanca = { type: 'command', command: 'node "C:\\x\\context-mode\\hook.mjs" --agent zcode', timeoutMs: 5000 };
+  const bozuk = cevreDenetimi(t, { '.zcode/cli/config.json': yaz({ PreToolUse: [{ hooks: [bozukKanca] }] }) });
+  assert.equal(bozuk.kod, 1);
+  assert.match(bozuk.cikti, /context-mode kancası doğrulanamadı/);
+  const eksik = cevreDenetimi(t, { '.zcode/cli/config.json': yaz({}) });
+  assert.equal(eksik.kod, 1);
+  assert.match(eksik.cikti, /ZCode: context-mode kancası yok/);
 });
