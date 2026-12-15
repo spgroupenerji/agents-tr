@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612150659"
+version: "v202612151313"
 ---
 
 # Platform Matrisi
@@ -86,6 +86,17 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | Cline | `cline_mcp_settings.json` (CLI ve VS Code eklenti yolları üst tabloda); `mcpServers`; `disabled: false` | `timeout: 240` (saniye) | `codex` (ödünç; resmî destek yok — 2026-12-12 canlı prob: `--agent codex` ile ctx_execute ok, `--agent`sız project-source hatası) | `ide` (Serena `ide` context tanımı Cline'ı sayar) | `cline` |
 | ChatGPT/Codex | `~/.codex/config.toml` içinde `[mcp_servers.<id>]`; `enabled` yoksa etkin (`enabled = true` açıkça yazılır) | `tool_timeout_sec = 300` (saniye) | `codex` | `codex` | `codex` |
 | Gemini CLI | `settings.json` içinde `mcpServers`; aktiflik girişte alan değil `~/.gemini/mcp-server-enablement.json` kaydında (kayıt yoksa etkin; alan yazılmaz) | `timeout: 240000` (ms; platform varsayılanı 600000) | `gemini` | `ide` (Serena terminal istemci tavsiyesi; özel context yok) | `gemini` |
+
+**MCP araç yükleme modu:** Sunucular pasife alınmaz; **etkin + ertelenmiş** ilkesi geçerlidir. Araç adı görünür kalır, şema platformun yerel keşif mekanizmasıyla yalnız çağrıdan önce yüklenir; ağır şemalar her istekte bağlama girmez. `eager: true`, `codemode: false` ve DSH'de `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; `chrome-devtools`, `serena` ve `docling` gibi ağır sunucularda kullanılmaz.
+
+| Platform | Varsayılan | Şema bağlama girer mi? | Kanıt ve sınır |
+| --- | --- | --- | --- |
+| ZCode | ertelenmiş (`ToolSearch`) | Hayır; bağlamda araç adları var, şema `ToolSearch` ile gelir | 2026-12-15 canlı oturum: 97 MCP aracı ertelenmiş listelendi |
+| Antigravity | lazy | Hayır; şemalar `~/.gemini/antigravity/mcp/<sunucu>/<araç>.json`, çağrı `call_mcp_tool` ile | Resmî doküman 2026-12-15; makinede `eager` yok |
+| OpenCode | Code Mode (`codemode: true`) | Hayır; araçlar sunucu ad alanında gruplanır | Resmî doküman 2026-12-15; 2.x sürümü kurulumda doğrulanır |
+| DeepSeek Harness | 0.1.2-rc.1 eager; 0.3.0-rc.2+ `toolLoading: on-demand` | 0.1.2-rc.1 evet; on-demand'de yükleyici + katalog satırı | Upstream `packages/mcp/mcp-client/src/config.ts` (dsh-v0.3.0-rc.2) + 2026-10-08 notu |
+
+`dogrula --cevre` ağır sunucuda `eager`, `codemode: false` ya da eksik `toolLoading: on-demand` durumunu uyarı olarak verir; `dogrula --sema` etkin stdio sunucularının araç sayısını ve şema baytını ölçer. Diğer platformların erteleme davranışı bu turda doğrulanmadı.
 
 **Beceri kökü okuryazarlığı (tek liste):** kanonik kökü birincil okuyanlar DSH, ZCode, Antigravity (CLI ayrıca kendi kökünü okur), OpenCode, Qoder, Codex. VS Code birincil `%USERPROFILE%\.copilot\skills`, Cline `%USERPROFILE%\.cline\skills`, Gemini CLI `%USERPROFILE%\.gemini\skills`, WorkBuddy dizin bağlantısıyla kanoniğe bağlı kök kullanır; bu dört platformda beceri yalnız birincil köke (ya da bağlantıya) yazılır, sayım orada doğrulanır. Antigravity ile Gemini CLI aynı `~/.gemini` kökünü paylaşır: ikisi birden kuruluysa ikinci kurulum birincinin kural dosyasını yazmaz, rapora çakışma yazılır.
 

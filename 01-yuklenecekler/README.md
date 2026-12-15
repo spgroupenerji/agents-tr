@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612150659"
+version: "v202612151313"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki yedi paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, sunucunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). **Opsiyonel paketler** bölümündeki yedi paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
 
 ## Katalog ekleme denetimi
 

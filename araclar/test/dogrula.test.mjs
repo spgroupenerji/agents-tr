@@ -374,3 +374,67 @@ test('ortam denetimi: ZCode context-mode kancası yalnız resmî hook.mjs ile se
   assert.equal(eksik.kod, 1);
   assert.match(eksik.cikti, /ZCode: context-mode kancası yok/);
 });
+
+// Sahte MCP sunucusu: tools/list yanıtında verilen araçları döndürür; --sema ölçümü için tools/call yapılmaz.
+function sahteSema(araclar) {
+  return [
+    "const tools=" + JSON.stringify(araclar) + ";",
+    "let b='';",
+    "const y=(o)=>process.stdout.write(JSON.stringify(o)+'\\n');",
+    "process.stdin.on('data',(d)=>{b+=d;let i;while((i=b.indexOf('\\n'))>=0){const s=b.slice(0,i);b=b.slice(i+1);if(!s.trim())continue;const m=JSON.parse(s);",
+    "if(m.id===1)y({jsonrpc:'2.0',id:1,result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'sahte',version:'0'}}});",
+    "else if(m.id===2)y({jsonrpc:'2.0',id:2,result:{tools}});}});"
+  ].join('');
+}
+
+test('ortam denetimi: Antigravity ağır sunucuda eager araç uyarı verir', (t) => {
+  const config = JSON.stringify({
+    mcpServers: {
+      'yerel-araclar': { command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutSeconds: 300 },
+      docling: { command: NODE_YOLU, args: ['docling-mcp-server'], tools: { convert_document: { eager: true } } }
+    }
+  });
+  const sonuc = cevreDenetimi(t, { '.gemini/config/mcp_config.json': config });
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  assert.match(sonuc.cikti, /UYARI Antigravity: docling içinde eager araç var/);
+});
+
+test('ortam denetimi: OpenCode ağır sunucuda codemode kapatılırsa uyarı verir', (t) => {
+  const config = JSON.stringify({
+    mcp: { servers: {
+      'yerel-araclar': { type: 'local', command: [NODE_YOLU, kalici('yerel', 'yerel-araclar.mjs')], protocol: 'legacy', timeout: 240000 },
+      docling: { type: 'local', command: [NODE_YOLU, 'docling-mcp-server'], protocol: 'legacy', codemode: false }
+    } }
+  });
+  const sonuc = cevreDenetimi(t, { '.config/opencode/opencode.json': config });
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  assert.match(sonuc.cikti, /UYARI OpenCode: docling codemode: false/);
+});
+
+test('ortam denetimi: DSH ağır sunucuda toolLoading on-demand değilse uyarı verir', (t) => {
+  const yama = (toolLoading) => ['- insert:', blok({ id: 'mcp-docling', ad: 'docling', komut: "'" + NODE_YOLU + "'", args: "['--transport', 'stdio']", ekler: toolLoading ? [['toolLoading: on-demand', 6]] : [] }), yerelAraclarBlok()].join('\n') + '\n';
+  const eksik = cevreDenetimi(t, { '.dsh/cordis.patch.yml': yama(false) });
+  assert.equal(eksik.kod, 0, eksik.cikti);
+  assert.match(eksik.cikti, /UYARI DeepSeek Harness: docling toolLoading on-demand değil/);
+  const tam = cevreDenetimi(t, { '.dsh/cordis.patch.yml': yama(true) });
+  assert.equal(tam.kod, 0, tam.cikti);
+  assert.doesNotMatch(tam.cikti, /toolLoading on-demand değil/);
+});
+
+test('ortam denetimi: --sema stdio MCP araç şemalarını ölçer', (t) => {
+  const araclar = [{ name: 'officecli', description: 'x'.repeat(120), inputSchema: { type: 'object', properties: { a: { type: 'string' } } } }];
+  const config = JSON.stringify({
+    mcp: { servers: {
+      'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 },
+      officecli: { type: 'stdio', command: process.execPath, args: ['-e', sahteSema(araclar)] }
+    } },
+    hooks: TALIMAT_KANCASI
+  });
+  const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': config }, ['--sema', '--json']);
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  const rapor = JSON.parse(sonuc.cikti);
+  const satir = rapor.sema.find((s) => s.ad === 'officecli');
+  assert.ok(satir, sonuc.cikti);
+  assert.equal(satir.araclar, 1);
+  assert.equal(satir.bayt, Buffer.byteLength(JSON.stringify(araclar)));
+});

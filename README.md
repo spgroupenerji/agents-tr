@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612150659"
+version: "v202612151313"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -192,17 +192,17 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612150659 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612151313 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612150659 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
-| [`platformlar.md`](platformlar.md) | v202612150659 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612150659 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
+| [`KURULUM.md`](KURULUM.md) | v202612151313 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`platformlar.md`](platformlar.md) | v202612151313 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612151313 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612150605 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612150659 | Kurulum envanteri: Kapsam (çekirdek/çekirdek-windows/opsiyonel), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612150659 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612150659 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612151313 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-seo-geo/`](02-seo-geo/) | v202612150605 | SEO, GEO ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`02-seo-geo/linkler.md`](02-seo-geo/linkler.md) | v202612120644 | SEO/GEO proje bağlantı listesi |
@@ -298,7 +298,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `11-dokumantasyon/linkler.md` | Aynı dokümantasyonun bağlantı listesi |
 | `llms.txt` | Arama indeksi olmadan tüm belgeler için ajan dosya dizini (`araclar/llms-uret.mjs` üretir) |
 | `llms-full.txt` | Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleşik ham metni |
-| `araclar/dogrula.mjs` | Damga, katalog, tag, TR/EN paritesi, yapı tablosu, bağlantı, `llms`, anayasa boyutu ve ortam (`--cevre`); canlı MCP el sıkışması (`--canli`) ve makine okunur rapor (`--json`) |
+| `araclar/dogrula.mjs` | Damga, katalog, tag, TR/EN paritesi, yapı tablosu, bağlantı, `llms`, anayasa boyutu ve ortam (`--cevre`); canlı MCP el sıkışması (`--canli`), stdio şema ölçümü (`--sema`) ve makine okunur rapor (`--json`) |
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
@@ -349,6 +349,12 @@ node araclar/dogrula.mjs --cevre
 
 ```bash
 node araclar/dogrula.mjs --canli --json
+```
+
+Etkin stdio MCP sunucularının araç sayısını ve şema boyutunu `tools/list` ile ölçen komut (yan etkisiz; çıktı sunucu, araç ve ≈token satırlarıdır):
+
+```bash
+node araclar/dogrula.mjs --sema --json
 ```
 
 Katalog bağlantılarının sağlığını ölçen komut (ağ erişimi ister; `GH_TOKEN` verilirse GitHub adresleri API'den sorulur):

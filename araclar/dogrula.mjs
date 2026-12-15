@@ -55,11 +55,14 @@ const SUNUCU_AJAN_KURALLARI = {
   'context-mode': { yasak: ['antigravity'], kaynak: 'context-mode 2.2.4 UNSUPPORTED_HOSTS' }
 };
 const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
+// Şema maliyeti yüksek sunucular: tam şema her istekte gönderildiğinde bağlamı en çok bunlar şişirir.
+const AGIR_MCP_SUNUCULARI = ['chrome-devtools', 'docling', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
 const SIKI = process.argv.includes('--siki');
+const SEMA = process.argv.includes('--sema');
 const hatalar = [];
 const hata = (m) => hatalar.push(m);
-const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], temizlik: { adaylar: [], korunanlar: [] }, hatalar, uyarilar: [] };
+const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], sema: [], semaToplam: null, temizlik: { adaylar: [], korunanlar: [] }, hatalar, uyarilar: [] };
 const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
 const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -529,6 +532,7 @@ if (eksikLlmsKaynak.length === 0) {
 async function cevreDenetle() {
   const ev = homedir();
   const canliAdaylari = [];
+  const semaAdaylari = [];
 
   // Tanımlı bir girdinin komutunu ve tüm argümanlarını tek düzeye indirir (OpenCode'da komut dizi olabilir).
   function komutVeArgumanlar(tanim) {
@@ -617,6 +621,11 @@ async function cevreDenetle() {
         if ((sayisal[1] === '#') === girdi.kapali) girdi.tanim[sayisal[2]] = Number(sayisal[3]);
         continue;
       }
+      const yukleme = /^\s*(#?)\s*toolLoading:\s*(on-demand|eager)\s*$/.exec(satir);
+      if (yukleme) {
+        if ((yukleme[1] === '#') === girdi.kapali) girdi.tanim.toolLoading = yukleme[2];
+        continue;
+      }
       const alan = /^\s*(#?)\s*(serverName|command|args):\s*(.*?)\s*$/.exec(satir);
       if (!alan || (alan[1] === '#') !== girdi.kapali) continue;
       if (alan[2] === 'serverName') girdi.ad = alan[3];
@@ -633,6 +642,17 @@ async function cevreDenetle() {
   const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh', 'VS Code (Copilot)': 'vscode', Qoder: 'qoder', 'Tencent WorkBuddy': 'codebuddy', Cline: 'cline', 'ChatGPT/Codex': 'codex', 'Gemini CLI': 'gemini' };
   // Her platformun MCP zaman aşımı alanı ve milisaniyeye çevrim katsayısı; köprü ve Serena en az 240 sn olmalı. Alanı olmayan platformlar (VS Code editör yüzeyi, CodeBuddy CLI) listede yoktur: platform varsayılanı geçerlidir (platformlar.md normalizasyon tablosu).
   const ZAMAN_ASIMI_ALANLARI = { ZCode: ['timeoutMs', 1], Antigravity: ['timeoutSeconds', 1000], OpenCode: ['timeout', 1], 'DeepSeek Harness': ['toolCallTimeoutMs', 1], Qoder: ['timeout', 1], Cline: ['timeout', 1000], 'ChatGPT/Codex': ['tool_timeout_sec', 1000], 'Gemini CLI': ['timeout', 1] };
+  // Platformun araç şemasını ne zaman gönderdiğini tek sözcükle verir; tanınmayan platform boş kalır.
+  function yuklemeModu(platform, tanim) {
+    if (platform === 'ZCode') return 'ertelenmis';
+    if (platform === 'Antigravity') {
+      const tools = tanim && tanim.tools && typeof tanim.tools === 'object' ? tanim.tools : {};
+      return Object.values(tools).some((t) => t && t.eager === true) ? 'kismi-eager' : 'lazy';
+    }
+    if (platform === 'OpenCode') return tanim && tanim.codemode === false ? 'dogrudan' : 'code-mode';
+    if (platform === 'DeepSeek Harness') return tanim && tanim.toolLoading === 'on-demand' ? 'on-demand' : 'eager';
+    return '';
+  }
   let tarayiciKatmaniKurulu = false;
 
   function girdileriYaz(platform, girdiler) {
@@ -648,7 +668,17 @@ async function cevreDenetle() {
       yaz(platform + ': ' + etik.length + ' etkin' + (etik.length ? ' (' + etik.join(', ') + ')' : '') + ', ' + kapali.length + ' kapalı' + (kapali.length ? ' (' + kapali.join(', ') + ')' : ''));
       for (const [ad, tanim] of girdiler) {
         const { komut, args, env } = calistirmaBilgisi(tanim);
-        kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args });
+        const yukleme = yuklemeModu(platform, tanim);
+        kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args, yukleme });
+        if (!kapali.includes(ad) && komut && !tanim.url) {
+          semaAdaylari.push({ platform, ad, komut, args, env, anahtar: ad + '|' + komut + '|' + args.join('\u0000') });
+        }
+        // Araç pasife alınmaz; ağır sunucunun şeması platformun yerel ertelemesiyle bağlam dışında tutulur.
+        if (!kapali.includes(ad) && AGIR_MCP_SUNUCULARI.includes(ad)) {
+          if (yukleme === 'kismi-eager') uyar('Antigravity: ' + ad + ' içinde eager araç var; şema her turda gider (lazy varsayılanı koru)');
+          if (yukleme === 'dogrudan') uyar('OpenCode: ' + ad + ' codemode: false; tam şema her turda gider (Code Mode varsayılanı koru)');
+          if (yukleme === 'eager' && platform === 'DeepSeek Harness') uyar('DeepSeek Harness: ' + ad + ' toolLoading on-demand değil; tam şema her istekte gider (yükseltme sonrası on-demand)');
+        }
         // Envanter dışı etkin/kapalı MCP kayıtları silinmez: aday listesine yazılır; eklenti kaynaklı olan korunur.
         if (!ENVANTER_MCP.includes(ad)) {
           const bilgi = { platform, ad, etkin: !kapali.includes(ad), neden: KAPSAM_DISI_MCP.includes(ad) ? 'bilinen kapsam dışı' : 'envanter dışı' };
@@ -886,7 +916,7 @@ async function cevreDenetle() {
   }
 
   // MCP sunucusunu kısa süreli başlatır: initialize + tools/list; iki çekirdekte bir de ucuz çağrı.
-  function mcpDene({ platform, ad, komut, args, env }) {
+  function mcpDene({ platform, ad, komut, args, env }, { sema = false } = {}) {
     return new Promise((cozum) => {
       let bitti = false;
       let zaman = null;
@@ -927,8 +957,15 @@ async function cevreDenetle() {
             gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
           } else if (m.id === 2) {
             if (m.error) { bitir({ durum: 'hata', mesaj: 'tools/list: ' + JSON.stringify(m.error).slice(0, 300) }); return; }
-            const araclar = m.result && Array.isArray(m.result.tools) ? m.result.tools.map((t) => t.name) : [];
-      if (typeof SIKI !== 'undefined' && SIKI && araclar.length === 0) { bitir({ durum: 'hata', mesaj: 'araç listesi boş' }); return; }
+            const tools = m.result && Array.isArray(m.result.tools) ? m.result.tools : [];
+            const araclar = tools.map((t) => t.name);
+            if (SIKI && araclar.length === 0) { bitir({ durum: 'hata', mesaj: 'araç listesi boş' }); return; }
+            // Şema ölçümünde tools/call yapılmaz: sunucuya yan etki üretmeden yalnız tools/list boyutu ölçülür.
+            if (sema) {
+              const semaBayt = Buffer.byteLength(JSON.stringify(tools));
+              bitir({ durum: 'ok', araclar: araclar.length, semaBayt, semaToken: Math.ceil(semaBayt / 4) });
+              return;
+            }
             if (ad === 'context-mode') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ctx_execute', arguments: { language: 'shell', code: 'echo ok' } } });
             else if (ad === 'yerel-araclar') gonder({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'yerel_durum', arguments: {} } });
             else bitir({ durum: 'ok', araclar: araclar.length });
@@ -1042,6 +1079,29 @@ async function cevreDenetle() {
     girdileriYaz(platform, cikar(okunan.veri));
     if (platform === 'ZCode') zcodeTalimatKancasiDenetle(okunan.veri);
   }
+  // --sema: etkin stdio sunucularını yan etkisiz tools/list ile ölçer; adlar ve platformlar tekilleştirilir.
+  if (SEMA) {
+    const gorulen = new Set();
+    for (const aday of semaAdaylari) {
+      if (gorulen.has(aday.anahtar)) continue;
+      gorulen.add(aday.anahtar);
+      const sonuc = await mcpDene(aday, { sema: true });
+      const kayit = { platform: aday.platform, ad: aday.ad, durum: sonuc.durum, araclar: sonuc.araclar ?? null, bayt: sonuc.semaBayt ?? null, token: sonuc.semaToken ?? null };
+      rapor.sema.push(kayit);
+      if (sonuc.durum === 'ok') yaz('Şema: ' + aday.ad + ' (' + aday.platform + ') ' + sonuc.araclar + ' araç, ' + sonuc.semaBayt + ' B ≈' + sonuc.semaToken + ' token');
+      else uyar('Şema ölçülemedi: ' + aday.ad + ' (' + aday.platform + '): ' + (sonuc.mesaj || sonuc.neden || sonuc.durum));
+    }
+    const basarili = rapor.sema.filter((s) => s.durum === 'ok');
+    if (basarili.length) {
+      // Aynı sunucu birden çok platformda farklı argümanlarla görünebilir; toplamda ad başına en büyük şema alınır.
+      const tekil = new Map();
+      for (const s of basarili) if (!tekil.has(s.ad) || s.bayt > tekil.get(s.ad).bayt) tekil.set(s.ad, s);
+      const arac = [...tekil.values()].reduce((t, s) => t + s.araclar, 0);
+      const bayt = [...tekil.values()].reduce((t, s) => t + s.bayt, 0);
+      rapor.semaToplam = { sunucu: tekil.size, arac, bayt, token: Math.ceil(bayt / 4) };
+      yaz('Şema toplam (sunucu adı başına en büyük): ' + tekil.size + ' sunucu, ' + arac + ' araç, ' + bayt + ' B ≈' + rapor.semaToplam.token + ' token');
+    }
+  }
   // Tarayıcı katmanı kuruluysa Chrome seçimi yapılmış olmalı: geçerli `tarayici.json` ve var olan ayrılan Chrome (KURULUM.md Aşama 3a).
   if (tarayiciKatmaniKurulu) {
     const yol = join(ev, '.agents', 'tarayici.json');
@@ -1085,7 +1145,7 @@ async function cevreDenetle() {
   yaz('Ortam denetimi bitti.');
 }
 
-if (process.argv.includes('--cevre') || process.argv.includes('--canli')) await cevreDenetle();
+if (process.argv.includes('--cevre') || process.argv.includes('--canli') || SEMA) await cevreDenetle();
 
 if (JSON_CIKTISI) {
   console.log(JSON.stringify(rapor, null, 2));
