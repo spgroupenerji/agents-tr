@@ -1,12 +1,12 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: depo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve kullanıcının onayladığı opsiyonel paketleri platformun global ortamına kuran icra adımları ve kopyala-kullan hazır prompt."
-version: "v202612150422"
+version: "v202612150435"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
 
 > Bu dosya bir ajana verilen **icra talimatıdır**. Kullanıcı bu deponun bağlantısını verip "buradakileri yükle" dediğinde ajan bu protokolü uygular.
-> Anayasa kaynağı: [AGENTS-tr.md](AGENTS-tr.md) (Türkçe) · Global kurulum kaynağı: [AGENTS-en.md](AGENTS-en.md) (birebir İngilizce çeviri) · Envanter: [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) · Platform matrisi: [platformlar.md](platformlar.md) · Hazır komutlar: [KOMUTLAR.md](KOMUTLAR.md) · Hazır prompt: §11
+> Anayasa kaynağı: [AGENTS-tr.md](AGENTS-tr.md) (Türkçe) · Global kurulum kaynağı: [AGENTS-en.md](AGENTS-en.md) (birebir İngilizce çeviri) · Envanter: [01-yuklenecekler/envanter.md](01-yuklenecekler/envanter.md) · Platform matrisi: [platformlar.md](platformlar.md) · Hazır komutlar: [README.md § Kurulum komutları](README.md#kurulum-komutları) · Hazır prompt: §11
 
 ## 0. Kapsam ve değişmezler
 

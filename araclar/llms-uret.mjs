@@ -12,7 +12,7 @@ const AYIRAC = '='.repeat(80);
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
   { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü ile hazır prompt' },
-  { yol: 'KOMUTLAR.md', aciklama: 'Kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket' },
+  { yol: 'README.md', aciklama: 'Depo girişi ve kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri' },
@@ -34,7 +34,6 @@ export const PAKET_DOSYALARI = [
 // İndekste listelenecek ek depo dosyaları (tam paketi şişirmeden ham erişim için).
 export const EK_HAM_DOSYALAR = [
   { yol: 'AGENTS-tr.md', aciklama: 'Anayasanın Türkçe kaynak metni' },
-  { yol: 'README.md', aciklama: 'Depo girişi, belge kataloğu ve doğrulama komutları' },
   { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)' },
   { yol: '01-yuklenecekler/linkler.md', aciklama: 'Çekirdek ve opsiyonel araçların sade bağlantı listesi' },
   { yol: '11-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },

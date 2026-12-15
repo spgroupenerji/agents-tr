@@ -32,7 +32,7 @@
 ## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
 - [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
-- [KOMUTLAR.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KOMUTLAR.md): Kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi ve kopyala-yapıştır kurulum komutları: global, 02–08 proje bölümü, tek araç/paket
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek ve opsiyonel araç envanteri ve doğrulama ölçütleri
@@ -53,7 +53,6 @@
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
 
 - [AGENTS-tr.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-tr.md): Anayasanın Türkçe kaynak metni
-- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi, belge kataloğu ve doğrulama komutları
 - [01-yuklenecekler/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/README.md): Sürekli aktif yüklenen araç kataloğu: çekirdek ve opsiyonel (açıklamalı)
 - [01-yuklenecekler/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/linkler.md): Çekirdek ve opsiyonel araçların sade bağlantı listesi
 - [11-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/11-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)

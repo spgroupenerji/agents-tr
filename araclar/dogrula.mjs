@@ -288,12 +288,19 @@ function projeKatalogDenetle() {
 }
 projeKatalogDenetle();
 
-// Kurulum komut merkezi: her 02–08 bölümü KOMUTLAR.md'de listelenir ve bölüm istemi proje bazlıdır.
+// Kurulum komut merkezi README'dedir: her 02–08 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
+const BOLUM_CAPALARI = {
+  '02-seo-geo': '02-seogeo',
+  '03-oyun-gelistirme': '03-oyun-geliştirme',
+  '04-tersine-muhendislik': '04-tersine-mühendislik',
+  '05-arayuz-tasarimi': '05-arayüz-tasarımı',
+  '06-programatik-video': '06-programatik-video',
+  '07-ucboyut-ve-simulasyon': '07-3b-ve-simülasyon',
+  '08-bagimsiz-uygulamalar': '08-bağımsız-uygulamalar'
+};
 function kurulumKomutDenetle() {
-  const yol = join(KOK, 'KOMUTLAR.md');
-  if (!existsSync(yol)) { hata('Kurulum komut merkezi eksik: KOMUTLAR.md'); return; }
-  const komutlar = readFileSync(yol, 'utf8').replace(/\r/g, '');
-  if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('KOMUTLAR.md proje/global varsayılanını yazmıyor');
+  const komutlar = readme.replace(/\r/g, '');
+  if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('README.md kurulum komutları proje/global varsayılanını yazmıyor');
   const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
   // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
   const repoKoku = (u) => {
@@ -335,14 +342,15 @@ function kurulumKomutDenetle() {
     }
   } catch { /* şema hatası katalog/paket denetimlerinde ayrıca raporlanır */ }
   for (const d of PROJE_DIZINLERI) {
-    if (!komutlar.includes(d + '/linkler.md')) hata('KOMUTLAR.md bölüm bağlantısı eksik: ' + d);
+    if (!komutlar.includes(d + '/linkler.md')) hata('README.md bölüm bağlantısı eksik: ' + d);
     const blok = hazirIstemler.find((b) => b.includes(d + '/linkler.md'));
-    if (!blok) hata('KOMUTLAR.md hazır istem bloğu eksik: ' + d);
+    if (!blok) hata('README.md hazır istem bloğu eksik: ' + d);
     else if (!blok.includes('global kurma') || !blok.includes('durup bildir') || !blok.includes('paket-only satır') || !blok.includes('onay')) {
-      hata('KOMUTLAR.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
+      hata('README.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
     }
     const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
-    if (!metin.includes('KOMUTLAR.md')) hata('Bölüm README istemi KOMUTLAR.md bloğuna yönlendirmiyor: ' + d);
+    const capa = BOLUM_CAPALARI[d] || '';
+    if (!capa || !metin.includes('../README.md#' + capa)) hata('Bölüm README istemi README kurulum bloğuna yönlendirmiyor: ' + d);
     const gorulen = new Set();
     for (const satir of metin.split('\n')) {
       if (!satir.startsWith('| ') || !satir.endsWith(' |')) continue;
@@ -352,7 +360,7 @@ function kurulumKomutDenetle() {
       if (m) gorulen.add(repoKoku(m[1]));
     }
     const kayitVar = [...gorulen].some((r) => kayitRepolar.has(r));
-    if (kayitVar && blok && !blok.includes('proje-kur.mjs kur')) hata('KOMUTLAR.md katalog komutu eksik: ' + d);
+    if (kayitVar && blok && !blok.includes('proje-kur.mjs kur')) hata('README.md katalog komutu eksik: ' + d);
     const paketler = new Set();
     for (const r of gorulen) {
       if (dislananRepolar.has(r)) continue;
@@ -363,7 +371,7 @@ function kurulumKomutDenetle() {
         if (!kaynak.beceri || !kopyalar || !kopyalar.has(kaynak.beceri)) paketler.add(kaynak.paket);
       }
     }
-    for (const p of paketler) if (!blok || !blok.includes('yukle ' + p)) hata('KOMUTLAR.md paket komutu eksik: ' + d + ' -> ' + p);
+    for (const p of paketler) if (!blok || !blok.includes('yukle ' + p)) hata('README.md paket komutu eksik: ' + d + ' -> ' + p);
   }
 }
 kurulumKomutDenetle();
