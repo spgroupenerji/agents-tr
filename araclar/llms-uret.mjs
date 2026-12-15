@@ -65,7 +65,6 @@ export const EK_HAM_DOSYALAR = [
 export const SINIRLAR = [
   'Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
   'Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
-  '`jev-ultrafast` destek güçtür: sabit commit ile kurulur, yalnız `BU_CDP_URL` ile denetçinin açtığı örneğe bağlanır, gizli veri içeren sayfada kullanılmaz.',
   '`Trail-Code`: `trail build` + CLI + proje `AGENTS.md` bölümü; ayrı `trail mcp` girdisi ve hook yok, `trail blast` yok.',
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); talimat ZCode\u0027da SessionStart kancasıyla taşınır.',
   '`ripwire` yalnız CLI + iki beceri (`ripwire-quality-bar`, `ripwire-change-check`, `--hook` yok); `context-mode` hook\u0027suz, yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',

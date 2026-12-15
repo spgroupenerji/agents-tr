@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612150422"
+version: "v202612150605"
 ---
 
 # Ajan Araçları Kataloğu
@@ -8,6 +8,15 @@ version: "v202612150422"
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
 > Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Opsiyonel paketler** bölümündeki yedi paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
+
+## Katalog ekleme denetimi
+
+`01-yuklenecekler/` kataloğuna yeni satır eklemek için bağlantı verildiğinde ajan satırı eklemeden önce iki denetimi yapar ve sonucu kullanıcıya tek cümleyle bildirir:
+
+- **Kurulabilirlik:** Depo kurulabilir bir araç veya beceri sunuyor mu; türü, lisansı, platform desteği ve kurulum yöntemi nedir?
+- **Dış servis ve API anahtarı:** Araç çalışmak için dış API anahtarı, hesap, abonelik veya harici servis istiyor mu; anahtar/hesap zorunlu mu, yoksa anahtarsız da çalışıyor mu?
+
+Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kullanıcıya açıkça uyarılır: "Bu araç dış API anahtarı/hesabı istiyor; anahtarsız çalışmıyor. Yine de `01-yuklenecekler/` kataloğuna ekleyelim mi?" Kullanıcı onayı olmadan satır eklenmez. Anahtar isteğe bağlıysa uyarıda bu ayrım yazılır. Bu kural katalog ekleme ve taşıma işlerinde her oturumda uygulanır; kurulum sırasındaki kimlik bilgisi davranışı `KURULUM.md` Aşama 3 adım 8'dedir.
 
 ## Kod zekâsı, yöntem ve inceleme
 
@@ -17,7 +26,6 @@ version: "v202612150422"
 - https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti (sabit 2.1.0); 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0-or-later çekirdek, SolidLSP MIT).
 - https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.0): depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; CLI + beceri + yerel araç köprüsü (`ripwire`) olarak kurulur, hook ve ayrı MCP sunucusu kurulmaz (Apache-2.0).
 - https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı (1.15.0) ve tarayıcı katmanının ana yapısı. Ajanlar yalnız kullanıcının ayırdığı Chrome'u ve o Chrome'un kendi profilini kullanır; kullanıcının kişisel Chrome'u hiç başlatılmaz, bağlanılmaz, kapatılmaz. Denetçi (`araclar/tarayici/tarayici.mjs`) ayrılan Chrome'u uzaktan hata ayıklama portuyla başlatır ya da çalışan örneği benimser; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır.
-- https://github.com/browser-use/jev-ultrafast - Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13). `chrome-devtools` için destekleyici hızlı otomasyon gücüdür: yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır. Sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için kişisel/gizli veri ve parola içeren sayfada kullanılmaz.
 - https://github.com/DietrichGebert/ponytail - Ajanı "odadaki en tembel kıdemli geliştirici" gibi düşündürerek üçüncü parti paket ve aşırı mühendislik yerine en küçük çözümü seçtiren YAGNI becerisi.
 - https://github.com/tt-a1i/simplify-codebase - Kod tabanındaki gereksiz soyutlama ve karmaşıklığı davranışı bozmadan kanıtlayıp temizleyen analiz becerisi.
 - https://github.com/BehiSecc/VibeSec-Skill - Web uygulamalarında güvenli kod yazımı için "bug hunter" bakışı kazandıran beceri: erişim kontrolü ve IDOR, XSS, CSRF, istemci tarafı secret sızıntısı, açık yönlendirme, SSRF, güvensiz dosya yükleme, SQL enjeksiyonu, XXE, yol geçişi ve JWT güvenliği; Apache-2.0 lisanslı tek `SKILL.md` (`vibesec`).

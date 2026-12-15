@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612150422"
+version: "v202612150605"
 ---
 
 # Bağlantılar
@@ -13,7 +13,6 @@ version: "v202612150422"
 - https://github.com/oraios/serena
 - https://github.com/redhat-et/ripwire
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
-- https://github.com/browser-use/jev-ultrafast
 - https://github.com/DietrichGebert/ponytail
 - https://github.com/tt-a1i/simplify-codebase
 - https://github.com/BehiSecc/VibeSec-Skill

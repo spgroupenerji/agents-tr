@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612141542"
+version: "v202612150605"
 ---
 
 # Bağlantılar
@@ -37,3 +37,4 @@ version: "v202612141542"
 - https://github.com/coddingtonbear/obsidian-local-rest-api
 - https://github.com/morluto/rea
 - https://github.com/usestrix/strix
+- https://github.com/browser-use/jev-ultrafast

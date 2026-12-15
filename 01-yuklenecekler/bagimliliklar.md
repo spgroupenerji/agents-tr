@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612141314"
+version: "v202612150605"
 ---
 
 # Kurulum Bağımlılıkları
@@ -12,10 +12,10 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | Bağımlılık | En az | Denetim | Neden |
 | --- | --- | --- | --- |
 | Node.js | 22.13 (önerilen güncel LTS) | `node --version` | depo araçları ve npm ile kurulan araçlar |
-| Python 3 | 3.10 (jev-ultrafast için 3.12) | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
+| Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
-| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP ve jev-ultrafast |
+| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP |
 
 ## Koşullu bağımlılıklar
 

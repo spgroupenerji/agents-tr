@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612141542"
+version: "v202612150605"
 ---
 
 # Alternatifler
@@ -73,3 +73,9 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | Repo | Tür | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- |
 | [usestrix/strix](https://github.com/usestrix/strix) | CLI | Açık kaynak yapay zekâ sızma testi aracı ve 9 güvenlik becerisi (api-security-testing, application-security-testing, ci-security-scanning-with-strix, find-security-vulnerabilities-in-code, fix-security-vulnerabilities-with-strix, managed-pentesting-with-strix, owasp-top-10-testing, penetration-testing-with-strix, web-app-penetration-testing). 2026-12-06'da zorunlu katalogdan çıkarıldı, CLI ve becerileri ajanlardan kaldırıldı; ihtiyaç halinde `uv tool install strix-agent` (veya `pipx install strix-agent`) + depo `skills/` altından beceriler kurulur. | `uv tool install strix-agent` · `git clone --depth 1` | alternatif |
+
+## 8. Tarayıcı ve Otomasyon Alternatifleri
+
+| Repo | Tür | Rol | Kurulum | Durum |
+| --- | --- | --- | --- | --- |
+| [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast) | CLI | Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13, v0.1.0). 2026-12-15'te zorunlu katalogdan çıkarıldı ve makineden kaldırıldı; ihtiyaç halinde depo bağlantısındaki sabit commit (cf3c406) ile `uv tool install --with-executables-from browser-harness` kurulur. Yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için gizli veri ve parola içeren sayfada kullanılmaz; `BH_TELEMETRY=0`. | `uv tool install --with-executables-from browser-harness "git+<depo>@<commit>"` | alternatif |
