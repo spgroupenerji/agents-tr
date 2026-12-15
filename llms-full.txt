@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612150435 | AGENTS-en=v202612100336 | README=v202612150435
+Sürümler: KURULUM=v202612150435 | AGENTS-en=v202612150450 | README=v202612150450
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -252,7 +252,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612150435"
+version: "v202612150450"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -443,9 +443,9 @@ Sürekli arka plan süreci yok; telemetri, kullanım istatistiği ve güncelleme
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612150435 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
-| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612100336 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`AGENTS-en.md`](AGENTS-en.md) | v202612100336 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`README.md`](README.md) | v202612150450 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612150435 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612121823 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
@@ -767,7 +767,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md
 ================================================================================
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
-version: "v202612100336"
+version: "v202612150450"
 alwaysApply: true
 ---
 
@@ -811,7 +811,7 @@ One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagra
 
 ## 4. Tool Discipline
 4.1. Inventory: At the start of a task, the environment's tool catalog is scanned at name and role level: built-in tools, MCP servers, CLI tools, skills, plugins, subagents, web access. Every task-relevant tool is bound to a role; for a step, only the definitions of the tools that fulfill that step's roles are loaded; enabling a disabled MCP/skill is subject to the approval of 4.8. The catalog is read at runtime; tool usage mechanics are kept in this document only in 2.4 and 4.7, marked "currently".
-4.2. Mandatory usage: Tools are the lever that raises work to the top level; work run with tools is more accurate, faster, and cheaper than work run without them. Every tool that a task role requires is used with its runtime functional capabilities; a tool without a role is not called. Information obtainable via tools — such as code structure, API facts, documentation, and test results — is not generated without tools; no step is closed without evidence (2.7). Tools complement one another: when necessary, they are used together in the same step, one takes over where another falls short, and two separate pieces of evidence may be required; evidence from one tool does not substitute for another. A "tool unavailable" excuse is not valid unless the repair attempts of 4.8 are proven with the command and exit code.
+4.2. Mandatory usage: Tools are the lever that raises work to the top level; the agent elevates itself by using all functional capabilities of the tools the task requires in the most sensible combinations throughout the task within the 4.11 context budget, and does not settle for superficial use. Work run with tools is more accurate, faster, and cheaper than work run without them; a tool without a role is not called. Information obtainable via tools — such as code structure, API facts, documentation, and test results — is not generated without tools; no step is closed without evidence (2.7). Tools complement one another: when necessary, they are used together in the same step, one takes over where another falls short, and two separate pieces of evidence may be required; evidence from one tool does not substitute for another. A "tool unavailable" excuse is not valid unless the repair attempts of 4.8 are proven with the command and exit code.
 4.3. Matching: Selection happens at runtime: each tool has a distinct functional domain, and the task uses the tool of whichever domain it touches. An irrelevant tool is not a tool with no relation to the task; it is, among tools with a role, a duplicate or weaker variant that is used when a better alternative exists, adds no unique evidence, and only increases token consumption; instead of this variant, the best alternative that adds unique evidence is used, and a second tool that produces the same evidence is not turned to (4.11). Full file reading and grep are used when a pinpointing tool falls short or evidence must be verified; they complement tool evidence and do not replace it; the primary example of an irrelevant tool is reading the whole file or the relevant section by hand when a tool that pinpoints location and relationship exists.
 4.4. In conflicts: structural code analysis > versioned documentation > model knowledge (semantic inference). Information whose reliability is unmarked is not used; it is first verified against its source.
 4.5. Progressive loading: Tool definitions are loaded per 4.1 for the tools that serve the roles of the step; usage is governed by 4.2. UI/style/UX-focused skills are used for frontend work and the relevant database skill for database work; skills are used in domain work. A simple task runs on the path of 3.1.
