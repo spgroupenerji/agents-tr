@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612150605"
+version: "v202612161625"
 ---
 
 # Bağlantılar
@@ -28,11 +28,14 @@ version: "v202612150605"
 - https://github.com/rany2/edge-tts
 - https://github.com/Nutlope/hallmark
 - https://github.com/omergocmen/anything2explainer
+- https://github.com/meodai/skill.color-expert
+- https://github.com/meodai/poline
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/blader/humanizer
 - https://github.com/mattpocock/skills
 - https://github.com/DannyMac180/skills/tree/main/be-ambitious
 - https://github.com/backnotprop/plannotator
+- https://github.com/garrytan/gskills
 - https://github.com/microsoft/markitdown
 - https://github.com/coddingtonbear/obsidian-local-rest-api
 - https://github.com/morluto/rea

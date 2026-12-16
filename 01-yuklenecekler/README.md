@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri listesi."
-version: "v202612151313"
+version: "v202612161625"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, sunucunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). **Opsiyonel paketler** bölümündeki yedi paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, sunucunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). **Opsiyonel paketler** bölümündeki beş paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
 
 ## Katalog ekleme denetimi
 
@@ -41,15 +41,13 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 
 ## Opsiyonel paketler
 
-Bu yedi paket çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla **global ve sürekli etkin** kurulur, onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02`–`08` proje dizinlerindeki gibi projeye kurulmaz.
+Bu beş paket çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla **global ve sürekli etkin** kurulur, onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02`–`08` proje dizinlerindeki gibi projeye kurulmaz.
 
 - https://github.com/obsidianmd/obsidian-skills - Obsidian'ın resmî ajan becerileri: Obsidian Flavored Markdown, Bases, JSON Canvas, CLI, Headless, Defuddle ve Knap için yedi beceri (MIT, 1.2.3).
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.163).
 - https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.1, MIT); büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir.
 - https://github.com/yucezerey/turkish-anti-ai-skill - Türkçe metindeki yapay zekâ izlerini (translationese, TDK hataları, cümle mimarisi) temizleyen Agent Skill ve humanizer; 3 çalışma modu, 4 referans dosyası ve deterministik Python dedektörü (`scripts/detect_tr_ai.py`), MIT.
-- https://github.com/meodai/skill.color-expert - Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası.
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; mimari, tasarım, görsel tedarik, fatura/teklif ve medya becerilerini içerir.
-- https://github.com/garrytan/gskills - Ajan becerileri koleksiyonu ve yerel beceri yönlendiricisi (MIT): 170 test edilmiş SKILL.md iş akışı (PDF, diyagram, QR, tablo, sunum, güvenlik ve arayüz denetimi, hukuk, veri, GTM/SEO, medya, briefing); 125'i veritabanı gerektirmez, 45'i GBrain ister. GBrain'siz varsayılan kurulum 108 bağımsız beceri kurar; 17 opt-in-only beceri (`hardware`, `drafting-reference`) yalnız açıkça istenirse eklenir. Resmî `install.mjs` Bun ve desteklenen harness ister (Claude Code, Codex, Hermes, Gemini CLI, Pi, Grok, Muse, OpenClaw, QM) ve kanca ile zamanlanmış senkron yazar; filo platformlarında upstream "Any other agent" yolu uygulanır: tam klon korunur, bağımsız beceri klasörleri `~/.agents/skills/` altına dizin bağlantısıyla bağlanır (kopyalama yok; 33 becerideki 43 betik `../../../lib/` içe aktarır), aynı adlı mevcut beceri atlanır.
 
 ## İşletim sistemine özgü araçlar
 

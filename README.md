@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612151313"
+version: "v202612161625"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -142,7 +142,7 @@ Ham mutlak bağlantılar: [KURULUM.md](https://raw.githubusercontent.com/spgroup
 
 ## Hedef ve Birleşim
 
-Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif birleşimi** kurar; yedi opsiyonel paket bu birleşime yalnız kurulumda onaylanırsa katılır:
+Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif birleşimi** kurar; beş opsiyonel paket bu birleşime yalnız kurulumda onaylanırsa katılır:
 
 **Çalışma ilkesi:** Ajanı adım adım yönetmeyiz; **hedefi, kritik sınırları ve doğrulama ölçütünü** veririz. Sürüm ve tam kurulum komutu kurulum anında aracın resmî kaynağından çözülür; depoda yalnız kararlı bilgi (yöntem sınıfı, konum, sınır, doğrulama) tutulur. Böylece upstream değişince depo güncellenmek zorunda kalmaz. Katmanlar: `01-yuklenecekler/` **çekirdek** (global, sürekli aktif; işletim sistemine özgü satırlar yalnız ilgili OS'de; opsiyoneller yalnız onayla); `02`–`08` proje dizinleri **proje katalogları** (global kurulmaz; bölüm linki yapıştırılıp istendiğinde yalnız o bölüm projeye kurulur).
 
@@ -166,13 +166,11 @@ Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif
 | [iOfficeAI/OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) | Seçilirse | CLI / MCP | Global | `npm i -g @officecli/officecli@<sürüm>` + MCP `officecli mcp` | Word, Excel, PowerPoint okuma ve düzenleme |
 | [docling-project/docling-mcp](https://github.com/docling-project/docling-mcp) | Seçilirse | MCP | Global | `uv tool install "docling-mcp[local]==<sürüm>" --with onnxruntime` + MCP `docling-mcp-server --transport stdio` | PDF ve taranmış belge OCR dönüşümü |
 | [yucezerey/turkish-anti-ai-skill](https://github.com/yucezerey/turkish-anti-ai-skill) | Seçilirse | skill | Global | `git clone --depth 1 https://github.com/yucezerey/turkish-anti-ai-skill` (commit çözülür) + `~/.agents/skills/turkish-anti-ai-skill` | Türkçe metindeki yapay zekâ izlerini ve TDK hatalarını temizleme |
-| [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) | Seçilirse | skill | Global | `npx skills add meodai/skill.color-expert -g` | Renk bilimi becerisi |
 | [spgroupenerji/skills](https://github.com/spgroupenerji/skills) | Seçilirse | skill | Global | `git clone --depth 1 https://github.com/spgroupenerji/skills` + beceri klasörleri → `~/.agents/skills/` | SP GROUP ajan becerileri (mimari, tasarım, belge, medya) |
-| [garrytan/gskills](https://github.com/garrytan/gskills) | Seçilirse | skill (108 bağımsız beceri) | Global | `git clone --depth 1 --branch <sürüm> https://github.com/garrytan/gskills ~/.agents/gskills` + varsayılan bağımsız beceriler → `~/.agents/skills/` dizin bağlantısı (kopyalama yok; tam klon `lib/` için korunur) | Ajan beceri koleksiyonu: belge, sunum, kod/UI/güvenlik denetimi, hukuk, veri, GTM/SEO, medya, briefing (MIT) |
 | [spgroupenerji/agents-tr](https://github.com/spgroupenerji/agents-tr) (`araclar/yerel`) | Evet | MCP | Global | `araclar/yerel/` → `~/.agents/agents-tr/yerel/`; MCP girdisi `yerel-araclar.mjs`; platforma özgü zaman aşımı (DSH/ZCode/OpenCode 240000 ms; Antigravity `timeoutSeconds: 300`); ripwire ve Trail'in tek ajan yüzeyi | `yerel_durum`, `ripwire`, `trail` kaba araçları |
 | [QwinkleTee/fastsh](https://github.com/QwinkleTee/fastsh) | Windows'ta | MCP + CLI | Global (Windows) | Sürümlü Windows release ikilisi + `SHA256SUMS.txt`; indirilen ikiliden `install --only <platform>` (MCP-only; `--with-rules` kullanılmaz); MCP girdisi `fastsh mcp` | Windows'ta hızlı komut yürütme, toplu komut ve web özeti |
 
-`<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. `01-yuklenecekler/` kapsamındaki **çekirdek** MCP sunucuları, CLI'lar ve beceriler kurulu tüm platformlarda sürekli aktiftir; `çekirdek-windows` satırları yalnız Windows 10/11'de sürekli aktiftir; [platformlar.md](platformlar.md) normalizasyon tablosunda `doğrulanmalı` işaretli hücre doğrulanamazsa ilgili satır o platformda atlanır; beceriler kanonik `~/.agents/skills/` köküne kurulur. **Opsiyonel paketler** (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, skill.color-expert, spgroupenerji/skills, gskills) kurulum planında tek soruyla önerilir: onaylanan paket çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kullanıcı için manuel seçilen proje bazlı araçlar `02`–`08` proje dizinlerindedir ([02-seo-geo](02-seo-geo/README.md) giriş noktasıdır); kurulum ve güncellemede ajanlar bu dizinlere bakmaz.
+`<sürüm>` ve `<commit>` kurulum anında resmî kaynaktan çözülür ve komuta yazılır; satır ayrıntısı, güncel sürüm ve doğrulama ölçütü [envanter.md](01-yuklenecekler/envanter.md) içindedir. `01-yuklenecekler/` kapsamındaki **çekirdek** MCP sunucuları, CLI'lar ve beceriler kurulu tüm platformlarda sürekli aktiftir; `çekirdek-windows` satırları yalnız Windows 10/11'de sürekli aktiftir; [platformlar.md](platformlar.md) normalizasyon tablosunda `doğrulanmalı` işaretli hücre doğrulanamazsa ilgili satır o platformda atlanır; beceriler kanonik `~/.agents/skills/` köküne kurulur. **Opsiyonel paketler** (obsidian-skills, OfficeCLI, docling-mcp, turkish-anti-ai-skill, spgroupenerji/skills) kurulum planında tek soruyla önerilir: onaylanan paket çekirdek gibi global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz; seçim yoksa varsayılan kurulmamaktır. Kullanıcı için manuel seçilen proje bazlı araçlar `02`–`08` proje dizinlerindedir ([02-seo-geo](02-seo-geo/README.md) giriş noktasıdır); kurulum ve güncellemede ajanlar bu dizinlere bakmaz.
 
 Yerel araç köprüsü (`yerel_durum`, `ripwire`, `trail` MCP araçları ve `araclar.mjs` code-mode modülü) ripwire ile Trail'in tek ajan yüzeyidir. Tetikleyiciler köprü talimatında yaşar (`TALIMAT`), anayasa araç adı taşımaz. Talimat şemayı tam gönderen platformda MCP `instructions` ile, ZCode'da ise `SessionStart` kancasıyla (`--talimat`) modele ulaşır: ZCode araç şemalarını erteler ve `instructions`'ı iletmez.
 
@@ -192,15 +190,15 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612151313 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612161625 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612151313 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
+| [`KURULUM.md`](KURULUM.md) | v202612161625 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612151313 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, kaynak indeksi hedefi, doğrulama ve Context7 kimlikleri |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612151313 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
-| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612150605 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612150659 | Kurulum envanteri: Kapsam (çekirdek/çekirdek-windows/opsiyonel), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612161625 | Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI ve beceri açıklamaları |
+| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612161625 | Çekirdek ve opsiyonel kataloğun sade bağlantı listesi |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612161625 | Kurulum envanteri: Kapsam (çekirdek/çekirdek-windows/opsiyonel), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612150659 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler ve Windows/macOS/Linux kurulum komutları |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612151313 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202611280400 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
@@ -222,8 +220,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612121953 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`09-denenecekler/`](09-denenecekler/) | v202612150659 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612150554 | Aynı havuzun bağlantı listesi |
-| [`10-alternatifler/`](10-alternatifler/) | v202612150605 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`10-alternatifler/linkler.md`](10-alternatifler/linkler.md) | v202612150605 | Aynı havuzun bağlantı listesi |
+| [`10-alternatifler/`](10-alternatifler/) | v202612161625 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
+| [`10-alternatifler/linkler.md`](10-alternatifler/linkler.md) | v202612161625 | Aynı havuzun bağlantı listesi |
 | [`11-dokumantasyon/`](11-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`11-dokumantasyon/linkler.md`](11-dokumantasyon/linkler.md) | v202612120644 | Resmî dokümantasyon bağlantı listesi |
 
