@@ -56,6 +56,34 @@ test('paketYukle: becerileri hedefe kopyalar ve manifest yazar', (t) => {
   assert.equal(durum[0].beceri, 2);
 });
 
+test('paketYukle: güncelleme seçeneği aynı paketin becerisini yeniler', (t) => {
+  const { paketKoku, hedefKok } = ortam(t);
+  paketYukle({ paket: 'oyun', paketKoku, hedefKok });
+  fs.writeFileSync(path.join(paketKoku, 'oyun', 'godot-2d', 'SKILL.md'), '---\nname: godot-2d\n---\nyeni\n', 'utf8');
+  const once = paketYukle({ paket: 'oyun', paketKoku, hedefKok });
+  assert.deepEqual(once.atlanan, [
+    { beceri: 'godot-2d', neden: 'ayni-ad' },
+    { beceri: 'unity-physics', neden: 'ayni-ad' }
+  ]);
+  const sonra = paketYukle({ paket: 'oyun', paketKoku, hedefKok, zorla: true });
+  assert.deepEqual(sonra.tasinan, ['godot-2d', 'unity-physics']);
+  assert.match(fs.readFileSync(path.join(hedefKok, 'skills', 'godot-2d', 'SKILL.md'), 'utf8'), /yeni/);
+});
+
+test('paketKaldir: özeti kayıtlı olmayan beceriyi silmez', (t) => {
+  const { hedefKok } = ortam(t);
+  beceriOlustur(path.join(hedefKok, 'skills'), 'elle-beceri');
+  fs.writeFileSync(path.join(hedefKok, 'tr-yukleme.json'), JSON.stringify({
+    surum: 1,
+    paketler: { 'eski-paket': { tur: 'skills-yukle', beceriler: ['elle-beceri'], ozetler: {} } }
+  }), 'utf8');
+  const sonuc = paketKaldir({ paket: 'eski-paket', hedefKok });
+  assert.deepEqual(sonuc.silinen, []);
+  assert.deepEqual(sonuc.atlanan, [{ beceri: 'elle-beceri', neden: 'ozet-yok' }]);
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'elle-beceri', 'SKILL.md')));
+  assert.ok(JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8')).paketler['eski-paket']);
+});
+
 test('paketYukle: yönetilmeyen mevcut beceriye dokunmaz', (t) => {
   const { paketKoku, hedefKok } = ortam(t);
   beceriOlustur(path.join(hedefKok, 'skills'), 'godot-2d');

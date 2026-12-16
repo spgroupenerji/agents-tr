@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen araç kataloğu: zorunlu çekirdek, Windows'a özgü çekirdek ve kurulumda onaylanan opsiyonel MCP, CLI, kütüphane ve beceri listesi."
-version: "v202612161711"
+version: "v202612161809"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, sunucunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). **Opsiyonel paketler** bölümündeki altı paket kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla global ve sürekli etkin kurulur, onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). **Opsiyonel paketler** bölümündeki altı satır kurulum planında tek soruyla önerilir: onaylanan satır çekirdek satırlarla aynı kuralla global kurulur (MCP/CLI/beceri satırı sürekli etkin; kütüphane satırı genel npm paketi olarak kurulur ve doğrulanır), onaylanmayan hiç kurulmaz. Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin içindir; `02`–`08` proje dizinleri kullanıcıya özel manuel havuzlardır.
 
 ## Katalog ekleme denetimi
 
@@ -41,7 +41,7 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 
 ## Opsiyonel paketler
 
-Bu altı paket çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan paket çekirdek satırlarla aynı kuralla **global ve sürekli etkin** kurulur, onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02`–`08` proje dizinlerindeki gibi projeye kurulmaz.
+Bu altı satır çekirdek kapsamda değildir. Kurulum planında tek soruyla önerilir: onaylanan satır çekirdek satırlarla aynı kuralla **global** kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), onaylanmayan **hiç kurulmaz**. Seçim yoksa varsayılan kurulmamaktır. Kurulum yeri global ortamdır; `02`–`08` proje dizinlerindeki gibi projeye kurulmaz.
 
 - https://github.com/obsidianmd/obsidian-skills - Obsidian'ın resmî ajan becerileri: Obsidian Flavored Markdown, Bases, JSON Canvas, CLI, Headless, Defuddle ve Knap için yedi beceri (MIT, 1.2.3).
 - https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.163).

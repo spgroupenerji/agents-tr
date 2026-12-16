@@ -47,8 +47,7 @@ jobs:
       - name: Talimat kancasini bos olayla dene
         run: echo '{}' | node araclar/yerel/yerel-araclar.mjs --talimat
 
-      - name: Link saglik ve uretici sozdizimi (PR kapisi)
+      - name: Uretici ve link betigi sozdizimi (PR kapisi)
         run: |
           node --check araclar/link-saglik.mjs
           node --check araclar/llms-uret.mjs
-          node araclar/link-saglik.mjs

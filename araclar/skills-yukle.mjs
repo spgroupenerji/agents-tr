@@ -99,9 +99,14 @@ export function manifestYaz(hedefKok, manifest) {
   fs.writeFileSync(gecici, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   try {
     fs.renameSync(gecici, yol);
-  } catch {
-    fs.rmSync(yol, { force: true });
-    fs.renameSync(gecici, yol);
+  } catch (e) {
+    try {
+      fs.copyFileSync(gecici, yol);
+      fs.rmSync(gecici, { force: true });
+    } catch {
+      fs.rmSync(gecici, { force: true });
+      throw e;
+    }
   }
 }
 
@@ -248,7 +253,7 @@ export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tas
   if (sahip && typeof sahip.set === 'function') sahip.set(beceri, paket);
 }
 
-function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
+function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma, zorla = false }) {
   const veri = manifestPaketOku(paketKoku, paket);
   if (!veri) throw new Error('paket bulunamadı ya da boş: ' + paket);
   const manifest = manifestOku(hedefKok);
@@ -288,7 +293,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
       for (const dizin of dizinler) {
         const temel = kaynak.beceri ? kaynak.beceri : path.basename(dizin);
         const ad = yeniden[temel] || temel;
-        beceriKopyala({ kaynakDizin: dizin, beceri: ad, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric: kaynak.haric || [], ozetler: ozetHaritasi });
+        beceriKopyala({ kaynakDizin: dizin, beceri: ad, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric: kaynak.haric || [], zorla, ozetler: ozetHaritasi });
       }
     } finally {
       fs.rmSync(gecici, { recursive: true, force: true });
@@ -308,11 +313,11 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma }) {
   return { paket, kaynak: path.join(paketKoku, paket + '.json'), hedef: path.join(hedefKok, 'skills'), tasinan, atlanan, uyarilar };
 }
 
-export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) {
+export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false, zorla = false }) {
   if (!paketAdiGecerliMi(paket)) throw new Error('paket adı geçersiz: ' + String(paket));
   const kaynak = path.join(paketKoku, paket);
   const beceriler = paketBecerileri(kaynak);
-  if (!beceriler.length) return manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma });
+  if (!beceriler.length) return manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma, zorla });
   const manifest = manifestOku(hedefKok);
   const mevcut = manifest.paketler[paket];
   if (mevcut && manifestKayitTuru(mevcut) !== 'skills-yukle') throw new Error('paket adı proje-kur kaydıyla çakışıyor: ' + paket);
@@ -321,7 +326,7 @@ export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false }) 
   const atlanan = [];
   const ozetHaritasi = {};
   for (const beceri of beceriler) {
-    beceriKopyala({ kaynakDizin: path.join(kaynak, beceri), beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, ozetler: ozetHaritasi });
+    beceriKopyala({ kaynakDizin: path.join(kaynak, beceri), beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, zorla, ozetler: ozetHaritasi });
   }
   if (!kuruCalisma) {
     const onceki = manifest.paketler[paket]?.beceriler || [];
@@ -358,14 +363,16 @@ export function paketKaldir({ paket, hedefKok, kuruCalisma = false }) {
     if (!guvenliAd(beceri)) throw new Error('manifestte geçersiz beceri adı: ' + String(beceri));
     if (digerSahip.has(beceri)) { atlanan.push({ beceri, neden: 'baska-paket' }); continue; }
     const hedef = path.join(hedefKok, 'skills', beceri);
-    if (fs.existsSync(hedef) && ozetDegistiMi(hedef, kayit.ozetler?.[beceri])) {
-      atlanan.push({ beceri, neden: 'degismis' });
+    const ozet = kayit.ozetler?.[beceri];
+    const ozetVar = Boolean(ozet && Object.keys(ozet).length);
+    if (fs.existsSync(hedef) && (!ozetVar || ozetDegistiMi(hedef, ozet))) {
+      atlanan.push({ beceri, neden: ozetVar ? 'degismis' : 'ozet-yok' });
       continue;
     }
     if (!kuruCalisma && fs.existsSync(hedef)) fs.rmSync(hedef, { recursive: true, force: true });
     silinen.push(beceri);
   }
-  const degisenVar = atlanan.some((a) => a.neden === 'degismis');
+  const degisenVar = atlanan.some((a) => a.neden === 'degismis' || a.neden === 'ozet-yok');
   if (!kuruCalisma && !degisenVar) {
     delete manifest.paketler[paket];
     manifestYaz(hedefKok, manifest);
@@ -436,6 +443,7 @@ function yaz(sonuc, json) {
   if (sonuc.tasinan) {
     console.log(sonuc.paket + ' -> ' + sonuc.hedef + ' | taşınan ' + sonuc.tasinan.length + ' | atlanan ' + sonuc.atlanan.length);
     for (const u of sonuc.uyarilar || []) console.log('  uyarı: ' + u);
+    for (const b of sonuc.tasinan) console.log('  kurulacak: ' + b);
     for (const a of sonuc.atlanan) console.log('  atlandı: ' + a.beceri + ' (' + a.neden + ')');
     console.log('İpucu: .agents/ dizinini depo .gitignore\'ına ekle ya da bilinçli commit et; beceriler yeni oturumda okunur.');
     return;
@@ -457,6 +465,7 @@ async function ana() {
       hedef: { type: 'string', default: '' },
       json: { type: 'boolean', default: false },
       'kuru-calisma': { type: 'boolean', default: false },
+      guncelle: { type: 'boolean', default: false },
       yardim: { type: 'boolean', default: false }
     }
   });
@@ -465,13 +474,13 @@ async function ana() {
   const komut = positionals[0] || 'durum';
   const paket = positionals[1] || '';
   if (values.yardim || komut === 'yardim') {
-    console.log('Kullanım: node skills-yukle.mjs liste | durum | yukle <paket> | kaldir <paket> | temizle [--json] [--kuru-calisma]');
+    console.log('Kullanım: node skills-yukle.mjs liste | durum | yukle <paket> [--guncelle] | kaldir <paket> | temizle [--json] [--kuru-calisma]');
     console.log('Hedef: <repo>/.agents/skills (git kökü); paketler: ~/.agents/agents-tr/proje-kur/paketler (manifestli) ya da --paket-koku');
     return;
   }
   if (komut === 'liste') { yaz({ liste: paketListesi(paketKoku) }, values.json); return; }
   if (komut === 'durum') { yaz(depoDurumu({ hedefKok }), values.json); return; }
-  if (komut === 'yukle') { yaz(paketYukle({ paket, paketKoku, hedefKok, kuruCalisma: values['kuru-calisma'] }), values.json); return; }
+  if (komut === 'yukle') { yaz(paketYukle({ paket, paketKoku, hedefKok, kuruCalisma: values['kuru-calisma'], zorla: values.guncelle }), values.json); return; }
   if (komut === 'kaldir') { yaz(paketKaldir({ paket, hedefKok, kuruCalisma: values['kuru-calisma'] }), values.json); return; }
   if (komut === 'temizle') { yaz(paketleriTemizle({ hedefKok, kuruCalisma: values['kuru-calisma'] }), values.json); return; }
   throw new Error('bilinmeyen komut: ' + komut + '; liste, durum, yukle, kaldir, temizle');

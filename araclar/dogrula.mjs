@@ -227,6 +227,30 @@ function envanterSozlesmeDenetle() {
 }
 envanterSozlesmeDenetle();
 
+// 01 kataloğu ile 10 alternatif havuzu aynı bağlantıyı taşımaz; kök README opsiyonel tablosu envanterle birebir eşleşir.
+function havuzDenetle() {
+  const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
+  const k01 = new Set(urller('01-yuklenecekler/README.md'));
+  const k10 = new Set(urller('10-alternatifler/README.md'));
+  for (const u of k01) if (k10.has(u)) hata('01-yuklenecekler ve 10-alternatifler aynı bağlantıyı içeriyor: ' + u);
+  const envanterOpsiyonel = new Set();
+  for (const satir of oku('01-yuklenecekler/envanter.md').split(/\r?\n/)) {
+    if (!satir.startsWith('| ') || !satir.endsWith(' |')) continue;
+    const h = satir.split('|');
+    if (h.length === 11 && h[9].trim() === 'opsiyonel') envanterOpsiyonel.add(h[3].trim());
+  }
+  const rootOpsiyonel = new Set();
+  for (const satir of oku('README.md').split(/\r?\n/)) {
+    if (!/^\| \[[^\]]+\]\(https?:\/\/[^)]+\) \| Seçilirse \|/.test(satir)) continue;
+    const m = /^\| \[[^\]]+\]\((https?:\/\/[^)]+)\)/.exec(satir);
+    if (m) rootOpsiyonel.add(m[1]);
+  }
+  if (rootOpsiyonel.size !== envanterOpsiyonel.size) hata('README.md opsiyonel tablo satırı sayısı envanterle eşleşmiyor: ' + rootOpsiyonel.size + ' ≠ ' + envanterOpsiyonel.size);
+  for (const u of envanterOpsiyonel) if (!rootOpsiyonel.has(u)) hata('README.md opsiyonel tablosunda eksik bağlantı: ' + u);
+  for (const u of rootOpsiyonel) if (!envanterOpsiyonel.has(u)) hata('README.md opsiyonel tablosunda fazla bağlantı: ' + u);
+}
+havuzDenetle();
+
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
@@ -304,6 +328,10 @@ const BOLUM_CAPALARI = {
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('README.md kurulum komutları proje/global varsayılanını yazmıyor');
+  const globalBlok = (komutlar.match(/### 1\. Global kurulum[\s\S]*?```text\n([\s\S]*?)```/) || [])[1] || '';
+  if (!globalBlok || !globalBlok.includes('Sürüm:') || !globalBlok.includes('Erişim:') || !globalBlok.includes('mevcut kurulumu')) {
+    hata('README.md global istem etiket/sürüm/mevcut kurulum denetimini taşımıyor');
+  }
   const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
   // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
   const repoKoku = (u) => {
@@ -350,6 +378,8 @@ function kurulumKomutDenetle() {
     if (!blok) hata('README.md hazır istem bloğu eksik: ' + d);
     else if (!blok.includes('global kurma') || !blok.includes('durup bildir') || !blok.includes('paket-only satır') || !blok.includes('onay')) {
       hata('README.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
+    } else if (!blok.includes('--platform <etkin platform>') || !blok.includes('durum --proje .') || !blok.includes('KURULUM.md')) {
+      hata('README.md blok ortak kuralları eksik (platform/altyapı/güncelleme): ' + d);
     }
     const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
     const capa = BOLUM_CAPALARI[d] || '';
@@ -669,7 +699,7 @@ async function cevreDenetle() {
       for (const [ad, tanim] of girdiler) {
         const { komut, args, env } = calistirmaBilgisi(tanim);
         const yukleme = yuklemeModu(platform, tanim);
-        kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, args, yukleme });
+        kayit.sunucular.push({ ad, acik: !kapali.includes(ad), komut, argSayisi: args.length, yukleme });
         if (!kapali.includes(ad) && komut && !tanim.url) {
           semaAdaylari.push({ platform, ad, komut, args, env, anahtar: ad + '|' + komut + '|' + args.join('\u0000') });
         }
@@ -819,9 +849,10 @@ async function cevreDenetle() {
   function beceriRaporu() {
     for (const [goreli, kapsam] of BECERI_KOKLERI) {
       const dizin = join(ev, goreli);
-      const kayit = { kok: goreli, kapsam, sayi: 0, benzersiz: 0, yinelenen: [] };
+      const kayit = { kok: goreli, kapsam, sayi: 0, benzersiz: 0, yinelenen: [], kirik: [] };
       if (existsSync(dizin)) {
         const adlar = [];
+        const kirik = [];
         const gorulen = new Set();
         const gez = (d) => {
           let gercek;
@@ -833,7 +864,12 @@ async function cevreDenetle() {
           for (const ad of ogeler) {
             const p = join(d, ad);
             let st;
-            try { st = statSync(p); } catch { continue; }
+            try { st = statSync(p); } catch {
+              let lst = null;
+              try { lst = lstatSync(p); } catch { /* kaybolan girdi */ }
+              if (lst && lst.isSymbolicLink()) kirik.push(ad);
+              continue;
+            }
             if (st.isDirectory()) gez(p);
             else if (ad === 'SKILL.md') adlar.push(basename(d));
           }
@@ -844,9 +880,11 @@ async function cevreDenetle() {
         kayit.sayi = adlar.length;
         kayit.benzersiz = sayim.size;
         kayit.yinelenen = [...sayim].filter(([, n]) => n > 1).map(([ad, n]) => ad + '(' + n + ')');
+        kayit.kirik = [...new Set(kirik)].sort();
+        for (const ad of kayit.kirik) rapor.temizlik.adaylar.push({ platform: kapsam, ad, tur: 'beceri', durum: 'kirik-baglanti', etkin: false, neden: goreli + ' hedefi yok' });
       }
       rapor.beceri.push(kayit);
-      yaz('Beceri: ' + kapsam + ' ' + goreli + ' -> ' + kayit.sayi + (kayit.yinelenen.length ? ' (yinelenen: ' + kayit.yinelenen.join(', ') + ')' : ''));
+      yaz('Beceri: ' + kapsam + ' ' + goreli + ' -> ' + kayit.sayi + (kayit.yinelenen.length ? ' (yinelenen: ' + kayit.yinelenen.join(', ') + ')' : '') + (kayit.kirik.length ? ' (kırık bağlantı: ' + kayit.kirik.length + ')' : ''));
     }
   }
 
@@ -890,6 +928,10 @@ async function cevreDenetle() {
       }
       if (kopya.length) uyar('Beceri: ' + kopya.length + ' kanonik beceri ' + kural.ad + ' dizininde gerçek kopya; tek kök kuralı gereği gerçek kopya yalnız kanonik ~/.agents/skills altında olmalı (ör. ' + kopya.slice(0, 5).join(', ') + ')');
       if (!kural.baglantiBeklenir && baglanti) uyar('Beceri: ' + baglanti + ' kanonik beceri ' + kural.ad + ' dizininde gereksiz bağlantı; platform kanonik kökü doğrudan okuyor');
+      if (kural.baglantiBeklenir) {
+        const eksik = [...kanonik].filter((ad) => !existsSync(join(dizin, ad)));
+        if (eksik.length) uyar('Beceri: ' + eksik.length + ' kanonik beceri ' + kural.ad + ' dizininde yok: ' + eksik.slice(0, 10).join(', ') + (eksik.length > 10 ? ' …' : ''));
+      }
     }
   }
 

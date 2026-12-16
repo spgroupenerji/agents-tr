@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612121922"
+version: "v202612161809"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -19,12 +19,12 @@ Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindek
 
 ## 2. Akış
 
-1. Katalogdan kaydı bul: `proje-kur liste` ve `proje-kur plan <ad|url>`.
-2. Planı gör: hedef dizinler, adımlar, doğrulama.
-3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`.
+1. Katalogdan kaydı bul: `proje-kur liste` ve `proje-kur plan <ad|url> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`.
+2. Planı gör: hedef dizinler, adımlar, doğrulama. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez.
+3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; mevcut kaydı onayla yenilemek için `--guncelle` eklenir (`plan`/`durum` mevcut durumu gösterir).
 4. Doğrula: betik `dogrula` adımlarını çalıştırır; çıkış 0 değilse kayıt `dogrulama-hatasi` olarak manifeste yazılır.
 5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP ve pip/npm paketlerini tutar.
-6. Kaldır: `proje-kur kaldir <ad> --proje <dizin>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler.
+6. Kaldır: `proje-kur kaldir <ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler.
 
 ## 3. Katalog kaydı
 
@@ -51,8 +51,8 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 
 ## 5. Sürüm ve kaynak
 
-- Sürüm kurulum anında resmî kaynaktan (PyPI, npm, GitHub release) çözülür; `@latest` yasaktır.
-- Python/npm paketleri açık sürümle (`==` / `@x.y.z`) kurulur; beceri kopyaları git commit'i ile manifeste yazılır.
+- Proje kayıtları `katalog.json` içindeki doğrulanmış sürümlerle (`spec`) kurulur; `@latest` yasaktır. Katalog revizyonu dışında sürüm kendiliğinden yükselmez; `--guncelle` aynı katalog sürümünü yeniden uygular, yeni upstream sürümü katalog güncellemesiyle yayınlanır.
+- Python/npm paketleri açık sürümle (`==` / `@x.y.z`) kurulur; beceri kopyaları depo HEAD commit'i ile klonlanır ve commit manifeste yazılır.
 - Upstream kurulum komutunu değiştirirse sözleşme değişmez; katalog kaydı ve resmî doküman güncellenir.
 
 ## 6. Manifest ve geri alma
@@ -78,7 +78,7 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 }
 ```
 
-Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (kurulduğu tüm platformlarda), pip/npm paketlerini ve `indir` hedeflerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası silinmez, `degismis` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
+Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (başka kaydın da kullandığı girdi `baska-paket` olarak atlanır), pip/npm paketlerini ve `indir` hedeflerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası ya da özeti kayıtlı olmayan beceri silinmez; `degismis` veya `ozet-yok` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
 
 ## 7. Yasaklar
 

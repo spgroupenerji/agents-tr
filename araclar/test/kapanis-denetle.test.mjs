@@ -165,7 +165,7 @@ test('kararVer: continue üst sınırına ulaşınca bırakılır, geçerli rapo
   assert.equal(kararVer(girdi, secenek).karar, 'continue');
 });
 
-test('kararVer: karmaşık oturumda uyumsuz raporu bir kez geri iter', () => {
+test('kararVer: karmaşık oturumda uyumsuz raporu en fazla iki kez geri iter', () => {
   const girdi = { hookEventName: 'Stop', executionNum: 50, continuationActive: false };
   const kotu = kararVer(girdi, { oku: () => UYUMSUZ });
   assert.equal(kotu.karar, 'continue');

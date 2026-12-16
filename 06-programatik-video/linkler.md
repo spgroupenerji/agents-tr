@@ -1,13 +1,11 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612121738"
+version: "v202612161809"
 ---
 
 # Bağlantılar
 
 > Açıklamalı belge: [README.md](README.md).
-
-- https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/06-programatik-video/linkler.md (bu liste)
 
 - https://github.com/heygen-com/hyperframes
 - https://github.com/remotion-dev/remotion

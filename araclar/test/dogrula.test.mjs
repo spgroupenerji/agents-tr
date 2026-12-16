@@ -339,6 +339,21 @@ test('ortam denetimi: --json makine okunur rapor verir ve beceri sayısını ta�
   assert.equal(rapor.hatalar.length, 0);
 });
 
+test('ortam denetimi: --json MCP args değerlerini rapora yazmaz', (t) => {
+  const gizli = 'GIZLI_TOKEN_12345';
+  const sonuc = cevreDenetimi(t, {
+    '.zcode/cli/config.json': minimalZcode({
+      context7: { type: 'stdio', command: 'node', args: ['--token', gizli], timeoutMs: 240000 }
+    })
+  }, ['--cevre', '--json']);
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  assert.ok(!sonuc.cikti.includes(gizli));
+  const rapor = JSON.parse(sonuc.cikti);
+  const sunucu = rapor.platformlar[0].sunucular.find((s) => s.ad === 'context7');
+  assert.equal(sunucu.argSayisi, 2);
+  assert.equal(sunucu.args, undefined);
+});
+
 test('ortam denetimi: --canli MCP el sıkışmasını dener ve hatayı yakalar', (t) => {
   const config = (script) => JSON.stringify({
     mcp: { servers: {

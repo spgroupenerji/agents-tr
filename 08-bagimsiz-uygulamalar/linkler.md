@@ -1,13 +1,11 @@
 ---
 description: "Bağımsız stüdyo ve masaüstü uygulamalar proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612120644"
+version: "v202612161809"
 ---
 
 # Bağlantılar
 
 > Açıklamalı belge: [README.md](README.md).
-
-- https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/08-bagimsiz-uygulamalar/linkler.md (bu liste)
 
 - https://github.com/calesthio/OpenMontage
 - https://github.com/storytold/craft-anything

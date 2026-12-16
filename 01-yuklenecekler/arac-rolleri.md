@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612151313"
+version: "v202612161809"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -38,7 +38,7 @@ Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `
 | --- | --- | --- |
 | SessionStart | yerel araç köprüsü (`--talimat`; yalnız ZCode) ve context-mode (`hook.mjs`; ZCode pilotu) | ZCode araç şemalarını erteler ve MCP `instructions`'ı modele iletmez (2026-12-02 oturum ölçümü); köprünün talimatı kancayla taşınır. Eklenti kancalarına dokunulmaz; ripwire ve Trail-Code'un SessionStart kancası kaldırılır; context-mode'un resmî kancası korunur |
 | UserPromptSubmit, PreToolUse, PostToolUse | context-mode (ZCode pilotu) | Yalnız resmî `hook.mjs` mutlak Node yoluyla `--agent zcode` ile çalışır ve büyük araç çıktısını sandbox'a yönlendirir; ripwire, Trail-Code ve fastsh hook'suz çalışır; onay dışı ikinci hook kurulursa kaldırılır |
-| Stop | kapanış denetçisi (`araclar/kapanis-denetle.mjs`; yalnız Antigravity) | Son `PLANNER_RESPONSE`'u §2.8 biçimine göre denetler; `executionNum` ≥ 10 olan karmaşık kapanışta uymayan raporu bir kez geri iter; `continuationActive` ve basit yanıt durdurulmaz. Diğer platformlarda taşıyıcı doğrulanmadı |
+| Stop | kapanış denetçisi (`araclar/kapanis-denetle.mjs`; yalnız Antigravity) | Son `PLANNER_RESPONSE`'u §2.8 biçimine göre denetler; `executionNum` ≥ 10 olan karmaşık kapanışta uymayan raporu en fazla iki kez geri iter; `continuationActive` ve basit yanıt durdurulmaz. Diğer platformlarda taşıyıcı doğrulanmadı |
 
 ## Depo sahipliği
 

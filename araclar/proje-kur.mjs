@@ -164,20 +164,25 @@ function jsonOku(yol) {
   }
 }
 
-// Yapılandırma dosyasını geçici kopya üzerinden yazar; hedef kilitliyse tekrar dener.
+// Yapılandırma dosyasını geçici kopya üzerinden yazar; hedef kilitliyse kopyalama ile dener, özgün dosyayı önce silmez.
 function jsonYaz(yol, veri) {
   fs.mkdirSync(path.dirname(yol), { recursive: true });
   const gecici = yol + '.gecici-' + process.pid;
   fs.writeFileSync(gecici, JSON.stringify(veri, null, 2) + '\n', 'utf8');
   try {
     fs.renameSync(gecici, yol);
-  } catch {
-    fs.rmSync(yol, { force: true });
-    fs.renameSync(gecici, yol);
+  } catch (e) {
+    try {
+      fs.copyFileSync(gecici, yol);
+      fs.rmSync(gecici, { force: true });
+    } catch {
+      fs.rmSync(gecici, { force: true });
+      throw e;
+    }
   }
 }
 
-function platformAlgila({ proje, platform = '' }) {
+function platformAlgila({ proje, platform = '', zorunlu = true }) {
   const ham = String(platform || process.env.PROJE_KUR_PLATFORM || '').trim().toLowerCase();
   const esleme = { zcode: 'zcode', antigravity: 'antigravity', gemini: 'antigravity', opencode: 'opencode', dsh: 'dsh', deepseek: 'dsh' };
   if (esleme[ham]) return esleme[ham];
@@ -189,7 +194,8 @@ function platformAlgila({ proje, platform = '' }) {
   if (fs.existsSync(path.join(proje, '.gemini'))) return 'antigravity';
   if (fs.existsSync(path.join(proje, 'opencode.jsonc')) || fs.existsSync(path.join(proje, 'opencode.json'))) return 'opencode';
   if (fs.existsSync(path.join(proje, '.dsh'))) return 'dsh';
-  return 'zcode';
+  if (!zorunlu) return '';
+  throw new Error('platform algılanamadı; --platform zcode|antigravity|opencode|dsh verin');
 }
 
 function platformMcpYolu(proje, platform) {
@@ -344,15 +350,34 @@ function adimNpm(adim, baglam) {
 
 async function adimIndir(adim, baglam) {
   const hedef = hedefYol(baglam.proje, adim.hedef);
+  const kok = path.resolve(baglam.proje);
+  let guncel = kok;
+  for (const parca of path.relative(kok, hedef).split(path.sep).filter(Boolean)) {
+    guncel = path.join(guncel, parca);
+    try {
+      const st = fs.lstatSync(guncel);
+      if (st.isSymbolicLink()) throw new Error('indir: hedef yol sembolik bağlantı içeriyor: ' + path.relative(kok, guncel));
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e;
+    }
+  }
   fs.mkdirSync(path.dirname(hedef), { recursive: true });
-  const yanit = await fetch(adim.url);
+  const yanit = await fetch(adim.url, { signal: AbortSignal.timeout(30000) });
   if (!yanit.ok) throw new Error('indir: HTTP ' + yanit.status + ' (' + adim.url + ')');
   const veri = Buffer.from(await yanit.arrayBuffer());
+  if (veri.length > 50 * 1024 * 1024) throw new Error('indir: yanıt boyutu sınırı aşıyor: ' + adim.hedef);
   if (adim.sha256) {
     const ozet = createHash('sha256').update(veri).digest('hex');
     if (ozet !== adim.sha256) throw new Error('indir: sha256 uyuşmuyor: ' + adim.hedef);
   }
-  fs.writeFileSync(hedef, veri);
+  const gecici = hedef + '.gecici-' + process.pid;
+  fs.writeFileSync(gecici, veri);
+  try {
+    fs.renameSync(gecici, hedef);
+  } catch (e) {
+    fs.rmSync(gecici, { force: true });
+    throw e;
+  }
   baglam.yollar.push(adim.hedef);
   baglam.indirilenler.push(adim.hedef);
   return { yol: adim.hedef };
@@ -644,9 +669,11 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   if (!kayit) throw new Error('bu depoda yüklü değil: ' + ad);
   if (manifestKayitTuru(kayit) !== 'proje-kur') throw new Error('bu kayıt skills-yukle paketine ait; skills-yukle.mjs kaldir kullan: ' + ad);
   const digerleri = new Set();
+  const digerMcp = new Set();
   for (const [digerAd, diger] of Object.entries(manifest.paketler)) {
     if (digerAd === ad) continue;
     for (const beceri of diger.beceriler || []) digerleri.add(beceri);
+    for (const m of diger.mcp || []) digerMcp.add((m.platform || p) + '|' + m.ad);
   }
   for (const beceri of kayit.beceriler || []) if (!beceriAdiGecerliMi(beceri)) throw new Error('manifestte geçersiz beceri adı: ' + String(beceri));
   for (const yol of kayit.indirilenler || []) hedefYol(hedefProje, yol);
@@ -656,11 +683,18 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   for (const beceri of kayit.beceriler || []) {
     if (digerleri.has(beceri)) { atlanan.push({ beceri, neden: 'baska-paket' }); continue; }
     const yol = path.join(hedefKok, 'skills', beceri);
-    if (fs.existsSync(yol) && ozetDegistiMi(yol, kayit.ozetler?.[beceri])) { atlanan.push({ beceri, neden: 'degismis' }); continue; }
+    const ozet = kayit.ozetler?.[beceri];
+    const ozetVar = Boolean(ozet && Object.keys(ozet).length);
+    if (fs.existsSync(yol) && (!ozetVar || ozetDegistiMi(yol, ozet))) {
+      atlanan.push({ beceri, neden: ozetVar ? 'degismis' : 'ozet-yok' });
+      continue;
+    }
     if (!kuruCalisma && fs.existsSync(yol)) fs.rmSync(yol, { recursive: true, force: true });
     silinen.push(beceri);
   }
   for (const m of kayit.mcp || []) {
+    const anahtar = (m.platform || p) + '|' + m.ad;
+    if (digerMcp.has(anahtar)) { atlanan.push({ mcp: m.ad, neden: 'baska-paket' }); continue; }
     if (!kuruCalisma) { try { mcpSil(hedefProje, m.platform || p, m.ad); } catch (e) { atlanan.push({ mcp: m.ad, neden: e instanceof Error ? e.message : String(e) }); continue; } }
     silinen.push('mcp:' + m.ad);
   }
@@ -776,9 +810,9 @@ async function ana() {
   });
   const katalogYolu = values.katalog || varsayilanKatalog();
   const proje = kok(values.proje || depoKoku());
-  const platform = platformAlgila({ proje, platform: values.platform });
   const komut = positionals[0] || 'yardim';
   const adlar = positionals.slice(1);
+  const platform = platformAlgila({ proje, platform: values.platform, zorunlu: !['liste', 'yardim'].includes(komut) });
   if (values.yardim || komut === 'yardim') {
     console.log('Kullanım: proje-kur liste | durum | plan <ad|url> | kur <ad|url...> | kaldir <ad...> | temizle [--proje <dizin>] [--platform zcode|antigravity|opencode|dsh] [--katalog <yol>] [--json] [--kuru-calisma] [--guncelle]');
     console.log('Katalog: ' + katalogYolu);

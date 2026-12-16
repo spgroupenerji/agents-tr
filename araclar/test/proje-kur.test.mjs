@@ -104,6 +104,8 @@ test('kur: kopyala adımı beceriyi yükler, manifest yazar ve ikinci çalışt�
   assert.deepEqual(manifest.paketler.demo.beceriler, ['demo']);
   const ikinci = await kur({ kayit, proje, platform: 'zcode', calistir });
   assert.equal(ikinci.durum, 'zaten-yuklu');
+  const guncel = await kur({ kayit, proje, platform: 'zcode', calistir, guncelle: true });
+  assert.equal(guncel.durum, 'kuruldu');
   assert.equal(durum({ proje, platform: 'zcode' })[0].eksik.length, 0);
   const silme = kaldir({ ad: 'demo', proje, platform: 'zcode', calistir });
   assert.deepEqual(silme.silinen, ['demo']);
