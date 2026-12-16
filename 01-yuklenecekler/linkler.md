@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif araç kataloğunun sade bağlantı listesi; zorunlu çekirdek ve kurulumda onaylanan opsiyonel paketler."
-version: "v202612161625"
+version: "v202612161711"
 ---
 
 # Bağlantılar
@@ -32,6 +32,7 @@ Onaylanırsa çekirdek gibi global ve sürekli etkin kurulur; onaylanmazsa hiç 
 - https://github.com/docling-project/docling-mcp
 - https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/spgroupenerji/skills
+- https://github.com/meodai/poline
 
 ## İşletim sistemine özgü
 

@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612161625"
+version: "v202612161711"
 ---
 
 # Bağlantılar
@@ -29,7 +29,6 @@ version: "v202612161625"
 - https://github.com/Nutlope/hallmark
 - https://github.com/omergocmen/anything2explainer
 - https://github.com/meodai/skill.color-expert
-- https://github.com/meodai/poline
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/blader/humanizer
 - https://github.com/mattpocock/skills

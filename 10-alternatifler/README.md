@@ -1,6 +1,6 @@
 ---
 description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612161625"
+version: "v202612161711"
 ---
 
 # Alternatifler
@@ -40,7 +40,6 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | skill | AI kalıbı görünümünü reddeden tasarım becerisi: 50 tema malzemesi, Floor/Reflex/Finish kapıları ve gerçek tarayıcıda denetim (MIT). 2026-12-12'de `05-arayuz-tasarimi/` proje kataloğundan buraya taşındı; ihtiyaç halinde `npx skills add Nutlope/hallmark` ile beceri dizinine kurulur. | `npx skills add Nutlope/hallmark` | alternatif |
 | [omergocmen/anything2explainer](https://github.com/omergocmen/anything2explainer) | skill | Konuyu seslendirmeli, altyazılı ve bölüm kartlı animasyon anlatımına çevirir; Remotion şablonu, TTS, altyazı ve QC araçlarıyla Türkçe dahil üç dil. 2026-12-12'de `06-programatik-video/` bölümünden buraya taşındı: **PolyForm Noncommercial 1.0.0** — ticari kullanım yazarın ön iznine bağlı; zsh/macOS varsayımları, İngilizce seslendirme için kokoro/espeak-ng ve Python venv'inde `edge-tts==7.2.8` + numpy/pillow/scipy ister. İhtiyaç halinde `git clone --depth 1` + beceri dizinine bağlantı/kopya. | `git clone --depth 1` | alternatif |
 | [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) | skill | Renk bilimi için ajan becerisi: renk uzayları, APCA/WCAG erişilebilirliği, palet üretimi, pigment karışımı ve tarihsel renk kuramını kapsayan 180'den fazla referans dosyası (CC BY 4.0). 2026-12-16'da zorunlu katalogdan çıkarıldı; kanonik `~/.agents/skills` kopyası, WorkBuddy bağlantısı ve skills CLI kilit kaydı makineden kaldırıldı. İhtiyaç halinde `npx skills add meodai/skill.color-expert -g` veya `git clone --depth 1` + `~/.agents/skills/color-expert` ile kurulur. | `npx skills add meodai/skill.color-expert -g` | alternatif |
-| [meodai/poline](https://github.com/meodai/poline) | kütüphane | Renk paleti üreteci mikro-kütüphane: HSL renklerini kartezyen uzayda polar koordinatlarla enterpole eder; çapa renkleri ve nokta sayısıyla palet üretir, çapa ekleme/güncelleme, daire kırpma ve CSS çıktısı sunar (MIT, TypeScript, 0.13.1). 2026-12-16'da alternatif havuza eklendi ve bu makinede genel npm paketi olarak kuruldu; paket CLI içermez, proje bağımlılığı olarak `npm install poline` ya da genel kullanım için `npm i -g poline@<sürüm>` ile kurulur. | `npm install poline` | alternatif |
 
 ## 3. Metin ve İçerik Alternatifleri
 
