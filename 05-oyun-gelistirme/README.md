@@ -1,11 +1,11 @@
 ---
 description: "Oyun geliştirme beceri paketleri proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+version: "v202612171645"
 ---
 
-# 03. Oyun Geliştirme
+# 05. Oyun Geliştirme
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#03-oyun-geliştirme) "03 Oyun geliştirme" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#05-oyun-geliştirme) "05 Oyun geliştirme" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |

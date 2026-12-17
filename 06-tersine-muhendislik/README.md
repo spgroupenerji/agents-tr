@@ -1,11 +1,11 @@
 ---
 description: "Tersine mühendislik beceri paketleri proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+version: "v202612171645"
 ---
 
-# 04. Tersine Mühendislik
+# 06. Tersine Mühendislik
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#04-tersine-mühendislik) "04 Tersine mühendislik" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#06-tersine-mühendislik) "06 Tersine mühendislik" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |

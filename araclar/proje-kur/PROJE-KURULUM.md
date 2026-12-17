@@ -1,21 +1,21 @@
 ---
-description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar, doğrulama, manifest ve geri alma."
-version: "v202612161809"
+description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
+version: "v202612171645"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [03–10 proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
 
 ## 1. Kapsam ve sınırlar
 
-- 01 kurulumunda bu dizin içerik olarak okunmaz; yalnız `PROJE-KURULUM.md`, `paketler/` ve `katalog.json` `~/.agents/agents-tr/proje-kur/` altına bayt kopyası alınır.
+- 01 kurulumunda bu dizin içerik olarak okunmaz; yalnız `PROJE-KURULUM.md`, `paketler/`, `sablonlar/` ve `katalog.json` `~/.agents/agents-tr/proje-kur/` altına bayt kopyası alınır.
 - Kurulum yalnız kullanıcı "şu aracı şu projeye kur" dediğinde yapılır.
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
 - Katalog §7'deki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir.
-- Her 02–08 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
+- Her 03–10 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
 
 ## 2. Akış
 
@@ -23,7 +23,7 @@ Bu sözleşme, [02–08 proje katalogları](../../02-seo-geo/README.md) içindek
 2. Planı gör: hedef dizinler, adımlar, doğrulama. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez.
 3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; mevcut kaydı onayla yenilemek için `--guncelle` eklenir (`plan`/`durum` mevcut durumu gösterir).
 4. Doğrula: betik `dogrula` adımlarını çalıştırır; çıkış 0 değilse kayıt `dogrulama-hatasi` olarak manifeste yazılır.
-5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP ve pip/npm paketlerini tutar.
+5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP, pip/npm paketleri, şablon dosyaları, kural blokları ve kancaları tutar.
 6. Kaldır: `proje-kur kaldir <ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler.
 
 ## 3. Katalog kaydı
@@ -38,8 +38,11 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 | `indir` | Sağlama toplamı (SHA-256) doğrulanmış dosyayı proje içine indirir | `url`, `hedef`, `sha256` (zorunlu) |
 | `mcp` | Proje MCP yapılandırmasına sunucu girdisi yazar | `ad`, `komut`; isteğe bağlı `venv`, `args`, `env`, `cwd`, `protokol` (`legacy` veya `2026-07-28`; varsayılan `legacy`, yalnız OpenCode) |
 | `komut` | Katalog satırına özgü kurulum komutunu çalıştırır | `komut` |
+| `sablon` | `araclar/proje-kur/sablonlar/` altındaki paketli dosyayı proje içine kopyalar; içerik özeti manifeste yazılır | `kaynak`, `hedef` |
+| `kural` | Proje kural dosyasına (`AGENTS.md` varsayılan) işaretli yönetilen blok ekler veya aynı adlı bloğu yerinde günceller | `ad`, `kaynak`; isteğe bağlı `dosya` |
+| `kanca` | Platform çalışma alanı kancasını yazar: ZCode `.zcode/config.json`, Antigravity `.agents/hooks.json` | `ad`, `betik`, `olaylar`; isteğe bağlı `zamanAsimiMs` |
 
-Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`). README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. `paketler/` manifestleri yalnız katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırlar için korunur: bu satırlar `skills-yukle.mjs yukle <paket>` ile paket bütünü olarak kurulur, katalog kayıtlarından sonra çalıştırılır ve ortak manifest sahipliği nedeniyle kurulmuş becerileri atlar. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini, `beceri` tek beceriyi, `desen` ad filtresini seçer; `hepsi:true` ile `beceri` birlikte kullanılamaz, eşleşmeyen `desen` hata verir.
+Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) ve `icerik` (dosyada desen). Doğrulama adımı isteğe bağlı `platform` alanı taşıyabilir; yalnız o platformda çalıştırılır, diğer platformlarda `atlandi` olarak raporlanır. README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. `paketler/` manifestleri yalnız katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırlar için korunur: bu satırlar `skills-yukle.mjs yukle <paket>` ile paket bütünü olarak kurulur, katalog kayıtlarından sonra çalıştırılır ve ortak manifest sahipliği nedeniyle kurulmuş becerileri atlar. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini, `beceri` tek beceriyi, `desen` ad filtresini seçer; `hepsi:true` ile `beceri` birlikte kullanılamaz, eşleşmeyen `desen` hata verir.
 
 ## 4. Platform MCP
 
@@ -48,6 +51,13 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 - OpenCode: `<proje>/opencode.json` → `mcp.servers`; `opencode.jsonc` varsa yorumlar korunamadığı için betik yazmaz, kullanıcı girdiyi elle ekler.
 - DSH: proje düzeyi yok; MCP adımı atlanır, diğer adımlar kurulur.
 - Girdi platform şemasına göre yazılır: ZCode `{type: "stdio", command: <mutlak yol>, args, enabled: true, env?}`; OpenCode `{type: "local", command: [<mutlak yol>, ...args], enabled: true, environment?, protocol: "legacy"|"2026-07-28"}`; Antigravity `{command, args, env?}`. OpenCode `protocol` varsayılanı `legacy`; yeni revizyonu zorunlu kılan sunucu kayıtta `protokol: "2026-07-28"` taşır. Sırlar `.env` veya gizli yöneticide tutulur, yapılandırmaya değer yazılmaz.
+
+## 4b. Platform kancası
+
+- **ZCode:** `<proje>/.zcode/config.json` → kök `hooks.enabled: true` ve `hooks.events.<olay>`; her kanca girdisi `{type: "process", command: <node mutlak yolu>, args: [<proje>/<betik>, "--ad", <ad>, "--platform", "zcode"], enabled: true, timeoutMs, statusMessage}` olarak yazılır. `SessionStart` grubuna `matcher: "startup|resume|clear|compact"` eklenir; `UserPromptSubmit` için matcher yazılmaz. Aynı `--ad` işaretini taşıyan eski girdi ezilir, başka kancalar korunur. ZCode çalışma alanı kancaları ilk kullanımda Settings → Hooks incelemesi ister; bu onay kullanıcıya aittir.
+- **Antigravity:** `<proje>/.agents/hooks.json` → `{ "<ad>": { "<olay>": [{type: "command", command: "\"<node mutlak yolu>\" \"<proje>/<betik>\" --ad <ad> --platform antigravity", timeout: <sn>}] } }`. Antigravity komutu `cmd.exe`/`sh` üzerinden çalıştırdığı için node ve betik yolları tırnaklanır; çalışma alanı kancaları Restricted Mode'da güven onayı ister.
+- **OpenCode/DSH:** Proje kancası yazılmaz; `kanca` adımı `atlananlar` kaydına `platform-desteklemiyor` olarak eklenir. Beceriler ve `kural` bloğu geçerlidir.
+- **Kaldırma:** `kaldir` yalnız bu kaydın `--ad` işaretli kancalarını ve boş kalan olay gruplarını temizler; diğer kullanıcı/eklenti kancalarına dokunmaz. `--guncelle` aynı kancayı yeniden yazar, çoğaltmaz.
 
 ## 5. Sürüm ve kaynak
 
@@ -78,7 +88,7 @@ Doğrulama tipleri `dosya`, `komut`, `json` ve `mcp` (initialize + `tools/list`)
 }
 ```
 
-Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (başka kaydın da kullandığı girdi `baska-paket` olarak atlanır), pip/npm paketlerini ve `indir` hedeflerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası ya da özeti kayıtlı olmayan beceri silinmez; `degismis` veya `ozet-yok` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
+Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256`), `kurallar` (`ad`, `dosya`), `kancalar` (`platform`, `ad`, `dosya`, `olaylar`) ve `atlananlar`. Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (başka kaydın da kullandığı girdi `baska-paket` olarak atlanır), pip/npm paketlerini, `indir` hedeflerini, `sablon` dosyalarını (içerik özeti değişmişse `degismis` olarak atlanır), `kural` bloklarını ve `kanca` girdilerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası ya da özeti kayıtlı olmayan beceri silinmez; `degismis` veya `ozet-yok` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
 
 ## 7. Yasaklar
 
@@ -88,5 +98,6 @@ Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (
 - Kullanıcı onayı olmadan proje dışına yazmak.
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
 - Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
-- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 02 Agent-Reach satırı).
+- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 04 Agent-Reach satırı).
+- Kanca ve kural adımlarını global ajan/OS yapılandırmasına yazmak; kanca yalnız proje içindeki betiği çalıştırır ve ağ çağrısı yapmaz. Kanca kurulumu plan ve onay kapsamındadır.
 - Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan ve `dislananlar` listesinde gerekçesiyle sayılmayan satır bu sözleşmeyle kurulmaz, kullanıcıya bildirilir. `dislananlar` satırları gerekçesi okunarak atlanır; gerekçesiz dışlama yapılmaz.

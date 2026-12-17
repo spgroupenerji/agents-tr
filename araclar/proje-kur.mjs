@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Proje kataloğunu (araclar/proje-kur/katalog.json) çalıştırılabilir adımlarla kurar:
-// kopyala, pip, npm, indir, mcp, komut; ardından dosya/komut/json/mcp doğrulaması yapar.
+// kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca; ardından dosya/komut/json/mcp/icerik doğrulaması yapar.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,11 +34,19 @@ export function calistirVarsayilan(komut, args, secenek) {
   return execFileSync(komut, args, secenek);
 }
 
-export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut'];
-export const DOGRULAMA_TIPLERI = ['dosya', 'komut', 'json', 'mcp'];
+export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut', 'sablon', 'kural', 'kanca'];
+export const DOGRULAMA_TIPLERI = ['dosya', 'komut', 'json', 'mcp', 'icerik'];
 export const VARSAYILAN_KATALOG = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'katalog.json');
 const DEPO_KATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'katalog.json');
+const SABLON_KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'sablonlar');
 const MCP_ZAMAN_ASIMI_MS = 20000;
+const PLATFORM_LISTESI = ['zcode', 'antigravity', 'opencode', 'dsh'];
+const KANCA_OLAYLARI = {
+  zcode: ['SessionStart', 'UserPromptSubmit', 'Stop'],
+  antigravity: ['SessionStart', 'PreInvocation', 'PostInvocation', 'Stop'],
+  opencode: [],
+  dsh: []
+};
 
 export function varsayilanKatalog() {
   return fs.existsSync(DEPO_KATALOG) ? DEPO_KATALOG : VARSAYILAN_KATALOG;
@@ -80,14 +88,32 @@ export function katalogOku(yol = varsayilanKatalog()) {
       if (adim.tip === 'mcp' && (typeof adim.ad !== 'string' || !adim.ad || typeof adim.komut !== 'string' || !adim.komut)) throw new Error('mcp adımı ad ve komut ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && adim.protokol !== undefined && !['legacy', '2026-07-28'].includes(adim.protokol)) throw new Error('mcp adımı protokol değeri legacy ya da 2026-07-28 olmalı: ' + kayit.ad);
       if (adim.tip === 'komut' && (!Array.isArray(adim.komut) || !adim.komut.length)) throw new Error('komut adımı komut dizisi ister: ' + kayit.ad);
+      if (adim.tip === 'sablon' && (typeof adim.kaynak !== 'string' || !goreliYolGecerli(adim.kaynak))) throw new Error('sablon adımı göreli kaynak ister: ' + kayit.ad);
+      if (adim.tip === 'sablon' && (typeof adim.hedef !== 'string' || !goreliYolGecerli(adim.hedef))) throw new Error('sablon adımı göreli hedef ister: ' + kayit.ad);
+      if (adim.tip === 'kural' && (typeof adim.ad !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(adim.ad))) throw new Error('kural adımı geçerli ad ister: ' + kayit.ad);
+      if (adim.tip === 'kural' && (typeof adim.kaynak !== 'string' || !goreliYolGecerli(adim.kaynak))) throw new Error('kural adımı göreli kaynak ister: ' + kayit.ad);
+      if (adim.tip === 'kural' && adim.dosya !== undefined && !goreliYolGecerli(adim.dosya)) throw new Error('kural adımı dosya değeri göreli olmalı: ' + kayit.ad);
+      if (adim.tip === 'kanca') {
+        if (typeof adim.ad !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(adim.ad)) throw new Error('kanca adımı geçerli ad ister: ' + kayit.ad);
+        if (typeof adim.betik !== 'string' || !goreliYolGecerli(adim.betik)) throw new Error('kanca adımı göreli betik yolu ister: ' + kayit.ad);
+        if (!adim.olaylar || typeof adim.olaylar !== 'object' || Array.isArray(adim.olaylar) || !Object.keys(adim.olaylar).length) throw new Error('kanca adımı olaylar nesnesi ister: ' + kayit.ad);
+        for (const [platformAdi, olaylar] of Object.entries(adim.olaylar)) {
+          if (!PLATFORM_LISTESI.includes(platformAdi)) throw new Error('kanca adımı geçersiz platform içeriyor: ' + kayit.ad + ' -> ' + platformAdi);
+          if (!Array.isArray(olaylar) || !olaylar.length) throw new Error('kanca adımı olay listesi boş olamaz: ' + kayit.ad + ' -> ' + platformAdi);
+          for (const olay of olaylar) if (!KANCA_OLAYLARI[platformAdi].includes(olay)) throw new Error('kanca adımı geçersiz olay içeriyor: ' + kayit.ad + ' -> ' + platformAdi + ':' + olay);
+        }
+        if (adim.zamanAsimiMs !== undefined && (!Number.isInteger(adim.zamanAsimiMs) || adim.zamanAsimiMs <= 0)) throw new Error('kanca zamanAsimiMs pozitif tam sayı olmalı: ' + kayit.ad);
+      }
       if (adim.cwd !== undefined && adim.cwd !== '{proje}' && !goreliYolGecerli(adim.cwd)) throw new Error('cwd göreli yol olmalı: ' + kayit.ad);
       if (adim.venv !== undefined && !goreliYolGecerli(adim.venv)) throw new Error('venv göreli yol olmalı: ' + kayit.ad);
     }
     for (const dogrula of kayit.dogrula || []) {
       if (!dogrula || !DOGRULAMA_TIPLERI.includes(dogrula.tip)) throw new Error('geçersiz doğrulama: ' + kayit.ad + ' -> ' + JSON.stringify(dogrula));
+      if (dogrula.platform !== undefined && !PLATFORM_LISTESI.includes(dogrula.platform)) throw new Error('doğrulama platformu geçersiz: ' + kayit.ad + ' -> ' + dogrula.platform);
       if (dogrula.tip === 'mcp' && (typeof dogrula.ad !== 'string' || !dogrula.ad)) throw new Error('mcp doğrulaması ad ister: ' + kayit.ad);
       if ((dogrula.tip === 'dosya' || dogrula.tip === 'json') && (typeof dogrula.yol !== 'string' || !dogrula.yol)) throw new Error(dogrula.tip + ' doğrulaması yol ister: ' + kayit.ad);
       if (dogrula.tip === 'komut' && !Array.isArray(dogrula.komut)) throw new Error('komut doğrulaması komut dizisi ister: ' + kayit.ad);
+      if (dogrula.tip === 'icerik' && (typeof dogrula.dosya !== 'string' || !dogrula.dosya || typeof dogrula.desen !== 'string' || !dogrula.desen)) throw new Error('icerik doğrulaması dosya ve desen ister: ' + kayit.ad);
     }
     for (const adim of kayit.adimlar) {
       if (adim.tip === 'mcp' && !(kayit.dogrula || []).some((d) => d.tip === 'mcp' && d.ad === adim.ad)) {
@@ -272,6 +298,226 @@ function komutDizisi(adim, baglam) {
   if (!dizi.length) throw new Error('komut boş');
   if (adim.venv && !path.isAbsolute(dizi[0])) dizi[0] = venvKomut(baglam.proje, adim.venv, dizi[0]);
   return dizi.map((parca) => degistir(parca, baglam, adim.venv));
+}
+
+function metinYaz(yol, metin) {
+  fs.mkdirSync(path.dirname(yol), { recursive: true });
+  const gecici = yol + '.gecici-' + process.pid;
+  fs.writeFileSync(gecici, metin, 'utf8');
+  try {
+    fs.renameSync(gecici, yol);
+  } catch (e) {
+    try {
+      fs.copyFileSync(gecici, yol);
+      fs.rmSync(gecici, { force: true });
+    } catch {
+      fs.rmSync(gecici, { force: true });
+      throw e;
+    }
+  }
+}
+
+function sablonYolu(kaynak) {
+  if (typeof kaynak !== 'string' || !goreliYolGecerli(kaynak)) throw new Error('şablon yolu göreli olmalı: ' + kaynak);
+  const tam = path.resolve(SABLON_KOK, kaynak);
+  const fark = path.relative(SABLON_KOK, tam);
+  if (fark.startsWith('..') || path.isAbsolute(fark)) throw new Error('şablon yolu dışarı çıkıyor: ' + kaynak);
+  return tam;
+}
+
+function kuralIsaretleri(ad) {
+  return { bas: '<!-- agents-tr:kural:' + ad + ':start -->', son: '<!-- agents-tr:kural:' + ad + ':end -->' };
+}
+
+function kuralBlogu(ad, metin) {
+  const { bas, son } = kuralIsaretleri(ad);
+  return [bas, String(metin).replace(/\r\n/g, '\n').replace(/\s+$/, ''), son].join('\n');
+}
+
+// Yönetilen bloğu ekler ya da aynı adlı bloğu yerinde günceller; kullanıcının diğer içeriğine dokunmaz.
+function kuralUygula(mevcut, ad, blok) {
+  const { bas, son } = kuralIsaretleri(ad);
+  const basIdx = mevcut.indexOf(bas);
+  const sonIdx = mevcut.indexOf(son);
+  if ((basIdx >= 0) !== (sonIdx >= 0)) throw new Error('kural: başlangıç ve bitiş işaretlerinden biri eksik: ' + ad);
+  if (basIdx >= 0 && sonIdx < basIdx) throw new Error('kural: işaret sırası bozuk: ' + ad);
+  if (basIdx >= 0) return mevcut.slice(0, basIdx) + blok + mevcut.slice(sonIdx + son.length);
+  if (!mevcut.trim()) return blok + '\n';
+  const ayir = mevcut.endsWith('\n\n') ? '' : mevcut.endsWith('\n') ? '\n' : '\n\n';
+  return mevcut + ayir + blok + '\n';
+}
+
+function kuralSil(mevcut, ad) {
+  const { bas, son } = kuralIsaretleri(ad);
+  const basIdx = mevcut.indexOf(bas);
+  const sonIdx = mevcut.indexOf(son);
+  if (basIdx < 0 || sonIdx < basIdx) return { metin: mevcut, var: false };
+  const once = mevcut.slice(0, basIdx).replace(/\s+$/, '');
+  const sonra = mevcut.slice(sonIdx + son.length).replace(/^\s+/, '');
+  const metin = once && sonra ? once + '\n\n' + sonra + '\n' : once || sonra ? (once || sonra) + '\n' : '';
+  return { metin, var: true };
+}
+
+function kancaArgumanlari(adim, baglam, platform) {
+  return [path.join(baglam.proje, adim.betik), '--ad', adim.ad, '--platform', platform];
+}
+
+function zcodeKancaMi(kanca, ad) {
+  return Boolean(kanca && Array.isArray(kanca.args) && kanca.args.some((a, i) => a === '--ad' && kanca.args[i + 1] === ad));
+}
+
+function zcodeKancaYaz(veri, adim, baglam, ekle) {
+  const hooks = veri.hooks && typeof veri.hooks === 'object' && !Array.isArray(veri.hooks) ? veri.hooks : {};
+  const olaylar = hooks.events && typeof hooks.events === 'object' && !Array.isArray(hooks.events) ? hooks.events : {};
+  const eklenecek = ekle ? adim.olaylar.zcode || [] : [];
+  const olayAdlari = new Set([...Object.keys(olaylar), ...eklenecek]);
+  for (const olay of olayAdlari) {
+    if (!Array.isArray(olaylar[olay])) continue;
+    olaylar[olay] = olaylar[olay]
+      .map((grup) => {
+        if (!grup || typeof grup !== 'object' || !Array.isArray(grup.hooks)) return grup;
+        const kalan = grup.hooks.filter((kanca) => !zcodeKancaMi(kanca, adim.ad));
+        return kalan.length ? { ...grup, hooks: kalan } : null;
+      })
+      .filter(Boolean);
+    if (!olaylar[olay].length) delete olaylar[olay];
+  }
+  if (ekle) {
+    hooks.enabled = true;
+    for (const olay of eklenecek) {
+      const kanca = {
+        type: 'process',
+        command: process.execPath,
+        args: kancaArgumanlari(adim, baglam, 'zcode'),
+        enabled: true,
+        timeoutMs: adim.zamanAsimiMs || 5000,
+        statusMessage: olay === 'SessionStart' ? 'Obsidian hafızası yükleniyor…' : 'Obsidian hafızası hatırlatılıyor…'
+      };
+      const grup = { hooks: [kanca] };
+      if (olay === 'SessionStart') grup.matcher = 'startup|resume|clear|compact';
+      olaylar[olay] = [...(Array.isArray(olaylar[olay]) ? olaylar[olay] : []), grup];
+    }
+  }
+  if (Object.keys(olaylar).length) hooks.events = olaylar;
+  else delete hooks.events;
+  if (Object.keys(hooks).length) veri.hooks = hooks;
+  else delete veri.hooks;
+  return veri;
+}
+
+function antigravityKomutu(adim, baglam, platform) {
+  const betik = path.join(baglam.proje, adim.betik);
+  const tirnak = (metin) => '"' + String(metin).replace(/"/g, '\\"') + '"';
+  return tirnak(process.execPath) + ' ' + tirnak(betik) + ' --ad ' + adim.ad + ' --platform ' + platform;
+}
+
+function antigravityKancaYaz(veri, adim, baglam, ekle) {
+  if (!ekle) {
+    delete veri[adim.ad];
+    return veri;
+  }
+  const zaman = Math.max(1, Math.ceil((adim.zamanAsimiMs || 5000) / 1000));
+  const olaylar = {};
+  for (const olay of adim.olaylar.antigravity || []) {
+    olaylar[olay] = [{ type: 'command', command: antigravityKomutu(adim, baglam, 'antigravity'), timeout: zaman }];
+  }
+  veri[adim.ad] = olaylar;
+  return veri;
+}
+
+function kancaAyarYolu(proje, platform) {
+  if (platform === 'zcode') return path.join(proje, '.zcode', 'config.json');
+  if (platform === 'antigravity') return path.join(proje, '.agents', 'hooks.json');
+  return '';
+}
+
+function kancaVarMi(proje, platform, ad) {
+  const yol = kancaAyarYolu(proje, platform);
+  if (!yol || !fs.existsSync(yol)) return false;
+  const veri = jsonOku(yol);
+  if (!veri || typeof veri !== 'object') return false;
+  if (platform === 'antigravity') return Boolean(veri[ad] && typeof veri[ad] === 'object' && Object.keys(veri[ad]).length);
+  const olaylar = veri.hooks && veri.hooks.events && typeof veri.hooks.events === 'object' ? veri.hooks.events : {};
+  return Object.values(olaylar).some((gruplar) => Array.isArray(gruplar) && gruplar.some((grup) => grup && Array.isArray(grup.hooks) && grup.hooks.some((kanca) => zcodeKancaMi(kanca, ad))));
+}
+
+function kancaSil(proje, platform, ad) {
+  const yol = kancaAyarYolu(proje, platform);
+  if (!yol || !fs.existsSync(yol)) return false;
+  const veri = jsonOku(yol);
+  if (!veri || typeof veri !== 'object') return false;
+  if (platform === 'antigravity') {
+    if (!(ad in veri)) return false;
+    delete veri[ad];
+    jsonYaz(yol, veri);
+    return true;
+  }
+  const sahte = { ad, olaylar: {} };
+  zcodeKancaYaz(veri, sahte, { proje }, false);
+  jsonYaz(yol, veri);
+  return true;
+}
+
+function adimSablon(adim, baglam) {
+  const kaynakYol = sablonYolu(adim.kaynak);
+  if (!fs.existsSync(kaynakYol) || !fs.statSync(kaynakYol).isFile()) throw new Error('sablon: kaynak bulunamadı: ' + adim.kaynak);
+  const hedef = hedefYol(baglam.proje, adim.hedef);
+  const veri = fs.readFileSync(kaynakYol);
+  const ozet = createHash('sha256').update(veri).digest('hex');
+  if (fs.existsSync(hedef)) {
+    const mevcut = fs.readFileSync(hedef);
+    if (!mevcut.equals(veri) && !baglam.zorla) throw new Error('sablon: hedef zaten var ve farklı, üzerine yazılmadı: ' + adim.hedef);
+  }
+  if (!baglam.kuruCalisma) {
+    const ayni = fs.existsSync(hedef) && fs.readFileSync(hedef).equals(veri);
+    if (!ayni) {
+      fs.mkdirSync(path.dirname(hedef), { recursive: true });
+      const gecici = hedef + '.gecici-' + process.pid;
+      fs.writeFileSync(gecici, veri);
+      try {
+        fs.renameSync(gecici, hedef);
+      } catch (e) {
+        try {
+          fs.copyFileSync(gecici, hedef);
+          fs.rmSync(gecici, { force: true });
+        } catch {
+          fs.rmSync(gecici, { force: true });
+          throw e;
+        }
+      }
+    }
+  }
+  baglam.dosyalar.push({ kaynak: adim.kaynak, hedef: adim.hedef, sha256: ozet });
+  baglam.yollar.push(adim.hedef);
+  return { hedef: adim.hedef };
+}
+
+function adimKural(adim, baglam) {
+  const kaynakYol = sablonYolu(adim.kaynak);
+  if (!fs.existsSync(kaynakYol) || !fs.statSync(kaynakYol).isFile()) throw new Error('kural: şablon bulunamadı: ' + adim.kaynak);
+  const dosya = adim.dosya || 'AGENTS.md';
+  const hedef = hedefYol(baglam.proje, dosya);
+  const mevcut = fs.existsSync(hedef) ? fs.readFileSync(hedef, 'utf8') : '';
+  const yeni = kuralUygula(mevcut, adim.ad, kuralBlogu(adim.ad, fs.readFileSync(kaynakYol, 'utf8')));
+  if (!baglam.kuruCalisma && yeni !== mevcut) metinYaz(hedef, yeni);
+  baglam.kurallar.push({ ad: adim.ad, dosya });
+  return { ad: adim.ad, dosya };
+}
+
+function adimKanca(adim, baglam) {
+  if (!(adim.olaylar[baglam.platform] || []).length) {
+    baglam.atlananlar.push({ tip: 'kanca', ad: adim.ad, platform: baglam.platform, neden: 'platform-desteklemiyor' });
+    return { atlandi: 'platform kancayı desteklemiyor: ' + baglam.platform };
+  }
+  const betik = hedefYol(baglam.proje, adim.betik);
+  if (!fs.existsSync(betik)) throw new Error('kanca: betik bulunamadı: ' + adim.betik);
+  const yol = kancaAyarYolu(baglam.proje, baglam.platform);
+  const veri = jsonOku(yol) || {};
+  if (baglam.platform === 'zcode') zcodeKancaYaz(veri, adim, baglam, true);
+  else if (baglam.platform === 'antigravity') antigravityKancaYaz(veri, adim, baglam, true);
+  if (!baglam.kuruCalisma) jsonYaz(yol, veri);
+  baglam.kancalar.push({ platform: baglam.platform, ad: adim.ad, dosya: path.relative(baglam.proje, yol).split(path.sep).join('/'), olaylar: [...adim.olaylar[baglam.platform]] });
+  return { ad: adim.ad, platform: baglam.platform };
 }
 
 function adimKopyala(adim, baglam) {
@@ -459,6 +705,14 @@ function dogrulaJson(adim, baglam) {
   return { deger };
 }
 
+function dogrulaIcerik(adim, baglam) {
+  const yol = hedefYol(baglam.proje, adim.dosya);
+  if (!fs.existsSync(yol)) throw new Error('içerik: dosya yok: ' + adim.dosya);
+  const metin = fs.readFileSync(yol, 'utf8');
+  if (!new RegExp(adim.desen).test(metin)) throw new Error('içerik: desen bulunamadı: ' + adim.desen);
+  return { dosya: adim.dosya };
+}
+
 function mcpDene({ komut, args = [], cwd, env = {} }) {
   return new Promise((cozum, red) => {
     let cocuk;
@@ -524,6 +778,9 @@ export function planCikar(kayit, { proje, platform = '' } = {}) {
     else if (adim.tip === 'npm') plan.push({ tip: 'npm', spec: adim.spec, hedef: path.join(proje || '.', 'package.json') });
     else if (adim.tip === 'indir') plan.push({ tip: 'indir', kaynak: adim.url, hedef: adim.hedef });
     else if (adim.tip === 'mcp') plan.push({ tip: 'mcp', ad: adim.ad, platform: p, hedef: platformMcpYolu(proje || '.', p) });
+    else if (adim.tip === 'sablon') plan.push({ tip: 'sablon', kaynak: adim.kaynak, hedef: adim.hedef });
+    else if (adim.tip === 'kural') plan.push({ tip: 'kural', ad: adim.ad, dosya: adim.dosya || 'AGENTS.md', kaynak: adim.kaynak });
+    else if (adim.tip === 'kanca') plan.push({ tip: 'kanca', ad: adim.ad, platform: p, olaylar: (adim.olaylar || {})[p] || [] });
     else plan.push({ tip: adim.tip, komut: adim.komut });
   }
   return { ad: kayit.ad, platform: p, adimlar: plan, dogrula: kayit.dogrula || [] };
@@ -559,6 +816,10 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     npmPaketleri: [],
     mcp: [],
     indirilenler: [],
+    dosyalar: [],
+    kurallar: [],
+    kancalar: [],
+    atlananlar: [],
     geriAlinamaz: [],
     ozetler: {}
   };
@@ -575,6 +836,10 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
       pipPaketleri: [...(((manifest.paketler[kayit.ad] || {}).pipPaketleri) || []), ...baglam.pipPaketleri],
       npmPaketleri: [...new Set([...(((manifest.paketler[kayit.ad] || {}).npmPaketleri) || []), ...baglam.npmPaketleri])],
       indirilenler: [...new Set([...(((manifest.paketler[kayit.ad] || {}).indirilenler) || []), ...baglam.indirilenler])],
+      dosyalar: [...(((manifest.paketler[kayit.ad] || {}).dosyalar) || []), ...baglam.dosyalar],
+      kurallar: [...(((manifest.paketler[kayit.ad] || {}).kurallar) || []), ...baglam.kurallar],
+      kancalar: [...(((manifest.paketler[kayit.ad] || {}).kancalar) || []), ...baglam.kancalar],
+      atlananlar: [...(((manifest.paketler[kayit.ad] || {}).atlananlar) || []), ...baglam.atlananlar],
       geriAlinamaz: baglam.geriAlinamaz,
       ozetler: { ...(((manifest.paketler[kayit.ad] || {}).ozetler) || {}), ...baglam.ozetler }
     };
@@ -590,6 +855,9 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
       else if (adim.tip === 'indir') await adimIndir(adim, baglam);
       else if (adim.tip === 'mcp') adimMcp(adim, baglam);
       else if (adim.tip === 'komut') { const r = adimKomut(adim, baglam); baglam.geriAlinamaz.push('komut: ' + (Array.isArray(adim.komut) ? adim.komut.join(' ') : String(adim.komut || ''))); }
+      else if (adim.tip === 'sablon') adimSablon(adim, baglam);
+      else if (adim.tip === 'kural') adimKural(adim, baglam);
+      else if (adim.tip === 'kanca') adimKanca(adim, baglam);
       else throw new Error('bilinmeyen adım: ' + adim.tip);
     }
   } catch (e) {
@@ -599,11 +867,13 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
   const dogrulama = [];
   let hata = null;
   for (const adim of kayit.dogrula || []) {
+    if (adim.platform && adim.platform !== p) { dogrulama.push({ tip: adim.tip, sonuc: 'atlandi', mesaj: 'platform: ' + adim.platform }); continue; }
     try {
       if (adim.tip === 'mcp') await dogrulaMcp(adim, baglam);
       else if (adim.tip === 'dosya') dogrulaDosya(adim, baglam);
       else if (adim.tip === 'komut') dogrulaKomut(adim, baglam);
       else if (adim.tip === 'json') dogrulaJson(adim, baglam);
+      else if (adim.tip === 'icerik') dogrulaIcerik(adim, baglam);
       else throw new Error('bilinmeyen doğrulama: ' + adim.tip);
       dogrulama.push({ tip: adim.tip, sonuc: 'ok' });
     } catch (e) {
@@ -629,12 +899,16 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     pipPaketleri: [...(onceki.pipPaketleri || []), ...baglam.pipPaketleri],
     npmPaketleri: [...new Set([...(onceki.npmPaketleri || []), ...baglam.npmPaketleri])],
     indirilenler: [...new Set([...(onceki.indirilenler || []), ...baglam.indirilenler])],
+    dosyalar: baglam.dosyalar,
+    kurallar: baglam.kurallar,
+    kancalar: baglam.kancalar,
+    atlananlar: baglam.atlananlar,
     geriAlinamaz: baglam.geriAlinamaz,
     ozetler: { ...(onceki.ozetler || {}), ...baglam.ozetler }
   };
   manifestYaz(hedefKok, manifest);
   if (hata) throw new Error(kayit.ad + ' doğrulama başarısız: ' + (hata instanceof Error ? hata.message : String(hata)));
-  return { ad: kayit.ad, durum: 'kuruldu', hedef: hedefKok, platform: p, beceriler: baglam.beceriler, surumler, mcp: baglam.mcp, dogrulama };
+  return { ad: kayit.ad, durum: 'kuruldu', hedef: hedefKok, platform: p, beceriler: baglam.beceriler, surumler, mcp: baglam.mcp, dosyalar: baglam.dosyalar, kurallar: baglam.kurallar, kancalar: baglam.kancalar, atlananlar: baglam.atlananlar, dogrulama };
 }
 
 export function durum({ proje, platform = '' }) {
@@ -656,6 +930,13 @@ export function durum({ proje, platform = '' }) {
       if (!varMi) eksik.push('npm/' + paket);
     }
     for (const yol of kayit.indirilenler || []) if (!fs.existsSync(hedefYol(hedefProje, yol))) eksik.push('indir/' + yol);
+    for (const dosya of kayit.dosyalar || []) if (!fs.existsSync(hedefYol(hedefProje, dosya.hedef))) eksik.push('dosya/' + dosya.hedef);
+    for (const kural of kayit.kurallar || []) {
+      const yol = hedefYol(hedefProje, kural.dosya || 'AGENTS.md');
+      const { bas, son } = kuralIsaretleri(kural.ad);
+      if (!fs.existsSync(yol) || !fs.readFileSync(yol, 'utf8').includes(bas) || !fs.readFileSync(yol, 'utf8').includes(son)) eksik.push('kural/' + kural.ad);
+    }
+    for (const kanca of kayit.kancalar || []) if ((kanca.platform || p) === p && !kancaVarMi(hedefProje, p, kanca.ad)) eksik.push('kanca/' + kanca.ad);
     return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: kayit.durum || 'ok', eksik };
   });
 }
@@ -670,10 +951,16 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   if (manifestKayitTuru(kayit) !== 'proje-kur') throw new Error('bu kayıt skills-yukle paketine ait; skills-yukle.mjs kaldir kullan: ' + ad);
   const digerleri = new Set();
   const digerMcp = new Set();
+  const digerDosyalar = new Set();
+  const digerKurallar = new Set();
+  const digerKancalar = new Set();
   for (const [digerAd, diger] of Object.entries(manifest.paketler)) {
     if (digerAd === ad) continue;
     for (const beceri of diger.beceriler || []) digerleri.add(beceri);
     for (const m of diger.mcp || []) digerMcp.add((m.platform || p) + '|' + m.ad);
+    for (const d of diger.dosyalar || []) digerDosyalar.add(d.hedef);
+    for (const k of diger.kurallar || []) digerKurallar.add((k.dosya || 'AGENTS.md') + '|' + k.ad);
+    for (const k of diger.kancalar || []) digerKancalar.add((k.platform || p) + '|' + k.ad);
   }
   for (const beceri of kayit.beceriler || []) if (!beceriAdiGecerliMi(beceri)) throw new Error('manifestte geçersiz beceri adı: ' + String(beceri));
   for (const yol of kayit.indirilenler || []) hedefYol(hedefProje, yol);
@@ -727,6 +1014,32 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
       }
     }
     silinen.push('npm:' + paket);
+  }
+  for (const dosya of kayit.dosyalar || []) {
+    if (digerDosyalar.has(dosya.hedef)) { atlanan.push({ dosya: dosya.hedef, neden: 'baska-paket' }); continue; }
+    const yol = hedefYol(hedefProje, dosya.hedef);
+    if (!fs.existsSync(yol)) continue;
+    const mevcutOzet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
+    if (mevcutOzet !== dosya.sha256) { atlanan.push({ dosya: dosya.hedef, neden: 'degismis' }); continue; }
+    if (!kuruCalisma) fs.rmSync(yol, { force: true });
+    silinen.push('dosya:' + dosya.hedef);
+  }
+  for (const kural of kayit.kurallar || []) {
+    const dosya = kural.dosya || 'AGENTS.md';
+    if (digerKurallar.has(dosya + '|' + kural.ad)) { atlanan.push({ kural: kural.ad, neden: 'baska-paket' }); continue; }
+    const yol = hedefYol(hedefProje, dosya);
+    if (!fs.existsSync(yol)) continue;
+    const mevcut = fs.readFileSync(yol, 'utf8');
+    const sonuc = kuralSil(mevcut, kural.ad);
+    if (!sonuc.var) continue;
+    if (!kuruCalisma) metinYaz(yol, sonuc.metin);
+    silinen.push('kural:' + kural.ad);
+  }
+  for (const kanca of kayit.kancalar || []) {
+    const platformAdi = kanca.platform || p;
+    if (digerKancalar.has(platformAdi + '|' + kanca.ad)) { atlanan.push({ kanca: kanca.ad, neden: 'baska-paket' }); continue; }
+    if (!kuruCalisma) { try { if (!kancaSil(hedefProje, platformAdi, kanca.ad)) continue; } catch (e) { atlanan.push({ kanca: kanca.ad, neden: e instanceof Error ? e.message : String(e) }); continue; } }
+    silinen.push('kanca:' + kanca.ad);
   }
   const hataVar = atlanan.some((a) => a.neden !== 'baska-paket');
   if (!kuruCalisma) {

@@ -1,0 +1,11 @@
+## Obsidian ajan hafızası (agents-tr 03-obsidian)
+
+Bu projede Obsidian hafızası proje kancasıyla etkindir (`.agents/obsidian/kanca.mjs`; ayrıntı `03-obsidian` grubu).
+
+- Oturum başında kanca kasandaki `hafiza/INDEKS.md`, `hafiza/PROFIL.md`, `hafiza/BECERI-DISIPLINI.md` ve varsa `01_calisma/<proje>/KONU.md` içeriğini bağlama ekler; bu içerik bağlayıcıdır.
+- Kanca çalışmayan platformda (OpenCode/DSH) aynı sayfaları ve görevle ilgiliyse `hafiza/MEDYA-VE-MARKA.md` dosyasını okumadan işe başlama.
+- Video, seslendirme ve sunum: `SP` seslendirmesinde tek kelime `Sepe` yazılır; ekran metni `SP GROUP` kalır; ayrıntı `hafiza/MEDYA-VE-MARKA.md` §1–2.
+- Teklif işleri: `kayitlar/sp-group-enerji.md` ve `01_calisma/<proje>/KONU.md` okunur; akış `hafiza/BECERI-DISIPLINI.md` §3'tedir.
+- Tamamlanan her adımda kalıcı karar `01_calisma/<proje>/KONU.md` dosyasına tarihli satır; günlük iş `gunluk/YYYY/MM/YYYY-MM-DD.md`; kalıcı tercih `hafiza/PROFIL.md`; aynı bilgiyi çoğaltma.
+- Kasa yazımı: `obsidian vault=obsidian-sp create|append` ya da doğrudan dosya (uzun/tırnaklı içerik); push yalnız kullanıcı açıkça isterse `araclar/kasa-push.ps1` ile yapılır.
+- `kayitlar/` ve `raw/` kanca tarafından okunmaz; sırlar çıktıya, loga veya repoya yazılmaz.

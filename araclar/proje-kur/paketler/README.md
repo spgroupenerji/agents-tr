@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612121953"
+version: "v202612171645"
 ---
 
 # Beceri Paketleri
@@ -11,15 +11,16 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 
 | Proje dizini | Paket | Kapsam |
 | --- | --- | --- |
-| `02-seo-geo/` | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
-| `03-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
-| `04-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
-| `05-arayuz-tasarimi/` | — | veri, site ve kütüphane satırları katalog stratejisiyle kurulur; beceri paketi yok |
-| `06-programatik-video/` | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
-| `07-ucboyut-ve-simulasyon/` | `uc-boyut.json` | 3B/simulasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
-| `08-bagimsiz-uygulamalar/` | — | Her biri tek başına ayrı dizinde kurulur; `.agents/skills` içine kopyalanmaz, paket yok, izole/makine kurulumu |
+| `03-obsidian/` | `obsidian.json` | `obsidianmd/obsidian-skills` deposundan yedi Obsidian becerisi (`hepsi:true`); kanca/kural/şablon adımları `obsidian-hafiza` katalog kaydındadır |
+| `04-seo-geo/` | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
+| `05-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
+| `06-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
+| `07-arayuz-tasarimi/` | — | veri, site ve kütüphane satırları katalog stratejisiyle kurulur; beceri paketi yok |
+| `08-programatik-video/` | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
+| `09-ucboyut-ve-simulasyon/` | `uc-boyut.json` | 3B/simulasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
+| `10-bagimsiz-uygulamalar/` | — | Her biri tek başına ayrı dizinde kurulur; `.agents/skills` içine kopyalanmaz, paket yok, izole/makine kurulumu |
 
-Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `05` ve `08` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
+Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `07` ve `10` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
 
 ## Manifest biçimi
 

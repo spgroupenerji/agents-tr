@@ -1,11 +1,11 @@
 ---
 description: "Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+version: "v202612171645"
 ---
 
-# 05. Arayüz Tasarımı, Stil ve Canlı Web Hareketi
+# 07. Arayüz Tasarımı, Stil ve Canlı Web Hareketi
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#05-arayüz-tasarımı) "05 Arayüz tasarımı" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#07-arayüz-tasarımı) "07 Arayüz tasarımı" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Çıktısı tarayıcıda çalışan canlı arayüz, tasarım sistemi, stil rehberi, vektör ya da mikro etkileşim olanlar.

@@ -1,11 +1,11 @@
 ---
 description: "Bağımsız stüdyo ve masaüstü uygulamalar proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+version: "v202612171645"
 ---
 
-# 08. Bağımsız Stüdyo ve Uygulamalar
+# 10. Bağımsız Stüdyo ve Uygulamalar
 
-> **Bu bölümde kurulabilir satır yok (kopyala-yapıştır karar):** [README.md](../README.md#08-bağımsız-uygulamalar) "08 Bağımsız uygulamalar" bloğunu olduğu gibi yapıştır; blok sınıflandırmayı, dışlama gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümde kurulabilir satır yok (kopyala-yapıştır karar):** [README.md](../README.md#10-bağımsız-uygulamalar) "10 Bağımsız uygulamalar" bloğunu olduğu gibi yapıştır; blok sınıflandırmayı, dışlama gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 > **Bu bölümdeki araçlar proje `.agents/skills` dizinine kopyalanmaz.** Normal bir kod projesinin içine beceri olarak gömülmeye uygun değildir; her biri kullanıcı tarafından **tek tek, ayrı dizinde bağımsız uygulama/stüdyo olarak kurulur** ve yalnız ihtiyaç anında kullanılır. Kod deposu bu araçları taşımaz; işler kendi çalışma dizininde yapılır (ör. tasarım web kodu reposu dışında, kendi tasarım dizininde), **yalnız final çıktılar repoya verilir**. Proje standardına uymayanlar (OpenMontage'ın 700+ becerisi, craft-anything'in masaüstü uygulaması) özellikle bu yüzden ayrı tutulur.

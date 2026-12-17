@@ -177,46 +177,43 @@ yapiDenetle();
 }
 
 // Envanter sözleşmesi: kurulum sütunu tarihli örnektir; yüzen @latest ve izinsiz literal sürüm yasaktır.
-// Kapsam sütunu çekirdek/opsiyonel kapalı listesindedir ve opsiyonel küme 01 README'nin Opsiyonel bölümüyle birebir eşleşir.
-const ENVANTER_KAPSAMLARI = ['çekirdek', 'çekirdek-windows', 'opsiyonel'];
+// 01 envanteri yalnız çekirdek/çekirdek-windows taşır; opsiyonel küme 02-opsiyoneller/envanter.md ve 02 README ile birebir eşleşir.
+const ENVANTER_KAPSAMLARI_01 = ['çekirdek', 'çekirdek-windows'];
+const ENVANTER_KAPSAMLARI_02 = ['opsiyonel'];
 const ENVANTER_YONTEMLERI = ['npm-global', 'uv-tool', 'pipx', 'release-binary', 'git-clone', 'skill-git', 'skill-npx', 'plugin-market', 'mcp-remote', 'mcp-local', 'library', 'site', 'veri', 'kopya'];
 const ENVANTER_KONUMLARI = ['paylaşımlı', 'platform', 'proje'];
+function envanterSatirDenetle(satir, i, dosyaEtiketi, izinliKapsamlar, pinli, gorulenNo) {
+  if (!satir.startsWith('| ') || !satir.endsWith(' |')) return null;
+  const h = satir.split('|');
+  if (h.length < 10) return null;
+  const arac = h[2].toLowerCase();
+  if (arac.trim() === 'araç' || /^-+$/.test(arac.trim())) return null;
+  if (h.length !== 11) { hata(dosyaEtiketi + ' sütun sayısı bozuk (11 olmalı): satır ' + (i + 1) + ' -> ' + h[2].trim()); return null; }
+  const no = h[1].trim();
+  if (no && !/^\d+$/.test(no)) hata(dosyaEtiketi + ' geçersiz sıra numarası: satır ' + (i + 1) + ' -> ' + no);
+  else if (no) { if (gorulenNo.has(no)) hata(dosyaEtiketi + ' yinelenen sıra numarası: ' + no); gorulenNo.add(no); }
+  for (const yontem of h[5].split(',').map((s) => s.trim()).filter(Boolean)) {
+    if (!ENVANTER_YONTEMLERI.includes(yontem)) hata(dosyaEtiketi + ' geçersiz yöntem: satır ' + (i + 1) + ' -> ' + yontem);
+  }
+  if (!ENVANTER_KONUMLARI.includes(h[6].trim())) hata(dosyaEtiketi + ' geçersiz konum: satır ' + (i + 1) + ' -> ' + h[6].trim());
+  if (/@latest/.test(satir)) hata(dosyaEtiketi + ' yüzen @latest: satır ' + (i + 1) + ' -> ' + h[2].trim());
+  const tamAd = arac.trim();
+  const muaf = pinli.some((pp) => tamAd === pp || tamAd.startsWith(pp + ' '));
+  if (!muaf && /(?:@|==|>=|~=|@v)\d+(?:\.\d+)*/.test(h[7])) hata(dosyaEtiketi + ' izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
+  if (/git\+https:\/\//.test(h[7]) && !/@[0-9a-f]{7,40}\b|@v?\d/.test(h[7])) hata(dosyaEtiketi + ' sürümsüz git+ adresi: satır ' + (i + 1) + ' -> ' + h[2].trim());
+  const kaps = h[9].trim();
+  if (!izinliKapsamlar.includes(kaps)) hata(dosyaEtiketi + ' geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kaps || '(boş)'));
+  return h;
+}
 function envanterSozlesmeDenetle() {
   const yol = join(KOK, '01-yuklenecekler', 'envanter.md');
   if (!existsSync(yol)) { hata('Envanter bulunamadı: 01-yuklenecekler/envanter.md'); return; }
-  const pinli = ['serena', 'ripwire'];
-  const opsiyonel = new Set();
   const windows = new Set();
   const gorulenNo = new Set();
   readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
-    if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
-    const h = satir.split('|');
-    if (h.length < 10) return;
-    const arac = h[2].toLowerCase();
-    if (arac.trim() === 'araç' || /^-+$/.test(arac.trim())) return;
-    if (h.length !== 11) { hata('Envanterde sütun sayısı bozuk (11 olmalı): satır ' + (i + 1) + ' -> ' + h[2].trim()); return; }
-    const no = h[1].trim();
-    if (no && !/^\d+$/.test(no)) hata('Envanterde geçersiz sıra numarası: satır ' + (i + 1) + ' -> ' + no);
-    else if (no) { if (gorulenNo.has(no)) hata('Envanterde yinelenen sıra numarası: ' + no); gorulenNo.add(no); }
-    for (const yontem of h[5].split(',').map((s) => s.trim()).filter(Boolean)) {
-      if (!ENVANTER_YONTEMLERI.includes(yontem)) hata('Envanterde geçersiz yöntem: satır ' + (i + 1) + ' -> ' + yontem);
-    }
-    if (!ENVANTER_KONUMLARI.includes(h[6].trim())) hata('Envanterde geçersiz konum: satır ' + (i + 1) + ' -> ' + h[6].trim());
-    if (/@latest/.test(satir)) hata('Envanterde yüzen @latest: satır ' + (i + 1) + ' -> ' + h[2].trim());
-    const tamAd = arac.trim();
-    const muaf = pinli.some((pp) => tamAd === pp || tamAd.startsWith(pp + ' '));
-    if (!muaf && /(?:@|==|>=|~=|@v)\d+(?:\.\d+)*/.test(h[7])) hata('Envanterde izinsiz literal sürüm: satır ' + (i + 1) + ' -> ' + h[2].trim());
-    if (/git\+https:\/\//.test(h[7]) && !/@[0-9a-f]{7,40}\b|@v?\d/.test(h[7])) hata('Envanterde sürümsüz git+ adresi: satır ' + (i + 1) + ' -> ' + h[2].trim());
-    const kaps = h[9].trim();
-    if (!ENVANTER_KAPSAMLARI.includes(kaps)) hata('Envanterde geçersiz kapsam: satır ' + (i + 1) + ' -> ' + (kaps || '(boş)'));
-    else if (kaps === 'opsiyonel') opsiyonel.add(h[3].trim());
-    else if (kaps === 'çekirdek-windows') windows.add(h[3].trim());
+    const h = envanterSatirDenetle(satir, i, '01 envanterinde', ENVANTER_KAPSAMLARI_01, ['serena', 'ripwire'], gorulenNo);
+    if (h && h[9].trim() === 'çekirdek-windows') windows.add(h[3].trim());
   });
-  const bolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('Opsiyonel'));
-  if (!bolum) { hata('01 README içinde "## Opsiyonel" bölümü yok'); return; }
-  const readmeOpsiyonel = new Set((bolum.match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, '')));
-  for (const u of opsiyonel) if (!readmeOpsiyonel.has(u)) hata('Opsiyonel envanter satırı README bölümünde yok: ' + u);
-  for (const u of readmeOpsiyonel) if (!opsiyonel.has(u)) hata('README opsiyonel bağlantısı envanterde opsiyonel değil: ' + u);
   const winBolum = oku('01-yuklenecekler/README.md').split(/^## /m).find((b) => b.startsWith('İşletim sistemine özgü'));
   if (!winBolum) hata('01 README içinde "## İşletim sistemine özgü" bölümü yok');
   else {
@@ -227,36 +224,44 @@ function envanterSozlesmeDenetle() {
 }
 envanterSozlesmeDenetle();
 
-// 01 kataloğu ile 10 alternatif havuzu aynı bağlantıyı taşımaz; kök README opsiyonel tablosu envanterle birebir eşleşir.
+function opsiyonelEnvanterDenetle() {
+  const yol = join(KOK, '02-opsiyoneller', 'envanter.md');
+  if (!existsSync(yol)) { hata('Opsiyonel envanter bulunamadı: 02-opsiyoneller/envanter.md'); return; }
+  const gorulenNo = new Set();
+  const envanterUrller = new Set();
+  readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
+    const h = envanterSatirDenetle(satir, i, 'Opsiyonel envanterde', ENVANTER_KAPSAMLARI_02, [], gorulenNo);
+    if (!h) return;
+    const url = h[3].trim();
+    if (!/^https?:\/\//.test(url)) hata('Opsiyonel envanterde geçersiz bağlantı: satır ' + (i + 1));
+    else envanterUrller.add(url);
+  });
+  const readme = oku('02-opsiyoneller/README.md');
+  const readmeUrller = new Set((readme.match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, '')));
+  if (!envanterUrller.size) hata('02-opsiyoneller/envanter.md opsiyonel satır içermiyor');
+  for (const u of envanterUrller) if (!readmeUrller.has(u)) hata('Opsiyonel envanter satırı 02-opsiyoneller/README.md içinde yok: ' + u);
+  for (const u of readmeUrller) if (!envanterUrller.has(u)) hata('02-opsiyoneller/README.md bağlantısı envanterde yok: ' + u);
+  for (const ifade of ['hepsini kur', 'hiçbirini kurma', 'seçimli kur']) {
+    if (!readme.includes(ifade)) hata('02-opsiyoneller/README.md üç seçenekli kurulum kuralını taşımıyor: ' + ifade);
+  }
+}
+opsiyonelEnvanterDenetle();
+
+// 01 çekirdek kataloğu ile 12 alternatif havuzu aynı bağlantıyı taşımaz.
 function havuzDenetle() {
   const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
   const k01 = new Set(urller('01-yuklenecekler/README.md'));
-  const k10 = new Set(urller('10-alternatifler/README.md'));
-  for (const u of k01) if (k10.has(u)) hata('01-yuklenecekler ve 10-alternatifler aynı bağlantıyı içeriyor: ' + u);
-  const envanterOpsiyonel = new Set();
-  for (const satir of oku('01-yuklenecekler/envanter.md').split(/\r?\n/)) {
-    if (!satir.startsWith('| ') || !satir.endsWith(' |')) continue;
-    const h = satir.split('|');
-    if (h.length === 11 && h[9].trim() === 'opsiyonel') envanterOpsiyonel.add(h[3].trim());
-  }
-  const rootOpsiyonel = new Set();
-  for (const satir of oku('README.md').split(/\r?\n/)) {
-    if (!/^\| \[[^\]]+\]\(https?:\/\/[^)]+\) \| Seçilirse \|/.test(satir)) continue;
-    const m = /^\| \[[^\]]+\]\((https?:\/\/[^)]+)\)/.exec(satir);
-    if (m) rootOpsiyonel.add(m[1]);
-  }
-  if (rootOpsiyonel.size !== envanterOpsiyonel.size) hata('README.md opsiyonel tablo satırı sayısı envanterle eşleşmiyor: ' + rootOpsiyonel.size + ' ≠ ' + envanterOpsiyonel.size);
-  for (const u of envanterOpsiyonel) if (!rootOpsiyonel.has(u)) hata('README.md opsiyonel tablosunda eksik bağlantı: ' + u);
-  for (const u of rootOpsiyonel) if (!envanterOpsiyonel.has(u)) hata('README.md opsiyonel tablosunda fazla bağlantı: ' + u);
+  const k12 = new Set(urller('12-alternatifler/README.md'));
+  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 12-alternatifler aynı bağlantıyı içeriyor: ' + u);
 }
 havuzDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
-const PROJE_DIZINLERI = ['02-seo-geo', '03-oyun-gelistirme', '04-tersine-muhendislik', '05-arayuz-tasarimi', '06-programatik-video', '07-ucboyut-ve-simulasyon', '08-bagimsiz-uygulamalar'];
+const PROJE_DIZINLERI = ['03-obsidian', '04-seo-geo', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-programatik-video', '09-ucboyut-ve-simulasyon', '10-bagimsiz-uygulamalar'];
 function projeKatalogDenetle() {
-  // Sınıflandırma bütünlüğü: her 02–08 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
+  // Sınıflandırma bütünlüğü: her 03–10 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
   const repoKoku = (u) => {
     let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
     const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
@@ -291,39 +296,40 @@ function projeKatalogDenetle() {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
     const einstAd = h.length > 1 ? h[1].trim() : '';
-    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('02 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
+    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('03–10 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
     if (h.length !== 8) return;
     const ad = h[1].trim();
     if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
     const kapsam = h[3].trim().toLowerCase();
     const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
-    if (/@latest/.test(satir)) hata('02 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
-    if (!PROJE_KAPSAM.includes(kapsam)) hata('02 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
-    if (!stratejiler.length) hata('02 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
-    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('02 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+    if (/@latest/.test(satir)) hata('03–10 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
+    if (!PROJE_KAPSAM.includes(kapsam)) hata('03–10 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+    if (!stratejiler.length) hata('03–10 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
+    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('03–10 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
     const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
     if (baglanti) {
       const repo = repoKoku(baglanti[1]);
       gorulenRepolar.add(repo);
-      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('02-08 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
+      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('03–10 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
     }
   });
   }
-  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 02–08 tablosunda satırı yok: ' + repo);
-  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 02–08 tablosunda satırı yok: ' + repo);
-  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 02–08 tablosunda satırı yok: ' + repo);
+  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 03–10 tablosunda satırı yok: ' + repo);
+  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 03–10 tablosunda satırı yok: ' + repo);
+  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 03–10 tablosunda satırı yok: ' + repo);
 }
 projeKatalogDenetle();
 
-// Kurulum komut merkezi README'dedir: her 02–08 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
+// Kurulum komut merkezi README'dedir: her 03–10 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
 const BOLUM_CAPALARI = {
-  '02-seo-geo': '02-seogeo',
-  '03-oyun-gelistirme': '03-oyun-geliştirme',
-  '04-tersine-muhendislik': '04-tersine-mühendislik',
-  '05-arayuz-tasarimi': '05-arayüz-tasarımı',
-  '06-programatik-video': '06-programatik-video',
-  '07-ucboyut-ve-simulasyon': '07-3b-ve-simülasyon',
-  '08-bagimsiz-uygulamalar': '08-bağımsız-uygulamalar'
+  '03-obsidian': '03-obsidian',
+  '04-seo-geo': '04-seogeo',
+  '05-oyun-gelistirme': '05-oyun-geliştirme',
+  '06-tersine-muhendislik': '06-tersine-mühendislik',
+  '07-arayuz-tasarimi': '07-arayüz-tasarımı',
+  '08-programatik-video': '08-programatik-video',
+  '09-ucboyut-ve-simulasyon': '09-3b-ve-simülasyon',
+  '10-bagimsiz-uygulamalar': '10-bağımsız-uygulamalar'
 };
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
@@ -486,7 +492,7 @@ for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
-  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 11;
+  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 13;
   if (!numarali) continue;
   if (existsSync(join(KOK, r)) && !existsSync(join(KOK, l))) { hata('Numaralı dizinde linkler.md eksik: ' + d); continue; }
   if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;

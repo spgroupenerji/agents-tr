@@ -1,11 +1,11 @@
 ---
 description: "3B modelleme ve teknik simülasyon proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+version: "v202612171645"
 ---
 
-# 07. 3B Modelleme ve Teknik Simülasyon
+# 09. 3B Modelleme ve Teknik Simülasyon
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#07-3b-ve-simülasyon) "07 3B ve simülasyon" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#09-3b-ve-simülasyon) "09 3B ve simülasyon" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Çıktısı 3B model/CAD dosyası, Three.js 3B nesnesi ya da etkileşimli mekanik simülasyon olanlar.

@@ -1,0 +1,10 @@
+{
+  "paket": "obsidian",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/obsidianmd/obsidian-skills",
+      "yol": "plugins/obsidian/skills",
+      "hepsi": true
+    }
+  ]
+}

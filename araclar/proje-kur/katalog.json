@@ -385,6 +385,82 @@
           "komut": "mcp-for-blender"
         }
       ]
+    },
+    {
+      "ad": "obsidian-hafiza",
+      "repo": "https://github.com/obsidianmd/obsidian-skills",
+      "kapsam": "proje",
+      "sinir": "Node 22+ (kanca betiği); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu .agents/obsidian/ayar.json ya da OBSIDIAN_SP_KASA ile verilir; ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH platformlarında kanca yazılmaz, AGENTS.md kuralı geçerlidir.",
+      "adimlar": [
+        {
+          "tip": "sablon",
+          "kaynak": "obsidian-kanca.mjs",
+          "hedef": ".agents/obsidian/kanca.mjs"
+        },
+        {
+          "tip": "kural",
+          "ad": "obsidian",
+          "kaynak": "obsidian-kural.txt"
+        },
+        {
+          "tip": "kanca",
+          "ad": "obsidian-hafiza",
+          "betik": ".agents/obsidian/kanca.mjs",
+          "olaylar": {
+            "zcode": [
+              "SessionStart",
+              "UserPromptSubmit"
+            ],
+            "antigravity": [
+              "SessionStart",
+              "PreInvocation"
+            ]
+          },
+          "zamanAsimiMs": 5000
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/obsidian/kanca.mjs"
+        },
+        {
+          "tip": "icerik",
+          "dosya": "AGENTS.md",
+          "desen": "agents-tr:kural:obsidian:start"
+        },
+        {
+          "tip": "json",
+          "platform": "zcode",
+          "dosya": ".zcode/config.json",
+          "yol": "hooks.enabled",
+          "beklenen": true
+        },
+        {
+          "tip": "json",
+          "platform": "zcode",
+          "dosya": ".zcode/config.json",
+          "yol": "hooks.events.SessionStart"
+        },
+        {
+          "tip": "json",
+          "platform": "zcode",
+          "dosya": ".zcode/config.json",
+          "yol": "hooks.events.UserPromptSubmit"
+        },
+        {
+          "tip": "json",
+          "platform": "antigravity",
+          "dosya": ".agents/hooks.json",
+          "yol": "obsidian-hafiza.SessionStart"
+        },
+        {
+          "tip": "json",
+          "platform": "antigravity",
+          "dosya": ".agents/hooks.json",
+          "yol": "obsidian-hafiza.PreInvocation"
+        }
+      ]
     }
   ],
   "dislananlar": [

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, temizle, calistirVarsayilan } from '../proje-kur.mjs';
 
 function gecici(t) {
@@ -240,4 +240,149 @@ test('planCikar: dosya yazmadan adımları listeler', (t) => {
   assert.equal(plan.adimlar.length, 2);
   assert.equal(plan.platform, 'zcode');
   assert.ok(!fs.existsSync(path.join(proje, '.agents')));
+});
+
+function obsidianKaydi() {
+  return {
+    ad: 'obsidian-hafiza',
+    repo: 'https://github.com/obsidianmd/obsidian-skills',
+    adimlar: [
+      { tip: 'sablon', kaynak: 'obsidian-kanca.mjs', hedef: '.agents/obsidian/kanca.mjs' },
+      { tip: 'kural', ad: 'obsidian', kaynak: 'obsidian-kural.txt' },
+      {
+        tip: 'kanca',
+        ad: 'obsidian-hafiza',
+        betik: '.agents/obsidian/kanca.mjs',
+        olaylar: { zcode: ['SessionStart', 'UserPromptSubmit'], antigravity: ['SessionStart', 'PreInvocation'] },
+        zamanAsimiMs: 5000
+      }
+    ],
+    dogrula: [
+      { tip: 'dosya', yol: '.agents/obsidian/kanca.mjs' },
+      { tip: 'icerik', dosya: 'AGENTS.md', desen: 'agents-tr:kural:obsidian:start' },
+      { tip: 'json', platform: 'zcode', dosya: '.zcode/config.json', yol: 'hooks.enabled', beklenen: true },
+      { tip: 'json', platform: 'antigravity', dosya: '.agents/hooks.json', yol: 'obsidian-hafiza.SessionStart' }
+    ]
+  };
+}
+
+test('kur: sablon, kural ve ZCode kancası yazar; güncelleme çoğaltmaz; kaldir temizler', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(proje, '.zcode'), { recursive: true });
+  const kullaniciKurali = '# Kullanıcı kuralı\n\nMevcut içerik korunur.\n';
+  fs.writeFileSync(path.join(proje, 'AGENTS.md'), kullaniciKurali, 'utf8');
+  fs.writeFileSync(path.join(proje, '.zcode', 'config.json'), JSON.stringify({
+    mcp: { servers: {} },
+    hooks: { enabled: true, events: { SessionStart: [{ matcher: 'startup', hooks: [{ type: 'process', command: 'x', args: ['y'] }] }] } }
+  }, null, 2), 'utf8');
+  const { calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit: obsidianKaydi(), proje, platform: 'zcode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'obsidian', 'kanca.mjs')));
+  const metin = fs.readFileSync(path.join(proje, 'AGENTS.md'), 'utf8');
+  assert.ok(metin.includes('Mevcut içerik korunur.'));
+  assert.equal((metin.match(/agents-tr:kural:obsidian:start/g) || []).length, 1);
+  assert.ok(metin.includes('Obsidian ajan hafızası'));
+  const config = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(config.hooks.events.SessionStart.length, 2);
+  const bizim = config.hooks.events.SessionStart.find((g) => (g.hooks || []).some((h) => (h.args || []).includes('obsidian-hafiza')));
+  assert.ok(bizim);
+  assert.equal(bizim.matcher, 'startup|resume|clear|compact');
+  assert.equal(bizim.hooks[0].type, 'process');
+  assert.ok(config.hooks.events.UserPromptSubmit.some((g) => (g.hooks || []).some((h) => (h.args || []).includes('obsidian-hafiza'))));
+  assert.equal(durum({ proje, platform: 'zcode' })[0].eksik.length, 0);
+  const manifest = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler['obsidian-hafiza'].dosyalar.length, 1);
+  assert.equal(manifest.paketler['obsidian-hafiza'].kurallar[0].ad, 'obsidian');
+  await kur({ kayit: obsidianKaydi(), proje, platform: 'zcode', calistir, guncelle: true });
+  const tekrar = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(tekrar.hooks.events.SessionStart.length, 2);
+  assert.equal((fs.readFileSync(path.join(proje, 'AGENTS.md'), 'utf8').match(/agents-tr:kural:obsidian:start/g) || []).length, 1);
+  const silme = kaldir({ ad: 'obsidian-hafiza', proje, platform: 'zcode', calistir });
+  assert.ok(silme.silinen.includes('dosya:.agents/obsidian/kanca.mjs'));
+  assert.ok(silme.silinen.includes('kural:obsidian'));
+  assert.ok(silme.silinen.includes('kanca:obsidian-hafiza'));
+  assert.ok(!fs.existsSync(path.join(proje, '.agents', 'obsidian', 'kanca.mjs')));
+  assert.equal(fs.readFileSync(path.join(proje, 'AGENTS.md'), 'utf8'), kullaniciKurali);
+  const kalan = JSON.parse(fs.readFileSync(path.join(proje, '.zcode', 'config.json'), 'utf8'));
+  assert.equal(kalan.hooks.events.SessionStart.length, 1);
+  assert.equal(kalan.hooks.events.UserPromptSubmit, undefined);
+});
+
+test('kur: Antigravity kancası komut dizgesiyle yazılır, diğer kancalar korunur', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(proje, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(proje, '.agents', 'hooks.json'), JSON.stringify({ baska: { Stop: [{ type: 'command', command: 'x' }] } }), 'utf8');
+  const { calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit: obsidianKaydi(), proje, platform: 'antigravity', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  const veri = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'hooks.json'), 'utf8'));
+  assert.ok(veri.baska);
+  assert.ok(veri['obsidian-hafiza'].SessionStart[0].command.includes('--platform antigravity'));
+  assert.ok(veri['obsidian-hafiza'].PreInvocation[0].command.includes('kanca.mjs'));
+  assert.equal(veri['obsidian-hafiza'].SessionStart[0].timeout, 5);
+  const silme = kaldir({ ad: 'obsidian-hafiza', proje, platform: 'antigravity', calistir });
+  assert.ok(silme.silinen.includes('kanca:obsidian-hafiza'));
+  const kalan = JSON.parse(fs.readFileSync(path.join(proje, '.agents', 'hooks.json'), 'utf8'));
+  assert.ok(kalan.baska);
+  assert.equal(kalan['obsidian-hafiza'], undefined);
+});
+
+test('kur: OpenCode kancası atlanır; kural ve sablon yazılır; platform doğrulamaları atlanır', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje);
+  const { calistir } = sahteCalistir();
+  const sonuc = await kur({ kayit: obsidianKaydi(), proje, platform: 'opencode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(sonuc.atlananlar.some((a) => a.tip === 'kanca' && a.neden === 'platform-desteklemiyor'));
+  assert.ok(sonuc.dogrulama.filter((d) => d.sonuc === 'atlandi').length >= 2);
+  assert.ok(fs.existsSync(path.join(proje, 'AGENTS.md')));
+  assert.ok(!fs.existsSync(path.join(proje, '.agents', 'hooks.json')));
+});
+
+test('obsidian kancası: kasadan oturum bağlamı ve istek bağlamı enjekte eder', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  const kasa = path.join(kok, 'kasa');
+  fs.mkdirSync(path.join(proje, '.agents', 'obsidian'), { recursive: true });
+  fs.copyFileSync(path.join(import.meta.dirname, '..', 'proje-kur', 'sablonlar', 'obsidian-kanca.mjs'), path.join(proje, '.agents', 'obsidian', 'kanca.mjs'));
+  fs.mkdirSync(path.join(kasa, 'hafiza'), { recursive: true });
+  const projeAdi = path.basename(proje);
+  fs.mkdirSync(path.join(kasa, '01_calisma', projeAdi), { recursive: true });
+  fs.writeFileSync(path.join(kasa, 'hafiza', 'INDEKS.md'), '# INDEKS\n- harita\n', 'utf8');
+  fs.writeFileSync(path.join(kasa, 'hafiza', 'PROFIL.md'), '# PROFIL\n- tercih\n', 'utf8');
+  fs.writeFileSync(path.join(kasa, 'hafiza', 'BECERI-DISIPLINI.md'), '# BECERI\n## 3. Teklif akışı\n- teklif kuralı\n', 'utf8');
+  fs.writeFileSync(path.join(kasa, 'hafiza', 'MEDYA-VE-MARKA.md'), '# MEDYA\n## 1. Telaffuz\n- SP -> Sepe\n## 2. Ses\n- temiz ses\n', 'utf8');
+  fs.writeFileSync(path.join(kasa, '01_calisma', projeAdi, 'KONU.md'), '# KONU\n- karar satırı\n', 'utf8');
+  const betik = path.join(proje, '.agents', 'obsidian', 'kanca.mjs');
+  const env = { ...process.env, OBSIDIAN_SP_KASA: kasa };
+  const oturum = spawnSync(process.execPath, [betik, '--platform', 'zcode'], {
+    input: JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup' }),
+    encoding: 'utf8',
+    env
+  });
+  assert.equal(oturum.status, 0);
+  const oturumCikti = JSON.parse(oturum.stdout);
+  const baglam = oturumCikti.hookSpecificOutput.additionalContext;
+  assert.ok(baglam.includes('# INDEKS'));
+  assert.ok(baglam.includes('# PROFIL'));
+  assert.ok(baglam.includes('# KONU'));
+  assert.ok(baglam.includes('Sepe'));
+  const istek = spawnSync(process.execPath, [betik, '--platform', 'zcode'], {
+    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: 'video seslendirme hazırla' }),
+    encoding: 'utf8',
+    env
+  });
+  const istekCikti = JSON.parse(istek.stdout);
+  assert.ok(istekCikti.hookSpecificOutput.additionalContext.includes('SP -> Sepe'));
+  const antigravity = spawnSync(process.execPath, [betik, '--platform', 'antigravity'], {
+    input: JSON.stringify({ hookEventName: 'SessionStart', conversationId: 'c1', workspacePaths: [proje] }),
+    encoding: 'utf8',
+    env
+  });
+  const antigravityCikti = JSON.parse(antigravity.stdout);
+  assert.ok(antigravityCikti.injectSteps[0].systemMessage.systemMessage.includes('# PROFIL'));
 });
