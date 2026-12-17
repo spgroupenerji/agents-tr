@@ -1,11 +1,11 @@
 ---
 description: "SEO, GEO ve web araştırma araçları proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612171645"
+version: "v202612171721"
 ---
 
-# 04. SEO, GEO ve Web Araştırma
+# 10. SEO, GEO ve Web Araştırma
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#04-seogeo) "04 SEO/GEO" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#10-seogeo) "10 SEO/GEO" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |

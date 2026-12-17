@@ -259,7 +259,7 @@ havuzDenetle();
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
-const PROJE_DIZINLERI = ['03-obsidian', '04-seo-geo', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-programatik-video', '09-ucboyut-ve-simulasyon', '10-bagimsiz-uygulamalar'];
+const PROJE_DIZINLERI = ['03-obsidian', '04-bagimsiz-ve-icerik-araclari', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-programatik-video', '09-ucboyut-ve-simulasyon', '10-seo-geo'];
 function projeKatalogDenetle() {
   // Sınıflandırma bütünlüğü: her 03–10 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
   const repoKoku = (u) => {
@@ -323,13 +323,13 @@ projeKatalogDenetle();
 // Kurulum komut merkezi README'dedir: her 03–10 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
 const BOLUM_CAPALARI = {
   '03-obsidian': '03-obsidian',
-  '04-seo-geo': '04-seogeo',
+  '04-bagimsiz-ve-icerik-araclari': '04-bağımsız-ve-içerik-araçları',
   '05-oyun-gelistirme': '05-oyun-geliştirme',
   '06-tersine-muhendislik': '06-tersine-mühendislik',
   '07-arayuz-tasarimi': '07-arayüz-tasarımı',
   '08-programatik-video': '08-programatik-video',
   '09-ucboyut-ve-simulasyon': '09-3b-ve-simülasyon',
-  '10-bagimsiz-uygulamalar': '10-bağımsız-uygulamalar'
+  '10-seo-geo': '10-seogeo'
 };
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');

@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows), tür, kurulum yöntemi ve doğrulama."
-version: "v202612171706"
+version: "v202612171721"
 ---
 
 # Kurulum Envanteri
@@ -66,6 +66,7 @@ Yalnız Windows 10/11 x64/ARM64'te kurulur; diğer işletim sistemlerinde satır
 
 ## Doğrulama Yöntemi
 
+- 2026-12-17 güncellemesi: yucezerey/turkish-anti-ai-skill (#59) `02-opsiyoneller/` envanterinden çıkarıldı ve `04-bagimsiz-ve-icerik-araclari/` proje grubuna alındı; opsiyonel küme dört satır (OfficeCLI, docling-mcp, spgroupenerji/skills, poline) olarak kaldı.
 - 2026-12-17 güncellemesi: alibaba/open-code-review (#12) çekirdek envanterden çıkarıldı, `12-alternatifler/` havuzuna taşındı ve bu makinedeki genel npm paketi ile `open-code-review-delegate` becerisi kaldırıldı; 01 çekirdek CLI kümesi ripwire ve Trail-Code olarak kaldı.
 - 2026-12-16 güncellemesi: meodai/skill.color-expert (#29) ve garrytan/gskills (#71) opsiyonel envanterden çıkarıldı, `12-alternatifler/` havuzuna taşındı ve makineden kaldırıldı (color-expert kopyası, WorkBuddy bağlantısı ve skills CLI kilit kaydı; gskills tam klonu, 108 kanonik ve 108 WorkBuddy dizin bağlantısı). `meodai/poline` (#72) 01-yuklenecekler opsiyonel paketlere alındı ve bu makinede genel npm paketi olarak kuruldu; opsiyonel küme altı satır.
 - 2026-12-15 güncellemesi: context-mode hook pilotu ZCode'da etkinleştirildi (`context-mode setup --agents zcode`; `server.mjs`, `timeoutMs: 600000`, dört hook olayı, plugin becerileri `ctx-doctor`/`ctx-stats`/`ctx-upgrade`); desteklenmeyen platformlarda MCP-only kuralı sürüyor.

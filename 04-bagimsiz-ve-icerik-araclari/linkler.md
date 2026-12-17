@@ -1,6 +1,6 @@
 ---
-description: "Bağımsız stüdyo ve masaüstü uygulamalar proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612161809"
+description: "Bağımsız ve içerik araçları proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
+version: "v202612171721"
 ---
 
 # Bağlantılar
@@ -12,3 +12,4 @@ version: "v202612161809"
 - https://github.com/aravindev/inkscape_mcp
 - https://github.com/JuneYaooo/rea-video
 - https://github.com/guillaumemeyer/watermarks-remover
+- https://github.com/yucezerey/turkish-anti-ai-skill

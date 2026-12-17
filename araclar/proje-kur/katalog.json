@@ -461,6 +461,50 @@
           "yol": "obsidian-hafiza.PreInvocation"
         }
       ]
+    },
+    {
+      "ad": "turkish-anti-ai-skill",
+      "takmaAdlar": [
+        "turkish-anti-ai"
+      ],
+      "repo": "https://github.com/yucezerey/turkish-anti-ai-skill",
+      "kapsam": "proje",
+      "sinir": "MIT; Python 3 (scripts/detect_tr_ai.py); ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/yucezerey/turkish-anti-ai-skill",
+          "yol": ".",
+          "beceri": "turkish-anti-ai-skill",
+          "haric": [
+            ".claude-plugin",
+            ".cursor",
+            "AGENTS.md",
+            "CLAUDE.md",
+            "GEMINI.md",
+            "CONTRIBUTING.md",
+            "docs",
+            "evals",
+            "skills",
+            ".github",
+            ".gitignore"
+          ]
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/turkish-anti-ai-skill/SKILL.md"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/turkish-anti-ai-skill/scripts/detect_tr_ai.py"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/turkish-anti-ai-skill/references/tdk-ve-noktalama.md"
+        }
+      ]
     }
   ],
   "dislananlar": [
