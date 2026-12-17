@@ -1,6 +1,6 @@
 ---
-description: "Kodla video üretimi, seslendirme ve canvas görsel efektleri proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612170715"
+description: "Kodla video üretimi ve seslendirme proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
+version: "v202612171748"
 ---
 
 # Bağlantılar
@@ -14,4 +14,4 @@ version: "v202612170715"
 - https://github.com/lemomo-ai/lemo-opuscar
 - https://github.com/leodavincs/maskot
 - https://github.com/kajisho5/ffmpeg-skill
-- https://github.com/DavidHDev/canvas-ui
+- https://smokich.gosem.dev/stil/

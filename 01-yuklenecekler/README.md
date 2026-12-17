@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri listesi."
-version: "v202612171706"
+version: "v202612171748"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`–`10` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`–`11` proje dizinleri kullanıcıya özel manuel havuzlardır.
 
 ## Katalog ekleme denetimi
 
@@ -30,13 +30,6 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 - https://github.com/tt-a1i/simplify-codebase - Kod tabanındaki gereksiz soyutlama ve karmaşıklığı davranışı bozmadan kanıtlayıp temizleyen analiz becerisi.
 - https://github.com/BehiSecc/VibeSec-Skill - Web uygulamalarında güvenli kod yazımı için "bug hunter" bakışı kazandıran beceri: erişim kontrolü ve IDOR, XSS, CSRF, istemci tarafı secret sızıntısı, açık yönlendirme, SSRF, güvensiz dosya yükleme, SQL enjeksiyonu, XXE, yol geçişi ve JWT güvenliği; Apache-2.0 lisanslı tek `SKILL.md` (`vibesec`).
 - https://github.com/obra/superpowers - Ajanı beyin fırtınası, şartname, planlama, TDD, sistematik hata ayıklama, alt ajanla paralel yürütme ve tamamlama doğrulaması adımlarından geçiren metodoloji çerçevesi (MIT, 15 beceri). Resmî eklenti yolları yanında kanonik `~/.agents/skills` köküne 15 beceri kopyalanır; `using-superpowers` sohbet başında yüklenir.
-
-## Tasarım ve arayüz
-
-- https://github.com/pbakaus/impeccable - Ajanın ürettiği jenerik "AI slop" tasarımı deterministik dedektör kurallarıyla yakalayan, tarayıcıda canlı yineleme yaptıran tasarım kılavuzu ve becerisi.
-- https://github.com/emilkowalski/skills - Vercel ve Linear deneyimine dayanan tasarım ve animasyon becerileri; easing, gölge ve native his kararlarını iyileştirir.
-- https://github.com/GoogleChrome/modern-web-guidance - Google Chrome, Microsoft Edge, Mozilla Firefox ve MDN ekiplerinin birlikte yürüttüğü, güncel web platformu uzmanlığını ve Baseline uyumluluk verisini kodlama ajanına taşıyan beceri takımı: `modern-web-guidance` (209 Markdown kılavuz + yerel CLI `search`/`retrieve`/`legacy-scan`) ve `chrome-extensions` (Manifest V3) becerileri (Apache-2.0).
-
 
 ## İşletim sistemine özgü araçlar
 

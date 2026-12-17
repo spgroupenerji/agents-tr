@@ -1,6 +1,6 @@
 ---
-description: "Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612161809"
+description: "Arayüz tasarımı ve anti-slop denetim proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
+version: "v202612171748"
 ---
 
 # Bağlantılar
@@ -8,5 +8,4 @@ version: "v202612161809"
 > Açıklamalı belge: [README.md](README.md).
 
 - https://github.com/VoltAgent/awesome-design-md
-- https://smokich.gosem.dev/stil/
-- https://github.com/motiondivision/motion
+- https://github.com/pbakaus/impeccable

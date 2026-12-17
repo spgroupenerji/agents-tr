@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun sade bağlantı listesi."
-version: "v202612171706"
+version: "v202612171748"
 ---
 
 # Bağlantılar
@@ -17,9 +17,6 @@ version: "v202612171706"
 - https://github.com/tt-a1i/simplify-codebase
 - https://github.com/BehiSecc/VibeSec-Skill
 - https://github.com/obra/superpowers
-- https://github.com/pbakaus/impeccable
-- https://github.com/emilkowalski/skills
-- https://github.com/GoogleChrome/modern-web-guidance
 
 ## İşletim sistemine özgü
 

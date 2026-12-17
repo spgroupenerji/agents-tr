@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612171729"
+version: "v202612171748"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [03–10 proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [03–11 proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
 
 ## 1. Kapsam ve sınırlar
 
@@ -15,7 +15,8 @@ Bu sözleşme, [03–10 proje katalogları](../../03-obsidian/README.md) içinde
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
 - 04 grubundaki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir. Aynı gruptaki `turkish-anti-ai-skill` bir proje becerisidir; `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur.
-- Her 03–10 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
+- 07–09 katmanlıdır: 07 tasarım kararı ve denetim, 08 web kodlama/hareket/efekt ortak web katmanı, 09 video motorları ve üretim. Web arayüzü projeleri 07 + 08, kod tabanlı video projeleri 08 + 09 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
+- Her 03–11 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
 
 ## 2. Akış
 
@@ -98,6 +99,6 @@ Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256
 - Kullanıcı onayı olmadan proje dışına yazmak.
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
 - Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
-- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 10 Agent-Reach satırı).
+- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 11 Agent-Reach satırı).
 - Kanca ve kural adımlarını global ajan/OS yapılandırmasına yazmak; kanca yalnız proje içindeki betiği çalıştırır ve ağ çağrısı yapmaz. Kanca kurulumu plan ve onay kapsamındadır.
 - Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan ve `dislananlar` listesinde gerekçesiyle sayılmayan satır bu sözleşmeyle kurulmaz, kullanıcıya bildirilir. `dislananlar` satırları gerekçesi okunarak atlanır; gerekçesiz dışlama yapılmaz.

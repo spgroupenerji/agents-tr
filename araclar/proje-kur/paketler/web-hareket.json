@@ -1,0 +1,15 @@
+{
+  "paket": "web-hareket",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/emilkowalski/skills",
+      "yol": "skills",
+      "hepsi": true
+    },
+    {
+      "repo": "https://github.com/GoogleChrome/modern-web-guidance",
+      "yol": "skills",
+      "hepsi": true
+    }
+  ]
+}

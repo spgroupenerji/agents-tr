@@ -251,17 +251,17 @@ opsiyonelEnvanterDenetle();
 function havuzDenetle() {
   const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
   const k01 = new Set(urller('01-yuklenecekler/README.md'));
-  const k12 = new Set(urller('12-alternatifler/README.md'));
-  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 12-alternatifler aynı bağlantıyı içeriyor: ' + u);
+  const k12 = new Set(urller('13-alternatifler/README.md'));
+  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 13-alternatifler aynı bağlantıyı içeriyor: ' + u);
 }
 havuzDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
-const PROJE_DIZINLERI = ['03-obsidian', '04-bagimsiz-ve-icerik-araclari', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-programatik-video', '09-ucboyut-ve-simulasyon', '10-seo-geo'];
+const PROJE_DIZINLERI = ['03-obsidian', '04-bagimsiz-ve-icerik-araclari', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-web-kodlama-ve-hareket', '09-programatik-video', '10-ucboyut-ve-simulasyon', '11-seo-geo'];
 function projeKatalogDenetle() {
-  // Sınıflandırma bütünlüğü: her 03–10 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
+  // Sınıflandırma bütünlüğü: her 03–11 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
   const repoKoku = (u) => {
     let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
     const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
@@ -296,40 +296,41 @@ function projeKatalogDenetle() {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
     const einstAd = h.length > 1 ? h[1].trim() : '';
-    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('03–10 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
+    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('03–11 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
     if (h.length !== 8) return;
     const ad = h[1].trim();
     if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
     const kapsam = h[3].trim().toLowerCase();
     const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
-    if (/@latest/.test(satir)) hata('03–10 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
-    if (!PROJE_KAPSAM.includes(kapsam)) hata('03–10 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
-    if (!stratejiler.length) hata('03–10 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
-    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('03–10 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+    if (/@latest/.test(satir)) hata('03–11 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
+    if (!PROJE_KAPSAM.includes(kapsam)) hata('03–11 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+    if (!stratejiler.length) hata('03–11 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
+    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('03–11 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
     const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
     if (baglanti) {
       const repo = repoKoku(baglanti[1]);
       gorulenRepolar.add(repo);
-      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('03–10 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
+      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('03–11 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
     }
   });
   }
-  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 03–10 tablosunda satırı yok: ' + repo);
-  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 03–10 tablosunda satırı yok: ' + repo);
-  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 03–10 tablosunda satırı yok: ' + repo);
+  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 03–11 tablosunda satırı yok: ' + repo);
+  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 03–11 tablosunda satırı yok: ' + repo);
+  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 03–11 tablosunda satırı yok: ' + repo);
 }
 projeKatalogDenetle();
 
-// Kurulum komut merkezi README'dedir: her 03–10 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
+// Kurulum komut merkezi README'dedir: her 03–11 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
 const BOLUM_CAPALARI = {
   '03-obsidian': '03-obsidian',
   '04-bagimsiz-ve-icerik-araclari': '04-bağımsız-ve-içerik-araçları',
   '05-oyun-gelistirme': '05-oyun-geliştirme',
   '06-tersine-muhendislik': '06-tersine-mühendislik',
   '07-arayuz-tasarimi': '07-arayüz-tasarımı',
-  '08-programatik-video': '08-programatik-video',
-  '09-ucboyut-ve-simulasyon': '09-3b-ve-simülasyon',
-  '10-seo-geo': '10-seogeo'
+  '08-web-kodlama-ve-hareket': '08-web-kodlama-ve-hareket',
+  '09-programatik-video': '09-programatik-video',
+  '10-ucboyut-ve-simulasyon': '10-3b-ve-simülasyon',
+  '11-seo-geo': '11-seogeo'
 };
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
@@ -492,7 +493,7 @@ for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
-  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 13;
+  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 14;
   if (!numarali) continue;
   if (existsSync(join(KOK, r)) && !existsSync(join(KOK, l))) { hata('Numaralı dizinde linkler.md eksik: ' + d); continue; }
   if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;

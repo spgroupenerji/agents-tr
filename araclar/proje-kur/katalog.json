@@ -505,6 +505,33 @@
           "yol": ".agents/skills/turkish-anti-ai-skill/references/tdk-ve-noktalama.md"
         }
       ]
+    },
+    {
+      "ad": "impeccable",
+      "takmaAdlar": [
+        "pbakaus-impeccable"
+      ],
+      "repo": "https://github.com/pbakaus/impeccable",
+      "kapsam": "proje",
+      "sinir": "Apache-2.0; Node >=18.19 (npx); motor ilk kullanımda ~/.impeccable/bin altına iner; görsel doğrulama ayrılan Chrome veya Playwright izole profiliyle yapılır; ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/pbakaus/impeccable",
+          "yol": ".agents/skills/impeccable",
+          "beceri": "impeccable"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/impeccable/SKILL.md"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/impeccable/scripts/impeccable"
+        }
+      ]
     }
   ],
   "dislananlar": [

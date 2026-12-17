@@ -1,14 +1,14 @@
 ---
-description: "Kodla video üretimi, seslendirme ve canvas görsel efektleri proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612171645"
+description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp bunu kur demek yalnız bu bölümü kurar."
+version: "v202612171748"
 ---
 
-# 08. Programatik Video (Kodla Video Üretimi)
+# 09. Programatik Video (Kodla Video Üretimi)
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#08-programatik-video) "08 Programatik video" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#09-programatik-video) "09 Programatik video" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-Kod yazarak doğrudan MP4/video render eden, seslendiren ve canvas tabanlı görsel efektler üretenler.
+Kod yazarak doğrudan MP4/video render eden ve seslendirenler. Hyperframes (HTML/CSS/JS) ve Remotion (React) gibi motorlar video çıktısını kodla üretir; web platformu, hareket ve canvas/GPU efektleri ortak katmanı [08-web-kodlama-ve-hareket](../08-web-kodlama-ve-hareket/README.md) grubundadır. Kod tabanlı video projeleri 08 + 09 birlikte kurulur.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
@@ -19,4 +19,4 @@ Kod yazarak doğrudan MP4/video render eden, seslendiren ve canvas tabanlı gör
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — plan adımında açık onay kapısı; paket manifesti bu yan etkiyi gizlemez. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | skill / MCP | proje | Ajanın yerel FFmpeg ile video ve ses düzenlemesini sağlar: kesme, birleştirme, yeniden çerçeveleme, hız, altyazı, kaplama, sessizlik temizliği, senkron, loudness, HDR→SDR ve teslim kontrolleri; 41 tipli araç, makine-okur sözleşme ve önce ölçüp sonra doğrulayan akış. **Sınır:** MIT; FFmpeg 6.1+ ve `ffprobe` PATH'te; Python 3.10+ standart kütüphane; Node 16+ yalnız `npx` kurulumu için; bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru ilk kullanımda model indirir; MCP sunucusu paket içindedir, proje MCP girdisi ayrıca elle bağlanır. | skill-paketi (video) | `.agents/skills/ffmpeg-skill/SKILL.md` · `python .agents/skills/ffmpeg-skill/scripts/_contract.py doctor` · `ffmpeg -version` |
-| [DavidHDev/canvas-ui](https://github.com/DavidHDev/canvas-ui) | kütüphane | proje | Canlı DOM'u canvas dokusuna çeviren ve GPU üzerinde çalışan 38 bileşenlik framework-agnostik görsel efekt kütüphanesi (React, Vue, Svelte, Solid, Preact, vanilla; WebGL/WebGPU). **Sınır:** MIT + Commons Clause 1.0 — kendi projelerinde ticari kullanım serbest, bileşenlerin kendisini satmak/lisanslamak/yeniden dağıtmak yasak; shadcn kayıt defteri kaynağı `components/canvasui/` altına kopyalar (npm paketi yok, bileşen sürümü registry'den gelir); Live HTML efektleri Chrome 157+ HTML-in-canvas ister, diğer tarayıcılarda geri düşer; WebGPU derlemesi Chrome/Edge 113+, Safari 26+, Firefox 141+ ister; nesne efektleri `three` ister. Katalogda `dislananlar` içindedir (shadcn registry kopyalama; sürümlü paket ve proje-kur adımı yok); elle kurulur. | elle kurulum | `npx shadcn@<sürüm> init` ardından `npx shadcn@<sürüm> add @canvas-ui/liquid-react`; `components/canvasui/` altında seçilen bileşen dosyası oluşur · proje derlenir |
+| [smokich.gosem.dev](https://smokich.gosem.dev/stil/) | site | site | 11 hazır video stili ve `/stil` istemi; storyboard, ses ve efekt istemi üretir. **Sınır:** Tarayıcı; headless Chrome yalnız ayrılan Chrome'un izole profiliyle (ya da Playwright'ın kendi izole profiliyle), kişisel profil kullanılmaz; FFmpeg; sesli videoda Whisper. | site | Site erişilebilir · `/stil` akışı tarayıcıda çalışır |
