@@ -1,6 +1,6 @@
 ---
 description: "Bağımsız ve içerik araçları proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612171721"
+version: "v202612171729"
 ---
 
 # Bağlantılar
@@ -13,3 +13,4 @@ version: "v202612171721"
 - https://github.com/JuneYaooo/rea-video
 - https://github.com/guillaumemeyer/watermarks-remover
 - https://github.com/yucezerey/turkish-anti-ai-skill
+- https://github.com/erkamyaman/rust-anything

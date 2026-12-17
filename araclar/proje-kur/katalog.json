@@ -562,6 +562,11 @@
       "ad": "canvas-ui",
       "repo": "https://github.com/DavidHDev/canvas-ui",
       "neden": "shadcn kayıt defterinden bileşen kaynağı kopyalar (npm paketi ve sürümlü spec yok; etkileşimli init ve framework seçimi ister); proje-kur adım şemasına girmez, elle kurulur."
+    },
+    {
+      "ad": "rust-anything",
+      "repo": "https://github.com/erkamyaman/rust-anything",
+      "neden": "Makine düzeyi bağımsız CLI + ajan köprüsü (MCP/skill); rust-anything setup kendi ajan yapılandırmasını yazar, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez."
     }
   ]
 }
