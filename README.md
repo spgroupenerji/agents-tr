@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612170715"
+version: "v202612170726"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -213,7 +213,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612170715 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612170726 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -304,7 +304,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `03-oyun-gelistirme/` | Oyun geliştirme proje kataloğu |
 | `04-tersine-muhendislik/` | Tersine mühendislik proje kataloğu |
 | `05-arayuz-tasarimi/` | Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu |
-| `06-programatik-video/` | Programatik video (kodla video) proje kataloğu |
+| `06-programatik-video/` | Programatik video, seslendirme ve canvas görsel efektleri proje kataloğu |
 | `07-ucboyut-ve-simulasyon/` | 3B modelleme ve teknik simülasyon proje kataloğu |
 | `08-bagimsiz-uygulamalar/` | Bağımsız stüdyo ve uygulamalar proje kataloğu |
 | `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
