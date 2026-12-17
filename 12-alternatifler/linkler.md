@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612170715"
+version: "v202612171706"
 ---
 
 # Bağlantılar
@@ -35,6 +35,7 @@ version: "v202612170715"
 - https://github.com/DannyMac180/skills/tree/main/be-ambitious
 - https://github.com/backnotprop/plannotator
 - https://github.com/garrytan/gskills
+- https://github.com/alibaba/open-code-review
 - https://github.com/microsoft/markitdown
 - https://github.com/coddingtonbear/obsidian-local-rest-api
 - https://github.com/morluto/rea

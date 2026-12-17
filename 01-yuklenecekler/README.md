@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri listesi."
-version: "v202612171645"
+version: "v202612171706"
 ---
 
 # Ajan Araçları Kataloğu
@@ -29,7 +29,6 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 - https://github.com/DietrichGebert/ponytail - Ajanı "odadaki en tembel kıdemli geliştirici" gibi düşündürerek üçüncü parti paket ve aşırı mühendislik yerine en küçük çözümü seçtiren YAGNI becerisi.
 - https://github.com/tt-a1i/simplify-codebase - Kod tabanındaki gereksiz soyutlama ve karmaşıklığı davranışı bozmadan kanıtlayıp temizleyen analiz becerisi.
 - https://github.com/BehiSecc/VibeSec-Skill - Web uygulamalarında güvenli kod yazımı için "bug hunter" bakışı kazandıran beceri: erişim kontrolü ve IDOR, XSS, CSRF, istemci tarafı secret sızıntısı, açık yönlendirme, SSRF, güvensiz dosya yükleme, SQL enjeksiyonu, XXE, yol geçişi ve JWT güvenliği; Apache-2.0 lisanslı tek `SKILL.md` (`vibesec`).
-- https://github.com/alibaba/open-code-review - Deterministik kurallar ile LLM ajanını birleştirerek satır bazlı hata ve güvenlik açığı (NPE, thread-safety, XSS, SQL injection) tespit eden inceleme aracı.
 - https://github.com/obra/superpowers - Ajanı beyin fırtınası, şartname, planlama, TDD, sistematik hata ayıklama, alt ajanla paralel yürütme ve tamamlama doğrulaması adımlarından geçiren metodoloji çerçevesi (MIT, 15 beceri). Resmî eklenti yolları yanında kanonik `~/.agents/skills` köküne 15 beceri kopyalanır; `using-superpowers` sohbet başında yüklenir.
 
 ## Tasarım ve arayüz

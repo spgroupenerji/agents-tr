@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612171645"
+version: "v202612171706"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -25,8 +25,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Arayüz denetimi (anti-slop) | impeccable | Üretilmiş görünümün tespiti ve cilası | Karar sahibi değil; emil + DESIGN.md karar verir |
 | Kod sadeliği (yapı) | ponytail | Yapısal boyut ve bağımlılık sınırı | Davranışı değiştiren temizlik yapmaz |
 | Davranışı bozmadan temizlik | simplify-codebase | Ölü kod/tekrar konsolidasyonu | Yeni bağımlılık eklemez; ponytail'in sınırında çalışır |
-| Satır konumlu kod inceleme | open-code-review (ocr) | Satır hata/güvenlik bulguları | ripwire kapısı ayrıca koşulur; aynı soruda ocr tek kez |
-| Güvenlik denetimi | vibesec | Web kodu güvenlik taraması | ocr genel incelemedir; vibesec güvenlik derinliğidir |
+| Güvenlik denetimi | vibesec | Web kodu güvenlik taraması | Satır konumlu inceleme alternatif havuzdadır (open-code-review); vibesec güvenlik derinliğidir |
 
 ## Hazırlık kanıtı
 
