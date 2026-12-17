@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "guncelleme": "2026-12-12",
+  "guncelleme": "2026-12-17",
   "kayitlar": [
     {
       "ad": "seo-expert",
@@ -216,29 +216,6 @@
           "komut": [
             "ffmpeg",
             "-version"
-          ]
-        }
-      ]
-    },
-    {
-      "ad": "earshot",
-      "repo": "https://github.com/Leonxlnx/earshot",
-      "kapsam": "proje",
-      "sinir": "Python; PyPI'daki aynı ad başka proje — GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
-      "adimlar": [
-        {
-          "tip": "pip",
-          "spec": "git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
-          "venv": ".agents/araclar/venv"
-        }
-      ],
-      "dogrula": [
-        {
-          "tip": "komut",
-          "venv": ".agents/araclar/venv",
-          "komut": [
-            "earshot",
-            "--help"
           ]
         }
       ]
@@ -460,6 +437,11 @@
       "ad": "watermarks-remover",
       "repo": "https://github.com/guillaumemeyer/watermarks-remover",
       "neden": "Makine düzeyi servis + beceri tek paketi; projeye kopyalanmaz, servis yalnız kullanım anında başlatılır."
+    },
+    {
+      "ad": "canvas-ui",
+      "repo": "https://github.com/DavidHDev/canvas-ui",
+      "neden": "shadcn kayıt defterinden bileşen kaynağı kopyalar (npm paketi ve sürümlü spec yok; etkileşimli init ve framework seçimi ister); proje-kur adım şemasına girmez, elle kurulur."
     }
   ]
 }

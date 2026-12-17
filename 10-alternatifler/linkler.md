@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612161711"
+version: "v202612170715"
 ---
 
 # Bağlantılar
@@ -18,7 +18,6 @@ version: "v202612161711"
 - https://github.com/heydamir/unslop
 - https://github.com/nateherkai/scroll-craft
 - https://github.com/meticsmedia/10k-websites
-- https://github.com/DavidHDev/canvas-ui
 - https://github.com/LottieFiles/motion-design-skill
 - https://stitch.withgoogle.com/
 - https://ui.shadcn.com/docs/mcp
@@ -28,6 +27,7 @@ version: "v202612161711"
 - https://github.com/rany2/edge-tts
 - https://github.com/Nutlope/hallmark
 - https://github.com/omergocmen/anything2explainer
+- https://github.com/Leonxlnx/earshot
 - https://github.com/meodai/skill.color-expert
 - https://github.com/SHADOWPR0/beautiful_prose
 - https://github.com/blader/humanizer

@@ -1,6 +1,6 @@
 ---
-description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612161809"
+description: "Kodla video üretimi, seslendirme ve canvas görsel efektleri proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
+version: "v202612170715"
 ---
 
 # 06. Programatik Video (Kodla Video Üretimi)
@@ -8,7 +8,7 @@ version: "v202612161809"
 > **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#06-programatik-video) "06 Programatik video" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
+Kod yazarak doğrudan MP4/video render eden, seslendiren ve canvas tabanlı görsel efektler üretenler.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |
@@ -18,5 +18,5 @@ Kod yazarak doğrudan MP4/video render eden ve seslendirenler.
 | [leodavincs/kalem](https://github.com/leodavincs/kalem) | skill | proje | Kodla video: sahneleri motorlara böler, geçiş ve kareye kilitli ses ekler. **Sınır:** Node 22.12+, Python 3, FFmpeg, Chrome; MIT; `ortak/font` SIL OFL. | skill-paketi (video) + node-proje | `.agents/skills/kalem/SKILL.md` · `birlestir.py` örnek çıktısı |
 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | skill | proje | 99 film stiliyle kodla film üretir. **Sınır:** Node/FFmpeg/Python; ilk kullanımda kütüphaneyi `~/lemo-opuscar` altına indirir (proje dışı) — plan adımında açık onay kapısı; paket manifesti bu yan etkiyi gizlemez. | skill-paketi (video) | `.agents/skills/lemo-opuscar/SKILL.md` · `bash -n scripts/setup.sh` |
 | [leodavincs/maskot](https://github.com/leodavincs/maskot) | CLI / skill | proje | 2B maskotu konuşturup sahneye koyar; Türkçe dudak senkronu; programatik videoda konuşan karakter katmanı olarak kullanılır. **Sınır:** Python 3.10+, FFmpeg, numpy/Pillow; MIT (örnekler MIT dışı). | python-venv + skill-paketi (video) | `maskot doctor` · `.agents/skills/maskot/SKILL.md` |
-| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | CLI / kütüphane / MCP / skill | proje | Doğal dille istenen ses efektini kodla render eder: 922 tasarımlı katalog, eksik sesi kayıtlı parçalardan `earshot build` ile kurar; video ve arayüz sesleri için. **Sınır:** MIT; Python; CPU-only, ses modeli yok; PyPI'daki aynı ad başka projeye ait, GitHub'dan kurulur. | python-venv | `earshot make "gravel footsteps" -o step.ogg` ses dosyası üretir |
 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | skill / MCP | proje | Ajanın yerel FFmpeg ile video ve ses düzenlemesini sağlar: kesme, birleştirme, yeniden çerçeveleme, hız, altyazı, kaplama, sessizlik temizliği, senkron, loudness, HDR→SDR ve teslim kontrolleri; 41 tipli araç, makine-okur sözleşme ve önce ölçüp sonra doğrulayan akış. **Sınır:** MIT; FFmpeg 6.1+ ve `ffprobe` PATH'te; Python 3.10+ standart kütüphane; Node 16+ yalnız `npx` kurulumu için; bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru ilk kullanımda model indirir; MCP sunucusu paket içindedir, proje MCP girdisi ayrıca elle bağlanır. | skill-paketi (video) | `.agents/skills/ffmpeg-skill/SKILL.md` · `python .agents/skills/ffmpeg-skill/scripts/_contract.py doctor` · `ffmpeg -version` |
+| [DavidHDev/canvas-ui](https://github.com/DavidHDev/canvas-ui) | kütüphane | proje | Canlı DOM'u canvas dokusuna çeviren ve GPU üzerinde çalışan 38 bileşenlik framework-agnostik görsel efekt kütüphanesi (React, Vue, Svelte, Solid, Preact, vanilla; WebGL/WebGPU). **Sınır:** MIT + Commons Clause 1.0 — kendi projelerinde ticari kullanım serbest, bileşenlerin kendisini satmak/lisanslamak/yeniden dağıtmak yasak; shadcn kayıt defteri kaynağı `components/canvasui/` altına kopyalar (npm paketi yok, bileşen sürümü registry'den gelir); Live HTML efektleri Chrome 157+ HTML-in-canvas ister, diğer tarayıcılarda geri düşer; WebGPU derlemesi Chrome/Edge 113+, Safari 26+, Firefox 141+ ister; nesne efektleri `three` ister. Katalogda `dislananlar` içindedir (shadcn registry kopyalama; sürümlü paket ve proje-kur adımı yok); elle kurulur. | elle kurulum | `npx shadcn@<sürüm> init` ardından `npx shadcn@<sürüm> add @canvas-ui/liquid-react`; `components/canvasui/` altında seçilen bileşen dosyası oluşur · proje derlenir |

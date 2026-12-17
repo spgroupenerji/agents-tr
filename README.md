@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612161809"
+version: "v202612170715"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -213,7 +213,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612161809 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612170715 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -233,8 +233,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`04-tersine-muhendislik/linkler.md`](04-tersine-muhendislik/linkler.md) | v202612161809 | Tersine mühendislik bağlantı listesi |
 | [`05-arayuz-tasarimi/`](05-arayuz-tasarimi/) | v202612161809 | Arayüz tasarımı, stil ve canlı web hareketi proje kataloğu |
 | [`05-arayuz-tasarimi/linkler.md`](05-arayuz-tasarimi/linkler.md) | v202612161809 | Arayüz tasarımı bağlantı listesi |
-| [`06-programatik-video/`](06-programatik-video/) | v202612161809 | Programatik video (kodla video üretimi) proje kataloğu |
-| [`06-programatik-video/linkler.md`](06-programatik-video/linkler.md) | v202612161809 | Programatik video bağlantı listesi |
+| [`06-programatik-video/`](06-programatik-video/) | v202612170715 | Programatik video, seslendirme ve canvas görsel efektleri proje kataloğu |
+| [`06-programatik-video/linkler.md`](06-programatik-video/linkler.md) | v202612170715 | Programatik video, seslendirme ve canvas efektleri bağlantı listesi |
 | [`07-ucboyut-ve-simulasyon/`](07-ucboyut-ve-simulasyon/) | v202612161809 | 3B modelleme ve teknik simülasyon proje kataloğu |
 | [`07-ucboyut-ve-simulasyon/linkler.md`](07-ucboyut-ve-simulasyon/linkler.md) | v202612161809 | 3B/simulasyon bağlantı listesi |
 | [`08-bagimsiz-uygulamalar/`](08-bagimsiz-uygulamalar/) | v202612161809 | Bağımsız stüdyo ve uygulamalar proje kataloğu (her biri tek başına ayrı dizinde kurulur) |
@@ -243,8 +243,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612121953 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`09-denenecekler/`](09-denenecekler/) | v202612150659 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`09-denenecekler/linkler.md`](09-denenecekler/linkler.md) | v202612150554 | Aynı havuzun bağlantı listesi |
-| [`10-alternatifler/`](10-alternatifler/) | v202612161711 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`10-alternatifler/linkler.md`](10-alternatifler/linkler.md) | v202612161711 | Aynı havuzun bağlantı listesi |
+| [`10-alternatifler/`](10-alternatifler/) | v202612170715 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, rol, kurulum, durum); kurulum kapsamı dışında |
+| [`10-alternatifler/linkler.md`](10-alternatifler/linkler.md) | v202612170715 | Aynı havuzun bağlantı listesi |
 | [`11-dokumantasyon/`](11-dokumantasyon/) | v202612051655 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`11-dokumantasyon/linkler.md`](11-dokumantasyon/linkler.md) | v202612120644 | Resmî dokümantasyon bağlantı listesi |
 
