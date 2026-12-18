@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612150554"
+version: "v202612180436"
 ---
 
 # Bağlantılar
@@ -19,6 +19,7 @@ version: "v202612150554"
 - https://github.com/kage-core/Kage
 - https://github.com/garrytan/gstack
 - https://github.com/PaddlePaddle/PaddleOCR
+- https://github.com/openai/whisper
 - https://github.com/avenoxai/avenoxbeyin
 - https://prompt-motion.com
 - https://github.com/nidhinjs/prompt-master
@@ -35,6 +36,7 @@ version: "v202612150554"
 - https://github.com/openaccountants/openaccountants
 - https://github.com/latent-spaces/brag
 - https://github.com/deanpeters/Product-Manager-Skills
+- https://github.com/mvanhorn/last30days-skill
 - https://github.com/public-apis/public-apis
 - https://github.com/sindresorhus/awesome
 - https://github.com/morluto/awesome-reverse-engineering
@@ -62,3 +64,4 @@ version: "v202612150554"
 - https://github.com/meta/astryx
 - https://github.com/kalil0321/reverse-api-engineer
 - https://github.com/goodnight000/api-anything
+- https://github.com/qybaihe/bla

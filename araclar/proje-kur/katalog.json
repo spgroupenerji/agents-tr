@@ -594,6 +594,11 @@
       "ad": "rust-anything",
       "repo": "https://github.com/erkamyaman/rust-anything",
       "neden": "Makine düzeyi bağımsız CLI + ajan köprüsü (MCP/skill); rust-anything setup kendi ajan yapılandırmasını yazar, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez."
+    },
+    {
+      "ad": "reanimate",
+      "repo": "https://github.com/NiazMorshed2007/reanimate",
+      "neden": "Claude Code Agent Skill; Bun, Playwright Chromium ve ffmpeg ile makine düzeyinde ayrı kurulur, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez."
     }
   ]
 }
