@@ -57,6 +57,27 @@ test('argumanlariCoz: geçersiz komut, seçenek ve değer reddedilir', () => {
   assert.throws(() => argumanlariCoz(['ac', '--port', '70000']), /geçersiz/);
 });
 
+test('argumanlariCoz: kisayol seçenekleri çözülür', () => {
+  assert.deepEqual(argumanlariCoz(['kisayol']), { komut: 'kisayol', ayri: false, sahip: '', port: 0, pid: null, yer: 'baslat', plan: false, sil: false });
+  assert.deepEqual(argumanlariCoz(['kisayol', '--yer', 'masaustu', '--port', '9300', '--plan']), { komut: 'kisayol', ayri: false, sahip: '', port: 9300, pid: null, yer: 'masaustu', plan: true, sil: false });
+  assert.equal(argumanlariCoz(['kisayol', '--sil']).sil, true);
+  assert.equal(argumanlariCoz(['kisayol', '--port=9250']).port, 9250);
+  assert.equal(argumanlariCoz(['kisayol', '--yer=masaustu']).yer, 'masaustu');
+});
+
+test('argumanlariCoz: kisayol geçersiz seçenekleri reddedilir', () => {
+  assert.throws(() => argumanlariCoz(['kisayol', '--yer', 'gorecel']), /--yer geçersiz/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--port', '0']), /geçersiz/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--port', '70000']), /geçersiz/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--sahib', 'dsh']), /Bilinmeyen seçenek/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--pid', '4']), /Bilinmeyen seçenek/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--plan', '--sil']), /birlikte kullanılamaz/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--plan=evet']), /değer almaz/);
+  assert.throws(() => argumanlariCoz(['kisayol', '--yer']), /için değer gerekli/);
+  assert.throws(() => argumanlariCoz(['ac', '--plan']), /Bilinmeyen seçenek/);
+  assert.throws(() => argumanlariCoz(['kapat', '--sil']), /Bilinmeyen seçenek/);
+});
+
 test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
   assert.deepEqual(config.chromePortlari, { alt: 9222, ust: 9228 });

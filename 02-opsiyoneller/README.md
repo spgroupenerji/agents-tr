@@ -1,6 +1,6 @@
 ---
 description: "Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel MCP, CLI, kütüphane ve beceri paketleri; proje bazlı değildir."
-version: "v202612171721"
+version: "v202612192243"
 ---
 
 # 02. Opsiyonel Paketler
@@ -13,7 +13,7 @@ Kurulum yeri global ortamdır; proje grupları gibi projeye kurulmaz. Obsidian b
 
 ## Paketler
 
-- https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.163).
+- https://github.com/iOfficeAI/OfficeCLI - Word, Excel ve PowerPoint belgelerini tek ikiliyle okuyup düzenleyen, HTML/PNG render ile görsel denetim döngüsünü kapatan Apache-2.0 CLI/MCP (1.0.165).
 - https://github.com/docling-project/docling-mcp - PDF, taranmış belge ve karmaşık tabloları yerel OCR ile yapılandırılmış Markdown'a çeviren MCP sunucusu (3.5.1, MIT); büyük belgelerde anchor-first okuma (özet → arama → tek öğe) tercih edilir.
 - https://github.com/spgroupenerji/skills - SP GROUP ajan yeteneklerinin deposu; mimari, tasarım, görsel tedarik, fatura/teklif ve medya becerilerini içerir.
 - https://github.com/meodai/poline - Renk paleti üreteci mikro-kütüphane (MIT, TypeScript, 0.13.1): HSL renklerini kartezyen uzayda polar koordinatlarla enterpole eder; çapa renkleri ve nokta sayısıyla palet üretir, çapa ekleme/güncelleme, daire kırpma ve CSS çıktısı sunar. Paket CLI içermez; `npm i -g poline@<sürüm>` ile genel npm modüllerine kurulur ve genel `node_modules/poline` üzerinden içe aktarılır.

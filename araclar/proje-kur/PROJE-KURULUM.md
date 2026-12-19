@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612180436"
+version: "v202612192243"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [03–11 proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
 
 ## 1. Kapsam ve sınırlar
 
@@ -14,9 +14,9 @@ Bu sözleşme, [03–11 proje katalogları](../../03-obsidian/README.md) içinde
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
-- 04 grubundaki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir. Aynı gruptaki `turkish-anti-ai-skill` bir proje becerisidir; `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur.
-- 07–09 katmanlıdır: 07 tasarım kararı ve denetim, 08 web kodlama/hareket/efekt ortak web katmanı, 09 video motorları ve üretim. Web arayüzü projeleri 07 + 08, kod tabanlı video projeleri 08 + 09 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
-- Her 03–11 satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
+- 05 grubundaki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir. Aynı gruptaki `turkish-anti-ai-skill` bir proje becerisidir; `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur.
+- 08–10 katmanlıdır: 08 tasarım kararı ve denetim, 09 web kodlama/hareket/efekt ortak web katmanı, 10 video motorları ve üretim. Web arayüzü projeleri 08 + 09, kod tabanlı video projeleri 09 + 10 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
+- Her proje kataloğu satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir.
 
 ## 2. Akış
 

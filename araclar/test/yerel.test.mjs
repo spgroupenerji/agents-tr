@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
-import { ARACLAR, talimatMetni } from '../yerel/yerel-araclar.mjs';
+import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import { ARACLAR, kancaCiktisi, talimatMetni } from '../yerel/yerel-araclar.mjs';
+import { komutYoluBul } from '../tarayici/sarmala.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
@@ -34,15 +35,18 @@ function sahte(yanitlar = [{}], { yol = '/sahte', yok = [] } = {}) {
   };
 }
 
-// Süreç stdin'e verilen girdiyle çalıştırılır; çıkış kodu ve stdout döner.
-function surecCalistir(betik, argumanlar, girdi = '') {
+// Süreç stdin'e verilen girdiyle çalıştırılır; çıkış kodu, stdout ve stderr döner. `ortam` verilmezse sürecin ortamı kullanılır.
+function surecCalistir(betik, argumanlar, girdi = '', ortam = process.env) {
   return new Promise((cozum, reddet) => {
-    const cocuk = spawn(process.execPath, [betik, ...argumanlar], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const cocuk = spawn(process.execPath, [betik, ...argumanlar], { stdio: ['pipe', 'pipe', 'pipe'], env: ortam });
     let cikti = '';
+    let hataCiktisi = '';
     cocuk.stdout.setEncoding('utf8');
+    cocuk.stderr.setEncoding('utf8');
     cocuk.stdout.on('data', (p) => (cikti += p));
+    cocuk.stderr.on('data', (p) => (hataCiktisi += p));
     cocuk.on('error', reddet);
-    cocuk.on('exit', (kod) => cozum({ kod, cikti }));
+    cocuk.on('exit', (kod) => cozum({ kod, cikti, hataCiktisi }));
     cocuk.stdin.end(girdi);
   });
 }
@@ -102,31 +106,35 @@ test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar veril
   assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', os.tmpdir(), '--test-gate=a.js']);
 });
 
-test('trail: harita grafik yoksa bir kez inşa eder, cagri/kontrol/not doğru argümanlarla çalışır', async () => {
-  const s = sahte([{ kod: 1, cikti: 'code map not built; run trail build' }, { cikti: 'insa' }, { cikti: '{"dirs":[]}' }]);
-  const araclar = yerelAraclar(s);
-  const harita = await araclar.trail({ eylem: 'harita', dizin: os.tmpdir() });
-  assert.equal(harita.cikti, '{"dirs":[]}');
-  assert.deepEqual(s.komutlar.map((k) => k.slice(1)), [['map', '--json', os.tmpdir()], ['build', os.tmpdir()], ['map', '--json', os.tmpdir()]]);
-  const s2 = sahte([{ cikti: '[]' }]);
-  await yerelAraclar(s2).trail({ eylem: 'cagri', sembol: 'Foo', yon: 'out', derinlik: 2, dizin: os.tmpdir() });
-  assert.deepEqual(s2.komutlar[0], ['/sahte/trail', 'callers', 'Foo', '--json', '--direction', 'out', '--depth', '2', os.tmpdir()]);
-  const s3 = sahte([{ cikti: '[]' }]);
-  await yerelAraclar(s3).trail({ eylem: 'kontrol', dizin: os.tmpdir() });
-  assert.deepEqual(s3.komutlar[0], ['/sahte/trail', 'check', '--json', os.tmpdir()]);
-  const s4 = sahte([{ cikti: 'yazildi' }]);
-  await yerelAraclar(s4).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
-  assert.deepEqual(s4.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
+test('trail seması: eylem yalnız kontrol ve nottur; harita/cagri ve onların alanları yoktur', () => {
+  const arac = ARACLAR.find((a) => a.name === 'trail');
+  assert.deepEqual(arac.inputSchema.properties.eylem.enum, ['kontrol', 'not']);
+  for (const alan of ['sembol', 'derinlik', 'yon']) assert.equal(arac.inputSchema.properties[alan], undefined, 'kalkması gereken alan: ' + alan);
+  assert.match(arac.description, /MCP/);
+  assert.match(arac.description, /kontrol/);
+  assert.match(arac.description, /not/);
 });
 
-test('trail: eylem verilmezse baslik/metin not, sembol cagri olarak çıkarılır', async () => {
-  const s = sahte([{ cikti: 'yazildi' }, { cikti: '[]' }]);
+test('trail: kontrol ve not doğru argümanlarla çalışır, kalkan eylemler reddedilir', async () => {
+  const s = sahte([{ cikti: '[]' }]);
+  const araclar = yerelAraclar(s);
+  const kontrol = await araclar.trail({ eylem: 'kontrol', dizin: os.tmpdir() });
+  assert.equal(kontrol.eylem, 'kontrol');
+  assert.deepEqual(s.komutlar[0], ['/sahte/trail', 'check', '--json', os.tmpdir()]);
+  const s2 = sahte([{ cikti: 'yazildi' }]);
+  await yerelAraclar(s2).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
+  assert.deepEqual(s2.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'harita', dizin: os.tmpdir() }), /eylemi geçersiz/);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'cagri', sembol: 'Foo', dizin: os.tmpdir() }), /eylemi geçersiz/);
+});
+
+test('trail: eylem verilmezse baslik/metin not çıkarılır; sembol artık eylem seçmez', async () => {
+  const s = sahte([{ cikti: 'yazildi' }]);
   const araclar = yerelAraclar(s);
   await araclar.trail({ baslik: 'Karar', metin: 'Gövde', dizin: os.tmpdir() });
-  await araclar.trail({ sembol: 'Foo', dizin: os.tmpdir() });
   assert.deepEqual(s.komutlar[0].slice(1), ['note', '--title', 'Karar', '-m', 'Gövde', os.tmpdir()]);
-  assert.deepEqual(s.komutlar[1].slice(1), ['callers', 'Foo', '--json', '--direction', 'in', '--depth', '1', os.tmpdir()]);
-  await assert.rejects(araclar.trail({ dizin: os.tmpdir() }), /verilirse not.*sembol/);
+  await assert.rejects(araclar.trail({ sembol: 'Foo', dizin: os.tmpdir() }), /eylemi geçersiz/);
+  await assert.rejects(araclar.trail({ dizin: os.tmpdir() }), /verilirse not/);
   const trailSemasi = ARACLAR.find((a) => a.name === 'trail').inputSchema;
   assert.equal(trailSemasi.required, undefined);
 });
@@ -173,8 +181,8 @@ test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', 
   const dolu = hazirlikOlc({ home, dizin, bul, env: {}, platform: 'win32' });
   const durum = (ad) => dolu.kanit.find((k) => k.ad === ad).durum;
   assert.equal(durum('ripwire'), 'var');
-  assert.equal(durum('trail'), 'var');
-  assert.equal(durum('serena'), 'canli-dogrulanmadi');
+  assert.equal(durum('trail'), 'indeksiz');
+  assert.equal(durum('serena'), 'yapilandirilmamis');
   assert.equal(durum('superpowers'), 'var');
   assert.equal(durum('proje-kur'), 'var');
   assert.deepEqual(dolu.canliDogrulanmadi, ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake']);
@@ -195,6 +203,89 @@ test('hazirlikOlc: proje-yok ve kismi dallarını ayırır', (t) => {
   assert.equal(durum('proje-kur'), 'yok');
 });
 
+// Hazırlık ölçümünde ikililer hep bulunur; durumu yalnız dosya sistemi fixture'ı belirler.
+const sahteAracBul = (yok = []) => (ad) => (yok.includes(ad) ? null : { ad, komut: '/sahte/' + ad, on: [], yol: '/sahte/' + ad });
+
+test('hazirlikOlc: kod aracı durumu indeksi ölçer; .trail dizini tek başına hazırlık değildir', (t) => {
+  const kok = geciciDizin(t);
+  const home = path.join(kok, 'home');
+  const olc = (dizin) => hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' }).kanit.find((k) => k.ad === 'trail');
+  const sadeceTrail = path.join(kok, 'sadece-trail');
+  fs.mkdirSync(path.join(sadeceTrail, '.trail'), { recursive: true });
+  const indeksiz = olc(sadeceTrail);
+  assert.equal(indeksiz.durum, 'indeksiz');
+  assert.match(indeksiz.not, /indeks yok; MCP 0 araç listeler, hata değildir; init proje yazımıdır$/);
+  assert.match(indeksiz.kanit, /^ikili: \/sahte\/trail; /);
+  const indeksli = path.join(kok, 'indeksli');
+  fs.mkdirSync(path.join(indeksli, '.trail'), { recursive: true });
+  fs.mkdirSync(path.join(indeksli, 'graft'));
+  assert.equal(olc(indeksli).durum, 'indeksli');
+  const projesiz = path.join(kok, 'projesiz');
+  fs.mkdirSync(projesiz);
+  assert.equal(olc(projesiz).durum, 'proje-yok');
+  // Kişisel ~/.trail yalnız öğrenme depolar; indeks değildir.
+  fs.mkdirSync(path.join(home, '.trail'), { recursive: true });
+  const projesizNot = olc(projesiz);
+  assert.equal(projesizNot.durum, 'proje-yok');
+  assert.match(projesizNot.kanit, /^ikili: \/sahte\/trail; proje \.trail yok; init proje yazımıdır$/);
+  assert.equal(hazirlikOlc({ home, dizin: indeksli, bul: sahteAracBul(['trail']), env: {}, platform: 'win32' }).kanit.find((k) => k.ad === 'trail').durum, 'yok');
+});
+
+test('hazirlikOlc: dil sunucusu durumu proje yapılandırmasını ölçer (project.yml ve dil listesi)', (t) => {
+  const kok = geciciDizin(t);
+  const home = path.join(kok, 'home');
+  let sira = 0;
+  const olc = (icerik) => {
+    const dizin = path.join(kok, 'proje-' + (++sira));
+    if (icerik === 'dizin') fs.mkdirSync(path.join(dizin, '.serena', 'project.yml'), { recursive: true });
+    else if (icerik !== null) {
+      fs.mkdirSync(path.join(dizin, '.serena'), { recursive: true });
+      fs.writeFileSync(path.join(dizin, '.serena', 'project.yml'), icerik);
+    }
+    return hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' }).kanit.find((k) => k.ad === 'serena');
+  };
+  assert.equal(olc(null).durum, 'yapilandirilmamis');
+  assert.match(olc(null).not, /project\.yml yok/);
+  assert.equal(olc('name: p\nlanguage_servers: []\n').durum, 'yapilandirilmamis');
+  assert.equal(olc('name: p\n').durum, 'yapilandirilmamis');
+  assert.equal(olc('language_servers:\n').durum, 'yapilandirilmamis');
+  assert.equal(olc('name: p\n# language_servers: [typescript]\n').durum, 'yapilandirilmamis');
+  const bosNot = olc('language_servers: []\n').not;
+  assert.match(bosNot, /`language_servers: \[typescript\]` yazılır; sonra yeni oturum$/);
+  assert.equal(olc('language_servers:\n- typescript\n').durum, 'yapilandirilmis');
+  const satirIci = olc('language_servers: [typescript]\r\n');
+  assert.equal(satirIci.durum, 'yapilandirilmis');
+  assert.match(satirIci.kanit, /^ikili: \/sahte\/serena; dil sunucuları: typescript; /);
+  const tirnakli = olc('language_servers:\n  - "typescript" # not\n\n# açıklama\nencoding: utf-8\n');
+  assert.equal(tirnakli.durum, 'yapilandirilmis');
+  assert.match(tirnakli.not, /dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi$/);
+  const okunamayan = olc('dizin');
+  assert.equal(okunamayan.durum, 'yapilandirilmamis');
+  assert.match(okunamayan.not, /project\.yml okunamadı/);
+});
+
+test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; çalışmayan basamak atlanır', (t) => {
+  const kok = geciciDizin(t);
+  const home = path.join(kok, 'home');
+  const dizin = path.join(kok, 'proje');
+  const projeYml = path.join(dizin, '.serena', 'project.yml');
+  fs.mkdirSync(path.join(dizin, '.trail'), { recursive: true });
+  fs.mkdirSync(path.join(dizin, 'graft'));
+  fs.mkdirSync(path.join(dizin, '.serena'));
+  fs.writeFileSync(projeYml, 'language_servers:\n- typescript\n');
+  const yon = (yok) => hazirlikOlc({ home, dizin, bul: sahteAracBul(yok), env: {}, platform: 'win32' }).yonlendirme;
+  assert.match(yon([]), /^1\. basamak: kod aracı .*`trail_repo_map`/);
+  assert.equal(yon(['trail']), '2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`');
+  assert.match(yon(['trail', 'serena']), /^3\. basamak: kapsam aracı `kod_ara`\/`etki`/);
+  assert.equal(yon(['ripwire', 'trail', 'serena']), '4. basamak: metin arama ve okuma; düşüşü bildir');
+  // İndekssiz kod aracı birinci basamak sayılmaz.
+  fs.rmdirSync(path.join(dizin, 'graft'));
+  assert.match(yon([]), /^2\. basamak: dil sunucusu/);
+  // Dil listesi boşsa dil sunucusu ikinci basamak sayılmaz.
+  fs.writeFileSync(projeYml, 'language_servers: []\n');
+  assert.match(yon([]), /^3\. basamak: kapsam aracı/);
+});
+
 test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı döner', async () => {
   const uzun = 'x'.repeat(20000);
   const s = sahte([{ cikti: uzun }, { cikti: uzun }]);
@@ -205,10 +296,12 @@ test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı dö
   assert.equal(tam.cikti, uzun);
 });
 
-test('code-mode modülü: aynı sekiz eylemi fonksiyon olarak sunar', () => {
-  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'harita', 'cagri', 'kontrol', 'notYaz']) {
+test('code-mode modülü: öğrenme işlevleri dışa aktarılır, harita/cagri kalkar', () => {
+  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'kontrol', 'notYaz']) {
     assert.equal(typeof modul[ad], 'function', 'modülde eksik: ' + ad);
   }
+  assert.equal(modul.harita, undefined, 'harita kalkmalı');
+  assert.equal(modul.cagri, undefined, 'cagri kalkmalı');
 });
 
 // MCP protokolü: süreç başlatılır, initialize ve tools/list el sıkışması yeni satır ayrımlı JSON ile doğrulanır; çağrılar sahte araçlarla yapılır.
@@ -257,7 +350,7 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   const cagri = satirlar.find((s) => s.id === 3).result;
   assert.equal(cagri.isError, undefined);
   assert.match(cagri.content[0].text, /"ok":true/);
-  gonder({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'trail', arguments: { eylem: 'harita', dizin: dizin } } });
+  gonder({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'trail', arguments: { eylem: 'kontrol', dizin: dizin } } });
   await bekle(() => satirlar.some((s) => s.id === 4), 'hata yanıtı');
   const hata = satirlar.find((s) => s.id === 4).result;
   assert.equal(hata.isError, true);
@@ -285,33 +378,90 @@ test('--kendini-dene: protokol el sıkışması olmadan araç listesini ve ikili
   assert.ok(veri.hazirlik.canliDogrulanmadi.includes('serena-mcp'));
 });
 
-test('talimatMetni: karar anlarını ve code-mode modül yolunu taşır; ZCode satırı yalnız kancada verilir', () => {
-  const metin = talimatMetni();
-  for (const an of ['kod_ara', 'etki', 'kapi', 'kontrol', 'not', 'harita', 'cagri']) assert.ok(metin.includes(an), 'eksik karar anı: ' + an);
-  assert.ok(metin.includes(new URL('../yerel/araclar.mjs', import.meta.url).href), 'modül yolu yok');
-  assert.match(metin, /Read ile oku/);
-  assert.match(metin, /serena/);
-  assert.match(metin, /`find_symbol`/);
-  assert.match(metin, /`find_referencing_symbols`/);
-  assert.match(metin, /yerel_durum/);
-  assert.match(metin, /canli-dogrulanmadi/);
-  assert.match(metin, /4\.8/);
-  assert.doesNotMatch(metin, /kategori/);
-  assert.match(metin, /100 model isteği/);
-  assert.doesNotMatch(metin, /ToolSearch/);
-  assert.match(talimatMetni({ kanca: true }), /`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`/);
-  assert.match(talimatMetni({ kanca: true }), /`select:mcp__serena__find_symbol,mcp__serena__get_symbols_overview,mcp__serena__find_referencing_symbols,mcp__serena__rename_symbol`/);
-  assert.match(talimatMetni({ kanca: true }), /`serena_repl` yoktur/);
+test('talimatMetni: Türkçe bölümü önce betik dizininden, yoksa depo yolundan okur', (t) => {
+  const kok = geciciDizin(t);
+  const bolum = 'İlk satır `yerel_durum`.\n\nİkinci paragraf.';
+  const md = '# Araç Talimatı\n\nGiriş.\n\n## Türkçe — köprü talimatı\n\n' + bolum + '\n\n## English — rule block\n\nRule body.\n';
+  fs.writeFileSync(path.join(kok, 'arac-talimati.md'), md);
+  assert.equal(talimatMetni({ betikDizini: kok }), bolum);
+  const icIce = geciciDizin(t);
+  const betikDizini = path.join(icIce, 'derin', 'yerel');
+  fs.mkdirSync(betikDizini, { recursive: true });
+  fs.mkdirSync(path.join(icIce, '01-yuklenecekler'), { recursive: true });
+  fs.writeFileSync(path.join(icIce, '01-yuklenecekler', 'arac-talimati.md'), md);
+  assert.equal(talimatMetni({ betikDizini }), bolum);
 });
 
-test('--talimat: SessionStart olayına additionalContext ile tek anahtarlı kancası çıktısı verir', async () => {
+test('talimatMetni: dosya ya da Türkçe bölüm yoksa Türkçe hata fırlatır', (t) => {
+  const kok = geciciDizin(t);
+  assert.throws(() => talimatMetni({ betikDizini: kok }), /Talimat dosyası/);
+  const bolumsuz = geciciDizin(t);
+  fs.writeFileSync(path.join(bolumsuz, 'arac-talimati.md'), '# yalnız giriş\n');
+  assert.throws(() => talimatMetni({ betikDizini: bolumsuz }), /Talimat dosyası bulunamadı/);
+});
+
+test('talimatMetni: betik dizinindeki dosya boşsa ya da bölüm taşımıyorsa ikinci çözüm yolunu dener', (t) => {
+  const kok = geciciDizin(t);
+  const betikDizini = path.join(kok, 'araclar', 'yerel');
+  fs.mkdirSync(betikDizini, { recursive: true });
+  fs.mkdirSync(path.join(kok, '01-yuklenecekler'), { recursive: true });
+  fs.writeFileSync(path.join(kok, '01-yuklenecekler', 'arac-talimati.md'), '## Türkçe — köprü talimatı\n\nİkinci yoldan gelen metin.\n');
+  fs.writeFileSync(path.join(betikDizini, 'arac-talimati.md'), '');
+  assert.equal(talimatMetni({ betikDizini }), 'İkinci yoldan gelen metin.');
+  fs.writeFileSync(path.join(betikDizini, 'arac-talimati.md'), '# yalnız giriş\n');
+  assert.equal(talimatMetni({ betikDizini }), 'İkinci yoldan gelen metin.');
+});
+
+test('talimatMetni: depo dosyasının Türkçe bölümüyle bayt eşittir, English bölümünü taşımaz', () => {
+  const metin = talimatMetni();
+  const ham = fs.readFileSync(path.join(KOK, '01-yuklenecekler', 'arac-talimati.md'), 'utf8');
+  const baslangic = ham.indexOf('## Türkçe — köprü talimatı') + '## Türkçe — köprü talimatı'.length;
+  const kesit = ham.slice(baslangic, ham.indexOf('\n## ', baslangic)).trim();
+  assert.equal(metin, kesit);
+  assert.ok(metin.includes('yerel_durum'), 'hazırlık sözleşmesi eksik');
+  assert.ok(metin.includes('canli-dogrulanmadi'), 'hazırlık sözleşmesi eksik');
+  assert.ok(!metin.includes('## English'));
+  assert.ok(!metin.includes('ToolSearch'));
+});
+
+// --talimat'ı kopya ağaçta koşturur: çözüm yolları betiğin kendi dizinine göredir, depoyu kirletmemek için yerel/ + tarayici/ kopyalanır.
+function kokKopyala(t) {
+  const kok = geciciDizin(t);
+  for (const ad of ['yerel', 'tarayici']) fs.cpSync(path.join(KOK, 'araclar', ad), path.join(kok, ad), { recursive: true });
+  return kok;
+}
+
+test('--talimat: betik dizinindeki arac-talimati.md okunur, additionalContext bölümle bayt eşittir', async (t) => {
+  const kok = kokKopyala(t);
+  const bolum = 'Birinci satır `yerel_durum`.\nİkinci satır.';
+  fs.writeFileSync(path.join(kok, 'yerel', 'arac-talimati.md'), '# Başlık\n\nGiriş.\n\n## Türkçe — köprü talimatı\n\n' + bolum + '\n\n## English — rule block\n\nEnglish body.\n');
+  const sonuc = await surecCalistir(path.join(kok, 'yerel', 'yerel-araclar.mjs'), ['--talimat'], JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup' }));
+  assert.equal(sonuc.kod, 0, sonuc.cikti + sonuc.hataCiktisi);
+  const veri = JSON.parse(sonuc.cikti);
+  assert.deepEqual(Object.keys(veri), ['hookSpecificOutput']);
+  assert.equal(veri.hookSpecificOutput.hookEventName, 'SessionStart');
+  // Canlı hazırlık bloğu talimatın önüne gelir; talimat bölümü bayt eşit korunur.
+  const baglam = veri.hookSpecificOutput.additionalContext;
+  assert.ok(baglam.startsWith('## Bu oturum için hazırlık\n'), baglam.slice(0, 200));
+  assert.ok(baglam.endsWith('\n\n' + bolum));
+  assert.ok(!baglam.includes('## English'));
+});
+
+test('--talimat: talimat dosyası hiçbir çözüm yolunda yoksa sıfır olmayan çıkışla Türkçe hata yazar', async (t) => {
+  const kok = kokKopyala(t);
+  const sonuc = await surecCalistir(path.join(kok, 'yerel', 'yerel-araclar.mjs'), ['--talimat'], '');
+  assert.notEqual(sonuc.kod, 0);
+  assert.match(sonuc.hataCiktisi, /Talimat dosyası/);
+});
+
+test('--talimat: depo kopyasında ikinci çözüm yoluyla SessionStart additionalContext üretir', async () => {
   const sonuc = await surecCalistir(path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs'), ['--talimat'], JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup' }));
   assert.equal(sonuc.kod, 0, sonuc.cikti);
   const veri = JSON.parse(sonuc.cikti);
   assert.deepEqual(Object.keys(veri), ['hookSpecificOutput']);
   assert.equal(veri.hookSpecificOutput.hookEventName, 'SessionStart');
-  assert.match(veri.hookSpecificOutput.additionalContext, /ToolSearch/);
-  assert.match(veri.hookSpecificOutput.additionalContext, /`ripwire` \(kapi\)/);
+  assert.ok(veri.hookSpecificOutput.additionalContext.endsWith('\n\n' + talimatMetni()));
+  assert.match(veri.hookSpecificOutput.additionalContext, /yerel_durum/);
 });
 
 test('--talimat: bozuk ya da boş girdi kancayı düşürmez, varsayılan olay kullanılır', async () => {
@@ -319,6 +469,183 @@ test('--talimat: bozuk ya da boş girdi kancayı düşürmez, varsayılan olay k
   for (const girdi of ['{bozuk', '']) {
     const sonuc = await surecCalistir(betik, ['--talimat'], girdi);
     assert.equal(sonuc.kod, 0, sonuc.cikti);
-    assert.equal(JSON.parse(sonuc.cikti).hookSpecificOutput.hookEventName, 'SessionStart');
+    const cikti = JSON.parse(sonuc.cikti).hookSpecificOutput;
+    assert.equal(cikti.hookEventName, 'SessionStart');
+    assert.match(cikti.additionalContext, /yerel_durum/);
   }
+});
+
+// --talimat'ı sahte ev diziniyle koşturur: oturum kaydı ve ZCode yapılandırması geçici dizinde kalır, gerçek kullanıcı dizinine yazılmaz.
+function talimatKos(girdi, ev) {
+  const ortam = { ...process.env, USERPROFILE: ev, HOME: ev };
+  delete ortam.HOMEDRIVE;
+  delete ortam.HOMEPATH;
+  const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');
+  return surecCalistir(betik, ['--talimat'], typeof girdi === 'string' ? girdi : JSON.stringify(girdi), ortam);
+}
+
+// additionalContext'i döner; canlı blok satırları (başlık dâhil, boş satıra kadar) tek başına.
+const baglamCoz = (sonuc) => {
+  const baglam = JSON.parse(sonuc.cikti).hookSpecificOutput.additionalContext;
+  const canli = baglam.slice(0, baglam.length - talimatMetni().length - 2).split('\n');
+  return { baglam, canli };
+};
+
+const KANCA_UYARISI = "- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.";
+const OTURUM_DIZINI_PARCALARI = ['.agents', 'agents-tr', 'kullanim', 'oturum'];
+
+test('--talimat: çalışma dizini bir repoda değilse canlı blok uyarır; olmayan dizin de repo dışı sayılır', async (t) => {
+  const ev = geciciDizin(t);
+  const disari = path.join(ev, 'calisma');
+  fs.mkdirSync(disari);
+  const kokDisi = [disari, path.join(ev, 'boyle-bir-dizin-yok')];
+  for (const cwd of kokDisi) {
+    const bas = Date.now();
+    const sonuc = await talimatKos({ session_id: 'dene-1', cwd, hook_event_name: 'SessionStart', source: 'startup' }, ev);
+    assert.equal(sonuc.kod, 0, sonuc.cikti + sonuc.hataCiktisi);
+    assert.ok(Date.now() - bas < 5000, 'kanca bütçesi aşıldı: ' + (Date.now() - bas) + ' ms');
+    const { baglam, canli } = baglamCoz(sonuc);
+    assert.ok(baglam.endsWith('\n\n' + talimatMetni()));
+    assert.ok(canli.length <= 7, 'canlı blok 1 başlık + en çok 6 satır olmalı: ' + canli.length);
+    assert.equal(canli[0], '## Bu oturum için hazırlık');
+    assert.ok(canli.includes('- Çalışma dizini `' + cwd + '` bir repo değil: yapısal araçlar repoyu göremez; oturumu repo kökünde aç.'), canli.join('\n'));
+    assert.ok(canli.some((s) => s.startsWith('- Hazır olanlar (' + cwd + ') — yapısal: ')), canli.join('\n'));
+    assert.ok(canli.some((s) => /^- Yönlendirme: [1-4]\. basamak: /.test(s)), canli.join('\n'));
+  }
+});
+
+test('--talimat: çalışma dizini repodaysa (kök, alt dizin, .git dosyalı iş ağacı) uyarı yok, hazırlık kökten ölçülür', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(koku, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(koku, 'alt', 'daha-derin'), { recursive: true });
+  const isAgaci = path.join(ev, 'is-agaci');
+  fs.mkdirSync(isAgaci);
+  fs.writeFileSync(path.join(isAgaci, '.git'), 'gitdir: ../repo/.git/worktrees/is-agaci\n');
+  for (const [cwd, beklenenKok] of [[koku, koku], [path.join(koku, 'alt', 'daha-derin'), koku], [isAgaci, isAgaci]]) {
+    const sonuc = await talimatKos({ session_id: 'dene-2', cwd, hook_event_name: 'SessionStart', source: 'startup' }, ev);
+    assert.equal(sonuc.kod, 0, sonuc.cikti + sonuc.hataCiktisi);
+    const canli = baglamCoz(sonuc).canli;
+    assert.ok(!canli.some((s) => s.includes('bir repo değil')), cwd + ': ' + canli.join('\n'));
+    assert.ok(canli.some((s) => s.startsWith('- Hazır olanlar (' + beklenenKok + ') — yapısal: ')), canli.join('\n'));
+  }
+});
+
+test('--talimat: kancalar oturum başladıktan sonra değişmişse yeniden başlatma satırı yazılır', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(koku);
+  const oturumDosyasi = path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-3.json');
+  fs.mkdirSync(path.dirname(oturumDosyasi), { recursive: true });
+  const ilkGorulme = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  fs.writeFileSync(oturumDosyasi, JSON.stringify({ ilkGorulme }) + '\n');
+  const yapilandirma = path.join(ev, '.zcode', 'cli', 'config.json');
+  fs.mkdirSync(path.dirname(yapilandirma), { recursive: true });
+  fs.writeFileSync(yapilandirma, '{}');
+  const kos = async (kaynak) => {
+    const sonuc = await talimatKos({ session_id: 'dene-3', cwd: koku, hook_event_name: 'SessionStart', ...kaynak }, ev);
+    assert.equal(sonuc.kod, 0, sonuc.cikti + sonuc.hataCiktisi);
+    return baglamCoz(sonuc).canli;
+  };
+  // Yapılandırma ilk görülmeden sonra değişti: açılış dışı her olayda satır yazılır (olay `source` ya da `phase` alanında).
+  assert.ok((await kos({ source: 'compact' })).includes(KANCA_UYARISI));
+  assert.ok((await kos({ phase: 'compact' })).includes(KANCA_UYARISI));
+  assert.ok((await kos({ source: 'clear' })).includes(KANCA_UYARISI));
+  assert.ok(!(await kos({ source: 'startup' })).includes(KANCA_UYARISI));
+  // Yapılandırma ilk görülmeden önce değişti: oturum içinde değişiklik yok.
+  const eski = new Date(Date.now() - 2 * 60 * 60 * 1000);
+  fs.utimesSync(yapilandirma, eski, eski);
+  assert.ok(!(await kos({ source: 'compact' })).includes(KANCA_UYARISI));
+  // Yapılandırma yoksa karşılaştırma yapılmaz; ilk görülme zamanı hiçbir koşuda ezilmez.
+  fs.rmSync(yapilandirma);
+  assert.ok(!(await kos({ source: 'compact' })).includes(KANCA_UYARISI));
+  assert.deepEqual(JSON.parse(fs.readFileSync(oturumDosyasi, 'utf8')), { ilkGorulme });
+});
+
+test('--talimat: ilk görülen oturumun zamanı kayda yazılır; oturum kimliği dosya adına uygun değilse kayıt yazılmaz', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(koku);
+  const oturumDizini = path.join(ev, ...OTURUM_DIZINI_PARCALARI);
+  const once = Date.now();
+  let sonuc = await talimatKos({ session_id: 'dene-4', cwd: koku, hook_event_name: 'SessionStart', source: 'startup' }, ev);
+  assert.equal(sonuc.kod, 0, sonuc.hataCiktisi);
+  const kayit = JSON.parse(fs.readFileSync(path.join(oturumDizini, 'dene-4.json'), 'utf8'));
+  assert.ok(Date.parse(kayit.ilkGorulme) >= once && Date.parse(kayit.ilkGorulme) <= Date.now(), kayit.ilkGorulme);
+  for (const kimlik of ['../disari', 'a/b', '..', 'x'.repeat(200), 'boş luk', '']) {
+    sonuc = await talimatKos({ session_id: kimlik, cwd: koku, hook_event_name: 'SessionStart', source: 'compact' }, ev);
+    assert.equal(sonuc.kod, 0, JSON.stringify(kimlik) + ': ' + sonuc.hataCiktisi);
+    assert.ok(sonuc.cikti.includes('hookSpecificOutput'), JSON.stringify(kimlik));
+  }
+  assert.deepEqual(fs.readdirSync(oturumDizini), ['dene-4.json']);
+  assert.ok(!fs.existsSync(path.join(ev, 'disari.json')) && !fs.existsSync(path.join(ev, '.agents', 'agents-tr', 'kullanim', 'a')));
+});
+
+test('--talimat: oturum kaydı yazılamazsa talimat yine basılır, uyarı stderr\'e gider', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(koku);
+  fs.mkdirSync(path.join(ev, '.agents', 'agents-tr', 'kullanim'), { recursive: true });
+  fs.writeFileSync(path.join(ev, '.agents', 'agents-tr', 'kullanim', 'oturum'), 'dizin yerine dosya');
+  const sonuc = await talimatKos({ session_id: 'dene-5', cwd: koku, hook_event_name: 'SessionStart', source: 'compact' }, ev);
+  assert.equal(sonuc.kod, 0, sonuc.cikti + sonuc.hataCiktisi);
+  assert.match(sonuc.hataCiktisi, /^\[yerel-araclar\] .*oturum.*$/m);
+  const { baglam, canli } = baglamCoz(sonuc);
+  assert.equal(canli[0], '## Bu oturum için hazırlık');
+  assert.ok(canli.some((s) => s.startsWith('- Hazır olanlar (' + koku + ') — yapısal: ')), canli.join('\n'));
+  assert.ok(!canli.some((s) => s.includes('Kancalar bu oturum')), canli.join('\n'));
+  assert.ok(baglam.endsWith('\n\n' + talimatMetni()));
+});
+
+test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa notunu taşır, bozuk girdi kancayı düşürmez', (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(koku, '.trail'), { recursive: true });
+  fs.mkdirSync(path.join(koku, '.serena'));
+  fs.writeFileSync(path.join(koku, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const secenek = { home: ev, bul: sahteAracBul(['trail']), simdi: new Date('2026-12-19T20:00:00.000Z') };
+  const cikti = kancaCiktisi({ session_id: 'dene-6', cwd: koku, hook_event_name: 'SessionStart', source: 'startup' }, secenek);
+  assert.equal(cikti.hookEventName, 'SessionStart');
+  const canli = cikti.additionalContext.split('\n\n')[0].split('\n');
+  assert.deepEqual(canli, [
+    '## Bu oturum için hazırlık',
+    '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
+    '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
+    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.'
+  ]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
+  for (const girdi of [null, 'dizgi', 42, []]) {
+    const bozuk = kancaCiktisi(girdi, secenek);
+    assert.equal(bozuk.hookEventName, 'SessionStart');
+    assert.ok(bozuk.additionalContext.startsWith('## Bu oturum için hazırlık\n- Hazır olanlar (' + process.cwd() + ')'), JSON.stringify(girdi));
+    assert.ok(bozuk.additionalContext.endsWith('\n\n' + talimatMetni()));
+  }
+});
+
+test('komutYoluBul: .local/bin ve UV_TOOL_BIN_DIR altında arar, hiçbirinde yoksa boş döner', (t) => {
+  const kok = geciciDizin(t);
+  const yerelBin = path.join(kok, '.local', 'bin');
+  fs.mkdirSync(yerelBin, { recursive: true });
+  const serena = path.join(yerelBin, 'serena.exe');
+  fs.writeFileSync(serena, '');
+  assert.equal(komutYoluBul('serena', { env: { PATH: '' }, kok, platform: 'win32' }), serena);
+  const uvDizini = path.join(kok, 'uv-bin');
+  fs.mkdirSync(uvDizini);
+  const trail = path.join(uvDizini, 'trail.exe');
+  fs.writeFileSync(trail, '');
+  assert.equal(komutYoluBul('trail', { env: { PATH: '', UV_TOOL_BIN_DIR: uvDizini }, kok, platform: 'win32' }), trail);
+  const bos = geciciDizin(t);
+  assert.equal(komutYoluBul('yok-boyle-arac', { env: { PATH: '' }, kok: bos, platform: 'win32' }), '');
+});
+
+test('varsayilanCalistir: alt süreç ortamında DO_NOT_TRACK=1 olur, kullanıcı değeri ezilir', async (t) => {
+  const onceki = process.env.DO_NOT_TRACK;
+  process.env.DO_NOT_TRACK = '0';
+  t.after(() => {
+    if (onceki === undefined) delete process.env.DO_NOT_TRACK;
+    else process.env.DO_NOT_TRACK = onceki;
+  });
+  const sonuc = await varsayilanCalistir(process.execPath, ['-e', 'console.log("N=" + process.env.DO_NOT_TRACK)'], { cwd: os.tmpdir() });
+  assert.equal(sonuc.kod, 0);
+  assert.match(sonuc.cikti, /N=1/);
 });

@@ -15,10 +15,6 @@ export const testSec = (secenek = {}) => araclar.ripwire({ ...secenek, eylem: 't
 export const kapi = (secenek = {}) => araclar.ripwire({ ...secenek, eylem: 'kapi' });
 /** Hangi ripwire komutunun uygun olduğunu sor (--help-task). */
 export const oneri = (secenek = {}) => araclar.ripwire({ ...secenek, eylem: 'oneri' });
-/** Depo haritası (trail map --json; grafik yoksa bir kez inşa eder). */
-export const harita = (secenek = {}) => araclar.trail({ ...secenek, eylem: 'harita' });
-/** Bir sembolün çağıranları ya da çağırdıkları (trail callers). */
-export const cagri = (secenek = {}) => araclar.trail({ ...secenek, eylem: 'cagri' });
 /** Dal diff'ini öğrenmelere karşı denetle (trail check). */
 export const kontrol = (secenek = {}) => araclar.trail({ ...secenek, eylem: 'kontrol' });
 /** Karar anını learning olarak yaz (trail note). */

@@ -7,23 +7,108 @@ import { ARAC_ADLARI, aracKomutu, hazirlikOlc, yerelAraclar } from './yerel-ceki
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
-// Tetikleyici tek kaynaktır: şemayı tam gönderen platformda MCP `instructions`, şemayı erteleleyen ZCode'da SessionStart kancası aynı metni taşır.
-export const TALIMAT = 'Bu sunucu depo araçlarının yerel yüzeyidir. Görev başında yalnız dokunacağın araçların varlığını `yerel_durum` ile doğrula; `yok` ise 4.8 uygulanır (dur, onay iste). `canli-dogrulanmadi` işaretini MCP araç listesi ya da `dogrula --canli` ile doğrula; doğrulanamıyorsa düşen kanıtı raporla.' +
-  ' Karar anları: depoya yabancıysan `trail` (harita); geçişli çağrı grafi (derinlik > 1) için `trail` (cagri); kesin LSP referansı/yeniden adlandırma için serena `find_symbol`/`find_referencing_symbols`/`rename_symbol`; etki alanı/test seçimi için `ripwire` (etki, test_sec); değişiklik öncesi `ripwire` (kod_ara), sonrası `ripwire` (kapi); commit öncesi `trail` (kontrol); kullanıcı düzeltmesi/elenen yol/güç kararında `trail` (not).' +
-  ' Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/trail kullan; derleme, test, git ve süreç işleri Bash\'te kalır.' +
-  ' Her Edit öncesi dosyayı Read ile oku; Bash ya da dış değişiklik sonrası tekrar Read et.' +
-  ' Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`.' +
-  ' 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste.';
-// ZCode araç şemalarını erteler (bağlamda yalnız adlar) ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü); kancaya özgü satır buradadır.
-const KANCA_TALIMAT = 'ZCode bu araçların şemasını erteler: ilk kullanımdan önce ToolSearch ile yükle (`select:mcp__yerel-araclar__ripwire,mcp__yerel-araclar__trail,mcp__yerel-araclar__yerel_durum`).' +
-  ' Serena ZCode\'da tools modundadır: `select:mcp__serena__find_symbol,mcp__serena__get_symbols_overview,mcp__serena__find_referencing_symbols,mcp__serena__rename_symbol` yükle; `serena_repl` yoktur.';
 
-// Modül yolu çalışma anında çözülür: kopya ~/.agents/agents-tr/yerel/ altında olduğundan sabit yol yazılamaz.
-export function talimatMetni({ kanca = false } = {}) {
-  const modul = new URL('./araclar.mjs', import.meta.url).href;
-  const satirlar = [TALIMAT, 'Code-mode: aynı işlevler `' + modul + '` modülünde (kodAra, etki, testSec, kapi, oneri, harita, cagri, kontrol, notYaz); betik içinde çağır, çıktıyı betikte filtrele.'];
-  if (kanca) satirlar.push(KANCA_TALIMAT);
-  return satirlar.join('\n');
+// Talimat tek kaynaktır: arac-talimati.md'nin Türkçe bölümü. Önce betiğin kendi dizini (çalışma zamanı kopyası: ~/.agents/agents-tr/yerel/), sonra depo yolu aranır.
+const TALIMAT_BASLIGI = '## Türkçe — köprü talimatı';
+const TALIMAT_ADAYLARI = [
+  ['betik dizinindeki arac-talimati.md', (dizin) => path.join(dizin, 'arac-talimati.md')],
+  ['../../01-yuklenecekler/arac-talimati.md', (dizin) => path.join(dizin, '..', '..', '01-yuklenecekler', 'arac-talimati.md')],
+];
+
+// Bölümü dolu olan dosyanın metnini döndürür; okunamayan ya da bölümü eksik dosya boş dizgi verir.
+function talimatBolumu(yol) {
+  let ham;
+  try { ham = fs.readFileSync(yol, 'utf8'); } catch { return ''; }
+  const baslangic = ham.indexOf(TALIMAT_BASLIGI);
+  if (baslangic < 0) return '';
+  const son = ham.indexOf('\n## ', baslangic);
+  return ham.slice(baslangic + TALIMAT_BASLIGI.length, son < 0 ? ham.length : son).trim();
+}
+
+export function talimatMetni({ betikDizini = path.dirname(fileURLToPath(import.meta.url)) } = {}) {
+  for (const [, coz] of TALIMAT_ADAYLARI) {
+    const metin = talimatBolumu(coz(betikDizini));
+    if (metin) return metin;
+  }
+  throw new Error('Talimat dosyası bulunamadı: "' + TALIMAT_BASLIGI + '" bölümü dolu olan arac-talimati.md şu yollardan birinde olmalı: ' + TALIMAT_ADAYLARI.map(([aciklama]) => aciklama).join(' ya da '));
+}
+
+// Repo kökü: cwd'den yukarı ilk .git (dizin ya da dosya) olan dizin; cwd yoksa ya da repo dışındaysa null.
+function repoKoku(cwd) {
+  let dizin = path.resolve(cwd);
+  try {
+    if (!fs.statSync(dizin).isDirectory()) return null;
+  } catch {
+    return null;
+  }
+  while (true) {
+    if (fs.existsSync(path.join(dizin, '.git'))) return dizin;
+    const ust = path.dirname(dizin);
+    if (ust === dizin) break;
+    dizin = ust;
+  }
+  // .git yoksa yalnız başlangıç dizini proje sayılır (içinde .trail ya da .serena varsa); üst dizinlerde bu işaretler aranmaz, ev dizini yanlışlıkla proje sayılmasın.
+  for (const iz of ['.trail', '.serena']) if (fs.existsSync(path.join(path.resolve(cwd), iz))) return path.resolve(cwd);
+  return null;
+}
+
+// Oturumun ilk görülme zamanı: <home>/.agents/agents-tr/kullanim/oturum/<kimlik>.json; varsa korunur, hiç ezilmez; yazılamazsa null ve stderr uyarısı.
+function oturumIzle(girdi, home, simdi) {
+  const kimlik = typeof girdi.session_id === 'string' ? girdi.session_id : '';
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(kimlik)) return null;
+  const dizin = path.join(home, '.agents', 'agents-tr', 'kullanim', 'oturum');
+  const dosya = path.join(dizin, kimlik + '.json');
+  try {
+    if (fs.existsSync(dosya)) {
+      const kayit = JSON.parse(fs.readFileSync(dosya, 'utf8'));
+      if (kayit && typeof kayit.ilkGorulme === 'string' && !Number.isNaN(Date.parse(kayit.ilkGorulme))) return kayit.ilkGorulme;
+    }
+    const ilk = simdi.toISOString();
+    fs.mkdirSync(dizin, { recursive: true });
+    try {
+      fs.writeFileSync(dosya, JSON.stringify({ ilkGorulme: ilk }) + '\n', { encoding: 'utf8', flag: 'wx' });
+    } catch (e) {
+      if (!e || e.code !== 'EEXIST') throw e;
+    }
+    return ilk;
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] oturum kaydı yazılamadı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+    return null;
+  }
+}
+
+// ZCode kancaları yalnız oturum açılışında okunur: yapılandırma ilk görülmeden sonra değiştiyse açılış dışı olaylarda yeniden başlatma uyarısı verilir.
+function kancalarSonradanDegisti(girdi, home, ilkGorulme) {
+  if (!ilkGorulme) return false;
+  const olayTuru = typeof girdi.source === 'string' && girdi.source ? girdi.source : (typeof girdi.phase === 'string' ? girdi.phase : '');
+  if (olayTuru === 'startup') return false;
+  try {
+    return fs.statSync(path.join(home, '.zcode', 'cli', 'config.json')).mtimeMs > Date.parse(ilkGorulme);
+  } catch {
+    return false;
+  }
+}
+
+// Oturum açılış canlı bloğu: ölçülen hazırlık, yönlendirme ve kanca tazeliği; additionalContext = canlı blok + boş satır + talimat bölümü.
+export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date(), env = process.env, platform = process.platform } = {}) {
+  const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
+  const olay = typeof veri.hook_event_name === 'string' && veri.hook_event_name ? veri.hook_event_name : 'SessionStart';
+  const cwd = typeof veri.cwd === 'string' && veri.cwd.trim() ? veri.cwd : process.cwd();
+  const kok = repoKoku(cwd);
+  const olcumDizini = kok || cwd;
+  const hazirlik = hazirlikOlc({ home, dizin: olcumDizini, bul, env, platform });
+  const parca = (ad, etiket) => {
+    const k = hazirlik.kanit.find((x) => x.ad === ad) || { durum: 'yok', not: 'ölçülmedi' };
+    return etiket + ' `' + k.durum + '` — ' + k.not;
+  };
+  const satirlar = ['## Bu oturum için hazırlık'];
+  if (!kok) satirlar.push('- Çalışma dizini `' + cwd + '` bir repo değil: yapısal araçlar repoyu göremez; oturumu repo kökünde aç.');
+  satirlar.push('- Hazır olanlar (' + olcumDizini + ') — yapısal: ' + [parca('trail', 'kod aracı'), parca('serena', 'dil sunucusu'), parca('ripwire', 'kapsam aracı')].join('; ') + '.');
+  satirlar.push('- Destek: ' + [parca('superpowers', 'superpowers'), parca('proje-kur', 'proje-kur')].join('; ') + '.');
+  satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
+  const ilkGorulme = oturumIzle(veri, home, simdi);
+  if (kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
+  return { hookEventName: olay, additionalContext: satirlar.join('\n') + '\n\n' + talimatMetni() };
 }
 
 export const ARACLAR = Object.freeze([
@@ -57,14 +142,11 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'trail',
-    description: 'Depo haritası ve koda bağlı öğrenme (Trail-Code). Depoya yabancıyken harita (harita; grafik yoksa bir kez inşa eder), bir sembolün çağrıları (cagri), commit öncesi öğrenme kontrolü (kontrol), kullanıcı düzeltmesi/elenen yol/güç karar anında not (not).',
+    description: 'Öğrenme köprüsü (Trail-Code): commit öncesi öğrenme denetimi (kontrol), kullanıcı düzeltmesi/elenen yol/güç karar anında learning yazma (not). Depo haritası ve çağrı grafiği resmî `trail` MCP araçlarındadır (trail_repo_map, trail_trace_calls).',
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['harita', 'cagri', 'kontrol', 'not'], description: 'harita: depo haritası; cagri: sembol çağrıları; kontrol: dal diff\'i öğrenmelere karşı; not: learning yaz. Verilmezse baslik/metin → not, sembol → cagri.' },
-        sembol: { type: 'string', description: 'cagri için sembol (Class.method ya da ad)' },
-        derinlik: { type: 'integer', minimum: 1, maximum: 10, description: 'cagri için geçişli derinlik (varsayılan 1)' },
-        yon: { type: 'string', enum: ['in', 'out'], description: 'cagri için yön: in = çağıranlar, out = çağrılanlar' },
+        eylem: { type: 'string', enum: ['kontrol', 'not'], description: 'kontrol: dal diff\'i öğrenmelere karşı denetler; not: learning yaz. Verilmezse baslik/metin → not.' },
         baslik: { type: 'string', description: 'not için başlık (en çok 200 karakter)' },
         metin: { type: 'string', description: 'not için gövde: Decided / Tried and ruled out / Watch out' },
         kisisel: { type: 'boolean', description: 'not için: ~/.trail içinde tut, depoya yazma' },
@@ -143,7 +225,7 @@ function kendiniDene() {
   yaz({ surum: SURUM, araclar: ARACLAR.map((a) => a.name), ...durum, calismaDizini: process.cwd(), hazirlik: hazirlikOlc({ dizin: process.cwd() }) });
 }
 
-// SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır.
+// SessionStart kancası: olay stdin'den okunur (boru açık kalmasın), talimat additionalContext olarak döner; bozuk girdi kancayı düşürmez, varsayılan olay kullanılır; talimat dosyası yoksa sıfır olmayan çıkış.
 const KANCA_GIRDI_SINIRI_BAYT = 64 * 1024;
 const KANCA_DEADLINE_MS = 5000;
 async function talimatYaz() {
@@ -163,8 +245,8 @@ async function talimatYaz() {
   } catch (e) {
     process.stderr.write('[yerel-araclar] kanca girdisi JSON değil, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
   }
-  const olay = typeof (girdi && girdi.hook_event_name) === 'string' ? girdi.hook_event_name : 'SessionStart';
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: olay, additionalContext: talimatMetni({ kanca: true }) } }) + '\n');
+  const cikti = kancaCiktisi(girdi, { home: os.homedir() });
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: cikti.hookEventName, additionalContext: cikti.additionalContext } }) + '\n');
 }
 
 function ana() {
@@ -174,8 +256,8 @@ function ana() {
   }
   if (process.argv.includes('--talimat')) {
     talimatYaz().catch((e) => {
-      process.stderr.write('[yerel-araclar] talimat yazılamadı, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
-      try { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: talimatMetni({ kanca: true }) } }) + '\n'); } catch { /* stdout da kapalıysa çık */ }
+      process.stderr.write('[yerel-araclar] ' + (e instanceof Error ? e.message : String(e)) + '\n');
+      process.exitCode = 1;
     });
     return;
   }

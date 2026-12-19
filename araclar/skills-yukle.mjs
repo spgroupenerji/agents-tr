@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proje bazlı beceri paketlerini (araclar/proje-kur/paketler ve 03-11 proje dizinleri) depoya yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
+// Proje bazlı beceri paketlerini (araclar/proje-kur/paketler ve proje dizinleri) depoya yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -20,8 +20,11 @@ GEMINI.md
 /graft/
 /.trail/
 
-# İzlenmeyen kullanıcı defterleri (araştırma notları; kural ve denetim kapsamı dışında)
+# İzlenmeyen kullanıcı defterleri ve süreç malzemesi (araştırma notları, çalışma tasarım/plan defterleri, kurulum bulgu dosyaları; kural ve denetim kapsamı dışında)
 /md/
+
+# Oturum durumu (görev defterleri, brifler, inceleme raporları yerel kalır; kalıcı kararlar izlenen belgelere işlenir)
+/.superpowers/
 
 # Yapı test alanı (iç içe git deposu; depo takibine girmez)
 /_test-alan/

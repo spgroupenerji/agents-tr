@@ -1,0 +1,217 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { komutYoluBul } from './tarayici/sarmala.mjs';
+import { BLOK_ISARETLERI } from './kural-sozlesme.mjs';
+
+export const SUNUCULAR = Object.freeze(['context7', 'serena', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+
+export const ZAMAN_ASIMI_SN = Object.freeze({
+  context7: 240,
+  serena: 300,
+  'chrome-devtools': 60,
+  'yerel-araclar': 300,
+  'context-mode': 600,
+  fastsh: 240,
+  officecli: 240,
+  docling: 600,
+  trail: 300
+});
+
+// fastsh MCP girdisi kurucunun (fastsh install --with-rules) mülküdür; ajan-yaz doğrular, yazmaz.
+export const KURUCU_SUNUCULARI = Object.freeze(['fastsh']);
+
+export const PLATFORM_ADLARI = Object.freeze(['zcode', 'antigravity', 'opencode']);
+
+export const PLATFORM_YOLLARI = Object.freeze({
+  zcode: Object.freeze({ yapilandirma: Object.freeze(['.zcode', 'cli', 'config.json']), kural: Object.freeze(['.zcode', 'AGENTS.md']) }),
+  antigravity: Object.freeze({
+    yapilandirma: Object.freeze(['.gemini', 'config', 'mcp_config.json']),
+    kancalar: Object.freeze(['.gemini', 'config', 'hooks.json']),
+    kural: Object.freeze(['.gemini', 'AGENTS.md'])
+  }),
+  opencode: Object.freeze({ yapilandirma: Object.freeze(['.config', 'opencode', 'opencode.json']), kural: Object.freeze(['.config', 'opencode', 'AGENTS.md']) })
+});
+
+export const KANCA_ZAMAN_ASIMI_MS = 5000;
+
+export const TALIMAT_ESLESME = 'resume|fork|clear|compact';
+
+// Platforma özel tarif değerleri: serena --context ve context-mode --agent ölçülen kurulumlardan.
+const SERENA_BAGLAMLARI = Object.freeze({ zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' });
+const CONTEXT_MODE_AJANLARI = Object.freeze({ zcode: 'zcode', antigravity: 'gemini', opencode: 'opencode' });
+
+// npm ile kurulan sunucuların paket adı, varsayılan girdisi ve girdiden sonraki ek argümanlar.
+const NPM_TARIFLERI = Object.freeze({
+  context7: Object.freeze({ paket: '@upstash/context7-mcp', girdi: 'dist/index.js', ekler: Object.freeze([]) }),
+  'context-mode': Object.freeze({ paket: 'context-mode', girdi: 'server.mjs', ekler: Object.freeze([]) }),
+  officecli: Object.freeze({ paket: '@officecli/officecli', girdi: 'officecli.js', ekler: Object.freeze(['mcp']) }),
+  trail: Object.freeze({ paket: '@trailhq/trail-code', girdi: 'dist/bin/trail.js', ekler: Object.freeze(['mcp']) })
+});
+
+const DOCLING_ORTAM = Object.freeze({
+  DOCLING_MCP_CONVERSION_MODE: 'local',
+  DOCLING_MCP_DO_TABLE_STRUCTURE: 'true',
+  DOCLING_MCP_OCR_ENGINE: 'rapidocr',
+  DOCLING_MCP_OCR_LANG: 'iso:tr,iso:en',
+  DO_NOT_TRACK: '1',
+  HF_HUB_DISABLE_TELEMETRY: '1'
+});
+
+const BLOK_BASLIGI = '## Tool order (agents-tr)';
+const INGILIZCE_BOLUM = '## English — rule block';
+
+export function varsayilanKok() {
+  return path.join(os.homedir(), '.agents', 'agents-tr');
+}
+
+function npmKoku(env, platform) {
+  if (typeof env.NPM_PREFIX === 'string' && env.NPM_PREFIX.trim()) return env.NPM_PREFIX;
+  if (platform === 'win32' && typeof env.APPDATA === 'string' && env.APPDATA.trim()) return path.join(env.APPDATA, 'npm');
+  return '/usr/local';
+}
+
+function kokBetigi(kok, goreli) {
+  const yol = path.join(kok, goreli);
+  if (!fs.existsSync(yol)) throw new Error('Kök betiği bulunamadı: ' + goreli + ' (aranan: ' + yol + ')');
+  return yol;
+}
+
+// Paket girdisi yoksa package.json bin alanına düşer; o da yoksa paket adı ve npm i -g ipucuyla Türkçe hata.
+function npmBetigi(npmKok, paket, girdi) {
+  const paketDizini = path.join(npmKok, 'node_modules', ...paket.split('/'));
+  const girdiYolu = path.join(paketDizini, ...girdi.split('/'));
+  if (fs.existsSync(girdiYolu)) return girdiYolu;
+  let bin = '';
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(paketDizini, 'package.json'), 'utf8'));
+    if (typeof manifest.bin === 'string') bin = path.join(paketDizini, ...manifest.bin.split('/'));
+    else if (manifest.bin && typeof manifest.bin === 'object') {
+      const deger = Object.hasOwn(manifest.bin, paket) ? manifest.bin[paket] : Object.values(manifest.bin)[0];
+      if (typeof deger === 'string') bin = path.join(paketDizini, ...deger.split('/'));
+    }
+  } catch {
+    bin = '';
+  }
+  if (bin && fs.existsSync(bin)) return bin;
+  throw new Error('MCP npm paketi bulunamadı: ' + paket + ' (girdi: ' + girdi + '). Kurulum ipucu: npm i -g ' + paket);
+}
+
+// İkiliyi PATH, Node dizini ve bilinen yönetim dizinlerinde çözer; kurucu ikilileri için boş dönebilir.
+function ikiliCoz(ad, secenekler, zorunlu) {
+  const yol = komutYoluBul(ad, secenekler);
+  if (yol) return yol;
+  if (!zorunlu) return '';
+  throw new Error('Komut çözülemedi: ' + ad + ' PATH\'te görünmüyor. Kurulum ipucu: aracı kurun ve dizinini PATH\'e ekleyin');
+}
+
+function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
+  const sahip = KURUCU_SUNUCULARI.includes(ad) ? 'kurucu' : 'ajan-yaz';
+  // secenekler.platform işletim sistemi platformudur (uzantı çözümü); baglam.platform ise ajan platformudur.
+  const temel = { ad, zamanAsimiSn: ZAMAN_ASIMI_SN[ad], sahip };
+  if (ad === 'serena') {
+    return {
+      ...temel,
+      komut: ikiliCoz('serena', secenekler, true),
+      args: ['start-mcp-server', '--context', SERENA_BAGLAMLARI[platform], '--project-from-cwd', '--agent-interface', 'tools', '--enable-web-dashboard', 'false', '--enable-gui-log-window', 'false'],
+      env: { SERENA_USAGE_REPORTING: 'false' }
+    };
+  }
+  if (ad === 'chrome-devtools') {
+    return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('tarayici', 'sarmala.mjs'))], env: { TARAYICI_AJAN: platform } };
+  }
+  if (ad === 'yerel-araclar') {
+    return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('yerel', 'yerel-araclar.mjs'))], env: {} };
+  }
+  if (ad === 'fastsh') {
+    const komut = ikiliCoz('fastsh', secenekler, false);
+    return { ...temel, komut: komut || null, args: ['mcp'], env: {} };
+  }
+  if (ad === 'docling') {
+    return { ...temel, komut: ikiliCoz('docling-mcp-server', secenekler, true), args: ['--transport', 'stdio'], env: { ...DOCLING_ORTAM } };
+  }
+  const tarif = NPM_TARIFLERI[ad];
+  const betik = npmBetigi(npmKok, tarif.paket, tarif.girdi);
+  const ekler = ad === 'context-mode' ? ['--agent', CONTEXT_MODE_AJANLARI[platform]] : tarif.ekler;
+  return { ...temel, komut: process.execPath, args: [betik, ...ekler], env: ad === 'trail' ? { DO_NOT_TRACK: '1' } : {} };
+}
+
+// { env, kok, platform } bağlamından dokuz sunucunun mutlak komutlu tariflerini çözer; çözülemeyen komut Türkçe Error.
+export function tarifleriCoz(baglam) {
+  const { env, kok, platform } = baglam;
+  if (!PLATFORM_ADLARI.includes(platform)) throw new Error('Bilinmeyen platform: ' + platform + ' (beklenen: ' + PLATFORM_ADLARI.join(', ') + ')');
+  const npmKok = npmKoku(env, process.platform);
+  const secenekler = { env, kok, platform: process.platform };
+  const tarifler = {};
+  for (const ad of SUNUCULAR) {
+    tarifler[ad] = tarifCoz(ad, { env, kok, platform, npmKok, secenekler });
+  }
+  return tarifler;
+}
+
+export function zcodeGirdisi(tarif) {
+  return { type: 'stdio', command: tarif.komut, args: tarif.args, env: tarif.env, enabled: true, timeoutMs: tarif.zamanAsimiSn * 1000 };
+}
+
+export function antigravityGirdisi(tarif) {
+  return { command: tarif.komut, args: tarif.args, env: tarif.env, disabled: false, timeoutSeconds: tarif.zamanAsimiSn };
+}
+
+export function opencodeGirdisi(tarif) {
+  return {
+    type: 'local',
+    command: [tarif.komut, ...tarif.args],
+    environment: tarif.env,
+    disabled: false,
+    protocol: 'legacy',
+    timeout: { startup: tarif.zamanAsimiSn * 1000, catalog: tarif.zamanAsimiSn * 1000 }
+  };
+}
+
+// ZCode kancaları: talimat + dört Serena grubu; matcher'ı olmayan gruplarda alan hiç konmaz.
+export function zcodeKancalari(baglam) {
+  const secenekler = { env: baglam.env, kok: baglam.kok, platform: process.platform };
+  const serenaKanca = ikiliCoz('serena-hooks', secenekler, true);
+  const talimatBetigi = kokBetigi(baglam.kok, path.join('yerel', 'yerel-araclar.mjs'));
+  const kanca = (komut, args) => ({ type: 'process', command: komut, args, timeoutMs: KANCA_ZAMAN_ASIMI_MS });
+  const serenaGrubu = (eylem, matcher) => {
+    const grup = { hooks: [kanca(serenaKanca, [eylem, '--client', 'zcode'])] };
+    if (matcher) grup.matcher = matcher;
+    return grup;
+  };
+  return {
+    SessionStart: [{ matcher: TALIMAT_ESLESME, hooks: [kanca(process.execPath, [talimatBetigi, '--talimat'])] }, serenaGrubu('activate')],
+    PreToolUse: [serenaGrubu('remind', 'Read|Bash')],
+    PostToolUse: [serenaGrubu('reset', '^mcp__serena__.*$')],
+    Stop: [serenaGrubu('cleanup')]
+  };
+}
+
+// Antigravity kapanış kancası: üst düzey anahtar, tırnaklı komut satırı.
+export function antigravityKancalari(baglam) {
+  const komutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('kapanis-denetle.mjs')) + '"';
+  return { 'agents-tr-kapanis': { Stop: [{ type: 'command', command: komutSatiri }] } };
+}
+
+// Talimat dosyasının İngilizce bölüm gövdesini işaretli kural bloğuna çevirir; gövde "## Tool order" başlığıyla birlikte alınır.
+export function kuralBlokMetni(talimatYolu) {
+  let ham;
+  try {
+    ham = fs.readFileSync(talimatYolu, 'utf8');
+  } catch {
+    throw new Error('Talimat dosyası okunamadı: ' + talimatYolu);
+  }
+  const dizi = ham.replace(/\r\n?/g, '\n').split('\n');
+  const baslangic = dizi.indexOf(INGILIZCE_BOLUM);
+  if (baslangic < 0) throw new Error('Talimat dosyasında "' + INGILIZCE_BOLUM + '" bölümü yok: ' + talimatYolu);
+  const govde = [];
+  for (let i = baslangic + 1; i < dizi.length; i++) {
+    const satir = dizi[i];
+    if (satir.startsWith('## ') && satir !== BLOK_BASLIGI) break;
+    govde.push(satir);
+  }
+  const kirpik = govde.join('\n').trim();
+  if (!kirpik.includes(BLOK_BASLIGI)) throw new Error('Talimat dosyasının İngilizce bölümünde "' + BLOK_BASLIGI + '" başlığı yok: ' + talimatYolu);
+  const [bas, son] = BLOK_ISARETLERI['agents-tr:tools'];
+  return bas + '\n' + kirpik + '\n' + son;
+}

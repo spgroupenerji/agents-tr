@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612180436"
+version: "v202612192243"
 ---
 
 # Beceri Paketleri
@@ -12,14 +12,14 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | Proje dizini | Paket | Kapsam |
 | --- | --- | --- |
 | `03-obsidian/` | `obsidian.json` | `obsidianmd/obsidian-skills` deposundan yedi Obsidian becerisi (`hepsi:true`); kanca/kural/şablon adımları `obsidian-hafiza` katalog kaydındadır |
-| `04-bagimsiz-ve-icerik-araclari/` | — | `turkish-anti-ai-skill` katalog kaydıyla proje becerisi olarak `.agents/skills` altına kurulur; diğer satırlar (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) tek başına ayrı dizinde/izole kurulur, `.agents/skills` içine kopyalanmaz, paket yok |
-| `05-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
-| `06-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
-| `07-arayuz-tasarimi/` | — | `awesome-design-md` dislanan veri satırı; `impeccable` katalog kaydıyla proje becerisi olarak kurulur; beceri paketi yok |
-| `08-web-kodlama-ve-hareket/` | `web-hareket.json` | `emilkowalski/skills` ve `modern-web-guidance` becerileri paketten gelir; `motion` katalog kaydı, `canvas-ui` elle kurulan dislanan satır |
-| `09-programatik-video/` | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
-| `10-ucboyut-ve-simulasyon/` | `uc-boyut.json` | 3B/simülasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
-| `11-seo-geo/` | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
+| `05-bagimsiz-ve-icerik-araclari/` | — | `turkish-anti-ai-skill` katalog kaydıyla proje becerisi olarak `.agents/skills` altına kurulur; diğer satırlar (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) tek başına ayrı dizinde/izole kurulur, `.agents/skills` içine kopyalanmaz, paket yok |
+| `06-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
+| `07-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
+| `08-arayuz-tasarimi/` | — | `awesome-design-md` dislanan veri satırı; `impeccable` katalog kaydıyla proje becerisi olarak kurulur; beceri paketi yok |
+| `09-web-kodlama-ve-hareket/` | `web-hareket.json` | `emilkowalski/skills` ve `modern-web-guidance` becerileri paketten gelir; `motion` katalog kaydı, `canvas-ui` elle kurulan dislanan satır |
+| `10-programatik-video/` | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
+| `11-ucboyut-ve-simulasyon/` | `uc-boyut.json` | 3B/simülasyon becerileri; MCP ve kütüphane satırları katalog stratejisiyle kurulur |
+| `12-seo-geo/` | `seo-geo.json` | `seo-expert` ve `geo-optimizer` becerileri; diğer satırlar `python-venv` / `python-mcp` |
 
 Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `07` ve `04` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
 

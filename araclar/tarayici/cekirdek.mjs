@@ -5,7 +5,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-export const KOMUTLAR = Object.freeze(['ac', 'kapat', 'durum']);
+export const KOMUTLAR = Object.freeze(['ac', 'kapat', 'durum', 'kisayol']);
 export const MOD_PAYLASILAN = 'paylasilan';
 export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
@@ -31,13 +31,24 @@ export const KOMUT_CIKTI_SINIRI_BAYT = 16777216;
 export const SS_YOLLARI = Object.freeze(['ss', '/usr/sbin/ss', '/sbin/ss']);
 export const SAHIP_DESENI = /^[\w.-]{1,64}$/;
 export const SURUM_DESENI = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
+export const KISAYOL_YERLERI = Object.freeze(['baslat', 'masaustu']);
+export const KISAYOL_DOSYA_ADI = 'Test Chrome (ajanlar için).lnk';
+const KISAYOL_ACIKLAMA = 'Ajanlara ayrılan test Chrome: uzaktan hata ayıklama portuyla başlatılır';
+const KISAYOL_BETIK_ONEKI = 'agents-tr-kisayol-';
+const KOMUT_DEGERLI_SECENEKLERI = Object.freeze({ ac: ['sahib', 'port'], kapat: ['sahib', 'pid'], durum: [], kisayol: ['yer', 'port'] });
+const KOMUT_BAYRAK_SECENEKLERI = Object.freeze({ ac: ['ayri'], kapat: [], durum: [], kisayol: ['plan', 'sil'] });
 
 // Programatik çağrıda da sahip adı dosya sistemi ve kira sözlüğü için güvenli kalır; `:` Windows profil yolunu kırar.
 export function sahipTemizle(sahip) {
   return (typeof sahip === 'string' ? sahip : '').replace(/[^\w.-]/g, '-').slice(0, 64);
 }
 
-const KULLANIM = 'ac [--ayri] [--sahib kimlik] [--port N] | kapat --pid N [--sahib kimlik] | durum';
+// Chrome'un uzaktan hata ayıklama bayrakları: denetçinin başlatma kodu ile kısayol bu tek işlevden beslenir.
+export function hataAyiklamaBayraklari(port) {
+  return ['--remote-debugging-port=' + port, '--remote-debugging-address=127.0.0.1'];
+}
+
+const KULLANIM = 'ac [--ayri] [--sahib kimlik] [--port N] | kapat --pid N [--sahib kimlik] | durum | kisayol [--yer baslat|masaustu] [--port N] [--plan] [--sil]';
 
 const uyu = (ms) => new Promise((cozum) => setTimeout(cozum, ms));
 const dize = (deger) => (typeof deger === 'string' ? deger.trim() : '');
@@ -50,16 +61,26 @@ function tamSayi(deger, ad, alt, ust) {
 
 // Komut satırını çözer; bilinmeyen ya da eksik seçenekler açıklayıcı hatayla reddedilir.
 export function argumanlariCoz(ham) {
-  const ayar = { komut: ham[0] || '', ayri: false, sahip: '', port: 0, pid: null };
+  const komut = ham[0] || '';
+  if (!KOMUTLAR.includes(komut)) throw new Error('Komut geçersiz: ' + (komut || '(boş)') + '. Kullanım: ' + KULLANIM);
+  const degerli = KOMUT_DEGERLI_SECENEKLERI[komut];
+  const bayraklar = KOMUT_BAYRAK_SECENEKLERI[komut];
+  const ayar = { komut, ayri: false, sahip: '', port: 0, pid: null };
+  if (komut === 'kisayol') {
+    ayar.yer = 'baslat';
+    ayar.plan = false;
+    ayar.sil = false;
+  }
   for (let i = 1; i < ham.length; i++) {
     const arg = ham[i];
-    if (arg === '--ayri') {
-      ayar.ayri = true;
-      continue;
-    }
     const esitlik = arg.indexOf('=');
     const ad = arg.startsWith('--') ? arg.slice(2, esitlik < 0 ? undefined : esitlik) : '';
-    if (!['sahib', 'port', 'pid'].includes(ad)) throw new Error('Bilinmeyen seçenek: ' + arg + '. Kullanım: ' + KULLANIM);
+    if (bayraklar.includes(ad)) {
+      if (esitlik >= 0) throw new Error('--' + ad + ' değer almaz. Kullanım: ' + KULLANIM);
+      ayar[ad] = true;
+      continue;
+    }
+    if (!degerli.includes(ad)) throw new Error('Bilinmeyen seçenek: ' + arg + '. Kullanım: ' + KULLANIM);
     const metin = esitlik < 0 ? ham[i + 1] : arg.slice(esitlik + 1);
     if (esitlik < 0) i++;
     if (metin === undefined || metin === '' || metin.startsWith('--')) throw new Error('--' + ad + ' için değer gerekli. Kullanım: ' + KULLANIM);
@@ -67,13 +88,16 @@ export function argumanlariCoz(ham) {
       if (!SAHIP_DESENI.test(metin)) throw new Error('Geçersiz --sahib değeri (1–64 karakter: harf, rakam, tire, nokta): ' + metin);
       ayar.sahip = metin;
     } else if (ad === 'port') {
-      ayar.port = tamSayi(metin, '--port', 0, EN_BUYUK_PORT);
-    } else {
+      ayar.port = tamSayi(metin, '--port', komut === 'kisayol' ? 1 : 0, EN_BUYUK_PORT);
+    } else if (ad === 'pid') {
       ayar.pid = tamSayi(metin, '--pid', 1, Number.MAX_SAFE_INTEGER);
+    } else {
+      if (!KISAYOL_YERLERI.includes(metin)) throw new Error('--yer geçersiz: ' + metin + ' (baslat ya da masaustu)');
+      ayar.yer = metin;
     }
   }
-  if (!KOMUTLAR.includes(ayar.komut)) throw new Error('Komut geçersiz: ' + (ayar.komut || '(boş)') + '. Kullanım: ' + KULLANIM);
-  if (ayar.komut === 'kapat' && ayar.pid === null) throw new Error('kapat için --pid gerekli. Kullanım: ' + KULLANIM);
+  if (komut === 'kapat' && ayar.pid === null) throw new Error('kapat için --pid gerekli. Kullanım: ' + KULLANIM);
+  if (komut === 'kisayol' && ayar.plan && ayar.sil) throw new Error('--plan ile --sil birlikte kullanılamaz. Kullanım: ' + KULLANIM);
   return ayar;
 }
 
@@ -162,8 +186,44 @@ export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolut
   };
 }
 
-// Config dosyasını okur; eksik dosya ve bozuk JSON açıklayıcı hatayla bildirilir.
-export function configDosyadanOku(kok) {
+// npm genel kök adayları: `npm root -g` sonucunu komut çalıştırmadan bilinen kurulum konumlarından üretir.
+export function npmGenelDizinleri({ env = process.env, platform = process.platform, kok = os.homedir(), varMi = fs.existsSync } = {}) {
+  const adaylar = [];
+  const ekle = (dizin) => {
+    if (dizin && !adaylar.includes(dizin)) adaylar.push(dizin);
+  };
+  const appdata = typeof env.APPDATA === 'string' ? env.APPDATA.trim() : '';
+  if (platform === 'win32') {
+    if (appdata) ekle(path.join(appdata, 'npm', 'node_modules'));
+    ekle(path.join(path.dirname(process.execPath), 'node_modules'));
+  } else if (platform === 'darwin') {
+    ekle('/usr/local/lib/node_modules');
+    ekle('/opt/homebrew/lib/node_modules');
+  } else {
+    ekle('/usr/local/lib/node_modules');
+    ekle('/usr/lib/node_modules');
+  }
+  const nvm = path.join(kok, '.nvm', 'versions', 'node');
+  if (varMi(nvm)) {
+    for (const surum of fs.readdirSync(nvm).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) ekle(path.join(nvm, surum, 'lib', 'node_modules'));
+  }
+  return adaylar;
+}
+
+// Kurulu chrome-devtools-mcp sürümünü paket bildiriminden okur; çözülemezse boş dize döner.
+export function kuruluDevtoolsSurumu({ dizinler = npmGenelDizinleri(), oku = (yol) => fs.readFileSync(yol, 'utf8') } = {}) {
+  for (const dizin of dizinler) {
+    try {
+      const bildirim = JSON.parse(oku(path.join(dizin, 'chrome-devtools-mcp', 'package.json')));
+      const surum = dize(bildirim.version);
+      if (surum && SURUM_DESENI.test(surum)) return surum;
+    } catch { /* sonraki aday dizin denenir */ }
+  }
+  return '';
+}
+
+// Config dosyasını okur; eksik alanlara varsayılan değer verir, chromeDevtoolsSurum verilmediyse kurulu paketten çözülür.
+export function configDosyadanOku(kok, { kuruluSurum } = {}) {
   const yol = path.join(kok, 'tarayici.json');
   let ham;
   try {
@@ -177,7 +237,79 @@ export function configDosyadanOku(kok) {
   } catch (e) {
     throw new Error('Tarayıcı config JSON çözülemedi (' + yol + '): ' + e.message);
   }
+  if (ayar && typeof ayar === 'object' && !Array.isArray(ayar) && !dize(ayar.chromeDevtoolsSurum)) {
+    ayar.chromeDevtoolsSurum = (kuruluSurum === undefined ? kuruluDevtoolsSurumu() : kuruluSurum) || VARSAYILAN_CHROME_DEVTOOLS_SURUM;
+  }
   return configDogrula(ayar, { kok });
+}
+
+// Kısayol tanımı: .lnk yolu yer ile ev/APPDATA'dan belirlenir; bayraklar denetçinin başlatma bayraklarıyla aynıdır.
+export function kisayolTanimi(config, { yer = 'baslat', port = 0, ev = os.homedir(), appdata = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming') } = {}) {
+  if (!KISAYOL_YERLERI.includes(yer)) throw new Error('Kısayol yeri geçersiz: ' + yer + ' (baslat ya da masaustu)');
+  const hedefPort = port ? tamSayi(port, 'port', 1, EN_BUYUK_PORT) : config.chromePortlari.alt;
+  const dizin = yer === 'masaustu' ? path.join(ev, 'Desktop') : path.join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+  return { hedefYolu: path.join(dizin, KISAYOL_DOSYA_ADI), hedef: config.uygulama, argumanlar: hataAyiklamaBayraklari(hedefPort), aciklama: KISAYOL_ACIKLAMA };
+}
+
+// PowerShell dizgesi kurar: tek tırnağı katlar, ASCII dışı her kod noktasını [char]0x… ile ekler; betik böylece salt ASCII kalır.
+export function powershellDizesi(metin) {
+  const parcalar = [];
+  let tampon = '';
+  for (const karakter of String(metin)) {
+    const kod = karakter.codePointAt(0);
+    if (kod < 0x80) {
+      tampon += karakter === "'" ? "''" : karakter;
+      continue;
+    }
+    if (tampon) {
+      parcalar.push("'" + tampon + "'");
+      tampon = '';
+    }
+    const birimler = kod > 0xFFFF ? [((kod - 0x10000) >> 10) + 0xD800, ((kod - 0x10000) & 0x3FF) + 0xDC00] : [kod];
+    parcalar.push(birimler.map((birim) => '[char]0x' + birim.toString(16).toUpperCase().padStart(4, '0')).join(' + '));
+  }
+  if (tampon) parcalar.push("'" + tampon + "'");
+  return parcalar.join(' + ') || "''";
+}
+
+// Kısayolu WScript.Shell ile yazan PowerShell betiği; CRLF satırsonlarıyla, BOM'suz ASCII olarak %TEMP%'e yazılır.
+export function kisayolBetigi(tanim) {
+  const satirlar = [
+    "$ErrorActionPreference = 'Stop'",
+    '$w = New-Object -ComObject WScript.Shell',
+    '$k = $w.CreateShortcut(' + powershellDizesi(tanim.hedefYolu) + ')',
+    '$k.TargetPath = ' + powershellDizesi(tanim.hedef),
+    '$k.Arguments = ' + powershellDizesi(tanim.argumanlar.join(' ')),
+    '$k.WorkingDirectory = ' + powershellDizesi(path.dirname(tanim.hedef)),
+    '$k.Description = ' + powershellDizesi(tanim.aciklama),
+    '$k.Save()',
+    'if (-not (Test-Path -LiteralPath (' + powershellDizesi(tanim.hedefYolu) + '))) { throw ' + powershellDizesi('Kısayol dosyası oluşturulamadı') + ' }'
+  ];
+  return satirlar.join('\r\n') + '\r\n';
+}
+
+// Kısayolu yazar: betik %TEMP%'de üretilir, powershell.exe ile çalıştırılır ve silinir; hedef dosya oluşmazsa hata verilir.
+export async function kisayolYaz(tanim, { platform = process.platform, gecici = os.tmpdir(), yaz = fs.writeFileSync, sil = fs.rmSync, dizinAc = fs.mkdirSync, varMi = fs.existsSync, kosuturucu } = {}) {
+  if (platform !== 'win32') throw new Error('Kısayol yazımı yalnız Windows\'ta yapılabilir');
+  dizinAc(path.dirname(tanim.hedefYolu), { recursive: true });
+  const betikYolu = path.join(gecici, KISAYOL_BETIK_ONEKI + process.pid + '.ps1');
+  yaz(betikYolu, kisayolBetigi(tanim), 'utf8');
+  try {
+    await (kosuturucu || ((argumanlar) => calistir('powershell', argumanlar)))(['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', betikYolu]);
+  } catch (e) {
+    throw new Error('Kısayol yazılamadı (' + betikYolu + '): ' + (e instanceof Error ? e.message : String(e)));
+  } finally {
+    sil(betikYolu, { force: true });
+  }
+  if (!varMi(tanim.hedefYolu)) throw new Error('Kısayol yazılamadı: ' + tanim.hedefYolu);
+  return { ...tanim, yazildi: tanim.hedefYolu };
+}
+
+// Kısayolu kaldırır; olmayan kısayolda hata vermez.
+export function kisayolSil(tanim, { varMi = fs.existsSync, sil = fs.rmSync } = {}) {
+  const vardi = varMi(tanim.hedefYolu);
+  if (vardi) sil(tanim.hedefYolu, { force: true });
+  return { hedefYolu: tanim.hedefYolu, silindi: vardi };
 }
 
 function jsonOku(yol) {
@@ -496,7 +628,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
   };
 
   async function baslat(port, profil) {
-    const args = ['--remote-debugging-port=' + port, '--remote-debugging-address=127.0.0.1'];
+    const args = hataAyiklamaBayraklari(port);
     if (profil) {
       fs.mkdirSync(profil, { recursive: true });
       args.push('--user-data-dir=' + profil);

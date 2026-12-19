@@ -7,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR, SITE_EK_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
-import { TALIMAT } from './yerel/yerel-araclar.mjs';
+import { talimatMetni } from './yerel/yerel-araclar.mjs';
 import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { TURKIYE_OFSET_MS } from './surum.mjs';
+import { PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
+import { kuralDosyasiAyrist } from './kural-sozlesme.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
@@ -31,7 +33,30 @@ const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
 const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
-const YASAK_HOOK_ADLARI = ['ripwire', 'graft-hooks', 'trail', 'plannotator', 'fastsh'];
+// Kanca denetimi ad yasaklaması değil izin tablosudur (design §5.2/§8.3): (olay, araç, eşleşme, argüman) tablosu.
+const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
+const PROCESS_KANCA_ALANLARI = ['type', 'command', 'args', 'timeoutMs', 'statusMessage'];
+const YONETILEN_KANCA_ADLARI = ['context-mode', 'serena', 'fastsh', 'yerel-araclar', 'kapanis-denetle', 'trail', 'ripwire', 'docling', 'officecli', 'chrome-devtools', 'context7'];
+const KANCA_IZIN_TABLOLARI = Object.freeze({
+  ZCode: Object.freeze({
+    'context-mode': Object.freeze({ olaylar: Object.freeze(['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse']) }),
+    fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'Bash' }), args: Object.freeze(['hook', 'zcode']) }),
+    serena: Object.freeze({
+      olaylar: Object.freeze(['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop']),
+      eslesme: Object.freeze({ PreToolUse: 'Read|Bash', PostToolUse: '^mcp__serena__.*$' }),
+      eylemler: Object.freeze({ SessionStart: 'activate', PreToolUse: 'remind', PostToolUse: 'reset', Stop: 'cleanup' })
+    }),
+    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart']) })
+  }),
+  Antigravity: Object.freeze({
+    fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'run_command' }), args: Object.freeze(['hook', 'antigravity']) }),
+    kapanis: Object.freeze({ olaylar: Object.freeze(['Stop']) })
+  })
+});
+// Kural dosyası sözleşmesi (design §5.4): önek = AGENTS-en.md baytları, ardından yalnız izinli yönetilen bloklar.
+const KURAL_DOSYA_GORELI = { zcode: ['.zcode', 'AGENTS.md'], antigravity: ['.gemini', 'AGENTS.md'], opencode: ['.config', 'opencode', 'AGENTS.md'] };
+const KURAL_IZINLI_BLOKLAR = { zcode: ['agents-tr:tools', 'fastsh'], antigravity: ['agents-tr:tools'], opencode: ['agents-tr:tools', 'fastsh'] };
+const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode' };
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
@@ -60,12 +85,67 @@ const AGIR_MCP_SUNUCULARI = ['chrome-devtools', 'docling', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
 const SIKI = process.argv.includes('--siki');
 const SEMA = process.argv.includes('--sema');
+const MASKESIZ = process.argv.includes('--maskesiz');
+const AJANLAR_KIP = process.argv.includes('--ajanlar');
+// --platform <a1,a2>: yapılandırma denetimleri yalnız seçilen platformlarda koşar; boşsa eski davranış (algılanan tüm platformlar).
+function platformSecimiOku() {
+  const i = process.argv.indexOf('--platform');
+  if (i < 0) return [];
+  return String(process.argv[i + 1] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+const SECILI_PLATFORMLAR = AJANLAR_KIP ? [] : platformSecimiOku();
+if (SECILI_PLATFORMLAR.length) {
+  const bilinmeyen = SECILI_PLATFORMLAR.filter((a) => !PLATFORM_ADLARI.includes(a));
+  if (bilinmeyen.length) {
+    console.error('Bilinmeyen platform: ' + bilinmeyen.join(', ') + ' (geçerli: ' + PLATFORM_ADLARI.join(', ') + ')');
+    process.exit(1);
+  }
+}
 const hatalar = [];
-const hata = (m) => hatalar.push(m);
-const rapor = { platformlar: [], tarayici: null, beceri: [], kopru: [], canli: [], sema: [], semaToplam: null, temizlik: { adaylar: [], korunanlar: [] }, hatalar, uyarilar: [] };
-const yaz = (m) => { if (!JSON_CIKTISI) console.log(m); };
-const uyar = (m) => { rapor.uyarilar.push(m); if (!JSON_CIKTISI) console.log('UYARI ' + m); };
+const rapor = { platformlar: [], kuralDosyalari: [], kapsamDisi: [], ajanlar: null, tarayici: null, beceri: [], kopru: [], canli: [], sema: [], semaToplam: null, temizlik: { adaylar: [], korunanlar: [] }, hatalar, uyarilar: [] };
+// Yol maskeleme (D-09): metin çıktısı ve --json hata/uyarı dizelerinde kullanıcı dizinleri %… biçiminde gizlenir; --maskesiz kapatır.
+const EV_YOLU = homedir();
+const YEREL_APPDATA_YOLU = typeof process.env.LOCALAPPDATA === 'string' ? process.env.LOCALAPPDATA : '';
+const APPDATA_YOLU = typeof process.env.APPDATA === 'string' ? process.env.APPDATA : '';
+const MASKE_ESLESMELERI = [[YEREL_APPDATA_YOLU, '%LOCALAPPDATA%'], [APPDATA_YOLU, '%APPDATA%'], [EV_YOLU, '%USERPROFILE%']]
+  .filter(([yol]) => yol && yol.length > 3)
+  .sort((a, b) => b[0].length - a[0].length);
+function maskele(metin) {
+  if (MASKESIZ) return String(metin);
+  let s = String(metin);
+  for (const [yol, etiket] of MASKE_ESLESMELERI) s = s.replace(new RegExp(yol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), etiket);
+  return s;
+}
+const hata = (m) => hatalar.push(maskele(m));
+const yaz = (m) => { if (!JSON_CIKTISI) console.log(maskele(m)); };
+const uyar = (m) => { rapor.uyarilar.push(maskele(m)); if (!JSON_CIKTISI) console.log('UYARI ' + maskele(m)); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
+
+// Tek tespit işlevi (design §5.6.5): dizin + çalıştırılabilir kanıtıyla kurulu ajan listesi.
+function platformTespiti(ev) {
+  const yerelAppData = YEREL_APPDATA_YOLU.trim() ? YEREL_APPDATA_YOLU : join(ev, 'AppData', 'Local');
+  const adaylar = [
+    { platform: 'zcode', kanitlar: [[join(ev, '.zcode', 'cli', 'config.json'), '.zcode/cli/config.json'], [join(ev, '.zcode'), '.zcode']] },
+    { platform: 'antigravity', kanitlar: [[join(yerelAppData, 'Programs', 'antigravity'), 'Programs/antigravity'], [join(ev, '.gemini', 'config', 'mcp_config.json'), '.gemini/config/mcp_config.json']] },
+    { platform: 'opencode', kanitlar: [[join(yerelAppData, 'Programs', 'ai.opencode.desktop', 'opencode-cli.exe'), 'Programs/ai.opencode.desktop/opencode-cli.exe'], [join(ev, '.config', 'opencode', 'opencode.json'), '.config/opencode/opencode.json'], [join(ev, '.config', 'opencode', 'opencode.jsonc'), '.config/opencode/opencode.jsonc']] },
+    { platform: 'vscode', kanitlar: [[join(yerelAppData, 'Programs', 'Microsoft VS Code', 'bin', 'copilot-shim', 'copilot.exe'), 'Programs/Microsoft VS Code/bin/copilot-shim/copilot.exe']] }
+  ];
+  return adaylar.map(({ platform, kanitlar }) => {
+    const bulunan = kanitlar.find(([y]) => existsSync(y));
+    return { platform, kurulu: !!bulunan, kanit: bulunan ? bulunan[1] : '' };
+  });
+}
+
+// --ajanlar: salt okunur kurulu ajan listesi (A-06); başka denetim koşmaz, çıkış 0.
+if (AJANLAR_KIP) {
+  rapor.ajanlar = platformTespiti(EV_YOLU);
+  if (JSON_CIKTISI) console.log(JSON.stringify(rapor, null, 2));
+  else {
+    yaz('Ajan\tKurulu\tKanıt');
+    for (const a of rapor.ajanlar) yaz(a.platform + '\t' + (a.kurulu ? 'evet' : 'hayır') + '\t' + (a.kanit || '-'));
+  }
+  process.exit(0);
+}
 
 const mdDosyalari = [];
 // İzlenmeyen `md/` kullanıcı defteri denetim kapsamı dışındadır.
@@ -247,21 +327,21 @@ function opsiyonelEnvanterDenetle() {
 }
 opsiyonelEnvanterDenetle();
 
-// 01 çekirdek kataloğu ile 12 alternatif havuzu aynı bağlantıyı taşımaz.
+// 01 çekirdek kataloğu ile 14 alternatif havuzu aynı bağlantıyı taşımaz.
 function havuzDenetle() {
   const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
   const k01 = new Set(urller('01-yuklenecekler/README.md'));
-  const k12 = new Set(urller('13-alternatifler/README.md'));
-  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 13-alternatifler aynı bağlantıyı içeriyor: ' + u);
+  const k12 = new Set(urller('14-alternatifler/README.md'));
+  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 14-alternatifler aynı bağlantıyı içeriyor: ' + u);
 }
 havuzDenetle();
 
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
-const PROJE_DIZINLERI = ['03-obsidian', '04-bagimsiz-ve-icerik-araclari', '05-oyun-gelistirme', '06-tersine-muhendislik', '07-arayuz-tasarimi', '08-web-kodlama-ve-hareket', '09-programatik-video', '10-ucboyut-ve-simulasyon', '11-seo-geo'];
+const PROJE_DIZINLERI = ['03-obsidian', '05-bagimsiz-ve-icerik-araclari', '06-oyun-gelistirme', '07-tersine-muhendislik', '08-arayuz-tasarimi', '09-web-kodlama-ve-hareket', '10-programatik-video', '11-ucboyut-ve-simulasyon', '12-seo-geo'];
 function projeKatalogDenetle() {
-  // Sınıflandırma bütünlüğü: her 03–11 satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
+  // Sınıflandırma bütünlüğü: her proje satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
   const repoKoku = (u) => {
     let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
     const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
@@ -296,41 +376,41 @@ function projeKatalogDenetle() {
     if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
     const h = satir.split('|');
     const einstAd = h.length > 1 ? h[1].trim() : '';
-    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('03–11 kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
+    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('proje kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
     if (h.length !== 8) return;
     const ad = h[1].trim();
     if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
     const kapsam = h[3].trim().toLowerCase();
     const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
-    if (/@latest/.test(satir)) hata('03–11 kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
-    if (!PROJE_KAPSAM.includes(kapsam)) hata('03–11 kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
-    if (!stratejiler.length) hata('03–11 kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
-    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('03–11 kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+    if (/@latest/.test(satir)) hata('proje kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
+    if (!PROJE_KAPSAM.includes(kapsam)) hata('proje kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+    if (!stratejiler.length) hata('proje kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
+    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('proje kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
     const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
     if (baglanti) {
       const repo = repoKoku(baglanti[1]);
       gorulenRepolar.add(repo);
-      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('03–11 kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
+      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('proje kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
     }
   });
   }
-  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının 03–11 tablosunda satırı yok: ' + repo);
-  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının 03–11 tablosunda satırı yok: ' + repo);
-  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının 03–11 tablosunda satırı yok: ' + repo);
+  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının proje tablosunda satırı yok: ' + repo);
+  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının proje tablosunda satırı yok: ' + repo);
+  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının proje tablosunda satırı yok: ' + repo);
 }
 projeKatalogDenetle();
 
-// Kurulum komut merkezi README'dedir: her 03–11 bölümü kendi blok başlığına ve bölüm istemine bağlanır.
+// Kurulum komut merkezi README'dedir: her proje bölümü kendi blok başlığına ve bölüm istemine bağlanır.
 const BOLUM_CAPALARI = {
   '03-obsidian': '03-obsidian',
-  '04-bagimsiz-ve-icerik-araclari': '04-bağımsız-ve-içerik-araçları',
-  '05-oyun-gelistirme': '05-oyun-geliştirme',
-  '06-tersine-muhendislik': '06-tersine-mühendislik',
-  '07-arayuz-tasarimi': '07-arayüz-tasarımı',
-  '08-web-kodlama-ve-hareket': '08-web-kodlama-ve-hareket',
-  '09-programatik-video': '09-programatik-video',
-  '10-ucboyut-ve-simulasyon': '10-3b-ve-simülasyon',
-  '11-seo-geo': '11-seogeo'
+  '05-bagimsiz-ve-icerik-araclari': '05-bağımsız-ve-içerik-araçları',
+  '06-oyun-gelistirme': '06-oyun-geliştirme',
+  '07-tersine-muhendislik': '07-tersine-mühendislik',
+  '08-arayuz-tasarimi': '08-arayüz-tasarımı',
+  '09-web-kodlama-ve-hareket': '09-web-kodlama-ve-hareket',
+  '10-programatik-video': '10-programatik-video',
+  '11-ucboyut-ve-simulasyon': '11-3b-ve-simülasyon',
+  '12-seo-geo': '12-seogeo'
 };
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
@@ -420,8 +500,9 @@ kurulumKomutDenetle();
 function hazirlikDenetle() {
   const cekirdek = readFileSync(join(KOK, 'araclar', 'yerel', 'yerel-cekirdek.mjs'), 'utf8');
   if (!cekirdek.includes('export function hazirlikOlc')) hata('Hazırlık kanıtı üreticisi eksik');
-  if (!TALIMAT.includes('canli-dogrulanmadi') || !TALIMAT.includes('yerel_durum')) hata('TALIMAT hazırlık kanıtı sözleşmesini taşımıyor');
-  if (/en ucuza|kapanışta kullanmadığın/i.test(TALIMAT)) hata('TALIMAT kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
+  const talimat = talimatMetni();
+  if (!talimat.includes('canli-dogrulanmadi') || !talimat.includes('yerel_durum')) hata('Köprü talimatı hazırlık kanıtı sözleşmesini taşımıyor');
+  if (/en ucuza|kapanışta kullanmadığın/i.test(talimat)) hata('Köprü talimatı kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
   const roller = readFileSync(join(KOK, '01-yuklenecekler', 'arac-rolleri.md'), 'utf8');
   if (!roller.includes('## Hazırlık kanıtı')) hata('arac-rolleri.md hazırlık kanıtı bölümü yok');
   const kurulum = readFileSync(join(KOK, 'KURULUM.md'), 'utf8');
@@ -493,7 +574,7 @@ for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
-  const numarali = /^\d{2}-/.test(d) && Number(d.slice(0, 2)) >= 1 && Number(d.slice(0, 2)) <= 14;
+  const numarali = /^\d{2}-/.test(d);
   if (!numarali) continue;
   if (existsSync(join(KOK, r)) && !existsSync(join(KOK, l))) { hata('Numaralı dizinde linkler.md eksik: ' + d); continue; }
   if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;
@@ -570,6 +651,32 @@ async function cevreDenetle() {
   const ev = homedir();
   const canliAdaylari = [];
   const semaAdaylari = [];
+
+  const komutParcalari = (komut) => [...String(komut || '').matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
+  const komutTabani = (yol) => basename(String(yol || '')).toLowerCase();
+
+  // Kanca hangi yönetilen araca ait: taban adı (fastsh/serena-hooks/kapanis/hook.mjs/--talimat) önce, sonra yönetilen ad taraması.
+  function kancaSinifi(kanca) {
+    if (!kanca || typeof kanca !== 'object') return '';
+    const komut = typeof kanca.command === 'string' ? kanca.command : '';
+    const parcalar = komutParcalari(komut);
+    const args = Array.isArray(kanca.args) ? kanca.args.map(String) : parcalar.slice(1);
+    const adlar = parcalar.concat(args).map(komutTabani);
+    if (adlar.some((b) => /^fastsh(\.exe)?$/.test(b))) return 'fastsh';
+    if (adlar.some((b) => b.startsWith('serena-hooks'))) return 'serena';
+    if (adlar.some((b) => b === 'kapanis-denetle.mjs')) return 'kapanis';
+    if (komut.includes('context-mode') || adlar.some((b) => b === 'hook.mjs')) return 'context-mode';
+    if (args.includes('--talimat') || adlar.some((b) => b === 'yerel-araclar.mjs')) return 'kopru';
+    const metin = JSON.stringify(kanca).toLowerCase();
+    return YONETILEN_KANCA_ADLARI.find((ad) => metin.includes(ad)) || '';
+  }
+
+  // process kancasında ZCode şeması dışı alan kanca düşürür: bilinmeyen alan hatadır.
+  function processAlanDenetle(platform, kanca) {
+    if (!kanca || kanca.type !== 'process') return;
+    const fazladan = Object.keys(kanca).filter((a) => !PROCESS_KANCA_ALANLARI.includes(a));
+    if (fazladan.length) hata(platform + ': process kanca bilinmeyen alan: ' + fazladan.join(', '));
+  }
 
   // Tanımlı bir girdinin komutunu ve tüm argümanlarını tek düzeye indirir (OpenCode'da komut dizi olabilir).
   function komutVeArgumanlar(tanim) {
@@ -785,6 +892,7 @@ async function cevreDenetle() {
     if (!existsSync(yol)) return null;
     let ham = readFileSync(yol, 'utf8').replace(/^\uFEFF/, '');
     if (/\.jsonc$/.test(yol)) ham = ham.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, dizi) => dizi || '').replace(/,\s*([}\]])/g, '$1');
+    if (!ham.trim()) return { veri: null };
     try {
       return { veri: JSON.parse(ham) };
     } catch (e) {
@@ -792,33 +900,46 @@ async function cevreDenetle() {
     }
   }
 
-  // Antigravity kapanış kancası: global hooks.json (veya settings.json) içinde Stop → kapanis-denetle.mjs.
+  // --platform verildiğinde seçilmeyen platformlar kapsam dışı bilgiye dönüşür; varsayılan eski davranıştır.
+  const kapsamDisiMi = (platform) => SECILI_PLATFORMLAR.length > 0 && !(PLATFORM_ANAHTARI[platform] && SECILI_PLATFORMLAR.includes(PLATFORM_ANAHTARI[platform]));
+
+  // Antigravity kapanış kancası: hooks.json izin tablosuyla denetlenir; hooks.json yoksa settings.json'da arama yapılır.
   const antigravityVar = ['.gemini/antigravity', '.gemini/antigravity-cli', '.gemini/antigravity-ide'].some((d) => existsSync(join(ev, d)));
-  if (antigravityVar) {
+  if (antigravityVar && !kapsamDisiMi('Antigravity')) {
     const kapanisKancasi = (nesne) => {
       if (!nesne || typeof nesne !== 'object') return false;
       if (Array.isArray(nesne.Stop) && nesne.Stop.some((e) => JSON.stringify(e).includes('kapanis-denetle.mjs'))) return true;
       return Object.values(nesne).some(kapanisKancasi);
     };
-    const kancaVar = [join(ev, '.gemini', 'config', 'hooks.json'), join(ev, '.gemini', 'settings.json')].some((dosya) => {
-      const okunan = jsonOku(dosya);
-      return okunan && !okunan.hata && kapanisKancasi(okunan.veri);
-    });
-    if (!kancaVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+    const hooksYolu = join(ev, '.gemini', 'config', 'hooks.json');
+    if (existsSync(hooksYolu)) {
+      const okunan = jsonOku(hooksYolu);
+      if (okunan.hata) hata('Antigravity: hooks.json çözülemedi (' + hooksYolu + '): ' + okunan.hata);
+      else antigravityKancalariDenetle(okunan.veri, hooksYolu);
+    } else {
+      const kancaVar = [join(ev, '.gemini', 'settings.json')].some((dosya) => {
+        const okunan = jsonOku(dosya);
+        return okunan && !okunan.hata && kapanisKancasi(okunan.veri);
+      });
+      if (!kancaVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+    }
     if (!existsSync(join(ev, '.agents', 'agents-tr', 'kapanis-denetle.mjs'))) hata('Kapanış denetçisi kopyası yok: ~/.agents/agents-tr/kapanis-denetle.mjs');
   }
 
   // ZCode araç şemalarını erteler ve MCP instructions'ı modele iletmez (2026-12-02 oturum ölçümü): köprünün talimatı SessionStart kancasıyla taşınır; kancanın betiği MCP girdisiyle aynı kalıcı kopyadır.
   function zcodeTalimatKancasiDenetle(v) {
     const hooks = v.hooks && typeof v.hooks === 'object' ? v.hooks : {};
-    const kancalar = ((hooks.events && Array.isArray(hooks.events.SessionStart) ? hooks.events.SessionStart : []).flatMap((oge) => (oge && Array.isArray(oge.hooks) ? oge.hooks : [])));
     const betikBul = (args) => Array.isArray(args) && args.find((a) => typeof a === 'string' && isAbsolute(a) && basename(a).toLowerCase() === 'yerel-araclar.mjs');
-    const kanca = kancalar.find((k) => k && k.type === 'process' && k.args && k.args.includes('--talimat') && betikBul(k.args));
+    const kancaBul = (oge) => (oge && Array.isArray(oge.hooks) ? oge.hooks : []).find((k) => k && k.type === 'process' && k.args && k.args.includes('--talimat') && betikBul(k.args));
+    const girdiler = hooks.events && Array.isArray(hooks.events.SessionStart) ? hooks.events.SessionStart : [];
+    const kancaGirdisi = girdiler.find((oge) => kancaBul(oge));
+    const kanca = kancaGirdisi ? kancaBul(kancaGirdisi) : null;
     if (Object.keys(hooks).length && hooks.enabled !== true) hata('ZCode: hooks.enabled true olmalı; olmadan yapılandırma dosyası kancaları çalışmaz');
     if (!kanca) {
       hata('ZCode: yerel araç köprüsü talimat kancası yok; KURULUM Aşama 3 ile hooks.events.SessionStart altına --talimat kancası kurulmalı');
       return;
     }
+    if (kancaGirdisi.matcher !== TALIMAT_ESLESME) hata('ZCode: talimat kancası eşleşmesi ' + TALIMAT_ESLESME + ' olmalı: ' + (kancaGirdisi.matcher || '(yok)'));
     const betik = betikBul(kanca.args);
     yaz('Yerel araç köprüsü talimat kancası: ' + betik + ' --talimat');
     if (typeof kanca.command !== 'string' || !isAbsolute(kanca.command)) hata('ZCode: talimat kancası command mutlak yol olmalı: ' + (kanca.command || '(yok)'));
@@ -827,29 +948,111 @@ async function cevreDenetle() {
     if (kopruBetigi && resolve(betik).toLowerCase() !== resolve(kopruBetigi).toLowerCase()) hata('ZCode: talimat kancası MCP girdisiyle aynı kalıcı kopyayı göstermeli: ' + betik);
   }
 
-  // ZCode kancaları: context-mode'un resmî hook.mjs kancası izinlidir; diğer yasak adlar reddedilir.
+  // ZCode kancaları: izin tablosuna göre (olay, araç, eşleşme, args) denetlenir; yönetilen ad geçmeyen kanca bilgi satırıdır.
   function zcodeKancalariDenetle(v, yol) {
     const hooks = v && v.hooks && typeof v.hooks === 'object' ? v.hooks : {};
-    const kancaMetni = JSON.stringify(hooks);
-    for (const ad of YASAK_HOOK_ADLARI) if (kancaMetni.includes(ad)) hata('ZCode: yasak hook (' + yol + '): ' + ad);
+    if (Object.keys(hooks).length && hooks.enabled !== true) hata('ZCode: hooks.enabled true olmalı; olmadan yapılandırma dosyası kancaları çalışmaz');
     const olaylar = hooks.events && typeof hooks.events === 'object' ? hooks.events : {};
-    const izinliOlaylar = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse'];
+    const tablo = KANCA_IZIN_TABLOLARI.ZCode;
     let contextModeVar = false;
+    let fastshSirasi = -1;
+    let contextModeSirasi = -1;
+    let sira = 0;
     for (const [olay, girdiler] of Object.entries(olaylar)) {
       for (const girdi of Array.isArray(girdiler) ? girdiler : []) {
+        const eslesme = girdi && typeof girdi.matcher === 'string' ? girdi.matcher : '';
         for (const kanca of girdi && Array.isArray(girdi.hooks) ? girdi.hooks : []) {
-          const metin = JSON.stringify(kanca || {});
-          if (!metin.includes('context-mode')) continue;
-          contextModeVar = true;
+          const sinif = kancaSinifi(kanca);
+          if (olay === 'PreToolUse') {
+            if (sinif === 'fastsh' && fastshSirasi < 0) fastshSirasi = sira;
+            if (sinif === 'context-mode' && contextModeSirasi < 0) contextModeSirasi = sira;
+            sira++;
+          }
+          if (!sinif) { yaz('ZCode: kullanıcı kancası (' + yol + '): ' + olay + (eslesme ? ' / ' + eslesme : '')); continue; }
+          const kural = tablo[sinif];
+          if (!kural) { hata('ZCode: tablo dışı yönetilen kanca (' + yol + '): ' + sinif + ' / ' + olay); continue; }
+          if (!kural.olaylar.includes(olay)) { hata('ZCode: ' + sinif + ' kancası tabloda ' + olay + ' olayında yok (' + yol + ')'); continue; }
+          processAlanDenetle('ZCode', kanca);
+          if (sinif === 'kopru') continue;
           const komut = kanca && typeof kanca.command === 'string' ? kanca.command : '';
-          const parcalar = [...komut.matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
-          const gecerli = izinliOlaylar.includes(olay) && kanca.type === 'command' && parcalar.length === 4 && parcalar[2] === '--agent' && parcalar[3] === 'zcode' && parcalar[0] && parcalar[1] && isAbsolute(parcalar[0]) && isAbsolute(parcalar[1]) && basename(parcalar[1]).toLowerCase() === 'hook.mjs' && /(?:^|[\\/])context-mode[\\/]hook\.mjs$/i.test(parcalar[1]);
-          if (!gecerli) hata('ZCode: context-mode kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
+          const args = Array.isArray(kanca && kanca.args) ? kanca.args.map(String) : [];
+          if (sinif === 'context-mode') {
+            contextModeVar = true;
+            const parcalar = komutParcalari(komut);
+            const gecerli = kanca.type === 'command' && parcalar.length === 4 && parcalar[2] === '--agent' && parcalar[3] === 'zcode' && parcalar[0] && parcalar[1] && isAbsolute(parcalar[0]) && isAbsolute(parcalar[1]) && komutTabani(parcalar[1]) === 'hook.mjs' && /(?:^|[\\/])context-mode[\\/]hook\.mjs$/i.test(parcalar[1]);
+            if (!gecerli) hata('ZCode: context-mode kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
+          } else if (sinif === 'fastsh') {
+            const gecerli = kanca.type === 'process' && isAbsolute(komut) && /^fastsh(\.exe)?$/i.test(komutTabani(komut)) && JSON.stringify(args) === JSON.stringify(kural.args) && eslesme === kural.eslesme[olay];
+            if (!gecerli) hata('ZCode: fastsh kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)') + ' ' + args.join(' '));
+          } else {
+            const eylem = kural.eylemler[olay];
+            const gecerli = kanca.type === 'process' && isAbsolute(komut) && komutTabani(komut).startsWith('serena-hooks') && JSON.stringify(args) === JSON.stringify([eylem, '--client', 'zcode']) && (!kural.eslesme[olay] || eslesme === kural.eslesme[olay]);
+            if (!gecerli) hata('ZCode: serena kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)') + ' ' + args.join(' '));
+          }
         }
       }
     }
+    if (fastshSirasi >= 0 && contextModeSirasi >= 0 && fastshSirasi > contextModeSirasi) uyar("ZCode: PreToolUse sırası: fastsh girdisi context-mode'dan önce yazılmalı (ilk deny mesajı fastsh'ınki olmalı)");
     const contextModeEtkin = ham(v).some(([ad, tanim]) => ad === 'context-mode' && !(tanim && (tanim.enabled === false || tanim.disabled === true)));
     if (contextModeEtkin && hooks.enabled === true && !contextModeVar) hata('ZCode: context-mode kancası yok; context-mode setup --agents zcode ile kurulmalı');
+  }
+
+  // Antigravity hooks.json: izin tablosu yalnız fastsh-enforce ve agents-tr-kapanis taşır; tablo dışı yönetilen kanca hata.
+  function antigravityKancalariDenetle(veri, yol) {
+    if (!veri || typeof veri !== 'object' || Array.isArray(veri)) { hata('Antigravity: hooks.json beklenmeyen biçim: ' + yol); return; }
+    const tablo = KANCA_IZIN_TABLOLARI.Antigravity;
+    let kapanisVar = false;
+    for (const [ad, olaylar] of Object.entries(veri)) {
+      const olayNesnesi = olaylar && typeof olaylar === 'object' && !Array.isArray(olaylar) ? olaylar : {};
+      for (const [olay, girdiler] of Object.entries(olayNesnesi)) {
+        for (const girdi of Array.isArray(girdiler) ? girdiler : []) {
+          const eslesme = girdi && typeof girdi.matcher === 'string' ? girdi.matcher : '';
+          // Antigravity biçimi karışıktır: PreToolUse girdisi {matcher, hooks:[…]} sarar, Stop girdisi kanca olabilir.
+          const kancalar = girdi && Array.isArray(girdi.hooks) ? girdi.hooks : [girdi];
+          for (const kanca of kancalar) {
+            const sinif = kancaSinifi(kanca);
+            if (!sinif) { yaz('Antigravity: kullanıcı kancası (' + yol + '): ' + ad); continue; }
+            const kural = tablo[sinif];
+            if (!kural) { hata('Antigravity: tablo dışı yönetilen kanca (' + yol + '): ' + sinif + ' / ' + olay); continue; }
+            if (!kural.olaylar.includes(olay)) { hata('Antigravity: ' + sinif + ' kancası tabloda ' + olay + ' olayında yok (' + yol + ')'); continue; }
+            const komut = kanca && typeof kanca.command === 'string' ? kanca.command : '';
+            const parcalar = komutParcalari(komut);
+            if (sinif === 'fastsh') {
+              const gecerli = kanca.type === 'command' && parcalar.length === 3 && isAbsolute(parcalar[0]) && /^fastsh(\.exe)?$/i.test(komutTabani(parcalar[0])) && parcalar[1] === 'hook' && parcalar[2] === 'antigravity' && eslesme === kural.eslesme[olay];
+              if (!gecerli) hata('Antigravity: fastsh kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)'));
+            } else {
+              const betik = parcalar.find((p) => komutTabani(p) === 'kapanis-denetle.mjs');
+              const gecerli = kanca.type === 'command' && betik && isAbsolute(betik);
+              if (!gecerli) hata('Antigravity: kapanış kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
+              else kapanisVar = true;
+            }
+          }
+        }
+      }
+    }
+    if (!kapanisVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+  }
+
+  // Kural dosyası denetimi: önek eşitliği + yalnız izinli bloklar + agents-tr:tools bloğu kaynağıyla bayt eşitliği.
+  function kuralDosyasiDenetle(platform, yol) {
+    const sonuc = { hatalar: [], uyarilar: [], bloklar: [], yok: false };
+    if (!existsSync(yol)) { sonuc.yok = true; return sonuc; }
+    const anayasaN = oku('AGENTS-en.md').replace(/\r\n/g, '\n');
+    const metinN = readFileSync(yol, 'utf8').replace(/\r\n/g, '\n');
+    if (!metinN.startsWith(anayasaN)) { sonuc.hatalar.push('kural dosyası öneki AGENTS-en.md ile eşit değil: ' + yol); return sonuc; }
+    let ayrik;
+    try { ayrik = kuralDosyasiAyrist(metinN.slice(anayasaN.length)); }
+    catch (e) { sonuc.hatalar.push('kural dosyası ayrıştırılamadı (' + yol + '): ' + (e instanceof Error ? e.message : String(e))); return sonuc; }
+    sonuc.bloklar = [...ayrik.sira];
+    const izinli = KURAL_IZINLI_BLOKLAR[platform] || [];
+    for (const ad of ayrik.sira) if (!izinli.includes(ad)) sonuc.uyarilar.push({ zcode: 'ZCode', antigravity: 'Antigravity', opencode: 'OpenCode' }[platform] + ' kural dosyası: beklenmeyen blok: ' + ad);
+    if (ayrik.onek || ayrik.artan.length) sonuc.hatalar.push('kural dosyasında yönetilen bloklar dışında serbest metin var: ' + yol);
+    if (!ayrik.sira.includes('agents-tr:tools')) { sonuc.hatalar.push('kural dosyasında agents-tr:tools bloğu yok: ' + yol); return sonuc; }
+    try {
+      const beklenen = kuralBlokMetni(join(KOK, '01-yuklenecekler', 'arac-talimati.md'));
+      if (ayrik.bloklar['agents-tr:tools'] !== beklenen) sonuc.hatalar.push('kural dosyası agents-tr:tools bloğu kaynağıyla aynı değil (eski blok): ' + yol);
+    } catch (e) { sonuc.hatalar.push('agents-tr:tools bloğu kaynağı okunamadı: ' + (e instanceof Error ? e.message : String(e))); }
+    return sonuc;
   }
 
   // Beceri köklerini sayar; yinelenen adları raporlar (arac-rolleri.md yüzey bütçesi).
@@ -1109,6 +1312,7 @@ async function cevreDenetle() {
     ['Gemini CLI', [join(ev, '.gemini', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})]
   ];
   for (const [platform, yollar, cikar, ek] of platformlar) {
+    if (kapsamDisiMi(platform)) { yaz(platform + ': kapsam dışı'); rapor.kapsamDisi.push({ platform }); continue; }
     const yol = yollar.find((y) => existsSync(y));
     if (!yol) {
       yaz(platform + ': yapılandırma yok');
@@ -1124,8 +1328,21 @@ async function cevreDenetle() {
       hata(platform + ': yapılandırma çözülemedi (' + yol + '): ' + okunan.hata);
       continue;
     }
+    if (!okunan.veri || typeof okunan.veri !== 'object') { yaz(platform + ': yapılandırma yok (dosya boş)'); continue; }
     if (ek) ek(okunan.veri, yol);
     girdileriYaz(platform, cikar(okunan.veri));
+    // Kapsamdaki platformda kural dosyası sözleşmesi denetlenir; olmayan platformda bu denetim koşmaz.
+    const kapsamAnahtari = PLATFORM_ANAHTARI[platform];
+    if (kapsamAnahtari) {
+      const kuralYolu = join(ev, ...KURAL_DOSYA_GORELI[kapsamAnahtari]);
+      const kural = kuralDosyasiDenetle(kapsamAnahtari, kuralYolu);
+      if (kural.yok) hata(platform + ': kural dosyası yok: ' + kuralYolu);
+      else {
+        for (const h of kural.hatalar) hata(h);
+        for (const u of kural.uyarilar) uyar(u);
+      }
+      rapor.kuralDosyalari.push({ platform: kapsamAnahtari, dosya: kuralYolu, bloklar: kural.bloklar, hataSayisi: kural.hatalar.length + (kural.yok ? 1 : 0), yok: kural.yok });
+    }
     if (platform === 'ZCode') zcodeTalimatKancasiDenetle(okunan.veri);
   }
   // --sema: etkin stdio sunucularını yan etkisiz tools/list ile ölçer; adlar ve platformlar tekilleştirilir.

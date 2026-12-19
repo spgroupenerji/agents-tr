@@ -16,16 +16,15 @@ export const DOSYA_SINIRI = 20;
 export const SEMBOL_DESENI = /^[\w.:#$@/-]{1,120}$/;
 export const DOSYA_DESENI = /^[\w./\\-]{1,300}$/;
 export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'oneri']);
-export const TRAIL_EYLEMLERI = Object.freeze(['harita', 'cagri', 'kontrol', 'not']);
+export const TRAIL_EYLEMLERI = Object.freeze(['kontrol', 'not']);
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 export const SUPERPOWERS_BECERILERI = Object.freeze(['using-superpowers', 'brainstorming', 'writing-plans', 'executing-plans', 'test-driven-development', 'systematic-debugging', 'verification-before-completion', 'requesting-code-review', 'receiving-code-review', 'dispatching-parallel-agents', 'subagent-driven-development', 'using-git-worktrees', 'finishing-a-development-branch', 'writing-skills', 'diagnosing-superpowers']);
 
-// Eylem verilmezse niyet alanlarından çıkarılır: not için baslik/metin, çağrı için sembol.
+// Eylem verilmezse niyet alanından çıkarılır: not için baslik/metin.
 function trailEylemi(istek = {}) {
   const ham = typeof istek.eylem === 'string' ? istek.eylem.trim() : '';
   if (ham) return ham;
   if (istek.baslik !== undefined || istek.metin !== undefined) return 'not';
-  if (istek.sembol !== undefined) return 'cagri';
   return '';
 }
 
@@ -50,12 +49,68 @@ export function aracKomutu(ad, { env = process.env, platform = process.platform,
   return { ad, komut: yol, on: [], yol };
 }
 
+// project.yml'nin üst düzey `language_servers` listesini okur: satır içi `[a, b]` ya da alt satırlarda `- a`; yorum, tırnak ve boş değerler yok sayılır.
+function dilSunuculari(metin) {
+  const satirlar = String(metin).replace(/\r\n?/g, '\n').split('\n');
+  const anahtar = satirlar.findIndex((s) => /^language_servers\s*:/.test(s));
+  if (anahtar < 0) return [];
+  const oge = (s) => s.split('#')[0].replace(/[[\]'"]/g, '').trim();
+  const gecerli = (d) => d !== '' && d !== '~' && d !== 'null';
+  const satirIci = oge(satirlar[anahtar].slice(satirlar[anahtar].indexOf(':') + 1));
+  if (satirIci) return satirIci.split(',').map(oge).filter(gecerli);
+  const liste = [];
+  for (const satir of satirlar.slice(anahtar + 1)) {
+    const ogeSatiri = satir.match(/^\s*-\s*(.*)$/);
+    if (ogeSatiri) liste.push(oge(ogeSatiri[1]));
+    else if (!/^\s*(#|$)/.test(satir)) break;
+  }
+  return liste.filter(gecerli);
+}
+
+const TRAIL_INDEKS_DIZINI = 'graft';
+const TRAIL_PROJE_YOK_NOTU = 'proje .trail yok; init proje yazımıdır';
+const TRAIL_INDEKSIZ_NOTU = 'proje .trail var ama indeks yok; MCP 0 araç listeler, hata değildir; init proje yazımıdır';
+const TRAIL_INDEKSLI_NOTU = 'proje .trail var, indeks (graft) var';
+const SERENA_PROJE_YOK_NOTU = 'project.yml yok; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
+const SERENA_DIL_YOK_NOTU = 'language_servers boş; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
+const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
+const YONLENDIRME_KOD_ARACI = '1. basamak: kod aracı (harita/kod arama) — ilk çağrı `trail_repo_map` (repoya yabancıysan), yoksa `trail_find_code`';
+const YONLENDIRME_DIL_SUNUCUSU = '2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`';
+const YONLENDIRME_KAPSAM_ARACI = '3. basamak: kapsam aracı `kod_ara`/`etki` (köprü) — ilk çağrı `kod_ara` (görev metniyle)';
+const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir';
+
+const hataMesaji = (e) => (e instanceof Error ? e.message : String(e));
+
+// Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; eksik ya da okunamayan yapılandırma hazırsızdır.
+function serenaProjeDurumu(dizin) {
+  const yol = path.join(dizin, '.serena', 'project.yml');
+  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU };
+  let diller;
+  try {
+    diller = dilSunuculari(fs.readFileSync(yol, 'utf8'));
+  } catch (e) {
+    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')' };
+  }
+  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU };
+  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU };
+}
+
+// Yönlendirme: çalışır olan en yüksek basamak ve ilk çağrısı; `.trail` varlığı indeks, proje dosyası varlığı çalışan dil sunucusu demek değildir.
+function yonlendirmeYaz(kanit) {
+  const durum = (ad) => (kanit.find((k) => k.ad === ad) || {}).durum;
+  if (durum('trail') === 'indeksli') return YONLENDIRME_KOD_ARACI;
+  if (durum('serena') === 'yapilandirilmis') return YONLENDIRME_DIL_SUNUCUSU;
+  if (durum('ripwire') === 'var') return YONLENDIRME_KAPSAM_ARACI;
+  return YONLENDIRME_METIN;
+}
+
 // Hazırlık kanıtı: yalnız yerel dosya/PATH varlığını okur, süreç başlatmaz ve ağ kullanmaz.
 // `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail check canlı doğrulama ister.
 export function hazirlikOlc({ env = process.env, platform = process.platform, home = os.homedir(), dizin = process.cwd(), bul } = {}) {
   const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
   const kanit = [];
-  const ekle = (ad, durum, aciklama) => kanit.push({ ad, durum, kanit: aciklama });
+  // `kanit` tam kanıttır (ikili yolu ile); `not` aynı kanıtın açılış kancasında basılan kısa halidir.
+  const ekle = (ad, durum, not, kanitEk) => kanit.push({ ad, durum, kanit: kanitEk ? kanitEk + '; ' + not : not, not });
   const aracDurum = (ad) => {
     try {
       const arac = bulFn(ad);
@@ -68,14 +123,17 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'));
   const trail = aracDurum('trail');
   if (!trail.var) ekle('trail', 'yok', trail.hata || 'ikili bulunamadı');
+  else if (!fs.existsSync(path.join(dizin, '.trail'))) ekle('trail', 'proje-yok', TRAIL_PROJE_YOK_NOTU, 'ikili: ' + trail.yol);
   else {
-    const projeTrail = fs.existsSync(path.join(dizin, '.trail'));
-    const kisiselTrail = fs.existsSync(path.join(home, '.trail'));
-    if (projeTrail || kisiselTrail) ekle('trail', 'var', 'ikili: ' + trail.yol + '; ' + (projeTrail ? 'proje .trail' : '~/.trail') + ' var');
-    else ekle('trail', 'proje-yok', 'ikili: ' + trail.yol + '; proje .trail yok; init proje yazımıdır');
+    const indeksli = fs.existsSync(path.join(dizin, TRAIL_INDEKS_DIZINI));
+    ekle('trail', indeksli ? 'indeksli' : 'indeksiz', indeksli ? TRAIL_INDEKSLI_NOTU : TRAIL_INDEKSIZ_NOTU, 'ikili: ' + trail.yol);
   }
   const serena = aracDurum('serena');
-  ekle('serena', serena.var ? 'canli-dogrulanmadi' : 'yok', serena.var ? 'ikili: ' + serena.yol + '; MCP/LSP canlı doğrulanmadı' : (serena.hata || 'serena ikilisi bulunamadı'));
+  if (!serena.var) ekle('serena', 'yok', serena.hata || 'serena ikilisi bulunamadı');
+  else {
+    const proje = serenaProjeDurumu(dizin);
+    ekle('serena', proje.durum, proje.not, 'ikili: ' + serena.yol);
+  }
   const beceriKoku = path.join(home, '.agents', 'skills');
   const superpowers = SUPERPOWERS_BECERILERI.filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
   if (superpowers.length === SUPERPOWERS_BECERILERI.length) ekle('superpowers', 'var', SUPERPOWERS_BECERILERI.length + ' beceri: ' + beceriKoku);
@@ -86,7 +144,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');
   if (fs.existsSync(projeKur) && fs.existsSync(katalog)) ekle('proje-kur', 'var', 'çalışma zamanı: ' + calismaZamani);
   else ekle('proje-kur', 'yok', 'çalışma zamanı eksik: ' + calismaZamani);
-  return { dizin, kanit, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'] };
+  return { dizin, kanit, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'], yonlendirme: yonlendirmeYaz(kanit) };
 }
 
 // Sınırı aşan çıktıdan baş ve son korunur, ortası sayaçla belirtilir; kanıt gerektiren sayı/liste için `tam` kullanılır.
@@ -105,10 +163,11 @@ export function zamanAsimiSinirla(deger, varsayilan = CALISMA_ZAMAN_ASIMI_MS) {
   return Math.min(Math.max(Math.round(sayi), 1000), INSA_ZAMAN_ASIMI_MS);
 }
 
+// Köprünün başlattığı alt süreçlerde telemetri kapalı tutulur: DO_NOT_TRACK kullanıcının değerinden bağımsız 1 olur.
 export function varsayilanCalistir(komut, argumanlar, { cwd, zamanAsimi = CALISMA_ZAMAN_ASIMI_MS } = {}) {
   const sinirliSure = zamanAsimiSinirla(zamanAsimi);
   return new Promise((cozum, reddet) => {
-    execFile(komut, argumanlar, { cwd, timeout: sinirliSure, maxBuffer: CIKTI_SINIRI_BAYT, windowsHide: true, encoding: 'utf8' }, (hata, cikti, hataCiktisi) => {
+    execFile(komut, argumanlar, { cwd, timeout: sinirliSure, maxBuffer: CIKTI_SINIRI_BAYT, windowsHide: true, encoding: 'utf8', env: { ...process.env, DO_NOT_TRACK: '1' } }, (hata, cikti, hataCiktisi) => {
       // Hata kodu önce: çıktı taşması zaman aşımı sanılmasın.
       if (hata && (hata.code === 'ENOENT' || hata.code === 'EACCES' || hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' || hata.killed)) {
         const neden = hata.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' ? 'çıktı sınırı aşıldı (' + CIKTI_SINIRI_BAYT + ' bayt)' : hata.killed ? 'zaman aşımı (' + sinirliSure + ' ms)' : hata.code;
@@ -213,7 +272,7 @@ export function yerelAraclar(secenek = {}) {
 
   const trail = async (istek = {}) => {
     const eylem = trailEylemi(istek);
-    if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not, `sembol` verilirse cagri varsayılır');
+    if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not varsayılır');
     const dizin = dizinCoz(istek.dizin);
     const arac = aracCoz('trail');
     let sonuc;
@@ -222,19 +281,8 @@ export function yerelAraclar(secenek = {}) {
       if (istek.kisisel === true) argumanlar.push('--personal');
       argumanlar.push(dizin);
       sonuc = await calistirAraci(arac, argumanlar, dizin, istek.zamanAsimi);
-    } else if (eylem === 'cagri') {
-      const derinlik = istek.derinlik === undefined ? 1 : Number(istek.derinlik);
-      if (!Number.isInteger(derinlik) || derinlik < 1 || derinlik > 10) throw new Error('`derinlik` 1-10 arası tam sayı olmalı');
-      const yon = istek.yon === 'out' ? 'out' : 'in';
-      sonuc = await calistirAraci(arac, ['callers', sembolAl(istek.sembol), '--json', '--direction', yon, '--depth', String(derinlik), dizin], dizin, istek.zamanAsimi);
     } else {
-      const argumanlar = eylem === 'harita' ? ['map', '--json', dizin] : ['check', '--json', dizin];
-      sonuc = await calistirAraci(arac, argumanlar, dizin, istek.zamanAsimi);
-      // Harita istenip grafik henüz kurulmamışsa bir kez inşa edilir (LLM'siz, $0), sonra harita yeniden alınır.
-      if (eylem === 'harita' && sonuc.kod !== 0 && /not built|trail build|graft|index/i.test(sonuc.cikti)) {
-        await calistirAraci(arac, ['build', dizin], dizin, INSA_ZAMAN_ASIMI_MS);
-        sonuc = await calistirAraci(arac, argumanlar, dizin, istek.zamanAsimi);
-      }
+      sonuc = await calistirAraci(arac, ['check', '--json', dizin], dizin, istek.zamanAsimi);
     }
     return sonucYaz('trail', eylem, sonuc, istek.tam === true);
   };
