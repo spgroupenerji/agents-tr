@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DUZEN_ESLESME,
   KANCA_ZAMAN_ASIMI_MS,
   KURUCU_SUNUCULARI,
   PLATFORM_ADLARI,
@@ -70,7 +71,8 @@ test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları
     opencode: { yapilandirma: ['.config', 'opencode', 'opencode.json'], kural: ['.config', 'opencode', 'AGENTS.md'] }
   });
   assert.equal(KANCA_ZAMAN_ASIMI_MS, 5000);
-  assert.equal(TALIMAT_ESLESME, 'resume|fork|clear|compact');
+  assert.equal(TALIMAT_ESLESME, 'startup|resume|fork|clear|compact');
+  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*)$');
   assert.equal(varsayilanKok(), path.join(os.homedir(), '.agents', 'agents-tr'));
 });
 
@@ -160,13 +162,14 @@ test('biçimleyiciler: üç platform girdisi alan kümesi ve değerleriyle bireb
   });
 });
 
-test('zcodeKancalari: beş grup, matcher/tür/args/timeout birebir, ek alan yok', (t) => {
+test('zcodeKancalari: altı grup, matcher/tür/args/timeout birebir, ek alan yok', (t) => {
   const b = baglamKur(t);
   const k = zcodeKancalari(b);
   assert.deepEqual(Object.keys(k), ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop']);
   const talimat = k.SessionStart[0];
   const activate = k.SessionStart[1];
-  const remind = k.PreToolUse[0];
+  const duzen = k.PreToolUse[0];
+  const remind = k.PreToolUse[1];
   const reset = k.PostToolUse[0];
   const cleanup = k.Stop[0];
   assert.deepEqual(Object.keys(talimat), ['matcher', 'hooks']);
@@ -175,6 +178,14 @@ test('zcodeKancalari: beş grup, matcher/tür/args/timeout birebir, ek alan yok'
     type: 'process',
     command: process.execPath,
     args: [path.join(b.kok, 'yerel', 'yerel-araclar.mjs'), '--talimat'],
+    timeoutMs: KANCA_ZAMAN_ASIMI_MS
+  });
+  assert.deepEqual(Object.keys(duzen), ['matcher', 'hooks']);
+  assert.equal(duzen.matcher, DUZEN_ESLESME);
+  assert.deepEqual(duzen.hooks[0], {
+    type: 'process',
+    command: process.execPath,
+    args: [path.join(b.kok, 'yerel', 'yerel-araclar.mjs'), '--duzen-kapisi'],
     timeoutMs: KANCA_ZAMAN_ASIMI_MS
   });
   const beklenen = [

@@ -46,7 +46,7 @@ const KANCA_IZIN_TABLOLARI = Object.freeze({
       eslesme: Object.freeze({ PreToolUse: 'Read|Bash', PostToolUse: '^mcp__serena__.*$' }),
       eylemler: Object.freeze({ SessionStart: 'activate', PreToolUse: 'remind', PostToolUse: 'reset', Stop: 'cleanup' })
     }),
-    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart']) })
+    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart', 'PreToolUse']) })
   }),
   Antigravity: Object.freeze({
     fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'run_command' }), args: Object.freeze(['hook', 'antigravity']) }),
@@ -973,7 +973,22 @@ async function cevreDenetle() {
           if (!kural) { hata('ZCode: tablo dışı yönetilen kanca (' + yol + '): ' + sinif + ' / ' + olay); continue; }
           if (!kural.olaylar.includes(olay)) { hata('ZCode: ' + sinif + ' kancası tabloda ' + olay + ' olayında yok (' + yol + ')'); continue; }
           processAlanDenetle('ZCode', kanca);
-          if (sinif === 'kopru') continue;
+          if (sinif === 'kopru') {
+            const kopruArg = Array.isArray(kanca && kanca.args) ? String(kanca.args[1] || '') : '';
+            const beklenenDegerler = olay === 'SessionStart' ? ['startup', 'resume', 'fork', 'clear', 'compact'] : olay === 'PreToolUse' ? ['Edit', 'Write', 'mcp__serena__get_symbols_overview'] : null;
+            const beklenenArg = olay === 'SessionStart' ? '--talimat' : olay === 'PreToolUse' ? '--duzen-kapisi' : '';
+            let eslesiyor = false;
+            try {
+              const desen = new RegExp(eslesme);
+              eslesiyor = Boolean(beklenenDegerler) && beklenenDegerler.every((deger) => desen.test(deger));
+            } catch {
+              eslesiyor = false;
+            }
+            if (!beklenenDegerler || kopruArg !== beklenenArg || !eslesiyor) {
+              hata('ZCode: köprü kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (kopruArg || '(argüman yok)') + (beklenenDegerler ? ' — eşleşme şunları kapsamalı: ' + beklenenDegerler.join(', ') : ''));
+            }
+            continue;
+          }
           const komut = kanca && typeof kanca.command === 'string' ? kanca.command : '';
           const args = Array.isArray(kanca && kanca.args) ? kanca.args.map(String) : [];
           if (sinif === 'context-mode') {

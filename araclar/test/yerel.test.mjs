@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
-import { ARACLAR, kancaCiktisi, talimatMetni } from '../yerel/yerel-araclar.mjs';
+import { ARACLAR, duzenKapisi, kancaCiktisi, talimatMetni } from '../yerel/yerel-araclar.mjs';
 import { komutYoluBul } from '../tarayici/sarmala.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
@@ -611,7 +611,8 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
     '## Bu oturum için hazırlık',
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
-    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.'
+    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.',
+    '- Serena araçları oturumda ertelenmiş olabilir: kullanmadan önce araç aramayla şemalarını yükle (`get_symbols_overview`, `find_symbol`, `replace_content`).'
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
   for (const girdi of [null, 'dizgi', 42, []]) {
@@ -648,4 +649,75 @@ test('varsayilanCalistir: alt süreç ortamında DO_NOT_TRACK=1 olur, kullanıc�
   const sonuc = await varsayilanCalistir(process.execPath, ['-e', 'console.log("N=" + process.env.DO_NOT_TRACK)'], { cwd: os.tmpdir() });
   assert.equal(sonuc.kod, 0);
   assert.match(sonuc.cikti, /N=1/);
+});
+
+test('--talimat canlı bloğu: çalışma dizini repo değilse alttaki git reposunu ölçer ve Serena etkinleştirmesini yönlendirir', (t) => {
+  const ev = geciciDizin(t);
+  const alt = path.join(ev, 'agents-tr');
+  fs.mkdirSync(path.join(alt, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(alt, '.serena'), { recursive: true });
+  fs.writeFileSync(path.join(alt, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const cikti = kancaCiktisi({ session_id: 'dene-7', cwd: ev, hook_event_name: 'SessionStart', source: 'startup' }, { home: ev, bul: sahteAracBul(['trail', 'ripwire']), simdi: new Date('2026-12-19T20:00:00.000Z') });
+  const canli = cikti.additionalContext.split('\n\n')[0].split('\n');
+  assert.ok(canli.some((s) => s.startsWith('- Çalışma dizini `' + ev + '` bir repo değil; alttaki repo `' + alt + '` için ölçüldü')), canli.join('\n'));
+  assert.ok(canli.includes('- Hazır olanlar (' + alt + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `yok` — ikili bulunamadı.'), canli.join('\n'));
+  assert.ok(canli.includes('- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.'), canli.join('\n'));
+  assert.ok(canli.some((s) => s.includes('ertelenmiş olabilir')), canli.join('\n'));
+});
+
+test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir kez reddeder; Serena çağrısı ve istisnalarda serbest bırakır', (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(repo, '.serena'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const dosya = path.join(repo, 'araclar', 'ornek.mjs');
+  fs.mkdirSync(path.dirname(dosya), { recursive: true });
+  fs.writeFileSync(dosya, 'export const x = 1;\n');
+  const duzen = (oturum, d = dosya, arac = 'Edit') => duzenKapisi({ session_id: oturum, tool_name: arac, tool_input: { file_path: d } }, { home: ev });
+  const ilk = duzen('o-1');
+  assert.ok(ilk, 'ilk düzenleme reddedilmeli');
+  const cozulen = JSON.parse(ilk);
+  assert.equal(cozulen.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.equal(cozulen.hookSpecificOutput.permissionDecision, 'deny');
+  assert.match(cozulen.hookSpecificOutput.permissionDecisionReason, /replace_content/);
+  assert.ok(cozulen.hookSpecificOutput.permissionDecisionReason.includes(repo), cozulen.hookSpecificOutput.permissionDecisionReason);
+  assert.ok(cozulen.hookSpecificOutput.additionalContext.includes('replace_content'));
+  assert.equal(duzen('o-1'), null, 'ikinci deneme serbest');
+  assert.equal(duzenKapisi({ session_id: 'o-2', tool_name: 'mcp__serena__get_symbols_overview', tool_input: {} }, { home: ev }), null);
+  assert.equal(duzen('o-2'), null);
+  const belge = path.join(repo, 'README.md');
+  fs.writeFileSync(belge, 'x');
+  assert.equal(duzen('o-3', belge), null);
+  assert.equal(duzen('o-3', path.join(repo, 'yeni.mjs')), null);
+  const dues = path.join(ev, 'basit');
+  fs.mkdirSync(path.join(dues, '.git'), { recursive: true });
+  fs.writeFileSync(path.join(dues, 'a.mjs'), 'x');
+  assert.equal(duzen('o-4', path.join(dues, 'a.mjs')), null);
+  assert.equal(duzenKapisi({ tool_name: 'Edit', tool_input: { file_path: dosya } }, { home: ev }), null);
+  assert.equal(duzenKapisi(null, { home: ev }), null);
+});
+
+test('--duzen-kapisi: stdin girdisiyle red/geç JSON çıktısı verir, bozuk girdide sessiz geçer', async (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(repo, '.serena'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const dosya = path.join(repo, 'a.mjs');
+  fs.writeFileSync(dosya, 'x');
+  const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');
+  const ortam = { ...process.env, USERPROFILE: ev, HOME: ev };
+  delete ortam.HOMEDRIVE;
+  delete ortam.HOMEPATH;
+  const girdi = JSON.stringify({ session_id: 'k-1', tool_name: 'Edit', tool_input: { file_path: dosya } });
+  const s1 = await surecCalistir(betik, ['--duzen-kapisi'], girdi, ortam);
+  assert.equal(s1.kod, 0, s1.hataCiktisi);
+  assert.equal(JSON.parse(s1.cikti).hookSpecificOutput.permissionDecision, 'deny');
+  const s2 = await surecCalistir(betik, ['--duzen-kapisi'], girdi, ortam);
+  assert.equal(s2.kod, 0);
+  assert.equal(s2.cikti.trim(), '');
+  const s3 = await surecCalistir(betik, ['--duzen-kapisi'], '{bozuk', ortam);
+  assert.equal(s3.kod, 0);
+  assert.equal(s3.cikti.trim(), '');
 });

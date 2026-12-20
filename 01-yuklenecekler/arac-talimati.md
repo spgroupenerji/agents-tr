@@ -1,6 +1,6 @@
 ---
 description: "Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe) ve ajan kural dosyalarına yazılan yönetilen blok (İngilizce)."
-version: "v202612192243"
+version: "v202612200801"
 ---
 
 # Araç Talimatı
@@ -20,7 +20,7 @@ Bu sunucu depo araçlarının yerel yüzeyidir: `yerel_durum`, `ripwire` ve Trai
 
 **Yapısal erişim basamakları** (yönelim ve sembol için; oturum açılış bloğu ve `yerel_durum` hangisinin çalıştığını söyler, oradan aşağı inilmez):
 1. Kod aracı (Trail MCP): yalnız Trail indeksli (`graft` dizini) **ve** çalışma dizini repo kökü olan oturumda görünür; 0 araç listeliyorsa çalışmıyor sayılır (hata değildir).
-2. Dil sunucusu (Serena): proje etkin ve dil sunucusu kalkmışken. Etkinleştirme iki çağrıdır: `initial_instructions` (oturum kimliğini verir), ardından `activate_project(project=<repo kökü>, session=<oturum kimliği>)`. Sonuç `Active language servers: .` (boş) ise ya da bir araç `No language servers available` derse bu oturumda çalışmıyor sayılır: düşüşü bildir, yeni oturum gerekir.
+2. Dil sunucusu (Serena): proje etkin ve dil sunucusu kalkmışken. Etkinleştirme iki çağrıdır: `initial_instructions` (oturum kimliğini verir), ardından `activate_project(project=<repo kökü>, session=<oturum kimliği>)`. Sonuç `Active language servers: .` (boş) ise ya da bir araç `No language servers available` derse bu oturumda çalışmıyor sayılır: düşüşü bildir, yeni oturum gerekir. Araç şemaları oturumda ertelenmişse (deferred) kullanmadan önce araç aramayla yükle. Var olan kod dosyasının düzenlemesi `replace_content` ile yapılır; ilk düzenlemeden önce proje etkinleştirilir ve `get_symbols_overview`/`find_symbol` ile incelenir.
 3. Kapsam aracı: köprü `ripwire` — `kod_ara`, `etki`, `test_sec`, `kapi`.
 4. Metin arama ve okuma (Read/Grep/fastsh): son basamak.
 
@@ -53,7 +53,7 @@ Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read
 
 **Structural access ladder** (for orientation and symbols; the session-start block and `yerel_durum` say which rung works — do not go below it):
 1. Code tool (Trail MCP): visible only in a session whose repository is Trail-indexed (`graft` directory) **and** whose working directory is the repository root; an empty tool list means it does not work (not an error).
-2. Language server (Serena): while the project is active and the language server is up. Activation is two calls: `initial_instructions` (returns the session id), then `activate_project(project=<repo root>, session=<session id>)`. If the result is `Active language servers: .` (empty) or a tool says `No language servers available`, it does not work in this session: declare the drop; a new session is required.
+2. Language server (Serena): while the project is active and the language server is up. Activation is two calls: `initial_instructions` (returns the session id), then `activate_project(project=<repo root>, session=<session id>)`. If the result is `Active language servers: .` (empty) or a tool says `No language servers available`, it does not work in this session: declare the drop; a new session is required. If tool schemas are deferred in this session, load them via tool search before use. Edits to existing code files are made with `replace_content`; before the first edit, activate the project and inspect with `get_symbols_overview`/`find_symbol`.
 3. Scope tool: the `ripwire` bridge — `kod_ara`, `etki`, `test_sec`, `kapi`.
 4. Text search and reading (Read/Grep/fastsh): last rung.
 

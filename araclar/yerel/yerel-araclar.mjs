@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { ARAC_ADLARI, aracKomutu, hazirlikOlc, yerelAraclar } from './yerel-cekirdek.mjs';
+import { ARAC_ADLARI, aracKomutu, hazirlikOlc, serenaProjeDurumu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
@@ -95,20 +95,131 @@ export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date
   const olay = typeof veri.hook_event_name === 'string' && veri.hook_event_name ? veri.hook_event_name : 'SessionStart';
   const cwd = typeof veri.cwd === 'string' && veri.cwd.trim() ? veri.cwd : process.cwd();
   const kok = repoKoku(cwd);
-  const olcumDizini = kok || cwd;
+  // Çalışma dizini repo değilse (ör. üst klasör açılmışsa) altındaki ilk git reposu ölçülür.
+  const altKok = kok ? null : altRepoBul(cwd);
+  const olcumDizini = kok || altKok || cwd;
   const hazirlik = hazirlikOlc({ home, dizin: olcumDizini, bul, env, platform });
   const parca = (ad, etiket) => {
     const k = hazirlik.kanit.find((x) => x.ad === ad) || { durum: 'yok', not: 'ölçülmedi' };
     return etiket + ' `' + k.durum + '` — ' + k.not;
   };
   const satirlar = ['## Bu oturum için hazırlık'];
-  if (!kok) satirlar.push('- Çalışma dizini `' + cwd + '` bir repo değil: yapısal araçlar repoyu göremez; oturumu repo kökünde aç.');
+  if (!kok) {
+    if (altKok) satirlar.push('- Çalışma dizini `' + cwd + '` bir repo değil; alttaki repo `' + altKok + '` için ölçüldü — oturumu repo kökünde aç.');
+    else satirlar.push('- Çalışma dizini `' + cwd + '` bir repo değil: yapısal araçlar repoyu göremez; oturumu repo kökünde aç.');
+  }
   satirlar.push('- Hazır olanlar (' + olcumDizini + ') — yapısal: ' + [parca('trail', 'kod aracı'), parca('serena', 'dil sunucusu'), parca('ripwire', 'kapsam aracı')].join('; ') + '.');
   satirlar.push('- Destek: ' + [parca('superpowers', 'superpowers'), parca('proje-kur', 'proje-kur')].join('; ') + '.');
   satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
+  if ((hazirlik.kanit.find((x) => x.ad === 'serena') || {}).durum === 'yapilandirilmis') {
+    satirlar.push('- Serena araçları oturumda ertelenmiş olabilir: kullanmadan önce araç aramayla şemalarını yükle (`get_symbols_overview`, `find_symbol`, `replace_content`).');
+  }
   const ilkGorulme = oturumIzle(veri, home, simdi);
   if (kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
   return { hookEventName: olay, additionalContext: satirlar.join('\n') + '\n\n' + talimatMetni() };
+}
+
+// Çalışma dizininin bir alt düzeyindeki ilk git reposunu bulur (üst klasör açılmış oturumlar için); yoksa null.
+function altRepoBul(ustDizin) {
+  let girdiler;
+  try {
+    girdiler = fs.readdirSync(ustDizin, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  for (const g of [...girdiler].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!g.isDirectory() || g.name.startsWith('.') || g.name === 'node_modules') continue;
+    const yol = path.join(ustDizin, g.name);
+    if (fs.existsSync(path.join(yol, '.git'))) return yol;
+  }
+  return null;
+}
+
+// Düzen kapısının kapsadığı kod dosyası uzantıları; belge/yapılandırma dosyaları kapıya girmez.
+const KAPI_KOD_UZANTILARI = Object.freeze(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.jsx', '.py', '.go', '.rs', '.java', '.kt', '.cs', '.c', '.h', '.cc', '.cpp', '.hpp', '.rb', '.php', '.swift', '.sh', '.ps1']);
+
+function kapiDurumDosyasi(home, oturum) {
+  return path.join(home, '.agents', 'agents-tr', 'kullanim', 'kapilar', oturum + '.json');
+}
+
+function kapiDurumOku(yol) {
+  try {
+    const veri = JSON.parse(fs.readFileSync(yol, 'utf8'));
+    return veri !== null && typeof veri === 'object' && !Array.isArray(veri) ? veri : {};
+  } catch {
+    return {};
+  }
+}
+
+function kapiDurumYaz(yol, veri) {
+  try {
+    fs.mkdirSync(path.dirname(yol), { recursive: true });
+    fs.writeFileSync(yol, JSON.stringify(veri) + '\n', 'utf8');
+    return true;
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] düzen kapısı durumu yazılamadı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+    return false;
+  }
+}
+
+// Düzen kapısı (PreToolUse): Serena aracı çağrılınca oturuma işaret koyar; kod dosyasında Serena kullanılmadan ilk Edit/Write'ta bir kez deny + yönlendirme döner. Her hatada açık kapı.
+export function duzenKapisi(girdi, { home = os.homedir() } = {}) {
+  const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
+  const arac = typeof veri.tool_name === 'string' ? veri.tool_name : '';
+  const oturum = typeof veri.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(veri.session_id) ? veri.session_id : '';
+  if (!oturum) return null;
+  const durumYolu = kapiDurumDosyasi(home, oturum);
+  if (arac.startsWith('mcp__serena__')) {
+    const durum = kapiDurumOku(durumYolu);
+    if (durum.serena !== true) {
+      durum.serena = true;
+      kapiDurumYaz(durumYolu, durum);
+    }
+    return null;
+  }
+  if (arac !== 'Edit' && arac !== 'Write') return null;
+  const giris = veri.tool_input !== null && typeof veri.tool_input === 'object' ? veri.tool_input : {};
+  const hedef = typeof giris.file_path === 'string' ? giris.file_path : (typeof giris.path === 'string' ? giris.path : '');
+  if (!hedef || !KAPI_KOD_UZANTILARI.includes(path.extname(hedef).toLowerCase())) return null;
+  if (!fs.existsSync(hedef)) return null;
+  const durum = kapiDurumOku(durumYolu);
+  if (durum.serena === true || durum.uyarildi === true) return null;
+  const kokDizin = repoKoku(path.dirname(path.resolve(hedef)));
+  if (!kokDizin) return null;
+  const proje = serenaProjeDurumu(kokDizin);
+  if (proje.durum !== 'yapilandirilmis') return null;
+  durum.uyarildi = true;
+  if (!kapiDurumYaz(durumYolu, durum)) return null;
+  const etkinlestirme = '`initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`';
+  return JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: 'Kod dosyası düzenlemesinden önce Serena sembol araçları kullanılır: ' + etkinlestirme + '; `get_symbols_overview`/`find_symbol` ile incele, düzenlemeyi `replace_content` ile yap. Araç şemaları ertelenmişse önce araç aramayla yükle. Serena bu repoda çalışmıyorsa düşüşü bildir. Bu uyarı oturumda bir kez; aynı işlemi yineleyebilirsin.',
+      additionalContext: 'Serena kullanılmadan kod dosyası düzenleniyordu; ' + etkinlestirme + ' ve `replace_content` kullan.'
+    }
+  });
+}
+
+async function duzenKapisiYaz() {
+  let ham = '';
+  process.stdin.setEncoding('utf8');
+  const baslangic = Date.now();
+  for await (const parca of process.stdin) {
+    ham += parca;
+    if (ham.length > KANCA_GIRDI_SINIRI_BAYT || Date.now() - baslangic > KANCA_DEADLINE_MS) {
+      process.stderr.write('[yerel-araclar] düzen kapısı girdisi sınır aştı\n');
+      break;
+    }
+  }
+  let girdi = {};
+  try {
+    girdi = ham.trim() ? JSON.parse(ham.trim()) : {};
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] düzen kapısı girdisi JSON değil: ' + (e instanceof Error ? e.message : String(e)) + '\n');
+  }
+  const cikti = duzenKapisi(girdi, { home: os.homedir() });
+  if (cikti) process.stdout.write(cikti + '\n');
 }
 
 export const ARACLAR = Object.freeze([
@@ -258,6 +369,12 @@ function ana() {
     talimatYaz().catch((e) => {
       process.stderr.write('[yerel-araclar] ' + (e instanceof Error ? e.message : String(e)) + '\n');
       process.exitCode = 1;
+    });
+    return;
+  }
+  if (process.argv.includes('--duzen-kapisi')) {
+    duzenKapisiYaz().catch((e) => {
+      process.stderr.write('[yerel-araclar] düzen kapısı hatası: ' + (e instanceof Error ? e.message : String(e)) + '\n');
     });
     return;
   }

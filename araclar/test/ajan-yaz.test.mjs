@@ -214,15 +214,16 @@ test('mcpBirlestir: boş mevcuda 8 hedef eklenir; aynı girdi ayni; zaman aşım
   assert.ok(!karisik.guncellenen.includes('fastsh') && !karisik.guncellenen.includes('baska-arac'));
 });
 
-test('zcodeKancalariBirlestir: boş events beş grupla kurulur; hedefe eşitken hiçbir değişiklik yok', (t) => {
+test('zcodeKancalariBirlestir: boş events altı grupla kurulur; hedefe eşitken hiçbir değişiklik yok', (t) => {
   const ortam = kokOrtami(t);
   const yonetilen = zcodeKancalari({ env: ortam.env, kok: ortam.kok, platform: 'zcode' });
 
   const bos = zcodeKancalariBirlestir({}, yonetilen);
   const grupSayisi = Object.values(bos.events).reduce((n, liste) => n + liste.length, 0);
-  assert.equal(grupSayisi, 5);
+  assert.equal(grupSayisi, 6);
   assert.deepEqual([...bos.eklenen].sort(), [
     'PostToolUse:serena-reset',
+    'PreToolUse:duzen-kapisi',
     'PreToolUse:serena-remind',
     'SessionStart:serena-activate',
     'SessionStart:talimat',
@@ -278,6 +279,7 @@ test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve s�
   assert.deepEqual(sonuc.events.PreToolUse[0], fastshGrup);
   assert.deepEqual(sonuc.events.PreToolUse[1], cmGrup('PreToolUse'));
   assert.deepEqual(sonuc.events.PreToolUse[2], yonetilen.PreToolUse[0]);
+  assert.deepEqual(sonuc.events.PreToolUse[3], yonetilen.PreToolUse[1]);
   assert.deepEqual(sonuc.events.SessionStart[0], cmGrup('SessionStart'));
   assert.deepEqual(sonuc.events.SessionStart[1], yonetilen.SessionStart[0]);
   assert.deepEqual(sonuc.events.SessionStart[2], yonetilen.SessionStart[1]);
@@ -285,7 +287,7 @@ test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve s�
   assert.deepEqual(sonuc.events.Stop[0], cmGrup('Stop'));
   assert.equal(sonuc.guncellenen.length, 0);
   assert.equal(sonuc.kaldirilan.length, 0);
-  assert.equal(sonuc.eklenen.length, 5);
+  assert.equal(sonuc.eklenen.length, 6);
 });
 
 test('antigravityKancalariBirlestir: fastsh-enforce aynen kalır; agents-tr-kapanis eklenir ve güncellenir', (t) => {
@@ -493,7 +495,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
   assert.deepEqual([...manifest.platformlar].sort(), ['antigravity', 'opencode', 'zcode']);
   assert.equal(manifest.sunucular.length, 24);
   assert.equal(manifest.dosyalar.length, 7);
-  assert.equal(manifest.kancalar.length, 6);
+  assert.equal(manifest.kancalar.length, 7);
   assert.deepEqual(manifest.temizlenenler, []);
 
   r = cli(argular, ortam);

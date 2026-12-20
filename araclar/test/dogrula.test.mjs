@@ -90,7 +90,7 @@ function blok({ id, ad, komut, args, argsListesi = [], ekler = [], yorumlu = fal
 
 const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 9222, ust: 9228 } };
 const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('sarmala.mjs') + "']", ekler, yorumlu });
-const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'resume|fork|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
+const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|resume|fork|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
 const CONTEXT_MODE_KANCASI = { type: 'command', command: '"' + process.execPath + '" "' + kalici('context-mode', 'hook.mjs') + '" --agent zcode', timeoutMs: 5000 };
 const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
 const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']", ekler: [['toolCallTimeoutMs: 240000', 6]] });
@@ -513,9 +513,10 @@ const FASTSH_ZCODE_KANCASI = { type: 'process', command: kalici('fastsh.exe'), a
 const serenaZcodeKancasi = (eylem) => ({ type: 'process', command: kalici('serena-hooks.exe'), args: [eylem, '--client', 'zcode'], timeoutMs: 5000 });
 const AG_FASTSH_KANCASI = { type: 'command', command: '"' + kalici('fastsh.exe') + '" hook antigravity', timeout: 5 };
 const AG_KAPANIS_KANCASI = { type: 'command', command: '"' + NODE_YOLU + '" "' + kalici('kapanis-denetle.mjs') + '"' };
+const duzenZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--duzen-kapisi'], timeoutMs: 5000 });
 const tamZcodeOlaylari = () => ({
   SessionStart: [
-    { matcher: 'resume|fork|clear|compact', hooks: [TALIMAT_KANCASI.events.SessionStart[0].hooks[0]] },
+    { matcher: 'startup|resume|fork|clear|compact', hooks: [TALIMAT_KANCASI.events.SessionStart[0].hooks[0]] },
     { hooks: [CONTEXT_MODE_KANCASI] },
     { hooks: [serenaZcodeKancasi('activate')] }
   ],
@@ -523,6 +524,7 @@ const tamZcodeOlaylari = () => ({
   PreToolUse: [
     { matcher: 'Bash', hooks: [FASTSH_ZCODE_KANCASI] },
     { matcher: CM_ESLESME_DESENI, hooks: [CONTEXT_MODE_KANCASI] },
+    { matcher: '^(Edit|Write|mcp__serena__.*)$', hooks: [duzenZcodeKancasi()] },
     { matcher: 'Read|Bash', hooks: [serenaZcodeKancasi('remind')] }
   ],
   PostToolUse: [
@@ -576,15 +578,28 @@ test('kanca izin tablosu: PreToolUse dizisinde fastsh girdisi ilk sırada değil
 
 test('kanca izin tablosu: serena remind eşleşmesi Read|Bash değilse hata', (t) => {
   const olaylar = tamZcodeOlaylari();
-  olaylar.PreToolUse[2].matcher = 'Read';
+  olaylar.PreToolUse[3].matcher = 'Read';
   const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: olaylar }), ...zcodeKurali() });
   assert.equal(sonuc.kod, 1);
   assert.match(sonuc.cikti, /ZCode: serena kancası doğrulanamadı/);
 });
 
+test('kanca izin tablosu: köprü talimat eşleyicisi beş oturum kaynağını kapsamalı; düzen kapısı eşleyicisi Edit/Write/Serena olmalı', (t) => {
+  const eksikTalimat = tamZcodeOlaylari();
+  eksikTalimat.SessionStart[0].matcher = 'resume|fork|clear|compact';
+  const s1 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: eksikTalimat }), ...zcodeKurali() });
+  assert.equal(s1.kod, 1);
+  assert.match(s1.cikti, /ZCode: köprü kancası doğrulanamadı/);
+  const eksikDuzen = tamZcodeOlaylari();
+  eksikDuzen.PreToolUse[2].matcher = '^(Edit|mcp__serena__.*)$';
+  const s2 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: eksikDuzen }), ...zcodeKurali() });
+  assert.equal(s2.kod, 1);
+  assert.match(s2.cikti, /ZCode: köprü kancası doğrulanamadı/);
+});
+
 test('kanca izin tablosu: serena-hooks komutu mutlak yol olmalı', (t) => {
   const olaylar = tamZcodeOlaylari();
-  olaylar.PreToolUse[2].hooks[0] = { type: 'process', command: 'serena-hooks', args: ['remind', '--client', 'zcode'], timeoutMs: 5000 };
+  olaylar.PreToolUse[3].hooks[0] = { type: 'process', command: 'serena-hooks', args: ['remind', '--client', 'zcode'], timeoutMs: 5000 };
   const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: olaylar }), ...zcodeKurali() });
   assert.equal(sonuc.kod, 1);
   assert.match(sonuc.cikti, /ZCode: serena kancası doğrulanamadı/);

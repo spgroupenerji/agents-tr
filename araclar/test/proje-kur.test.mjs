@@ -288,7 +288,7 @@ test('kur: sablon, kural ve ZCode kancası yazar; güncelleme çoğaltmaz; kaldi
   assert.equal(config.hooks.events.SessionStart.length, 2);
   const bizim = config.hooks.events.SessionStart.find((g) => (g.hooks || []).some((h) => (h.args || []).includes('obsidian-hafiza')));
   assert.ok(bizim);
-  assert.equal(bizim.matcher, 'startup|resume|clear|compact');
+  assert.equal(bizim.matcher, 'startup|resume|fork|clear|compact');
   assert.equal(bizim.hooks[0].type, 'process');
   assert.ok(config.hooks.events.UserPromptSubmit.some((g) => (g.hooks || []).some((h) => (h.args || []).includes('obsidian-hafiza'))));
   assert.equal(durum({ proje, platform: 'zcode' })[0].eksik.length, 0);

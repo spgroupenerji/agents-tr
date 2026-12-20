@@ -82,7 +82,7 @@ const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir'
 const hataMesaji = (e) => (e instanceof Error ? e.message : String(e));
 
 // Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; eksik ya da okunamayan yapılandırma hazırsızdır.
-function serenaProjeDurumu(dizin) {
+export function serenaProjeDurumu(dizin) {
   const yol = path.join(dizin, '.serena', 'project.yml');
   if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU };
   let diller;

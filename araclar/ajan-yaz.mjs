@@ -26,6 +26,7 @@ const FASTSH_BLOK_BASI = '<!-- fastsh:start -->';
 const FASTSH_ENFORCE_ADI = 'fastsh-enforce';
 const ANTIGRAVITY_KANCA_ADI = 'agents-tr-kapanis';
 const KANCA_TALIMAT_TURU = 'talimat';
+const KANCA_DUZEN_TURU = 'duzen-kapisi';
 const SERENA_KANCA_EYLEMLERI = Object.freeze({ activate: 'serena-activate', remind: 'serena-remind', reset: 'serena-reset', cleanup: 'serena-cleanup' });
 const GIRDICI = Object.freeze({ zcode: zcodeGirdisi, antigravity: antigravityGirdisi, opencode: opencodeGirdisi });
 const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'yedekler', 'temizlenenler']);
@@ -44,11 +45,12 @@ function mcpSunuculariniAl(yapilandirma, platform, yol) {
   return nesneMi(mcp.servers, 'mcp.servers', yol);
 }
 
-// Yönetilen ZCode kanca grubunu türle tanır: talimat grubu --talimat, Serena grupları --client ile tanınır.
+// Yönetilen ZCode kanca grubunu türle tanır: talimat grubu --talimat, düzen kapısı --duzen-kapisi, Serena grupları --client ile tanınır.
 function kancaGrupTuru(grup) {
   const ilk = Array.isArray(grup && grup.hooks) ? grup.hooks[0] : null;
   const args = ilk && Array.isArray(ilk.args) ? ilk.args : [];
   if (args[1] === '--talimat') return KANCA_TALIMAT_TURU;
+  if (args[1] === '--duzen-kapisi') return KANCA_DUZEN_TURU;
   if (args[1] === '--client' && Object.hasOwn(SERENA_KANCA_EYLEMLERI, args[0])) return SERENA_KANCA_EYLEMLERI[args[0]];
   return '';
 }

@@ -394,7 +394,7 @@ function zcodeKancaYaz(veri, adim, baglam, ekle) {
         statusMessage: olay === 'SessionStart' ? 'Obsidian hafızası yükleniyor…' : 'Obsidian hafızası hatırlatılıyor…'
       };
       const grup = { hooks: [kanca] };
-      if (olay === 'SessionStart') grup.matcher = 'startup|resume|clear|compact';
+      if (olay === 'SessionStart') grup.matcher = 'startup|resume|fork|clear|compact';
       olaylar[olay] = [...(Array.isArray(olaylar[olay]) ? olaylar[olay] : []), grup];
     }
   }
