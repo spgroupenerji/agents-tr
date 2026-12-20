@@ -138,13 +138,15 @@ export function antigravityKancalariBirlestir(mevcut, yonetilen) {
   return { kancalar, eklenen, guncellenen };
 }
 
-// Kural dosyasının üç durumunu hesaplar: ayni | yazilacak | atlandi; fastsh bloğu yerinde ve bayt eşit korunur.
+// Kural dosyasının üç durumunu hesaplar: ayni | yazilacak | atlandi; fastsh bloğu yerinde ve bayt eşit korunur; önekin sondaki satır sonuna da dokunulmaz.
 export function kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi = false }) {
-  const hedefOnek = String(onek ?? '').replace(/\r\n?/g, '\n').trim();
+  const onekMetni = String(onek ?? '').replace(/\r\n?/g, '\n');
+  const hedefOnek = onekMetni.trim();
+  const sonSatirSonu = onekMetni.endsWith('\n') ? '\n' : '';
   const yonetilen = Array.isArray(bloklar) ? bloklar : [];
   const hedefMetinler = yonetilen.map((blok) => blok.metin);
   const bos = typeof mevcutMetin !== 'string' || !mevcutMetin.trim();
-  if (bos) return { metin: kuralDosyasiKur(hedefOnek, hedefMetinler), durum: 'yazilacak', notlar: [] };
+  if (bos) return { metin: kuralDosyasiKur(hedefOnek + sonSatirSonu, hedefMetinler), durum: 'yazilacak', notlar: [] };
   const cozum = kuralDosyasiAyrist(mevcutMetin);
   const notlar = [];
   const onekUygun = !cozum.onek || cozum.onek === hedefOnek || anayasayaBenziyor(cozum.onek);
@@ -175,7 +177,7 @@ export function kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi
   const parcalar = [];
   if (kullaniciMetni) parcalar.push(kullaniciMetni);
   parcalar.push(...metinler);
-  const metin = hedefOnek + '\n' + parcalar.join('\n\n') + '\n';
+  const metin = hedefOnek + sonSatirSonu + '\n' + parcalar.join('\n\n') + '\n';
   return { metin, durum: metin === mevcutMetin ? 'ayni' : 'yazilacak', notlar };
 }
 
@@ -249,10 +251,11 @@ function yedekle(kok, damga, yol, platform) {
   return yedekYolu;
 }
 
+// Kanca, args dizisiyle ya da ZCode biçimindeki tek komut dizgisiyle tanınır; ikisinde de context-mode yolu geçer.
 function contextModeKancasiVar(events) {
   const gruplar = [];
   for (const liste of Object.values(events || {})) if (Array.isArray(liste)) gruplar.push(...liste);
-  return gruplar.some((grup) => Array.isArray(grup && grup.hooks) && grup.hooks.some((kanca) => Array.isArray(kanca.args) && typeof kanca.args[0] === 'string' && kanca.args[0].includes('context-mode')));
+  return gruplar.some((grup) => Array.isArray(grup && grup.hooks) && grup.hooks.some((kanca) => [kanca.args && kanca.args[0], kanca.command].some((deger) => typeof deger === 'string' && deger.includes('context-mode'))));
 }
 
 export function planOlustur(baglam, secenek = {}) {

@@ -1327,7 +1327,7 @@ async function cevreDenetle() {
     ['Gemini CLI', [join(ev, '.gemini', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})]
   ];
   for (const [platform, yollar, cikar, ek] of platformlar) {
-    if (kapsamDisiMi(platform)) { yaz(platform + ': kapsam dışı'); rapor.kapsamDisi.push({ platform }); continue; }
+    if (kapsamDisiMi(platform)) { const not = platform + ': kapsam dışı'; yaz(not); rapor.kapsamDisi.push({ platform, not }); continue; }
     const yol = yollar.find((y) => existsSync(y));
     if (!yol) {
       yaz(platform + ': yapılandırma yok');

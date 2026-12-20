@@ -716,7 +716,7 @@ test('platform süzgeci: --platform kapsam dışı platformları bilgiye çeviri
   assert.ok(suzulen.cikti.includes('Antigravity: kapsam dışı'));
   const bayraksiz = cevreDenetimi(t, girdiler);
   assert.equal(bayraksiz.kod, 1);
-  assert.match(bayraksiz.cikti, /Antigravity: yerel-araclar timeoutSeconds en az 300 olmalı/);
+  assert.match(bayraksiz.cikti, /Antigravity: yerel-araclar timeoutSeconds en az 240 olmalı/);
   const yalnizAg = cevreDenetimi(t, girdiler, ['--cevre', '--platform', 'antigravity']);
   assert.equal(yalnizAg.kod, 1);
   const bilinmeyen = cevreDenetimi(t, girdiler, ['--cevre', '--platform', 'yok-ajan']);

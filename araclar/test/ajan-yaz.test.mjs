@@ -336,6 +336,7 @@ test('kuralDosyasiHesapla: anayasa satır sonuyla bitiyken bayt düzeni korunur 
   const mevcut = onek + '\n' + fastsh + '\n\n' + tools.metin + '\n';
   const esit = kuralDosyasiHesapla(mevcut, { onek, bloklar: [tools] });
   assert.equal(esit.durum, 'ayni');
+  assert.deepEqual(esit.notlar, []);
   assert.equal(esit.metin, mevcut);
 });
 
