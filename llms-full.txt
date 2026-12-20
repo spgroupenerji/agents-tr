@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612201147 | AGENTS-en=v202612201147 | README=v202612201147
+Sürümler: KURULUM=v202612201147 | AGENTS-en=v202612201147 | README=v202612201307
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -239,7 +239,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612201147"
+version: "v202612201307"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -288,7 +288,7 @@ Proje dizininde ajanına aşağıdaki bloklardan **yalnız birini** olduğu gibi
 Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz) · KURULUM: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/KURULUM.md
 Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa KURULUM.md Aşama 3b'deki proje-kur altyapısını (proje-kur.mjs, skills-yukle.mjs, olcum.mjs, proje-kur/) global kural/MCP/beceri yazmadan etiketli kaynaktan ~/.agents/agents-tr/ altına kopyala ve surum.txt'e `<damga>` yaz. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; güncelleme ve artık adaylarını plana yazıp kullanıcıya sor; onay almadan yazma/güncelleme/silme.
 Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/obsidian.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur obsidian-hafiza --proje . --platform <etkin platform>` ile kur; mevcut kayıt eskiyse onaydan sonra `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyor; beceriler paketten gelir. Kanca kurulumu ZCode'da `.zcode/config.json`, Antigravity'de `.agents/hooks.json` yazar; ZCode ilk kullanımda Settings → Hooks incelemesini, Antigravity çalışma alanı güven onayını ister (plan raporuna yaz). OpenCode/DSH'de kanca yazılmaz, AGENTS.md kuralı geçerlidir.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur obsidian-hafiza --proje . --platform <etkin platform>` ile kur; mevcut kayıt eskiyse onaydan sonra `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyor; beceriler paketten gelir. Kanca kurulumu ZCode'da `.zcode/config.json`, Antigravity'de `.agents/hooks.json` yazar; ZCode ilk kullanımda Settings → Hooks incelemesini, Antigravity çalışma alanı güven onayını ister (plan raporuna yaz). OpenCode/DSH'de kanca yazılmaz; AGENTS.md kuralı ve `node .agents/obsidian/kanca.mjs --baglam` / `--istem "<görev>"` elle kullanılır. Kurulum sonrası `node .agents/obsidian/kanca.mjs --durum` kasa yolu ve proje eşlemesini doğrular (kasa yoksa `.agents/obsidian/ayar.json` içinde `kasa`/`proje` verilir); kanca kasa içinde yalnız `hafiza/` ve `01_calisma/` sayfalarını okur.
 Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kaydından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle obsidian --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa `--guncelle` ekleyerek proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. paket-only satır yoksa paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/03-obsidian/linkler.md
@@ -487,14 +487,14 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612201147 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612201307 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612201147 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
 | [`platformlar.md`](platformlar.md) | v202612201147 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612201147 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-11), hedef başına dikkat noktaları ve dersler, bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612201147 | Reponun hedefi ve ajan davranışı — açıklama: hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-18) ve açık borçlar; kaynak değil açıklamadır |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612201307 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-11), hedef başına dikkat noktaları ve dersler, bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612201307 | Reponun hedefi ve ajan davranışı — açıklama: hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-18) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612201147 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; kontrol noktası ve geliştirme adayları |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612201147 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612171748 | Çekirdek araçların sade bağlantı listesi |
@@ -509,7 +509,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612201147 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
 | [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612201147 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`; normal ajanın bütün araçlarıyla çalışır) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur); opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |
-| [`03-obsidian/`](03-obsidian/) | v202612171645 | Obsidian ve ajan hafızası proje kataloğu: 7 beceri, proje kancası (SessionStart/UserPromptSubmit/PreInvocation), yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
+| [`03-obsidian/`](03-obsidian/) | v202612201307 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; medya/teklif-yazışma/platform bölümleri, oturum önbelleği), `--durum/--baglam/--istem` CLI bayrakları, yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
 | [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202612201147 | Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), `turkish-anti-ai-skill` proje becerisi katalog kaydı ve bağımsız stüdyo/uygulama satırları |
 | [`05-bagimsiz-ve-icerik-araclari/linkler.md`](05-bagimsiz-ve-icerik-araclari/linkler.md) | v202612180436 | Bağımsız ve içerik araçları bağlantı listesi |
@@ -527,7 +527,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612161809 | 3B/simulasyon bağlantı listesi |
 | [`12-seo-geo/`](12-seo-geo/) | v202612192243 | SEO, GEO ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612161809 | SEO/GEO proje bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612201147 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612201307 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612201147 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`13-denenecekler/`](13-denenecekler/) | v202612201147 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612192243 | Aynı havuzun bağlantı listesi |
@@ -594,7 +594,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `02-opsiyoneller/linkler.md` | Opsiyonel paketlerin sade bağlantı listesi |
 | `02-opsiyoneller/envanter.md` | Opsiyonel paket envanteri ve üç seçenekli kurulum kuralı |
 | `04-cli-alt-ajanlar/` | CLI alt ajanları: kurulu kodlama ajanı CLI'lerini başsız alt ajan olarak sürme; opsiyonel paket, kendi kurulum promptuyla |
-| `03-obsidian/` | Obsidian ve ajan hafızası proje kataloğu: beceri paketi, proje kancası ve yönetilen kural |
+| `03-obsidian/` | Obsidian ve ajan ikinci beyni proje kataloğu: beceri paketi, ikinci beyin okuma-yazma sözleşmesi, proje kancası ve yönetilen kural |
 | `05-bagimsiz-ve-icerik-araclari/` | Bağımsız ve içerik araçları proje kataloğu (seçimli kurulum; `turkish-anti-ai-skill` katalog kaydı) |
 | `06-oyun-gelistirme/` | Oyun geliştirme proje kataloğu |
 | `07-tersine-muhendislik/` | Tersine mühendislik proje kataloğu |
@@ -610,7 +610,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
 | `araclar/proje-kur/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP ve kanca, manifest, doğrulama ve geri alma |
 | `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun`, `tersine-muhendislik`, `video`, `uc-boyut`; uyumluluk: `seo-geo`) ve bölüm-paket eşlemesi |
-| `araclar/proje-kur/sablonlar/` | `proje-kur` adımlarının projeye kopyaladığı şablonlar: Obsidian hafıza kancası (`obsidian-kanca.mjs`) ve kural metni (`obsidian-kural.txt`) |
+| `araclar/proje-kur/sablonlar/` | `proje-kur` adımlarının projeye kopyaladığı şablonlar: Obsidian ikinci beyin kancası (`obsidian-kanca.mjs`) ve kural metni (`obsidian-kural.txt`) |
 | `12-seo-geo/linkler.md` | SEO/GEO bağlantı listesi |
 | `13-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |
 | `13-denenecekler/linkler.md` | Denenmemişlerin gruplu sade bağlantı listesi |

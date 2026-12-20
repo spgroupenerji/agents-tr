@@ -358,6 +358,15 @@ function kuralSil(mevcut, ad) {
   return { metin, var: true };
 }
 
+function kayitBirlestir(eski, yeni, anahtar) {
+  const harita = new Map();
+  for (const oge of [...(Array.isArray(eski) ? eski : []), ...(Array.isArray(yeni) ? yeni : [])]) {
+    if (!oge || typeof oge !== 'object') continue;
+    harita.set(anahtar(oge), oge);
+  }
+  return [...harita.values()];
+}
+
 function kancaArgumanlari(adim, baglam, platform) {
   return [path.join(baglam.proje, adim.betik), '--ad', adim.ad, '--platform', platform];
 }
@@ -389,9 +398,8 @@ function zcodeKancaYaz(veri, adim, baglam, ekle) {
         type: 'process',
         command: process.execPath,
         args: kancaArgumanlari(adim, baglam, 'zcode'),
-        enabled: true,
         timeoutMs: adim.zamanAsimiMs || 5000,
-        statusMessage: olay === 'SessionStart' ? 'Obsidian hafızası yükleniyor…' : 'Obsidian hafızası hatırlatılıyor…'
+        statusMessage: (adim.ad === 'obsidian-hafiza' ? 'Obsidian hafızası' : adim.ad) + (olay === 'SessionStart' ? ' yükleniyor…' : ' hatırlatılıyor…')
       };
       const grup = { hooks: [kanca] };
       if (olay === 'SessionStart') grup.matcher = 'startup|resume|fork|clear|compact';
@@ -399,7 +407,10 @@ function zcodeKancaYaz(veri, adim, baglam, ekle) {
     }
   }
   if (Object.keys(olaylar).length) hooks.events = olaylar;
-  else delete hooks.events;
+  else {
+    delete hooks.events;
+    if (!ekle) delete hooks.enabled;
+  }
   if (Object.keys(hooks).length) veri.hooks = hooks;
   else delete veri.hooks;
   return veri;
@@ -407,7 +418,12 @@ function zcodeKancaYaz(veri, adim, baglam, ekle) {
 
 function antigravityKomutu(adim, baglam, platform) {
   const betik = path.join(baglam.proje, adim.betik);
-  const tirnak = (metin) => '"' + String(metin).replace(/"/g, '\\"') + '"';
+  const tirnak = (metin) => {
+    let s = String(metin).replace(/"/g, '\\"');
+    if (process.platform === 'win32') s = s.replace(/%/g, '%%');
+    else s = s.replace(/[$`]/g, '\\$&');
+    return '"' + s + '"';
+  };
   return tirnak(process.execPath) + ' ' + tirnak(betik) + ' --ad ' + adim.ad + ' --platform ' + platform;
 }
 
@@ -452,6 +468,8 @@ function kancaSil(proje, platform, ad) {
     jsonYaz(yol, veri);
     return true;
   }
+  const olaylar = veri.hooks && typeof veri.hooks.events === 'object' && !Array.isArray(veri.hooks.events) ? veri.hooks.events : {};
+  if (!Object.values(olaylar).some((gruplar) => Array.isArray(gruplar) && gruplar.some((grup) => grup && Array.isArray(grup.hooks) && grup.hooks.some((kanca) => zcodeKancaMi(kanca, ad))))) return false;
   const sahte = { ad, olaylar: {} };
   zcodeKancaYaz(veri, sahte, { proje }, false);
   jsonYaz(yol, veri);
@@ -899,10 +917,10 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     pipPaketleri: [...(onceki.pipPaketleri || []), ...baglam.pipPaketleri],
     npmPaketleri: [...new Set([...(onceki.npmPaketleri || []), ...baglam.npmPaketleri])],
     indirilenler: [...new Set([...(onceki.indirilenler || []), ...baglam.indirilenler])],
-    dosyalar: baglam.dosyalar,
-    kurallar: baglam.kurallar,
-    kancalar: baglam.kancalar,
-    atlananlar: baglam.atlananlar,
+    dosyalar: kayitBirlestir(onceki.dosyalar, baglam.dosyalar, (d) => d.hedef),
+    kurallar: kayitBirlestir(onceki.kurallar, baglam.kurallar, (k) => (k.dosya || 'AGENTS.md') + '|' + k.ad),
+    kancalar: kayitBirlestir(onceki.kancalar, baglam.kancalar, (k) => (k.platform || p) + '|' + k.ad),
+    atlananlar: kayitBirlestir(onceki.atlananlar, baglam.atlananlar, (a) => JSON.stringify(a)),
     geriAlinamaz: baglam.geriAlinamaz,
     ozetler: { ...(onceki.ozetler || {}), ...baglam.ozetler }
   };
@@ -1021,7 +1039,12 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     if (!fs.existsSync(yol)) continue;
     const mevcutOzet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
     if (mevcutOzet !== dosya.sha256) { atlanan.push({ dosya: dosya.hedef, neden: 'degismis' }); continue; }
-    if (!kuruCalisma) fs.rmSync(yol, { force: true });
+    if (!kuruCalisma) {
+      fs.rmSync(yol, { force: true });
+      try {
+        fs.rmdirSync(path.dirname(yol));
+      } catch { /* dizin boş değilse ya da korunuyorsa dokunulmaz */ }
+    }
     silinen.push('dosya:' + dosya.hedef);
   }
   for (const kural of kayit.kurallar || []) {

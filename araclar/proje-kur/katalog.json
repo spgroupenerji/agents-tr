@@ -390,7 +390,7 @@
       "ad": "obsidian-hafiza",
       "repo": "https://github.com/obsidianmd/obsidian-skills",
       "kapsam": "proje",
-      "sinir": "Node 22+ (kanca betiği); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu .agents/obsidian/ayar.json ya da OBSIDIAN_SP_KASA ile verilir; ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH platformlarında kanca yazılmaz, AGENTS.md kuralı geçerlidir.",
+      "sinir": "Node 22+ (kanca betiği: ikinci beyin bağlamı, kritik kayıt disiplini, --durum/--baglam/--istem); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu .agents/obsidian/ayar.json ya da OBSIDIAN_SP_KASA ile verilir; kanca kasa içinde yalnız hafiza/ sayfaları ile aktif 01_calisma/<proje>/KONU.md dosyasını okur (sembolik bağlantı reddedilir), oturum bağlamı 24000 / istek bağlamı 18000 bayt, sayfa başına öncelikli pay (KONU 8000, PROFIL 6000, INDEKS 5000, BECERI 6000); ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH'de kanca yazılmaz, kural bloğu ve kanca.mjs --baglam/--istem geçerlidir.",
       "adimlar": [
         {
           "tip": "sablon",

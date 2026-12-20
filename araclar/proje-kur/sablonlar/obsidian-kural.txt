@@ -1,11 +1,11 @@
 ## Obsidian ajan hafızası (agents-tr 03-obsidian)
 
-Bu projede Obsidian hafızası proje kancasıyla etkindir (`.agents/obsidian/kanca.mjs`; ayrıntı `03-obsidian` grubu).
+Bu projede kullanıcının Obsidian kasası ikinci beyin olarak bağlayıcıdır; ajan burada Obsidian hafızasıyla çalışır (`.agents/obsidian/kanca.mjs`).
 
-- Oturum başında kanca kasandaki `hafiza/INDEKS.md`, `hafiza/PROFIL.md`, `hafiza/BECERI-DISIPLINI.md` ve varsa `01_calisma/<proje>/KONU.md` içeriğini bağlama ekler; bu içerik bağlayıcıdır.
-- Kanca çalışmayan platformda (OpenCode/DSH) aynı sayfaları ve görevle ilgiliyse `hafiza/MEDYA-VE-MARKA.md` dosyasını okumadan işe başlama.
-- Video, seslendirme ve sunum: `SP` seslendirmesinde tek kelime `Sepe` yazılır; ekran metni `SP GROUP` kalır; ayrıntı `hafiza/MEDYA-VE-MARKA.md` §1–2.
-- Teklif işleri: `kayitlar/sp-group-enerji.md` ve `01_calisma/<proje>/KONU.md` okunur; akış `hafiza/BECERI-DISIPLINI.md` §3'tedir.
-- Tamamlanan her adımda kalıcı karar `01_calisma/<proje>/KONU.md` dosyasına tarihli satır; günlük iş `gunluk/YYYY/MM/YYYY-MM-DD.md`; kalıcı tercih `hafiza/PROFIL.md`; aynı bilgiyi çoğaltma.
-- Kasa yazımı: `obsidian vault=obsidian-sp create|append` ya da doğrudan dosya (uzun/tırnaklı içerik); push yalnız kullanıcı açıkça isterse `araclar/kasa-push.ps1` ile yapılır.
-- `kayitlar/` ve `raw/` kanca tarafından okunmaz; sırlar çıktıya, loga veya repoya yazılmaz.
+- Oturum başında kanca `hafiza/INDEKS.md`, `hafiza/PROFIL.md`, `hafiza/BECERI-DISIPLINI.md` ve `01_calisma/<proje>/KONU.md` içeriğini bağlama ekler; bu içerik bağlayıcıdır, işe başlarken uygulanır. Kanca yoksa (OpenCode/DSH ya da kanca onaylanmadıysa) işe başlamadan `node .agents/obsidian/kanca.mjs --baglam` çalıştır; video/ses/sunum/görsel veya teklif işinde `node .agents/obsidian/kanca.mjs --istem "<görev>"` çıktısını da al.
+- Kullanıcının söylediği kritik noktayı (kalıcı kural, tercih, karar, düzeltme, proje sınırı) duyar duymaz kasaya kısa yaz: tek satır `- YYYY-MM-DD: <karar/tercih> — <kısa neden/kaynak>`, en fazla ~160 karakter, tek fikir, ayrıntı, ham çıktı ve tekrar yok; eski satırı silme, yeni tarihli satır ekle. Hedefler: proje kararı `01_calisma/<proje>/KONU.md` (tek sayfa); kalıcı tercih `hafiza/PROFIL.md`; günlük özet `gunluk/YYYY/MM/YYYY-MM-DD.md` (3-8 satır); alan kuralı ilgili `hafiza/*.md` (tek kaynak, kopyalama yok).
+- Çıktı üretmeden önce ikinci beyinden yararlan: `hafiza/INDEKS.md` haritasına göre konuya özgü `wiki/` özet kartı, `kayitlar/`, `gunluk/` ve `01_calisma/<proje>/KONU.md` okunur; iddiayı kaynak/tarih/durumla (`gecerli`, `dogrulanmali`, `bayat`) eşle; bayat bilgiden güncel cevap üretme. Tam kasa dökümü yapma; özet kartı → gerekirse orijinal. Video, teklif, sunum, tasarım ve yazışma çıktıları kullanıcının kayıtlı tercih, ses/marka, görsel, teklif ve üslup deneyimine uygun üretilir; güncel tercih ve yasaklar uygulanır.
+- Domain: video/seslendirme/sunum/görsel/marka işinde `hafiza/MEDYA-VE-MARKA.md` §1–4; teklif/yazışma işinde `kayitlar/sp-group-enerji.md` + `hafiza/BECERI-DISIPLINI.md` §3; platform/MCP işinde `hafiza/PLATFORMLAR.md`. Kanca bunları ilgili istekte enjekte eder; kancasız platformda ajan okur.
+- Kasa yazımı: `obsidian vault=obsidian-sp create|append` ya da doğrudan dosya (uzun/tırnaklı içerik); push yalnız kullanıcı açıkça isterse kasanın `araclar/kasa-push.ps1` betiğiyle. Kasa bulunamazsa `.agents/obsidian/ayar.json` içine `{"kasa":"<yol>","proje":"<01_calisma adı>"}` yaz ve kullanıcıya bildir.
+- `kayitlar/` ve `raw/` kanca tarafından okunmaz (kanca kasa içinde yalnız `hafiza/` sayfaları ve aktif `01_calisma/<proje>/KONU.md` dosyasını okur); sırlar çıktıya, loga veya repoya yazılmaz.
+- Kod kalitesi, güvenlik, test/doğrulama ve araç disiplini aynen korunur; bu blok yalnız kasa hafızası disiplinini ekler, kasa kaydı kanıt yerine geçmez.

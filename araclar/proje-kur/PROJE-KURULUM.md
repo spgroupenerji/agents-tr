@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612201147"
+version: "v202612201307"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -55,7 +55,7 @@ Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) v
 
 ## 4b. Platform kancası
 
-- **ZCode:** `<proje>/.zcode/config.json` → kök `hooks.enabled: true` ve `hooks.events.<olay>`; her kanca girdisi `{type: "process", command: <node mutlak yolu>, args: [<proje>/<betik>, "--ad", <ad>, "--platform", "zcode"], enabled: true, timeoutMs, statusMessage}` olarak yazılır. `SessionStart` grubuna `matcher: "startup|resume|clear|compact"` eklenir; `UserPromptSubmit` için matcher yazılmaz. Aynı `--ad` işaretini taşıyan eski girdi ezilir, başka kancalar korunur. ZCode çalışma alanı kancaları ilk kullanımda Settings → Hooks incelemesi ister; bu onay kullanıcıya aittir.
+- **ZCode:** `<proje>/.zcode/config.json` → kök `hooks.enabled: true` ve `hooks.events.<olay>`; her kanca girdisi `{type: "process", command: <node mutlak yolu>, args: [<proje>/<betik>, "--ad", <ad>, "--platform", "zcode"], timeoutMs, statusMessage}` olarak yazılır (process kancasında `enabled` alanı yoktur; ZCode şeması dışı alan kancayı düşürür). `SessionStart` grubuna `matcher: "startup|resume|fork|clear|compact"` eklenir; `UserPromptSubmit` için matcher yazılmaz. Aynı `--ad` işaretini taşıyan eski girdi ezilir, başka kancalar korunur. ZCode çalışma alanı kancaları ilk kullanımda Settings → Hooks incelemesi ister; bu onay kullanıcıya aittir.
 - **Antigravity:** `<proje>/.agents/hooks.json` → `{ "<ad>": { "<olay>": [{type: "command", command: "\"<node mutlak yolu>\" \"<proje>/<betik>\" --ad <ad> --platform antigravity", timeout: <sn>}] } }`. Antigravity komutu `cmd.exe`/`sh` üzerinden çalıştırdığı için node ve betik yolları tırnaklanır; çalışma alanı kancaları Restricted Mode'da güven onayı ister.
 - **OpenCode/DSH:** Proje kancası yazılmaz; `kanca` adımı `atlananlar` kaydına `platform-desteklemiyor` olarak eklenir. Beceriler ve `kural` bloğu geçerlidir.
 - **Kaldırma:** `kaldir` yalnız bu kaydın `--ad` işaretli kancalarını ve boş kalan olay gruplarını temizler; diğer kullanıcı/eklenti kancalarına dokunmaz. `--guncelle` aynı kancayı yeniden yazar, çoğaltmaz.
@@ -89,7 +89,7 @@ Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) v
 }
 ```
 
-Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256`), `kurallar` (`ad`, `dosya`), `kancalar` (`platform`, `ad`, `dosya`, `olaylar`) ve `atlananlar`. Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (başka kaydın da kullandığı girdi `baska-paket` olarak atlanır), pip/npm paketlerini, `indir` hedeflerini, `sablon` dosyalarını (içerik özeti değişmişse `degismis` olarak atlanır), `kural` bloklarını ve `kanca` girdilerini siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası ya da özeti kayıtlı olmayan beceri silinmez; `degismis` veya `ozet-yok` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
+Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256`), `kurallar` (`ad`, `dosya`), `kancalar` (`platform`, `ad`, `dosya`, `olaylar`) ve `atlananlar`. Güncelleme önceki platform kancalarını, dosya ve kural kayıtlarını korur; aynı hedef/anahtar yenisiyle değiştirilir. Kaldırma yalnız bu kaydın sahip olduğu beceri dizinlerini, MCP girdilerini (başka kaydın da kullandığı girdi `baska-paket` olarak atlanır), pip/npm paketlerini, `indir` hedeflerini, `sablon` dosyalarını (içerik özeti değişmişse `degismis` olarak atlanır), `kural` bloklarını ve kayıtlı tüm platform kancalarını siler; başka kaydın veya kullanıcının dosyalarına dokunmaz. Kurulum sonrası düzenlenmiş beceri dosyası ya da özeti kayıtlı olmayan beceri silinmez; `degismis` veya `ozet-yok` olarak raporlanır. pip/npm kaldırma başarısız olursa kayıt silinmez, `kaldir-hatasi` olarak kalır. `komut` adımının yan etkisi geri alınamaz; manifestte `geriAlinamaz` olarak kayıtlıdır. Kurulum adım ortasında patlarsa kayıt `yarim` durumunda kalır ve `kaldir` yarım kalıntıyı da temizleyebilir.
 
 ## 7. Yasaklar
 
