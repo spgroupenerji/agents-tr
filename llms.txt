@@ -54,7 +54,7 @@
 - [araclar/kural-sozlesme.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kural-sozlesme.mjs): Kural dosyası sözleşmesi: anayasa öneki ve yönetilen blokların tek ayrıştırıcısı
 - [araclar/ajan-yaz.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/ajan-yaz.mjs): Ajan yapılandırması yazıcı: plan | uygula | kayit (MCP girdileri, kancalar, kural bloku, kurulum manifesti)
 - [araclar/temizle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/temizle.mjs): Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir
-- [araclar/kapanis-denetle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kapanis-denetle.mjs): Antigravity Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi
+- [araclar/kapanis-denetle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kapanis-denetle.mjs): Antigravity ve ZCode Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi
 - [araclar/olcum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/olcum.mjs): Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti
 
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)

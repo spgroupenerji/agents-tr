@@ -95,7 +95,7 @@ export function raporDenetle(metin) {
 
 export const TRANSCRIPT_SON_BAYT = 2 * 1024 * 1024;
 
-// Antigravity transcript.jsonl içinden EN YENİ model kaydını okur.
+// Antigravity transcript.jsonl içinden EN YENİ model kaydını ya da ZCode Stop mesajını okur.
 // En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
 export function sonRaporuBul(transcriptYolu) {
   if (!transcriptYolu || !fs.existsSync(transcriptYolu)) return null;
@@ -122,6 +122,13 @@ export function sonRaporuBul(transcriptYolu) {
     try { kayit = JSON.parse(satirlar[i]); } catch { continue; }
     if (kayit && kayit.type === 'PLANNER_RESPONSE' && kayit.source === 'MODEL') {
       return typeof kayit.content === 'string' && kayit.content.trim() ? kayit.content : null;
+    }
+    if (kayit && kayit.message && kayit.message.role === 'assistant') {
+      const icerik = kayit.message.content;
+      const metinParcalari = typeof icerik === 'string'
+        ? icerik
+        : (Array.isArray(icerik) ? icerik.map((p) => (p && typeof p.text === 'string' ? p.text : '')).join('') : '');
+      return metinParcalari.trim() ? metinParcalari : null;
     }
   }
   return null;
@@ -150,30 +157,39 @@ function durumYaz(durumYolu, durum) {
   } catch { /* sayaç yazılamazsa itme yine de bir kez yapılır; sonraki süreçte sayaç sıfırdan başlar */ }
 }
 
-// Stop girdisinden karar üretir: basit oturum, devam eden tur ve okunamayan transcript durdurulmaz.
+// Stop girdisinden karar üretir: ZCode (hook_event_name/toolCallCount/last_assistant_message) ve Antigravity (executionNum/transcript) desteklenir.
+// Basit oturum, devam eden Antigravity turu ve okunamayan transcript durdurulmaz.
 export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
-  if (!girdi || (girdi.hookEventName && girdi.hookEventName !== 'Stop')) return { karar: 'allow' };
-  if (girdi.continuationActive === true) return { karar: 'allow' };
-  if (!Number.isFinite(Number(girdi.executionNum)) || Number(girdi.executionNum) < esik) return { karar: 'allow' };
-  const metin = oku(girdi.transcriptPath);
-  if (!metin) return { karar: 'allow' };
+  if (!girdi || typeof girdi !== 'object') return { karar: 'allow' };
+  const olay = girdi.hookEventName || girdi.hook_event_name;
+  if (olay && olay !== 'Stop') return { karar: 'allow' };
+  const zcode = girdi.hook_event_name === 'Stop' || (!Object.hasOwn(girdi, 'executionNum') && (Object.hasOwn(girdi, 'toolCallCount') || typeof girdi.last_assistant_message === 'string' || Object.hasOwn(girdi, 'stop_hook_active')));
+  if (!zcode && girdi.continuationActive === true) return { karar: 'allow' };
+  const sayac = zcode ? Number(girdi.toolCallCount) : Number(girdi.executionNum);
+  if (!Number.isFinite(sayac) || sayac < esik) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
+  const yol = girdi.transcriptPath || girdi.transcript_path;
+  const metin = zcode && typeof girdi.last_assistant_message === 'string' && girdi.last_assistant_message.trim()
+    ? girdi.last_assistant_message
+    : oku(yol);
+  if (!metin) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
   const denetim = raporDenetle(metin);
-  const anahtar = String(girdi.conversationId || girdi.transcriptPath || 'varsayilan');
+  const anahtar = String(girdi.conversationId || girdi.session_id || yol || 'varsayilan');
+  const platform = zcode ? 'zcode' : 'antigravity';
   if (denetim.gecerli) {
     const durum = durumOku(durumYolu);
     if (durum[anahtar]) { delete durum[anahtar]; durumYaz(durumYolu, durum); }
-    return { karar: 'allow', denetim };
+    return { karar: 'allow', denetim, platform };
   }
   const durum = durumOku(durumYolu);
   const adet = (durum[anahtar] && durum[anahtar].adet) || 0;
   if (adet >= MAKS_CONTINUE) {
     delete durum[anahtar];
     durumYaz(durumYolu, durum);
-    return { karar: 'allow', denetim };
+    return { karar: 'allow', denetim, platform };
   }
-  durum[anahtar] = { adet: adet + 1, sonExecutionNum: Number(girdi.executionNum) };
+  durum[anahtar] = { adet: adet + 1, sonSayac: sayac, platform };
   durumYaz(durumYolu, durum);
-  return { karar: 'continue', reason: nedenMetni(denetim), denetim };
+  return { karar: 'continue', reason: nedenMetni(denetim), denetim, platform };
 }
 
 const KAPANIS_LOG_SINIRI_BAYT = 10 * 1024 * 1024;
@@ -186,9 +202,11 @@ function logla(girdi, sonuc) {
     fs.appendFileSync(KAPANIS_LOG, JSON.stringify({
       zaman: new Date().toISOString(),
       kaynak: 'stop-hook',
-      oturum: girdi.conversationId || '',
+      platform: sonuc.platform || 'antigravity',
+      oturum: girdi.conversationId || girdi.session_id || '',
       model: girdi.modelName || '',
       executionNum: Number(girdi.executionNum) || 0,
+      toolCallCount: Number(girdi.toolCallCount) || 0,
       karar: sonuc.karar,
       nedenler: (sonuc.denetim && sonuc.denetim.nedenler) || [],
       satir: sonuc.denetim ? sonuc.denetim.satir : 0,
@@ -227,7 +245,10 @@ async function main() {
   try { girdi = ham.trim() ? JSON.parse(ham) : {}; } catch { console.log(JSON.stringify({ decision: 'allow' })); return; }
   const sonuc = kararVer(girdi, { durumYolu: KAPANIS_DURUM });
   logla(girdi, sonuc);
-  console.log(JSON.stringify(sonuc.karar === 'continue' ? { decision: 'continue', reason: sonuc.reason } : { decision: 'allow' }));
+  const cikti = sonuc.karar === 'continue'
+    ? (sonuc.platform === 'zcode' ? { decision: 'block', reason: sonuc.reason } : { decision: 'continue', reason: sonuc.reason })
+    : { decision: 'allow' };
+  console.log(JSON.stringify(cikti));
 }
 
 function ayniDosyaMi(a, b) {

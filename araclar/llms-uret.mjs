@@ -36,7 +36,7 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/kural-sozlesme.mjs', aciklama: 'Kural dosyası sözleşmesi: anayasa öneki ve yönetilen blokların tek ayrıştırıcısı' },
   { yol: 'araclar/ajan-yaz.mjs', aciklama: 'Ajan yapılandırması yazıcı: plan | uygula | kayit (MCP girdileri, kancalar, kural bloku, kurulum manifesti)' },
   { yol: 'araclar/temizle.mjs', aciklama: 'Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir' },
-  { yol: 'araclar/kapanis-denetle.mjs', aciklama: 'Antigravity Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi' },
+  { yol: 'araclar/kapanis-denetle.mjs', aciklama: 'Antigravity ve ZCode Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi' },
   { yol: 'araclar/olcum.mjs', aciklama: 'Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti' }
 ];
 

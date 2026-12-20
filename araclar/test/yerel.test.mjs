@@ -317,6 +317,9 @@ test('hazirlikOlc: dil sunucusu durumu proje yapılandırmasını ölçer (proje
   const tirnakli = olc('language_servers:\n  - "typescript" # not\n\n# açıklama\nencoding: utf-8\n');
   assert.equal(tirnakli.durum, 'yapilandirilmis');
   assert.match(tirnakli.not, /dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi$/);
+  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding, search_for_pattern]\n').kanit, /excluded_tools: onboarding, search_for_pattern$/);
+  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding]\n').kanit, /excluded_tools: onboarding; eksik: search_for_pattern$/);
+  assert.match(olc('language_servers: [typescript]\n').kanit, /excluded_tools yok; proje yüzeyi daraltılmamış/);
   const okunamayan = olc('dizin');
   assert.equal(okunamayan.durum, 'yapilandirilmamis');
   assert.match(okunamayan.not, /project\.yml okunamadı/);
@@ -805,6 +808,28 @@ test('duzenKapisi: ripwire kuruluysa kod düzenlemesi öncesi bir kez kod_ara is
   assert.equal(duzen('r-1'), null, 'ikinci deneme serbest');
   assert.equal(duzenKapisi({ session_id: 'r-2', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: {} }, ortam), null);
   assert.equal(duzen('r-2'), null, 'ripwire çağrısı sonrası serbest');
+});
+
+test('duzenKapisi: Serena sembolik düzenlemesi ve fastsh yazma komutu ripwire hazırlığı olmadan reddedilir', (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+  const dosya = path.join(repo, 'a.mjs');
+  fs.writeFileSync(dosya, 'x');
+  const ortam = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
+  const serena = duzenKapisi({ session_id: 's-1', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam);
+  assert.ok(serena, 'Serena düzenlemesi ripwire tamamlanmadan reddedilmeli');
+  assert.match(JSON.parse(serena).hookSpecificOutput.permissionDecisionReason, /Serena düzenlemesi.*ripwire.*kod_ara/);
+  assert.equal(duzenKapisi({ session_id: 's-1', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam), null);
+  assert.equal(duzenKapisi({ session_id: 's-2', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: {} }, ortam), null);
+  assert.equal(duzenKapisi({ session_id: 's-2', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam), null);
+
+  const fastsh = duzenKapisi({ session_id: 'f-1', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > a.mjs', cwd: repo } }, ortam);
+  assert.ok(fastsh, 'fastsh yazma komutu ripwire tamamlanmadan reddedilmeli');
+  assert.match(JSON.parse(fastsh).hookSpecificOutput.permissionDecisionReason, /fastsh yazma komutu.*ripwire.*kod_ara/);
+  assert.equal(duzenKapisi({ session_id: 'f-1', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > a.mjs', cwd: repo } }, ortam), null);
+  assert.equal(duzenKapisi({ session_id: 'f-2', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'npm test', cwd: repo } }, ortam), null);
+  assert.equal(duzenKapisi({ session_id: 'f-2', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > log.txt', cwd: repo } }, ortam), null);
 });
 
 test('--duzen-kapisi: stdin girdisiyle red/geç JSON çıktısı verir, bozuk girdide sessiz geçer', async (t) => {

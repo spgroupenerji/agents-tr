@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612201902"
+version: "v202612202034"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -8,7 +8,7 @@ version: "v202612201902"
 > **Bu dosya neyi ifade eder:** ajanı hedefe ulaştırmaya çalışırken ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), H-01…H-12) **dikkat ettiğimiz noktalar ve çıkardığımız dersler** — kısaca, ki repoyu geliştirirken aynı karmaşa bir daha olmasın.
 > **Kim okur:** repoyu revize eden insan ve ajan. **Kim okumaz:** görev başındaki çalışan ajan ve kurulumu yapan ajan — bu dosya hiçbir kural dosyasına yazılmaz ve `llms-full.txt` içeriğine katılmaz.
 > **Terim:** *repo* = Git reposu: projenin dosyaları ve değişiklik geçmişi; yerel kopya ve uzak kopya. Belgelerde "repo" denir, "depo" denmez; kod tanımlayıcıları ve test değişken adları bu terim kuralının dışındadır.
-> **Durum:** yürürlükte — son gözden geçirme 2026-12-20. `docs/` damga denetimi dışındadır (`araclar/dogrula.mjs`); `README.md` katalog satırı ve sürüm damgası elle eşitlenir.
+> **Durum:** yürürlükte — son gözden geçirme 2026-12-20. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir; yalnız sürümsüz `docs/README.md` kapsam dışıdır.
 
 ## 1. Katman ayrımı — hangi belge neyi ifade eder
 
@@ -100,9 +100,12 @@ Bu satırlar canlı MCP el sıkışması, CLI yardımı ya da kaynak koduyla do�
 | ripwire köprü kapıları | `ripwire --help` 0.7.2: `--edit-check`, `--quality-delta`, `--safe-delete`; köprü eylemleri `duzen_kontrol`, `kalite_kapi`, `silme_kontrol`; `--quality-delta` çıkış 2 | Çıkış 2 engelleyen kalite bulgusudur, hata değil; bayrak desteği `--help` ile önbellekli denetlenir, eski sürümde net hata verilir. `ripwire --doctor` kurulum kanıtı; `--scan-skills` beceri kopya öncesi taramasıdır. |
 | ripwire kalite ölçümü | `ripwire . --quality-delta` (2026-12-20): refactor sonrası `yerelAraclar` karmaşıklık 67→5, `ripwire` 18→0; iki kısa dönem churn (preexisting-worse) gitignored `.ripwire_quality_acks` ile gerekçeli kabul edildi (gating=0, verdict=warn); ayrıca yeni `ripwireArgumanlari` complexity 16>15 (non-gating), 3 minor churn ve 15 kapsanmamış etki raporlandı. `--doc-drift` bu repoda KURULUM/platformlar için 10 drift verdi (harici API adları) | Kalite kapısı gerçektir; `--quality-delta` çıktısını kendi değişikliğinde koş. `--doc-drift` bu tür belgelerde yanlış pozitif üretir; kapı değil teşhistir. |
 | context-mode araçları | MCP şemaları (2026-12-20): `ctx_resume` sıkıştırma/oturum devamı özeti; `ctx_index` + `ctx_search` büyük dosya/URL; `ctx_batch` çok komut + sorgu | Kancasız platformlarda elle çağrılır; `ctx_batch` Windows'ta ikinci yüzey değildir (fastsh `run_batch`), Windows dışında (fastsh yok) çoklu komut yüzeyidir. |
-| context7 deneysel kod araçları | Upstream `diff-code`/`code-tools`/`get-upgrade-guide`: harici kütüphane kaynak kodu ve sürüm farkı; deneysel, `--experimental`/`CONTEXT7_EXPERIMENTAL=1` ya da dashboard/hesap ile açılır | Yerel repo araması Trail/ripwire/Serena/Read'dedir; bu grup onlarla aynı soru değildir. Kapalı kalır; kararlı sürümde yalnız izole sürüm yükseltme profilinde ölçülür. |
+| context7 deneysel kod araçları | Upstream `diff-code`/`code-tools`/`get-upgrade-guide`: harici kütüphane kaynak kodu ve sürüm farkı; deneysel, `--experimental`/`CONTEXT7_EXPERIMENTAL=1` ya da dashboard/hesap ile açılır | Yerel repo araması Trail/ripwire/Serena/Read'dedir; `diff-code`/`code-tools` bu soruyla aynı değildir, kapalı kalır; kararlı sürümde yalnız izole sürüm yükseltme profilinde ölçülür. `get-upgrade-guide` ikinci doküman yüzeyi açmadığı için kapalı kalır (Tablo 1 kararı). |
 | Beceri ve köprü yüzeyi | Kurulu 16 `ripwire-*` becerisi CLI örneği içerir; köprü `ripwire` tek ajan yüzeyidir (8 eylem; şema ≈3,6 KB) | Beceriler iş akışı referansıdır; komut örnekleri doğrudan çalıştırılmaz, köprü eylemine eşlenir; karşılığı olmayan bayrak kullanılmaz. |
 | 03-obsidian kancası | `araclar/proje-kur/sablonlar/obsidian-kanca.mjs` (2026-12-20): sembolik bağlantı reddi `realpath` eşitliğiyle zaten vardı; kırpma KONU'da başı, PROFIL/INDEKS/BECERI'de sonu kesiyordu; ayar tek dosyada makine yolu taşıyordu; yazma aracı yoktu | Baş+son dengeli kırpma (frontmatter/başlık korumalı), `--kaydet` (160 karakter, tarih, tekrar, sahiplik kontrollü `O_EXCL` kilit), `--baslat`, sınırlı `--ara`, `--istem-stdin`, katmanlı ayar + `.gitignore`, istek/oturum bayat uyarısı, veri sınırı ve `--durum` doluluk paneli eklendi; bağımsız denetimde bulunan istek bayatlığı, kilit yarışı, bozuk ayar düşüşü ve etiket bölme kapatıldı. Şişirme yapılmadı: değişmeyen `linkler.md` damgası korunur; `kayitlar/` ayrımı kasa tarafındadır; `kasa-push.ps1` repo dışıdır; `görsel`/`fiyat` kod bağlamında daraltıldı (testli). |
+| fastsh yüzeyi | `fastsh --version` 1.6.0; `fastsh --help` alt komutları; `fastsh run "fetch --help"` (2026-12-20) | MCP yüzeyi 3 araçtır (`run`, `run_batch`, `session`); `fetch` ayrı MCP aracı değil `run` içinde yerleşik komuttur (1 saat önbellek, `--raw/--fresh/--query/--section`). `arac-rolleri.md` ve `envanter.md` bu ayrımı yazar; WebFetch yönlendirmesi context-mode'da, resmî doküman gerçeği context7'dedir. |
+| ZCode kancaları ve düzen kapısı | ZCode 4.2.1 `zcode.cjs` kanca şeması (2026-12-20): Stop girdisi `hook_event_name`, `last_assistant_message`, `tool_call_count` (`toolCallCount`), `stop_hook_active` taşır; Stop çıktısı `{decision:"block", reason}` veya `{continue:true, additionalContext}` ile devam ister; `hooks.events` yedi olay, process alanları `type/command/args/timeoutMs/statusMessage`, command alanları `shell/timeout/async` ile sınırlıdır | `kapanis-denetle.mjs` ZCode Stop girdisini (eşik `toolCallCount` ≥ 10, `block` çıktısı) ve Antigravity biçimini birlikte destekler; `zcodeKancalari` Stop grubunu ekler; `ajan-yaz` `kapanis-denetle.mjs` kopyasını ZCode için de ister. `--duzen-kapisi` Serena sembolik düzenleme araçlarını ve fastsh yazma komutlarını da denetler; context-mode kancasının ZCode eşleşmesi `mcp__fastsh__.*` ile genişletilir. `dogrula --cevre` kanca alan/olay/matcher şemasını doğrular. |
+| Repo kalite ve damga denetimi | `ripwire . --quality-delta --json` (2026-12-20, 66df77a): `gating=0`, `regressions=0`, `minor=0`, `value-ref-excluded=15`; `.github/workflows/dogrula.yml` `pull_request` ve `workflow_dispatch` taşır; `dogrula.mjs` `docs/` dizinini damga denetiminden atlıyordu | Önceki 15 kapsanmamış etki ve karmaşıklık bulgusu mevcut HEAD'de kapanmıştır; `.ripwire_quality_acks` gerekçeli istisna kaydı belgelenir. `docs/` sürümlü üç belge artık damga/katalog/tag denetimine dahildir. CI `pull_request` zaten vardır; yalnız doğrudan dal `push`'u tetiklenmez (gerekirse `workflow_dispatch`). |
 
 ## 4. Bilinen tuzaklar
 
@@ -110,15 +113,15 @@ Yalnız Bölüm 3'te ders olarak yer almayan tuzaklar; oradaki dersler burada yi
 
 | Tuzak | Ne oldu | Yerine ne |
 | --- | --- | --- |
-| Kancada şemada olmayan alan | Olay kaydı yok; risk: şemada olmayan alan taşıyan kanca sessizce düşebilir (`doğrulanmalı`) | Alan şemadan doğrulanır; kancanın koştuğu günlükte ölçülür |
+| Kancada şemada olmayan alan | Olay kaydı yok; şemada olmayan alan taşıyan kanca sessizce düşebiliyordu (2026-12-20'ye kadar `dogrula` yalnız `onError` örneğini yakalıyordu) | `dogrula --cevre` hooks üst alanlarını, olay adlarını, matcher regex'ini ve process/command kanca alanlarını denetler (KURULUM §6) |
 | Kurucular artık bırakıyor | Yedek dosyaları, önbellek, kısayol | Atık temizliği aşaması ve `temizle.mjs` |
 | Türkçe dosya adı elle yazıldı | Kısayol adında karakter bozuldu | Kısayol araçla üretilir |
 | Kanca oturumdan sonra eklendi | Yeni kanca oturumda koşmadı; oturum içi "kuruldu" sanıldı (2026-12-19) | Kanca değişikliğinden sonra yeni oturum/reload; doğrulama yeni oturumda |
 | `node --test --test-name-pattern` eşleşmeyen desen | Test sessizce atlanır, dosya düzeyi "ok" görünür (kanıt: yanlış yazılan desen yalnız dosya satırı verdi) | Deseni test başlığından kopyala, eşleştiğini alt test satırından doğrula ya da dosyanın tamamını koş |
-| Serena `replace_content` bu repoda CRLF yazar | Çalışma ağacına CRLF yazdı (`text=auto eol=lf` uyarısı) | Düzenlemeden sonra LF'e çevir; `git ls-files --eol` ile doğrula |
+| Serena `replace_content` bu repoda CRLF yazar | Çalışma ağacına CRLF yazdı (`text=auto eol=lf` uyarısı) | Düzenlemeden sonra LF'e çevir; `git ls-files --eol` ile doğrula; `arac-talimati.md` sembolik araçları ve LF denetimini yazar |
 | Kaynak belge değişince `llms-full.txt` bayatlar | `dogrula` ve `llms-uret --denetle` "güncel değil" ile kırmızı | `node araclar/llms-uret.mjs` çalıştır, sonra `--denetle` |
-| `docs/` damga denetimi dışında | Katalog satırı/damga uyuşmazlığı `dogrula` tarafından görülmez | `docs/` yayınında README katalog satırı elle eşitlenir; yeni yayında damga/tag birlikte verilir |
-| CI yalnız `main`'de koşar | Daldayken Linux/macOS kırılması görünmez | Dalda `workflow_dispatch` veya yerelde POSIX sahte ortamı kur |
+| Sürümlü `docs/` belgesi denetim dışı sanılır | Eski kuralda `docs/` damga/katalog/tag denetiminden atlanıyordu | `docs/repo-*.md` ve `docs/arac-yapilari-kullanim-tablosu.md` bugün `dogrula` kapsamındadır; `docs/README.md` sürümsüz olduğu için kapsam dışıdır |
+| CI'nin yalnız `main`'de koştuğu sanılır | Eski notta `pull_request` gözden kaçmıştı; iş akışı `pull_request` ve `workflow_dispatch` taşır | PR'lar ve elle tetikleme koşar; yalnız doğrudan dal `push`'u tetiklemez, gerekirse `workflow_dispatch` kullanılır |
 
 ## 5. Süreç malzemesi — yerel kalır
 
@@ -127,7 +130,8 @@ Yalnız Bölüm 3'te ders olarak yer almayan tuzaklar; oradaki dersler burada yi
 | `md/superpowers/` | bir çalışmanın tasarım belgesi ve uygulama planları | yok sayılır (`.gitignore`: `/md/`) |
 | `md/global-kurulum-bulgulari-*.md`, `md/denetim-*.md` | kurulum bulgu envanteri ve denetim raporları (kimlikli, kanıtlı) | yok sayılır |
 | `.superpowers/` | görev defterleri, brifler, inceleme raporları, duraklatma kaydı | yok sayılır |
-| `.serena/` | kod aracının proje yapılandırması | yok sayılır |
+| `.serena/` | kod aracının proje yapılandırması ve makine-yerel bellek özeti | yok sayılır |
+| `.ripwire_quality_acks` | ripwire kalite kapısı kısa dönem churn istisna kayıtları (gerekçeli) | yok sayılır |
 | `.trail/` | Trail öğrenme kayıtları (bu repoda `trail init` yasak; yerel not) | yok sayılır (`/.trail/`) |
 | `graft/` | Trail kod haritası (üretilirse) | yok sayılır (`/graft/`) |
 
@@ -135,10 +139,12 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 
 ## 6. Açık borçlar ve kararlar
 
-1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 362 test yeşil, CI sonucu push sonrası GitHub Actions'ta izlenir.
-2. **Anayasa boyutu:** `AGENTS-tr.md` 23.462/24.000 kod noktası (538 kod noktası boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
+1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 367 test yeşil, CI `push`/`pull_request` main ve `workflow_dispatch` ile izlenir.
+2. **Anayasa boyutu:** `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
 3. **Alt ajan kayıt gizliliği:** Koşu kaydına giren istek/yanıt ve ham çıktı `[MASKELI]` sır kalıpları (GitHub/API belirteçleri, `Authorization`, token/parola/api-key değerleri, URL kimlik bilgileri) ve `%USERPROFILE%`/`%LOCALAPPDATA%`/`%APPDATA%` ev yolu maskesiyle yazılır; ham çıktı kuyruğu 4000 karakterle sınırlıdır; sır/kişisel veri içeren istemler `sor` ile sürülmez (README).
 4. **Platform kapsamı:** `platformlar.md` 10 platformu belgeler; otomatik yazıcılar (`ajan-yaz.mjs`/`mcp-tarifleri.mjs`) ZCode, Antigravity ve OpenCode'u, `proje-kur` proje katalogları bağlamında DSH'yi kapsar (DSH global MCP elle yazılır); diğer satırlar doğrulanmalı/elle kurulum referansıdır. Kapsamı genişletme/daraltma kararı sahip isteğine bağlıdır.
+5. **Antigravity ölçümü:** Konuşma DB'leri protobuf adım/payload taşır; `olcum.mjs` metadata `call` alanından araç adlarını sayar, token ve durum ayrıştırma `doğrulanmalı`dır. ZCode/OpenCode ve köprü JSONL kayıtları tam ölçülür; Antigravity için token/durum okuması şema doğrulanınca ayrı iş olarak açılır.
+6. **Canlı doğrulama açığı:** `context7` canlı kullanım ölçümü (H-02) ve yeni oturumda kanca uyumu/`--duzen-kapisi` davranışı (H-09) yeni oturumda kapatılacak; `ctx_purge` yalnız kullanıcı onaylı hassas veri temizliğinde elle çağrılır (günlük akışta kapalı).
 
 ## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 özetleri)
 

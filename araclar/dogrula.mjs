@@ -34,8 +34,11 @@ const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph
 const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
 // Kanca denetimi ad yasaklaması değil izin tablosudur (design §5.2/§8.3): (olay, araç, eşleşme, argüman) tablosu.
-const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
+const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
 const PROCESS_KANCA_ALANLARI = ['type', 'command', 'args', 'timeoutMs', 'statusMessage'];
+const COMMAND_KANCA_ALANLARI = ['type', 'command', 'shell', 'timeout', 'timeoutMs', 'statusMessage', 'async'];
+const HOOKS_UST_ALANLARI = ['enabled', 'timeoutMs', 'maxOutputBytes', 'events'];
+const ZCODE_HOOK_OLAYLARI = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'Stop'];
 const YONETILEN_KANCA_ADLARI = ['context-mode', 'serena', 'fastsh', 'yerel-araclar', 'kapanis-denetle', 'trail', 'ripwire', 'docling', 'officecli', 'chrome-devtools', 'context7'];
 const KANCA_IZIN_TABLOLARI = Object.freeze({
   ZCode: Object.freeze({
@@ -46,7 +49,8 @@ const KANCA_IZIN_TABLOLARI = Object.freeze({
       eslesme: Object.freeze({ PreToolUse: 'Read|Bash', PostToolUse: '^mcp__serena__.*$' }),
       eylemler: Object.freeze({ SessionStart: 'activate', PreToolUse: 'remind', PostToolUse: 'reset', Stop: 'cleanup' })
     }),
-    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart', 'PreToolUse']) })
+    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart', 'PreToolUse']) }),
+    kapanis: Object.freeze({ olaylar: Object.freeze(['Stop']) })
   }),
   Antigravity: Object.freeze({
     fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'run_command' }), args: Object.freeze(['hook', 'antigravity']) }),
@@ -188,8 +192,7 @@ function damgaGecerliMi(damga) {
 }
 
 for (const d of mdDosyalari) {
-  if (d.startsWith('docs/kararlar/')) continue;
-  if (d.startsWith('docs/')) continue;
+  if (d === 'docs/README.md' || d.startsWith('docs/kararlar/')) continue;
   const metin = oku(d);
   if (!metin.startsWith('---')) {
     hata('Frontmatter yok (her belge frontmatter ile başlamalı): ' + d);
@@ -671,11 +674,42 @@ async function cevreDenetle() {
     return YONETILEN_KANCA_ADLARI.find((ad) => metin.includes(ad)) || '';
   }
 
-  // process kancasında ZCode şeması dışı alan kanca düşürür: bilinmeyen alan hatadır.
-  function processAlanDenetle(platform, kanca) {
-    if (!kanca || kanca.type !== 'process') return;
-    const fazladan = Object.keys(kanca).filter((a) => !PROCESS_KANCA_ALANLARI.includes(a));
-    if (fazladan.length) hata(platform + ': process kanca bilinmeyen alan: ' + fazladan.join(', '));
+  // Kanca alanları ZCode/Antigravity şemasına karşı denetlenir: şemada olmayan alan kancayı sessizce düşürebilir.
+  function kancaAlanDenetle(platform, kanca) {
+    if (!kanca || typeof kanca !== 'object' || Array.isArray(kanca)) { hata(platform + ': kanca nesnesi değil'); return; }
+    const tur = kanca.type;
+    if (tur !== 'process' && tur !== 'command') { hata(platform + ': bilinmeyen kanca türü: ' + String(tur)); return; }
+    const izinli = tur === 'process' ? PROCESS_KANCA_ALANLARI : COMMAND_KANCA_ALANLARI;
+    const fazladan = Object.keys(kanca).filter((a) => !izinli.includes(a));
+    if (fazladan.length) hata(platform + ': ' + tur + ' kanca bilinmeyen alan: ' + fazladan.join(', '));
+    if (typeof kanca.command !== 'string' || !kanca.command) hata(platform + ': kanca command boş');
+    if (tur === 'process' && kanca.args !== undefined && (!Array.isArray(kanca.args) || kanca.args.some((a) => typeof a !== 'string'))) hata(platform + ': process kanca args dizi olmalı');
+  }
+  function processAlanDenetle(platform, kanca) { kancaAlanDenetle(platform, kanca); }
+  function matcherDenetle(platform, matcher, konum) {
+    if (matcher === undefined) return;
+    if (typeof matcher !== 'string') { hata(platform + ': ' + konum + ' matcher metin olmalı'); return; }
+    try { new RegExp(matcher); } catch { hata(platform + ': ' + konum + ' matcher geçersiz regex: ' + matcher); }
+  }
+  function hooksUstDenetle(platform, hooks) {
+    const fazladan = Object.keys(hooks).filter((a) => !HOOKS_UST_ALANLARI.includes(a));
+    if (fazladan.length) hata(platform + ': hooks üst alanları bilinmeyen: ' + fazladan.join(', '));
+    const events = hooks.events;
+    if (events !== undefined && (events === null || typeof events !== 'object' || Array.isArray(events))) { hata(platform + ': hooks.events nesne olmalı'); return {}; }
+    for (const olay of Object.keys(events || {})) {
+      if (!ZCODE_HOOK_OLAYLARI.includes(olay)) hata(platform + ': desteklenmeyen kanca olayı: ' + olay);
+      const liste = events[olay];
+      if (!Array.isArray(liste)) { hata(platform + ': hooks.events.' + olay + ' dizi olmalı'); continue; }
+      for (const girdi of liste) {
+        if (!girdi || typeof girdi !== 'object' || Array.isArray(girdi)) { hata(platform + ': kanca girdisi nesne değil: ' + olay); continue; }
+        const izinli = ['matcher', 'hooks'];
+        const ekstra = Object.keys(girdi).filter((a) => !izinli.includes(a));
+        if (ekstra.length) hata(platform + ': kanca girdisi bilinmeyen alan: ' + ekstra.join(', '));
+        matcherDenetle(platform, girdi.matcher, 'hooks.events.' + olay);
+        if (!Array.isArray(girdi.hooks) || !girdi.hooks.length) hata(platform + ': hooks.events.' + olay + ' hooks listesi boş');
+      }
+    }
+    return events || {};
   }
 
   // Tanımlı bir girdinin komutunu ve tüm argümanlarını tek düzeye indirir (OpenCode'da komut dizi olabilir).
@@ -952,6 +986,7 @@ async function cevreDenetle() {
   function zcodeKancalariDenetle(v, yol) {
     const hooks = v && v.hooks && typeof v.hooks === 'object' ? v.hooks : {};
     if (Object.keys(hooks).length && hooks.enabled !== true) hata('ZCode: hooks.enabled true olmalı; olmadan yapılandırma dosyası kancaları çalışmaz');
+    hooksUstDenetle('ZCode', hooks);
     const olaylar = hooks.events && typeof hooks.events === 'object' ? hooks.events : {};
     const tablo = KANCA_IZIN_TABLOLARI.ZCode;
     let contextModeVar = false;
@@ -961,7 +996,9 @@ async function cevreDenetle() {
     for (const [olay, girdiler] of Object.entries(olaylar)) {
       for (const girdi of Array.isArray(girdiler) ? girdiler : []) {
         const eslesme = girdi && typeof girdi.matcher === 'string' ? girdi.matcher : '';
+        if (girdi && !Array.isArray(girdi.hooks)) continue;
         for (const kanca of girdi && Array.isArray(girdi.hooks) ? girdi.hooks : []) {
+          kancaAlanDenetle('ZCode', kanca);
           const sinif = kancaSinifi(kanca);
           if (olay === 'PreToolUse') {
             if (sinif === 'fastsh' && fastshSirasi < 0) fastshSirasi = sira;
@@ -996,9 +1033,14 @@ async function cevreDenetle() {
             const parcalar = komutParcalari(komut);
             const gecerli = kanca.type === 'command' && parcalar.length === 4 && parcalar[2] === '--agent' && parcalar[3] === 'zcode' && parcalar[0] && parcalar[1] && isAbsolute(parcalar[0]) && isAbsolute(parcalar[1]) && komutTabani(parcalar[1]) === 'hook.mjs' && /(?:^|[\\/])context-mode[\\/]hook\.mjs$/i.test(parcalar[1]);
             if (!gecerli) hata('ZCode: context-mode kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
+            if (eslesme && !eslesme.includes('mcp__fastsh__')) uyar('ZCode: context-mode kancası eşleşmesi mcp__fastsh__ kapsamıyor (' + yol + '): ' + eslesme);
           } else if (sinif === 'fastsh') {
             const gecerli = kanca.type === 'process' && isAbsolute(komut) && /^fastsh(\.exe)?$/i.test(komutTabani(komut)) && JSON.stringify(args) === JSON.stringify(kural.args) && eslesme === kural.eslesme[olay];
             if (!gecerli) hata('ZCode: fastsh kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)') + ' ' + args.join(' '));
+          } else if (sinif === 'kapanis') {
+            const betik = args.find((a) => isAbsolute(a) && komutTabani(a) === 'kapanis-denetle.mjs');
+            const gecerli = kanca.type === 'process' && isAbsolute(komut) && Boolean(betik) && !eslesme;
+            if (!gecerli) hata('ZCode: kapanış kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (komut || '(komut yok)') + ' ' + args.join(' '));
           } else {
             const eylem = kural.eylemler[olay];
             const gecerli = kanca.type === 'process' && isAbsolute(komut) && komutTabani(komut).startsWith('serena-hooks') && JSON.stringify(args) === JSON.stringify([eylem, '--client', 'zcode']) && (!kural.eslesme[olay] || eslesme === kural.eslesme[olay]);
@@ -1022,9 +1064,11 @@ async function cevreDenetle() {
       for (const [olay, girdiler] of Object.entries(olayNesnesi)) {
         for (const girdi of Array.isArray(girdiler) ? girdiler : []) {
           const eslesme = girdi && typeof girdi.matcher === 'string' ? girdi.matcher : '';
+          if (girdi && girdi.matcher !== undefined && typeof girdi.matcher !== 'string') { hata('Antigravity: matcher metin olmalı (' + yol + ')'); continue; }
           // Antigravity biçimi karışıktır: PreToolUse girdisi {matcher, hooks:[…]} sarar, Stop girdisi kanca olabilir.
           const kancalar = girdi && Array.isArray(girdi.hooks) ? girdi.hooks : [girdi];
           for (const kanca of kancalar) {
+            kancaAlanDenetle('Antigravity', kanca);
             const sinif = kancaSinifi(kanca);
             if (!sinif) { yaz('Antigravity: kullanıcı kancası (' + yol + '): ' + ad); continue; }
             const kural = tablo[sinif];

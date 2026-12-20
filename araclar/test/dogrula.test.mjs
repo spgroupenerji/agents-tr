@@ -508,9 +508,10 @@ test('ortam denetimi: --sema stdio MCP araç şemalarını ölçer', (t) => {
 });
 
 // C1 yardımcıları: kanca izin tablosu girdileri ve kural dosyası sözleşme içerikleri.
-const CM_ESLESME_DESENI = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
+const CM_ESLESME_DESENI = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
 const FASTSH_ZCODE_KANCASI = { type: 'process', command: kalici('fastsh.exe'), args: ['hook', 'zcode'], timeoutMs: 5000 };
 const serenaZcodeKancasi = (eylem) => ({ type: 'process', command: kalici('serena-hooks.exe'), args: [eylem, '--client', 'zcode'], timeoutMs: 5000 });
+const kapanisZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('kapanis-denetle.mjs')], timeoutMs: 5000 });
 const AG_FASTSH_KANCASI = { type: 'command', command: '"' + kalici('fastsh.exe') + '" hook antigravity', timeout: 5 };
 const AG_KAPANIS_KANCASI = { type: 'command', command: '"' + NODE_YOLU + '" "' + kalici('kapanis-denetle.mjs') + '"' };
 const duzenZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--duzen-kapisi'], timeoutMs: 5000 });
@@ -524,14 +525,14 @@ const tamZcodeOlaylari = () => ({
   PreToolUse: [
     { matcher: 'Bash', hooks: [FASTSH_ZCODE_KANCASI] },
     { matcher: CM_ESLESME_DESENI, hooks: [CONTEXT_MODE_KANCASI] },
-    { matcher: '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$', hooks: [duzenZcodeKancasi()] },
+    { matcher: '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$', hooks: [duzenZcodeKancasi()] },
     { matcher: 'Read|Bash', hooks: [serenaZcodeKancasi('remind')] }
   ],
   PostToolUse: [
     { matcher: CM_ESLESME_DESENI, hooks: [CONTEXT_MODE_KANCASI] },
     { matcher: '^mcp__serena__.*$', hooks: [serenaZcodeKancasi('reset')] }
   ],
-  Stop: [{ hooks: [serenaZcodeKancasi('cleanup')] }]
+  Stop: [{ hooks: [serenaZcodeKancasi('cleanup')] }, { hooks: [kapanisZcodeKancasi()] }]
 });
 const zcodeKancaConfig = (hooks, ekSunucular = {}) => JSON.stringify({
   mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 }, ...ekSunucular } },
@@ -566,6 +567,30 @@ test('kanca izin tablosu: process kancada bilinmeyen alan hatadır (onError)', (
   const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: olaylar }), ...zcodeKurali() });
   assert.equal(sonuc.kod, 1);
   assert.match(sonuc.cikti, /ZCode: process kanca bilinmeyen alan: onError/);
+});
+
+test('kanca izin tablosu: command kancada bilinmeyen alan, geçersiz matcher, bilinmeyen olay ve hooks üst alanı hatadır', (t) => {
+  const fazlaAlan = tamZcodeOlaylari();
+  fazlaAlan.PreToolUse[1].hooks[0] = { ...CONTEXT_MODE_KANCASI, extra: 1 };
+  const s1 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: fazlaAlan }), ...zcodeKurali() });
+  assert.equal(s1.kod, 1);
+  assert.match(s1.cikti, /ZCode: command kanca bilinmeyen alan: extra/);
+
+  const kotuMatcher = tamZcodeOlaylari();
+  kotuMatcher.PreToolUse[3].matcher = '[';
+  const s2 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: kotuMatcher }), ...zcodeKurali() });
+  assert.equal(s2.kod, 1);
+  assert.match(s2.cikti, /matcher geçersiz regex/);
+
+  const kotuOlay = tamZcodeOlaylari();
+  kotuOlay.Notification = [];
+  const s3 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: kotuOlay }), ...zcodeKurali() });
+  assert.equal(s3.kod, 1);
+  assert.match(s3.cikti, /desteklenmeyen kanca olayı: Notification/);
+
+  const s4 = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: tamZcodeOlaylari(), beklenmeyen: true }), ...zcodeKurali() });
+  assert.equal(s4.kod, 1);
+  assert.match(s4.cikti, /hooks üst alanları bilinmeyen: beklenmeyen/);
 });
 
 test('kanca izin tablosu: PreToolUse dizisinde fastsh girdisi ilk sırada değilse uyarı', (t) => {

@@ -173,3 +173,26 @@ test('kararVer: karmaşık oturumda uyumsuz raporu en fazla iki kez geri iter', 
   assert.match(kotu.reason, /Kısmen/);
   assert.equal(kararVer(girdi, { oku: () => UYUMLU }).karar, 'allow');
 });
+
+test('kararVer: ZCode Stop girdisi toolCallCount eşiğinde denetlenir, block sinyali ve durum sayacı kullanılır', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-zcode-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const durumYolu = path.join(dizin, 'durum.json');
+  const girdi = { hook_event_name: 'Stop', toolCallCount: 12, session_id: 'z-1', last_assistant_message: UYUMSUZ };
+  const secenek = { durumYolu };
+  const ilk = kararVer(girdi, secenek);
+  assert.equal(ilk.karar, 'continue');
+  assert.equal(ilk.platform, 'zcode');
+  assert.equal(kararVer(girdi, secenek).karar, 'continue');
+  assert.equal(kararVer(girdi, secenek).karar, 'allow');
+  assert.equal(kararVer({ ...girdi, toolCallCount: 3 }, secenek).karar, 'allow');
+  assert.equal(kararVer({ ...girdi, last_assistant_message: UYUMLU }, secenek).karar, 'allow');
+});
+
+test('sonRaporuBul: ZCode transcript jsonl son assistant mesajını okur', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-zcode-jsonl-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const dosya = path.join(dizin, 'transcript.jsonl');
+  fs.writeFileSync(dosya, JSON.stringify({ message: { role: 'assistant', content: [{ type: 'text', text: 'zcode raporu' }] } }) + '\n');
+  assert.equal(sonRaporuBul(dosya), 'zcode raporu');
+});

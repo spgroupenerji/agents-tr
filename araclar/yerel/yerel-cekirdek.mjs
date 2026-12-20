@@ -52,10 +52,11 @@ export function aracKomutu(ad, { env = process.env, platform = process.platform,
   return { ad, komut: yol, on: [], yol };
 }
 
-// project.yml'nin üst düzey `language_servers` listesini okur: satır içi `[a, b]` ya da alt satırlarda `- a`; yorum, tırnak ve boş değerler yok sayılır.
-function dilSunuculari(metin) {
+// project.yml'nin üst düzey listesini okur: satır içi `[a, b]` ya da alt satırlarda `- a`; yorum, tırnak ve boş değerler yok sayılır.
+function listeOku(metin, anahtarAdi) {
   const satirlar = String(metin).replace(/\r\n?/g, '\n').split('\n');
-  const anahtar = satirlar.findIndex((s) => /^language_servers\s*:/.test(s));
+  const desen = new RegExp('^' + anahtarAdi + '\\s*:');
+  const anahtar = satirlar.findIndex((s) => desen.test(s));
   if (anahtar < 0) return [];
   const oge = (s) => s.split('#')[0].replace(/[[\]'"]/g, '').trim();
   const gecerli = (d) => d !== '' && d !== '~' && d !== 'null';
@@ -69,6 +70,9 @@ function dilSunuculari(metin) {
   }
   return liste.filter(gecerli);
 }
+
+function dilSunuculari(metin) { return listeOku(metin, 'language_servers'); }
+function hariciAraclar(metin) { return listeOku(metin, 'excluded_tools'); }
 
 const TRAIL_INDEKS_DIZINI = 'graft';
 const TRAIL_PROJE_YOK_NOTU = 'proje .trail yok; init proje yazımıdır';
@@ -84,18 +88,28 @@ const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir'
 
 const hataMesaji = (e) => (e instanceof Error ? e.message : String(e));
 
-// Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; eksik ya da okunamayan yapılandırma hazırsızdır.
+// Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; excluded_tools notu kanıta eklenir.
 export function serenaProjeDurumu(dizin) {
   const yol = path.join(dizin, '.serena', 'project.yml');
-  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU };
+  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU, excludedNotu: '' };
+  let metin;
   let diller;
   try {
-    diller = dilSunuculari(fs.readFileSync(yol, 'utf8'));
+    metin = fs.readFileSync(yol, 'utf8');
+    diller = dilSunuculari(metin);
   } catch (e) {
-    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')' };
+    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')', excludedNotu: '' };
   }
-  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU };
-  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU };
+  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '' };
+  const harici = hariciAraclar(metin);
+  const beklenen = ['onboarding', 'search_for_pattern'];
+  const eksik = beklenen.filter((ad) => !harici.includes(ad));
+  const excludedNotu = !harici.length
+    ? 'excluded_tools yok; proje yüzeyi daraltılmamış (`onboarding`, `search_for_pattern` eklenmeli)'
+    : eksik.length
+      ? 'excluded_tools: ' + harici.join(', ') + '; eksik: ' + eksik.join(', ')
+      : 'excluded_tools: ' + harici.join(', ');
+  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu };
 }
 
 // Yönlendirme: çalışır olan en yüksek basamak ve ilk çağrısı; `.trail` varlığı indeks, proje dosyası varlığı çalışan dil sunucusu demek değildir.
@@ -113,7 +127,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
   const kanit = [];
   // `kanit` tam kanıttır (ikili yolu ile); `not` aynı kanıtın açılış kancasında basılan kısa halidir.
-  const ekle = (ad, durum, not, kanitEk) => kanit.push({ ad, durum, kanit: kanitEk ? kanitEk + '; ' + not : not, not });
+  const ekle = (ad, durum, not, kanitEk, kanitSonEk) => kanit.push({ ad, durum, kanit: (kanitEk ? kanitEk + '; ' : '') + not + (kanitSonEk ? '; ' + kanitSonEk : ''), not });
   const aracDurum = (ad) => {
     try {
       const arac = bulFn(ad);
@@ -123,7 +137,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
     }
   };
   const ripwire = aracDurum('ripwire');
-  ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'));
+  ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'), '', 'bayrak desteği çağrı anında `ripwire --help` ile denetlenir');
   const trail = aracDurum('trail');
   if (!trail.var) ekle('trail', 'yok', trail.hata || 'ikili bulunamadı');
   else if (!fs.existsSync(path.join(dizin, '.trail'))) ekle('trail', 'proje-yok', TRAIL_PROJE_YOK_NOTU, 'ikili: ' + trail.yol);
@@ -135,7 +149,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   if (!serena.var) ekle('serena', 'yok', serena.hata || 'serena ikilisi bulunamadı');
   else {
     const proje = serenaProjeDurumu(dizin);
-    ekle('serena', proje.durum, proje.not, 'ikili: ' + serena.yol);
+    ekle('serena', proje.durum, proje.not, 'ikili: ' + serena.yol, proje.excludedNotu);
   }
   const beceriKoku = path.join(home, '.agents', 'skills');
   const superpowers = SUPERPOWERS_BECERILERI.filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
@@ -147,7 +161,11 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');
   if (fs.existsSync(projeKur) && fs.existsSync(katalog)) ekle('proje-kur', 'var', 'çalışma zamanı: ' + calismaZamani);
   else ekle('proje-kur', 'yok', 'çalışma zamanı eksik: ' + calismaZamani);
-  return { dizin, kanit, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'], yonlendirme: yonlendirmeYaz(kanit) };
+  const nodeSurumu = process.versions.node;
+  const [nodeAna, nodeYan] = nodeSurumu.split('.').map(Number);
+  const nodeYeterli = nodeAna > 24 || (nodeAna === 24 && nodeYan >= 15);
+  const uyarilar = nodeYeterli ? [] : ['Node ' + nodeSurumu + ' < 24.15; context-mode ZCode kancaları 24.15 ister'];
+  return { dizin, kanit, uyarilar, nodeSurumu, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'], yonlendirme: yonlendirmeYaz(kanit) };
 }
 
 // Sınırı aşan çıktıdan baş ve son korunur, ortası sayaçla belirtilir; kanıt gerektiren sayı/liste için `tam` kullanılır.

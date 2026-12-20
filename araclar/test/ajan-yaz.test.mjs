@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   antigravityKancalariBirlestir,
   atomicYaz,
+  contextModeEslesmeleriniGenislet,
   kuralDosyasiHesapla,
   mcpBirlestir,
   yapilandirmaOku,
@@ -217,19 +218,20 @@ test('mcpBirlestir: boş mevcuda 8 hedef eklenir; aynı girdi ayni; zaman aşım
   assert.ok(!karisik.guncellenen.includes('fastsh') && !karisik.guncellenen.includes('baska-arac'));
 });
 
-test('zcodeKancalariBirlestir: boş events altı grupla kurulur; hedefe eşitken hiçbir değişiklik yok', (t) => {
+test('zcodeKancalariBirlestir: boş events altı yedi grupla kurulur; hedefe eşitken hiçbir değişiklik yok', (t) => {
   const ortam = kokOrtami(t);
   const yonetilen = zcodeKancalari({ env: ortam.env, kok: ortam.kok, platform: 'zcode' });
 
   const bos = zcodeKancalariBirlestir({}, yonetilen);
   const grupSayisi = Object.values(bos.events).reduce((n, liste) => n + liste.length, 0);
-  assert.equal(grupSayisi, 6);
+  assert.equal(grupSayisi, 7);
   assert.deepEqual([...bos.eklenen].sort(), [
     'PostToolUse:serena-reset',
     'PreToolUse:duzen-kapisi',
     'PreToolUse:serena-remind',
     'SessionStart:serena-activate',
     'SessionStart:talimat',
+    'Stop:kapanis',
     'Stop:serena-cleanup'
   ]);
   assert.equal(bos.guncellenen.length, 0);
@@ -290,7 +292,24 @@ test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve s�
   assert.deepEqual(sonuc.events.Stop[0], cmGrup('Stop'));
   assert.equal(sonuc.guncellenen.length, 0);
   assert.equal(sonuc.kaldirilan.length, 0);
-  assert.equal(sonuc.eklenen.length, 6);
+  assert.equal(sonuc.eklenen.length, 7);
+});
+
+test('contextModeEslesmeleriniGenislet: context-mode kancasının eşleşmesine fastsh ekler, diğer grupları korur', () => {
+  const cm = { type: 'command', command: '"node" "context-mode/hook.mjs" --agent zcode' };
+  const events = {
+    PreToolUse: [
+      { matcher: '^(Bash|Read|mcp__context-mode__ctx_.*)$', hooks: [cm] },
+      { matcher: 'Bash', hooks: [{ type: 'process', command: 'fastsh.exe', args: ['hook', 'zcode'] }] }
+    ],
+    PostToolUse: [{ hooks: [cm] }]
+  };
+  const sonuc = contextModeEslesmeleriniGenislet(events);
+  assert.match(sonuc.PreToolUse[0].matcher, /mcp__fastsh__\.\*/);
+  assert.ok(sonuc.PreToolUse[0].matcher.includes('mcp__context-mode__ctx_.*'));
+  assert.equal(sonuc.PreToolUse[1].matcher, 'Bash');
+  assert.deepEqual(sonuc.PostToolUse, events.PostToolUse);
+  assert.deepEqual(contextModeEslesmeleriniGenislet(sonuc), sonuc);
 });
 
 test('antigravityKancalariBirlestir: fastsh-enforce aynen kalır; agents-tr-kapanis eklenir ve güncellenir', (t) => {
@@ -499,7 +518,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
   assert.deepEqual([...manifest.platformlar].sort(), ['antigravity', 'opencode', 'zcode']);
   assert.equal(manifest.sunucular.length, 24);
   assert.equal(manifest.dosyalar.length, 7);
-  assert.equal(manifest.kancalar.length, 7);
+  assert.equal(manifest.kancalar.length, 8);
   assert.deepEqual(manifest.temizlenenler, []);
 
   r = cli(argular, ortam);

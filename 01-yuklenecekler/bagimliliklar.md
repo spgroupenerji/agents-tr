@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612201147"
+version: "v202612202034"
 ---
 
 # Kurulum Bağımlılıkları
@@ -11,7 +11,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Neden |
 | --- | --- | --- | --- |
-| Node.js | 22.13 (önerilen güncel LTS; context-mode hook'ları için 24.15) | `node --version` | repo araçları, npm ile kurulan araçlar ve context-mode hook'ları |
+| Node.js | 24.15 (tam kurulum; repo araçları ≥22.13, context-mode ZCode kancaları ≥24.15) | `node --version` | repo araçları, npm ile kurulan araçlar ve context-mode hook'ları |
 | Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
@@ -82,15 +82,15 @@ sudo dnf install -y https://dl.google.com/linux/direct/google-chrome-stable_curr
 
 Resmî yükleyici betikleri (`NodeSource`, `uv`) çalıştırılmadan önce indirilmiş dosya incelenir; sağlama toplamı yayımlanmıyorsa KURULUM §0'daki kullanıcı onayı kuralı uygulanır ve pipe ile doğrudan çalıştırılmaz.
 
-Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtımın Node.js sürümü 22.13'ün altındaysa NodeSource veya nvm ile güncel LTS kurulur. NodeSource ana sürümü kurulum anında `nodejs.org` üzerinden doğrulanır (2026-12 itibarıyla güncel LTS 26.x).
+Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtımın Node.js sürümü 24.15'in altındaysa NodeSource veya nvm ile güncel LTS kurulur. Repo araçları ≥22.13 ile çalışır; ZCode'daki context-mode kancaları 24.15 altında çalışmaz. NodeSource ana sürümü kurulum anında `nodejs.org` üzerinden doğrulanır (2026-12 itibarıyla güncel LTS 26.x).
 
 ## Araç kurulum notları (2026-12-19)
 
-- **Trail-Code:** ilk `trail` komutu `trail telemetry disable`'dır; bütün `trail` komutları `DO_NOT_TRACK=1` ile koşar.
-- **Serena:** ilk Serena komutu `serena init`'tir; upstream global `~/.serena/serena_config.yml` dosyasını şablondan oluşturur (bu oluşturma dışında araçlarımız dosyayı okumaz/yazmaz/yedeklemez; `auth_secret` içerir). MCP girdisi `--enable-web-dashboard false --enable-gui-log-window false` bayraklarını ve `SERENA_USAGE_REPORTING=false` ortam değişkenini taşır; dil sunucuları ilk kullanımda Serena tarafından indirilir, `serena download-ls-dependencies <LS>` ile önceden indirilebilir.
-- **fastsh:** önce `<fastsh.exe> install --with-rules --only <kurulu ajan kimlikleri> --dry-run` ile önizlenir, sonra aynı komut `--dry-run` olmadan çalıştırılır; MCP girdisi, kural bloku ve PreToolUse zorlayıcı kanca kurulur.
-- **docling-mcp:** MCP girdisi `timeoutMs: 600000` taşır (soğuk başlangıç 2026-12-19 ölçümünde 30,8 sn); kurulumda bir kez ısıtılır.
-- **ripwire:** beceriler, doğrulanmış release zip'inin `skills/` klasöründen ikiliyle aynı sürümle (v0.7.2) `~/.agents/skills/` altına kurulur; ikili `~/.local/bin` altına iner.
+- **Trail-Code:** ilk `trail` komutu `trail telemetry disable`'dır; bütün `trail` komutları `DO_NOT_TRACK=1` ile koşar; kurulumda `trail init --agents <kimlikler>` upstream varsayılanlarıyla çalışır, ZCode kimliği yoktur (`--agents agents --no-mcp` yalnız `AGENTS.md` bölümü yazar).
+- **Serena:** ilk Serena komutu `serena init`'tir; upstream global `~/.serena/serena_config.yml` dosyasını şablondan oluşturur (bu oluşturma dışında araçlarımız dosyayı okumaz/yazmaz/yedeklemez; `auth_secret` içerir). MCP girdisi `--enable-web-dashboard false --enable-gui-log-window false` bayraklarını ve `SERENA_USAGE_REPORTING=false` ortam değişkenini taşır; dil sunucuları ilk kullanımda Serena tarafından indirilir, `serena download-ls-dependencies <LS>` ile önceden indirilebilir. 2.1.0'da kalınır; `#2285` kapandıktan sonra 2.1.1 değerlendirilir.
+- **fastsh:** önce `<fastsh.exe> install --with-rules --only <kurulu ajan kimlikleri> --dry-run` ile önizlenir, sonra aynı komut `--dry-run` olmadan çalıştırılır; MCP girdisi, kural bloku ve PreToolUse zorlayıcı kanca kurulur. Kurulum sonrası ZCode kanca girdisindeki `onError` alanı kaldırılır (ZCode `process` şemasında yok) ve fastsh girdisi `hooks.events.PreToolUse` dizisinin ilk sırasına alınır. `fetch` bir MCP aracı değil `run` yerleşik komutudur.
+- **ripwire:** beceriler, doğrulanmış release zip'inin `skills/` klasöründen ikiliyle aynı sürümle (güncel kararlı; macOS Intel istisnası 0.6.1) `~/.agents/skills/` altına kurulur; ikili `~/.local/bin` altına iner. Kurulum doğrulamasında `ripwire . --doctor` çıkış 0 aranır; yeni beceri kopyası öncesi `ripwire . --scan-skills=<kaynak>/<beceri>` ön taraması yapılır (critical/çıkış 2 → kopyalanmaz, warn/çıkış 1 → raporlanır). Kanca kurulmaz.
+- **docling-mcp (opsiyonel):** postinstall, ayak izi, soğuk başlangıç ve zaman aşımı notu [02-opsiyoneller/envanter.md](../02-opsiyoneller/envanter.md) dosyasındadır; çekirdek kurulumda kurulmaz.
 
 ## Kurulum ilkesi
 

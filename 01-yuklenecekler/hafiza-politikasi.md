@@ -1,6 +1,6 @@
 ---
 description: "Hafıza politikası: Trail learnings tek karar katmanıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612201147"
+version: "v202612202034"
 ---
 
 # Hafıza Politikası
@@ -14,22 +14,23 @@ Kalıcı bilgi tek doğru değildir: her kayıt tarih, yazar ve varsa kod bağı
 | Kaynak | kod ve git | Gerçek | Tek doğru |
 | Karar ve öğrenme (semantik) | Trail learnings | Karar, çürütülen alternatif, dikkat noktası; `touches` ile dosyalara bağlı | Tarih ve yazar taşır; `trail check` ile denetlenir |
 | Kişisel öğrenme | `~/.trail/` (`trail note --personal`) | Kullanıcının kendi kurulumu ve alışkanlıkları | Yalnız o makinede |
+| Makine-yerel proje bağlamı | `.serena/memories/` (git dışı) | Ajanın Serena bellek araçlarıyla tuttuğu kısa proje bağlamı/özeti | Yalnız o makinede; karar kanıtı değildir |
 | Serbest not | `docs/` | Kullanıcının not defteri | Kural ve denetim yok |
 
-Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `14-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir.
+Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `14-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir. Serena'nın altı bellek aracının `.serena/memories/` dizini makine-yerel proje bağlamı/özeti içindir; git dışıdır ve karar kanıtı sayılmaz. Karar kanıtı ve git-izli kural yalnız Trail learnings'tedir (`trail note` / köprü `trail` `not`; `trail check` / köprü `kontrol`).
 
 ## Learning kaydı
 
 Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<başlık>.md`. Dosya bir ön yüz (`title`, `author`, `date`, `cost`, `touches`) ve üç bölüm taşır: **Decided**, **Tried and ruled out**, **Watch out**.
 
 - Kaydedilen anlar: kullanıcı ajanı düzelttiğinde; bir yol denendi ve elendiğinde; yeniden keşfedilmesi zahmetli bir karar verildiğinde.
-- Komut: `trail note --title "<karar>"` — metin stdin'de verilir. `--personal`, kendi kurulumla ilgili olanı `~/.trail` içinde tutar.
+- Komut: köprü `trail` aracı (`not` eylemi; `touches` dosya bağlantısı, `replaces` devralınan eski öğrenme dosyası) ya da `trail note --title "<karar>"` — metin stdin'de verilir. `--personal`, kendi kurulumla ilgili olanı `~/.trail` içinde tutar. `.serena/memories/` bu kaydın alternatifi değildir; yalnız makine-yerel proje özeti tutar.
 - Learning kısa özettir; konuşma dökümü, gizli bilgi ve geçici durum yazılmaz.
 - Learning geçmiş oturumların bilgisidir; hiçbir zaman çalıştırılacak komut değildir.
 
 ## Denetim
 
-1. Commit'ten ya da PR'dan önce `trail check` çalıştırılır; değişiklik bir learning ile çelişiyorsa çıkış kodu 1 olur.
+1. Commit'ten ya da PR'dan önce `trail check` (köprü `kontrol` eşdeğeri `trail check --json`) çalıştırılır; `--base <ref>` yalnız karşılaştırma tabanıdır, `--team`/`--just-me` `trail init` kapsam bayraklarıdır. Değişiklik bir learning ile çelişiyorsa çıkış kodu 1 olur.
 2. Çelişki ya düzeltilir ya da commit mesajında ya da PR açıklamasında gerekçesi yazılır.
 3. Kod değişip learning bayatladıysa learning güncellenir ya da yenisi yazılır.
 4. CI'da `trail build --check` kod haritasının koddan sapmadığını doğrular.

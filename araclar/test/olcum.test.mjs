@@ -119,8 +119,30 @@ test('kopruOku: zaman penceresindeki köprü çağrılarını sayar', (t) => {
 
 test('antigravityOku: olmayan dizinde kaynak-yok döner', async (t) => {
   const dizin = gecici(t);
-  const sonuc = await antigravityOku(path.join(dizin, 'yok'), 7);
+  const sonuc = await antigravityOku(path.join(dizin, 'yok'));
   assert.equal(sonuc.durum, 'kaynak-yok');
+});
+
+test('antigravityOku: metadata protobuf call alanından araç adlarını sayar', async (t) => {
+  const dizin = gecici(t);
+  const db = new DatabaseSync(path.join(dizin, 'konusma.db'));
+  db.exec('create table steps (idx integer, step_type integer, metadata blob, step_payload blob);');
+  const protobuf = (kimlik, ad) => {
+    const id = Buffer.from(kimlik, 'latin1');
+    const adB = Buffer.from(ad, 'utf8');
+    return Buffer.concat([Buffer.from([0x0a, id.length]), id, Buffer.from([0x12, adB.length]), adB]);
+  };
+  const ekle = db.prepare('insert into steps (idx, step_type, metadata, step_payload) values (?, ?, ?, ?)');
+  ekle.run(0, 132, protobuf('call_1', 'read_file'), Buffer.alloc(0));
+  ekle.run(1, 132, protobuf('call_2', 'mcp_fastsh_run'), Buffer.alloc(0));
+  ekle.run(2, 15, protobuf('call_3', 'edit_file'), Buffer.alloc(0));
+  db.close();
+  const sonuc = await antigravityOku(dizin);
+  assert.equal(sonuc.durum, 'kismi');
+  assert.equal(sonuc.step, 3);
+  assert.equal(sonuc.araclar.Read.cagri, 1);
+  assert.equal(sonuc.araclar['mcp__fastsh__run'].cagri, 1);
+  assert.equal(sonuc.araclar.Edit.cagri, 1);
 });
 
 test('zcodeOturumOku: yalnız verilen oturumun kayıtlarını toplar', async (t) => {
@@ -188,6 +210,7 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
   assert.match(metin, /\| Read \/ Edit \/ Write \| 2 \/ 1 \/ 0 \| 1 hata; okunmadı 1 \|/);
   assert.match(metin, /\*\*Toplam:\*\* 13 araç çağrısı \| 1 turn \| 120 model isteği \| 1,00M girdi \(%99,0 cache\) \| 0 compaction/);
   assert.match(metin, /Uyarı:.*köprü/);
+  assert.match(metin, /Edit hata oranı %100 \(eşik %25\)/);
   assert.match(metin, /Bash'te yoğun/);
   assert.match(metin, /compaction yok/);
 });

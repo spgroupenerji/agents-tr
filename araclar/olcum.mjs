@@ -16,6 +16,34 @@ export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullan
 const GUN_MS = 24 * 60 * 60 * 1000;
 const BUYUK_ISTEK_TOKEN = 300000;
 const UZUN_TUR_ISTEK = 100;
+export const EDIT_HATA_ORANI_ESIK = 0.25;
+const ANTIGRAVITY_ARAC_ESLEME = Object.freeze({
+  read_file: 'Read', edit_file: 'Edit', write_file: 'Write', run_command: 'Bash',
+  search_web: 'WebSearch', update_steps: 'update_steps', update_focus: 'update_focus',
+  manage_task: 'manage_task', call_mcp_tool: 'call_mcp_tool', mcp_fastsh_run: 'mcp__fastsh__run',
+  mcp_fastsh_run_batch: 'mcp__fastsh__run_batch'
+});
+
+// Antigravity adım metadata'sı protobuf'tur: call_<id> alanından sonra 0x12 uzunluklu araç adı gelir; yalnız bu alan güvenle okunur.
+function antigravityAracAdlari(metadata) {
+  const b = Buffer.isBuffer(metadata) ? metadata : Buffer.from(metadata || []);
+  const adlar = [];
+  for (let i = 0; i + 2 < b.length; i++) {
+    if (b[i] !== 0x0a) continue;
+    const idUzunluk = b[i + 1];
+    if (!idUzunluk || i + 2 + idUzunluk > b.length) continue;
+    const kimlik = b.subarray(i + 2, i + 2 + idUzunluk).toString('latin1');
+    if (!/^call_[A-Za-z0-9_-]+$/.test(kimlik)) continue;
+    const n = i + 2 + idUzunluk;
+    if (n + 2 > b.length || b[n] !== 0x12) continue;
+    const adUzunluk = b[n + 1];
+    if (!adUzunluk || n + 2 + adUzunluk > b.length) continue;
+    const ad = b.subarray(n + 2, n + 2 + adUzunluk).toString('utf8');
+    if (/^[A-Za-z0-9_.:-]+$/.test(ad)) adlar.push(ANTIGRAVITY_ARAC_ESLEME[ad] || ad);
+    i = n + adUzunluk - 1;
+  }
+  return adlar;
+}
 const KOD_UZANTILARI = new Set([
   '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.php', '.py', '.rb', '.go', '.rs',
   '.java', '.kt', '.kts', '.cs', '.cpp', '.cc', '.c', '.h', '.hpp', '.swift', '.sql',
@@ -287,6 +315,7 @@ export function kapanisMetni(oturum, sonuc) {
   const uyarilar = [];
   if (kopru.cagri === 0 && kodDurumu !== 'yok') uyarilar.push('köprü (ripwire/trail) 0');
   if (bashOkuma + bashArama > read.cagri) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
+  if (edit.cagri > 0 && edit.hata / edit.cagri > EDIT_HATA_ORANI_ESIK) uyarilar.push('Edit hata oranı %' + Math.round((100 * edit.hata) / edit.cagri) + ' (eşik %' + Math.round(100 * EDIT_HATA_ORANI_ESIK) + ')');
   if (sayi(t.modelIstegi) >= UZUN_TUR_ISTEK && sayi((sonuc.compaction || {}).toplam) === 0) uyarilar.push('uzun tur, compaction yok; dur/handoff');
   if (uyarilar.length) satirlar.push('Uyarı: ' + uyarilar.join('; '));
   return satirlar.join('\n');
@@ -348,14 +377,14 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
   }
 }
 
-// Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adı ve token ayrıştırılamaz, adım sayısı raporlanır.
+// Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adları metadata call alanından sayılır, token/status kısmi kalır.
 export async function antigravityOku(kok = ANTIGRAVITY_KOK, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
   if (!fs.existsSync(kok)) return kaynakYok(kok, 'Antigravity konuşma dizini yok');
   const kesim = simdi - gun * GUN_MS;
   const dosyalar = fs.readdirSync(kok).filter((ad) => ad.endsWith('.db')).map((ad) => path.join(kok, ad)).filter((yol) => {
     try { return fs.statSync(yol).mtimeMs >= kesim; } catch { return false; }
   });
-  const sonuc = { durum: 'kismi', kaynak: kok, konusma: dosyalar.length, step: 0, stepTipleri: {}, not: 'Protobuf adımlar: araç adı ve token ayrıştırılamıyor; yalnız adım sayısı.' };
+  const sonuc = { durum: 'kismi', kaynak: kok, konusma: dosyalar.length, step: 0, stepTipleri: {}, araclar: {}, not: 'Protobuf adımlar: araç adları metadata call alanından sayılır; token ve durum ayrıştırma kısmi.' };
   for (const yol of dosyalar) {
     let db;
     try { db = await sqliteAc(yol); } catch { continue; }
@@ -364,6 +393,9 @@ export async function antigravityOku(kok = ANTIGRAVITY_KOK, gun = VARSAYILAN_GUN
       for (const r of db.prepare('select step_type tip, count(*) n from steps group by step_type').all()) {
         const anahtar = String(sayi(r.tip));
         sonuc.stepTipleri[anahtar] = (sonuc.stepTipleri[anahtar] || 0) + sayi(r.n);
+      }
+      for (const r of db.prepare('select metadata from steps').all()) {
+        for (const ad of antigravityAracAdlari(r.metadata)) araclarEkle(sonuc.araclar, ad, { cagri: 1 });
       }
     } catch {
       // Bozuk ya da farklı şemalı konuşma dosyası ölçümü düşürmez.

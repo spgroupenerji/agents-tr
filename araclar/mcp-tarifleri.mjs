@@ -37,8 +37,8 @@ export const KANCA_ZAMAN_ASIMI_MS = 5000;
 
 // Resmî ZCode kanca sözleşmesi (zcode-guide 0.3.0): SessionStart eşleşme değerleri startup|resume|fork|clear|compact; hepsi kapsanır.
 export const TALIMAT_ESLESME = 'startup|resume|fork|clear|compact';
-// Düzen kapısı eşleyicisi: Serena kullanımını işaretlemek için Serena araçları, kapı için Edit/Write.
-export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$';
+// Düzen kapısı eşleyicisi: Serena/ripwire/trail/context-mode/fastsh çağrıları oturum işareti koyar; kapı Edit/Write, Serena sembolik düzenlemesi ve fastsh yazma komutunu denetler.
+export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$';
 
 // Platforma özel tarif değerleri: serena --context ve context-mode --agent ölçülen kurulumlardan.
 const SERENA_BAGLAMLARI = Object.freeze({ zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' });
@@ -171,11 +171,12 @@ export function opencodeGirdisi(tarif) {
   };
 }
 
-// ZCode kancaları: talimat + düzen kapısı + dört Serena grubu; matcher'ı olmayan gruplarda alan hiç konmaz.
+// ZCode kancaları: talimat + düzen kapısı + dört Serena grubu + kapanış denetçisi; matcher'ı olmayan gruplarda alan hiç konmaz.
 export function zcodeKancalari(baglam) {
   const secenekler = { env: baglam.env, kok: baglam.kok, platform: process.platform };
   const serenaKanca = ikiliCoz('serena-hooks', secenekler, true);
   const talimatBetigi = kokBetigi(baglam.kok, path.join('yerel', 'yerel-araclar.mjs'));
+  const kapanisBetigi = kokBetigi(baglam.kok, 'kapanis-denetle.mjs');
   const kanca = (komut, args) => ({ type: 'process', command: komut, args, timeoutMs: KANCA_ZAMAN_ASIMI_MS });
   const serenaGrubu = (eylem, matcher) => {
     const grup = { hooks: [kanca(serenaKanca, [eylem, '--client', 'zcode'])] };
@@ -186,7 +187,7 @@ export function zcodeKancalari(baglam) {
     SessionStart: [{ matcher: TALIMAT_ESLESME, hooks: [kanca(process.execPath, [talimatBetigi, '--talimat'])] }, serenaGrubu('activate')],
     PreToolUse: [{ matcher: DUZEN_ESLESME, hooks: [kanca(process.execPath, [talimatBetigi, '--duzen-kapisi'])] }, serenaGrubu('remind', 'Read|Bash')],
     PostToolUse: [serenaGrubu('reset', '^mcp__serena__.*$')],
-    Stop: [serenaGrubu('cleanup')]
+    Stop: [serenaGrubu('cleanup'), { hooks: [kanca(process.execPath, [kapanisBetigi])] }]
   };
 }
 

@@ -74,7 +74,7 @@ test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları
   });
   assert.equal(KANCA_ZAMAN_ASIMI_MS, 5000);
   assert.equal(TALIMAT_ESLESME, 'startup|resume|fork|clear|compact');
-  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$');
+  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$');
   assert.equal(varsayilanKok(), path.join(os.homedir(), '.agents', 'agents-tr'));
 });
 
@@ -164,7 +164,7 @@ test('biçimleyiciler: üç platform girdisi alan kümesi ve değerleriyle bireb
   });
 });
 
-test('zcodeKancalari: altı grup, matcher/tür/args/timeout birebir, ek alan yok', (t) => {
+test('zcodeKancalari: yedi grup, matcher/tür/args/timeout birebir, kapanış denetçisi ekli, ek alan yok', (t) => {
   const b = baglamKur(t);
   const k = zcodeKancalari(b);
   assert.deepEqual(Object.keys(k), ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop']);
@@ -174,6 +174,7 @@ test('zcodeKancalari: altı grup, matcher/tür/args/timeout birebir, ek alan yok
   const remind = k.PreToolUse[1];
   const reset = k.PostToolUse[0];
   const cleanup = k.Stop[0];
+  const kapanis = k.Stop[1];
   assert.deepEqual(Object.keys(talimat), ['matcher', 'hooks']);
   assert.equal(talimat.matcher, TALIMAT_ESLESME);
   assert.deepEqual(talimat.hooks[0], {
@@ -207,6 +208,13 @@ test('zcodeKancalari: altı grup, matcher/tür/args/timeout birebir, ek alan yok
     assert.deepEqual(kanca.args, [eylem, '--client', 'zcode'], eylem);
     assert.equal(kanca.timeoutMs, KANCA_ZAMAN_ASIMI_MS, eylem);
   }
+  assert.deepEqual(Object.keys(kapanis), ['hooks']);
+  assert.deepEqual(kapanis.hooks[0], {
+    type: 'process',
+    command: process.execPath,
+    args: [path.join(b.kok, 'kapanis-denetle.mjs')],
+    timeoutMs: KANCA_ZAMAN_ASIMI_MS
+  });
 });
 
 test('antigravityKancalari: tek anahtar, tek kanca, tırnaklı komut satırı', (t) => {
@@ -224,10 +232,11 @@ test('antigravityKancalari: tek anahtar, tek kanca, tırnaklı komut satırı', 
 
 test('kuralBlokMetni: depo talimat dosyasından işaretli blok; bölüm yoksa Türkçe Error', (t) => {
   const metin = kuralBlokMetni(path.join(KOK, '01-yuklenecekler', 'arac-talimati.md'));
-  assert.ok(metin.startsWith('<!-- agents-tr:tools:start -->\n## Tool order (agents-tr)\n\n1. Start of a task'));
+  assert.ok(metin.startsWith('<!-- agents-tr:tools:start -->\n## Tool order (agents-tr)\n\nThis server is the local surface'));
   assert.ok(metin.endsWith('\n<!-- agents-tr:tools:end -->'));
   assert.ok(metin.includes('## Tool order (agents-tr)'));
-  assert.ok(metin.includes('8. Documentation truth: context7, with the version in use.'));
+  assert.ok(metin.includes('**Drop principle:**'));
+  assert.ok(metin.includes('7. Documentation truth: context7, with the version in use.'));
   const dizin = geciciDizin(t, 'tarif-md');
   const yol = path.join(dizin, 'bolumsuz.md');
   fs.writeFileSync(yol, '## Türkçe — köprü talimatı\n\nSadece Türkçe bölüm.\n');
