@@ -15,7 +15,10 @@ export const BASLIK_SINIRI = 200;
 export const DOSYA_SINIRI = 20;
 export const SEMBOL_DESENI = /^[\w.:#$@/-]{1,120}$/;
 export const DOSYA_DESENI = /^[\w./\\-]{1,300}$/;
-export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'oneri']);
+export const TABAN_DESENI = /^[\w.~^@/{}:\-]{1,120}$/;
+export const TRAIL_DOKUNMA_SINIRI = 1000;
+export const TRAIL_REPLACES_SINIRI = 200;
+export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri']);
 export const TRAIL_EYLEMLERI = Object.freeze(['kontrol', 'not']);
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 export const SUPERPOWERS_BECERILERI = Object.freeze(['using-superpowers', 'brainstorming', 'writing-plans', 'executing-plans', 'test-driven-development', 'systematic-debugging', 'verification-before-completion', 'requesting-code-review', 'receiving-code-review', 'dispatching-parallel-agents', 'subagent-driven-development', 'using-git-worktrees', 'finishing-a-development-branch', 'writing-skills', 'diagnosing-superpowers']);
@@ -180,112 +183,182 @@ export function varsayilanCalistir(komut, argumanlar, { cwd, zamanAsimi = CALISM
 }
 
 // Yerel araç köprüsünün çekirdeği: doğrulama, komut çözümü ve kaba çıktı; MCP sunucusu ve code-mode modülü aynı API'yi kullanır.
+function metinAl(deger, ad, sinir, zorunlu) {
+  const metin = typeof deger === 'string' ? deger.trim() : '';
+  if (!metin && zorunlu) throw new Error('`' + ad + '` gerekli');
+  if (metin.length > sinir) throw new Error('`' + ad + '` en çok ' + sinir + ' karakter olmalı');
+  return metin;
+}
+
+function sembolAl(deger) {
+  const sembol = typeof deger === 'string' ? deger.trim() : '';
+  if (!SEMBOL_DESENI.test(sembol) || sembol.startsWith('-')) throw new Error('`sembol` geçersiz: ' + (sembol || '(boş)'));
+  return sembol;
+}
+
+function dosyaListesi(deger) {
+  if (deger === undefined) return [];
+  if (!Array.isArray(deger)) throw new Error('`dosyalar` dizi olmalı');
+  if (deger.length > DOSYA_SINIRI) throw new Error('`dosyalar` en çok ' + DOSYA_SINIRI + ' öğelik olabilir; daha büyük değişikliklerde dosyasız `kapi` (--test-gate, git diff) kullan');
+  return deger.map((oge) => {
+    const metin = typeof oge === 'string' ? oge.trim() : '';
+    if (!DOSYA_DESENI.test(metin) || metin.startsWith('-')) throw new Error('`dosyalar` öğesi geçersiz: ' + (metin || '(boş)'));
+    return metin;
+  });
+}
+
+function istegeBagliMetinAl(deger, ad, sinir, desen, hata) {
+  if (deger === undefined || deger === '') return '';
+  const metin = typeof deger === 'string' ? deger.trim() : '';
+  const gecerli = metin && !metin.startsWith('-') && !/[\0\r\n]/.test(metin) && (!sinir || metin.length <= sinir) && (!desen || desen.test(metin));
+  if (!gecerli) throw new Error('`' + ad + '` ' + hata);
+  return metin;
+}
+
+const tabanAl = (deger) => istegeBagliMetinAl(deger, 'taban', null, TABAN_DESENI, 'geçersiz git ref: ' + String(deger));
+const dokunmaAl = (deger) => istegeBagliMetinAl(deger, 'touches', TRAIL_DOKUNMA_SINIRI, null, 'geçersiz (en çok ' + TRAIL_DOKUNMA_SINIRI + ' karakter, satır sonu yok)');
+const devralinanAl = (deger) => istegeBagliMetinAl(deger, 'replaces', TRAIL_REPLACES_SINIRI, /^[\p{L}\p{N}._-]+\.md$/u, '.trail/learnings altındaki dosya adı olmalı (.md)');
+
+function dizinCoz(dizin, varsayilanDizin) {
+  const secili = dizin === undefined || dizin === '' ? varsayilanDizin() : dizin;
+  if (typeof secili !== 'string' || !path.isAbsolute(secili)) throw new Error('`dizin` mutlak yol olmalı: ' + String(secili));
+  if (!fs.existsSync(secili) || !fs.statSync(secili).isDirectory()) throw new Error('`dizin` bir dizin olmalı: ' + secili);
+  return secili;
+}
+
+function aracCoz(bulFn, ad) {
+  const arac = bulFn(ad);
+  if (!arac) throw new Error(ad + ' bulunamadı; KURULUM.md\'deki ' + ad + ' satırını kur (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ').');
+  return arac;
+}
+
+function calistirAraci(calistirFn, arac, argumanlar, dizin, zamanAsimi) {
+  return calistirFn(arac.komut, [...arac.on, ...argumanlar], { cwd: dizin, zamanAsimi: zamanAsimiSinirla(zamanAsimi) });
+}
+
+function sonucYaz(arac, eylem, sonuc, tam) {
+  return { arac, eylem, kod: sonuc.kod, cikti: tam ? kisalt(sonuc.cikti, CIKTI_SINIRI_BAYT) : kisalt(sonuc.cikti) };
+}
+
+function ripwireBayraklari(baglam, arac) {
+  if (!baglam.ripwireYardim.sozu) {
+    baglam.ripwireYardim.sozu = baglam.calistirFn(arac.komut, [...arac.on, '--help'], { cwd: baglam.varsayilanDizin(), zamanAsimi: SURUM_ZAMAN_ASIMI_MS }).then((yardim) => {
+      if (yardim.kod !== 0) throw new Error('ripwire yetenek denetimi başarısız (çıkış ' + yardim.kod + '); ripwire --version ile sürümü doğrula');
+      return new Set(yardim.cikti.match(/--[a-z][a-z0-9-]*/g) || []);
+    });
+  }
+  return baglam.ripwireYardim.sozu;
+}
+
+async function ripwireBayragiGerek(baglam, arac, bayrak) {
+  const bayraklar = await ripwireBayraklari(baglam, arac);
+  if (!bayraklar.has(bayrak)) throw new Error('ripwire sürümü ' + bayrak + ' bayrağını desteklemiyor; destekleyen bir sürüme yükselt');
+}
+
+async function ripwireArgumanlari(baglam, eylem, istek, dizin, aracGerek) {
+  if (eylem === 'kod_ara' || eylem === 'oneri') {
+    const gorev = metinAl(istek.gorev, 'gorev', GOREV_SINIRI, true);
+    return [dizin, (eylem === 'kod_ara' ? '--for=' : '--help-task=') + gorev];
+  }
+  if (eylem === 'etki') return [dizin, '--impact=' + sembolAl(istek.sembol)];
+  if (eylem === 'duzen_kontrol' || eylem === 'silme_kontrol') {
+    const sembol = sembolAl(istek.sembol);
+    const bayrak = eylem === 'duzen_kontrol' ? '--edit-check' : '--safe-delete';
+    await ripwireBayragiGerek(baglam, aracGerek(), bayrak);
+    return [dizin, bayrak + '=' + sembol];
+  }
+  if (eylem === 'kalite_kapi') {
+    const taban = tabanAl(istek.taban);
+    await ripwireBayragiGerek(baglam, aracGerek(), '--quality-delta');
+    return [dizin, '--quality-delta' + (taban ? '=' + taban : '')];
+  }
+  return testArgumanlari(eylem, istek, dizin);
+}
+
+function testArgumanlari(eylem, istek, dizin) {
+  const dosyalar = dosyaListesi(istek.dosyalar);
+  if (eylem === 'test_sec') {
+    if (!dosyalar.length) throw new Error('test_sec için en az bir dosya gerekli');
+    return [dizin, '--affected=' + dosyalar.join(',')];
+  }
+  return [dizin, '--test-gate' + (dosyalar.length ? '=' + dosyalar.join(',') : '')];
+}
+
+async function ripwireUygula(baglam, istek = {}) {
+  const eylem = String(istek.eylem || '');
+  if (!RIPWIRE_EYLEMLERI.includes(eylem)) throw new Error('ripwire eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + RIPWIRE_EYLEMLERI.join(', '));
+  const dizin = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  let arac = null;
+  const aracGerek = () => arac || (arac = aracCoz(baglam.bulFn, 'ripwire'));
+  const argumanlar = await ripwireArgumanlari(baglam, eylem, istek, dizin, aracGerek);
+  const sonuc = await calistirAraci(baglam.calistirFn, aracGerek(), argumanlar, dizin, istek.zamanAsimi);
+  return sonucYaz('ripwire', eylem, sonuc, istek.tam === true);
+}
+
+async function trailUygula(baglam, istek = {}) {
+  const eylem = trailEylemi(istek);
+  if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not varsayılır');
+  const dizin = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  const arac = aracCoz(baglam.bulFn, 'trail');
+  let sonuc;
+  if (eylem === 'not') {
+    const argumanlar = ['note', '--title', metinAl(istek.baslik, 'baslik', BASLIK_SINIRI, true), '-m', metinAl(istek.metin, 'metin', METIN_SINIRI, true)];
+    if (istek.kisisel === true) argumanlar.push('--personal');
+    const touches = dokunmaAl(istek.touches);
+    if (touches) argumanlar.push('--touches', touches);
+    const replaces = devralinanAl(istek.replaces);
+    if (replaces) argumanlar.push('--replaces', replaces);
+    argumanlar.push(dizin);
+    sonuc = await calistirAraci(baglam.calistirFn, arac, argumanlar, dizin, istek.zamanAsimi);
+  } else {
+    sonuc = await calistirAraci(baglam.calistirFn, arac, ['check', '--json', dizin], dizin, istek.zamanAsimi);
+  }
+  return sonucYaz('trail', eylem, sonuc, istek.tam === true);
+}
+
+async function durumUygula(baglam, istek = {}) {
+  const calisma = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  const sonuc = { calismaDizini: calisma };
+  for (const ad of ARAC_ADLARI) {
+    let arac = null;
+    try {
+      arac = baglam.bulFn(ad);
+    } catch (e) {
+      sonuc[ad] = { bulundu: false, yol: '', hata: e instanceof Error ? e.message : String(e) };
+      continue;
+    }
+    sonuc[ad] = { bulundu: Boolean(arac), yol: arac ? arac.yol : '' };
+    if (arac) {
+      try {
+        const surum = await baglam.calistirFn(arac.komut, [...arac.on, '--version'], { cwd: sonuc.calismaDizini, zamanAsimi: SURUM_ZAMAN_ASIMI_MS });
+        sonuc[ad].surum = kisalt(surum.cikti).split('\n')[0].trim();
+      } catch {
+        sonuc[ad].surum = '(sürüm okunamadı)';
+      }
+    }
+  }
+  sonuc.hazirlik = hazirlikOlc({ env: baglam.env, platform: baglam.platform, home: baglam.home, dizin: calisma, bul: baglam.bulFn });
+  return sonuc;
+}
+
+// Yerel araç köprüsünün çekirdeği: doğrulama, komut çözümü ve kaba çıktı; MCP sunucusu ve code-mode modülü aynı API'yi kullanır.
 export function yerelAraclar(secenek = {}) {
   const env = secenek.env || process.env;
   const platform = secenek.platform || process.platform;
   const calistirFn = secenek.calistir || varsayilanCalistir;
   const bulFn = secenek.bul || ((ad) => aracKomutu(ad, { env, platform, varMi: secenek.varMi }));
-  const varsayilanDizin = () => secenek.dizin || process.cwd();
-
-  const metinAl = (deger, ad, sinir, zorunlu) => {
-    const metin = typeof deger === 'string' ? deger.trim() : '';
-    if (!metin && zorunlu) throw new Error('`' + ad + '` gerekli');
-    if (metin.length > sinir) throw new Error('`' + ad + '` en çok ' + sinir + ' karakter olmalı');
-    return metin;
+  const baglam = {
+    env,
+    platform,
+    home: secenek.home,
+    calistirFn,
+    bulFn,
+    varsayilanDizin: () => secenek.dizin || process.cwd(),
+    ripwireYardim: { sozu: null }
   };
-  const sembolAl = (deger) => {
-    const sembol = typeof deger === 'string' ? deger.trim() : '';
-    if (!SEMBOL_DESENI.test(sembol) || sembol.startsWith('-')) throw new Error('`sembol` geçersiz: ' + (sembol || '(boş)'));
-    return sembol;
+  return {
+    durum: (istek = {}) => durumUygula(baglam, istek),
+    ripwire: (istek = {}) => ripwireUygula(baglam, istek),
+    trail: (istek = {}) => trailUygula(baglam, istek)
   };
-  const dosyaListesi = (deger) => {
-    if (deger === undefined) return [];
-    if (!Array.isArray(deger) || deger.length > DOSYA_SINIRI) throw new Error('`dosyalar` en çok ' + DOSYA_SINIRI + ' öğelik dizi olmalı');
-    return deger.map((oge) => {
-      const metin = typeof oge === 'string' ? oge.trim() : '';
-      if (!DOSYA_DESENI.test(metin) || metin.startsWith('-')) throw new Error('`dosyalar` öğesi geçersiz: ' + (metin || '(boş)'));
-      return metin;
-    });
-  };
-  const dizinCoz = (dizin) => {
-    const secili = dizin === undefined || dizin === '' ? varsayilanDizin() : dizin;
-    if (typeof secili !== 'string' || !path.isAbsolute(secili)) throw new Error('`dizin` mutlak yol olmalı: ' + String(secili));
-    if (!fs.existsSync(secili) || !fs.statSync(secili).isDirectory()) throw new Error('`dizin` bir dizin olmalı: ' + secili);
-    return secili;
-  };
-  const aracCoz = (ad) => {
-    const arac = bulFn(ad);
-    if (!arac) throw new Error(ad + ' bulunamadı; KURULUM.md\'deki ' + ad + ' satırını kur (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ').');
-    return arac;
-  };
-  const calistirAraci = (arac, argumanlar, dizin, zamanAsimi) => calistirFn(arac.komut, [...arac.on, ...argumanlar], { cwd: dizin, zamanAsimi: zamanAsimiSinirla(zamanAsimi) });
-
-  const sonucYaz = (arac, eylem, sonuc, tam) => ({ arac, eylem, kod: sonuc.kod, cikti: tam ? kisalt(sonuc.cikti, CIKTI_SINIRI_BAYT) : kisalt(sonuc.cikti) });
-
-  const durum = async (istek = {}) => {
-    const calisma = dizinCoz(istek.dizin);
-    const sonuc = { calismaDizini: calisma };
-    for (const ad of ARAC_ADLARI) {
-      let arac = null;
-      try {
-        arac = bulFn(ad);
-      } catch (e) {
-        sonuc[ad] = { bulundu: false, yol: '', hata: e instanceof Error ? e.message : String(e) };
-        continue;
-      }
-      sonuc[ad] = { bulundu: Boolean(arac), yol: arac ? arac.yol : '' };
-      if (arac) {
-        try {
-          const surum = await calistirFn(arac.komut, [...arac.on, '--version'], { cwd: sonuc.calismaDizini, zamanAsimi: SURUM_ZAMAN_ASIMI_MS });
-          sonuc[ad].surum = kisalt(surum.cikti).split('\n')[0].trim();
-        } catch {
-          sonuc[ad].surum = '(sürüm okunamadı)';
-        }
-      }
-    }
-    sonuc.hazirlik = hazirlikOlc({ env, platform, home: secenek.home, dizin: calisma, bul: bulFn });
-    return sonuc;
-  };
-
-  const ripwire = async (istek = {}) => {
-    const eylem = String(istek.eylem || '');
-    if (!RIPWIRE_EYLEMLERI.includes(eylem)) throw new Error('ripwire eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + RIPWIRE_EYLEMLERI.join(', '));
-    const dizin = dizinCoz(istek.dizin);
-    let argumanlar;
-    if (eylem === 'kod_ara' || eylem === 'oneri') {
-      const gorev = metinAl(istek.gorev, 'gorev', GOREV_SINIRI, true);
-      argumanlar = [dizin, (eylem === 'kod_ara' ? '--for=' : '--help-task=') + gorev];
-    } else if (eylem === 'etki') {
-      argumanlar = [dizin, '--impact=' + sembolAl(istek.sembol)];
-    } else {
-      const dosyalar = dosyaListesi(istek.dosyalar);
-      if (eylem === 'test_sec') {
-        if (!dosyalar.length) throw new Error('test_sec için en az bir dosya gerekli');
-        argumanlar = [dizin, '--affected=' + dosyalar.join(',')];
-      } else {
-        argumanlar = [dizin, '--test-gate' + (dosyalar.length ? '=' + dosyalar.join(',') : '')];
-      }
-    }
-    const sonuc = await calistirAraci(aracCoz('ripwire'), argumanlar, dizin, istek.zamanAsimi);
-    return sonucYaz('ripwire', eylem, sonuc, istek.tam === true);
-  };
-
-  const trail = async (istek = {}) => {
-    const eylem = trailEylemi(istek);
-    if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not varsayılır');
-    const dizin = dizinCoz(istek.dizin);
-    const arac = aracCoz('trail');
-    let sonuc;
-    if (eylem === 'not') {
-      const argumanlar = ['note', '--title', metinAl(istek.baslik, 'baslik', BASLIK_SINIRI, true), '-m', metinAl(istek.metin, 'metin', METIN_SINIRI, true)];
-      if (istek.kisisel === true) argumanlar.push('--personal');
-      argumanlar.push(dizin);
-      sonuc = await calistirAraci(arac, argumanlar, dizin, istek.zamanAsimi);
-    } else {
-      sonuc = await calistirAraci(arac, ['check', '--json', dizin], dizin, istek.zamanAsimi);
-    }
-    return sonucYaz('trail', eylem, sonuc, istek.tam === true);
-  };
-
-  return { durum, ripwire, trail };
 }

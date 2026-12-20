@@ -255,14 +255,15 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'ripwire',
-    description: 'Kod keşfi ve kalite kapısı (ripwire). Kod değişikliğine başlamadan doğru dosyaları bul (kod_ara), değişikliğin etkisini gör (etki), test seç (test_sec), commit/PR öncesi kapıyı geç (kapi; çıkış 4 = kapsanmayan etki, hata değil), hangi komutu kullanacağını bilmiyorsan oneri.',
+    description: 'Kod keşfi ve kalite kapısı (ripwire). Kod değişikliğine başlamadan doğru dosyaları bul (kod_ara), değişikliğin etkisini gör (etki), test seç (test_sec), commit/PR öncesi test kapısını geç (kapi) ve kalite farkını gör (kalite_kapi; çıkış 2 = engelleyen kalite bulgusu, hata değil), düzenleme sonrası sözleşmeyi denetle (duzen_kontrol), silmeden önce güvenlik kontrolü yap (silme_kontrol), ya da hangi komutun uygun olduğunu sor (oneri).',
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['kod_ara', 'etki', 'test_sec', 'kapi', 'oneri'], description: 'kod_ara/oneri: görev metni; etki: sembol; test_sec: dosyalar; kapi: dosyalar (isteğe bağlı, boşsa git diff)' },
+        eylem: { type: 'string', enum: ['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri'], description: 'kod_ara/oneri: görev metni; etki/duzen_kontrol/silme_kontrol: sembol; test_sec: dosyalar; kapi: dosyalar (boşsa git diff); kalite_kapi: taban (boşsa çalışma ağacı/HEAD)' },
         gorev: { type: 'string', description: 'kod_ara ve oneri için görev metni (en çok 2000 karakter)' },
-        sembol: { type: 'string', description: 'etki için sembol (Class.method ya da ad)' },
-        dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20)' },
+        sembol: { type: 'string', description: 'etki, duzen_kontrol ve silme_kontrol için sembol (Class.method ya da ad)' },
+        dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20; 20+ dosyada dosyasız kapi git diff kullanır)' },
+        taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü (ör. main, origin/main, A..B); boşsa çalışma ağacı vs HEAD' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı (kanıt gerektiren sayı/liste için)' }
       },
@@ -272,7 +273,7 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'trail',
-    description: 'Öğrenme köprüsü (Trail-Code): commit öncesi öğrenme denetimi (kontrol), kullanıcı düzeltmesi/elenen yol/güç karar anında learning yazma (not). Depo haritası ve çağrı grafiği resmî `trail` MCP araçlarındadır (trail_repo_map, trail_trace_calls).',
+    description: 'Öğrenme köprüsü (Trail-Code): commit öncesi öğrenme denetimi (kontrol), kullanıcı düzeltmesi/elenen yol/güç karar anında learning yazma (not; dosya bağlantısı `touches`, eski kaydı devralma `replaces`). Depo haritası, dosya API yüzeyi ve çağrı grafiği resmî `trail` MCP araçlarındadır (trail_repo_map, trail_find_code, trail_find_all, trail_file_api, trail_trace_calls, trail_check_freshness).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -280,6 +281,8 @@ export const ARACLAR = Object.freeze([
         baslik: { type: 'string', description: 'not için başlık (en çok 200 karakter)' },
         metin: { type: 'string', description: 'not için gövde: Decided / Tried and ruled out / Watch out' },
         kisisel: { type: 'boolean', description: 'not için: ~/.trail içinde tut, depoya yazma' },
+        touches: { type: 'string', description: 'not için virgülle ayrılmış dosya ya da file#Symbol bağlantıları (en çok 1000 karakter)' },
+        replaces: { type: 'string', description: 'not için devraldığı eski öğrenme dosya adı (.trail/learnings/*.md)' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı' }
       },

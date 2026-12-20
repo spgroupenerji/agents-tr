@@ -104,6 +104,52 @@ test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar veril
   const s2 = sahte([{ cikti: 'ok' }]);
   await yerelAraclar(s2).ripwire({ eylem: 'kapi', dosyalar: ['a.js'], dizin: os.tmpdir() });
   assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', os.tmpdir(), '--test-gate=a.js']);
+  await assert.rejects(
+    yerelAraclar(sahte()).ripwire({ eylem: 'test_sec', dosyalar: Array.from({ length: 21 }, (_, i) => 'a' + i + '.js'), dizin: os.tmpdir() }),
+    /dosyasız `kapi`/
+  );
+});
+
+test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez, argümanlar doğru', async () => {
+  const sema = ARACLAR.find((a) => a.name === 'ripwire').inputSchema;
+  assert.deepEqual(sema.properties.eylem.enum, ['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri']);
+  assert.equal(typeof sema.properties.taban, 'object');
+  const s = sahte([
+    { cikti: '--for --impact --affected --test-gate --edit-check --quality-delta --safe-delete' },
+    { cikti: 'duzen' },
+    { cikti: 'kalite' },
+    { cikti: 'kalite-taban' },
+    { cikti: 'silme' }
+  ]);
+  const araclar = yerelAraclar(s);
+  const d = os.tmpdir();
+  const duzen = await araclar.ripwire({ eylem: 'duzen_kontrol', sembol: 'Sinif.metot', dizin: d });
+  assert.equal(duzen.eylem, 'duzen_kontrol');
+  assert.equal(duzen.cikti, 'duzen');
+  const kalite = await araclar.ripwire({ eylem: 'kalite_kapi', dizin: d });
+  assert.equal(kalite.cikti, 'kalite');
+  const kaliteTaban = await araclar.ripwire({ eylem: 'kalite_kapi', taban: 'origin/main', dizin: d });
+  assert.equal(kaliteTaban.cikti, 'kalite-taban');
+  const silme = await araclar.ripwire({ eylem: 'silme_kontrol', sembol: 'Sinif.metot', dizin: d });
+  assert.equal(silme.cikti, 'silme');
+  assert.deepEqual(s.komutlar, [
+    ['/sahte/ripwire', '--help'],
+    ['/sahte/ripwire', d, '--edit-check=Sinif.metot'],
+    ['/sahte/ripwire', d, '--quality-delta'],
+    ['/sahte/ripwire', d, '--quality-delta=origin/main'],
+    ['/sahte/ripwire', d, '--safe-delete=Sinif.metot']
+  ]);
+  await assert.rejects(araclar.ripwire({ eylem: 'duzen_kontrol', sembol: '-x', dizin: d }), /sembol.*geçersiz/);
+  await assert.rejects(araclar.ripwire({ eylem: 'silme_kontrol', dizin: d }), /sembol.*geçersiz/);
+  await assert.rejects(araclar.ripwire({ eylem: 'kalite_kapi', taban: '--x', dizin: d }), /taban.*geçersiz/);
+});
+
+test('ripwire yeni eylem: desteklemeyen sürümde net Türkçe hata, ikinci komut koşmaz', async () => {
+  const s = sahte([{ cikti: '--for --impact --affected --test-gate' }]);
+  await assert.rejects(yerelAraclar(s).ripwire({ eylem: 'kalite_kapi', dizin: os.tmpdir() }), /desteklemiyor.*destekleyen bir sürüme/);
+  assert.equal(s.komutlar.length, 1);
+  const s2 = sahte([{ kod: 1, cikti: 'yardım okunamadı' }]);
+  await assert.rejects(yerelAraclar(s2).ripwire({ eylem: 'silme_kontrol', sembol: 'Foo', dizin: os.tmpdir() }), /yetenek denetimi başarısız/);
 });
 
 test('trail seması: eylem yalnız kontrol ve nottur; harita/cagri ve onların alanları yoktur', () => {
@@ -137,6 +183,18 @@ test('trail: eylem verilmezse baslik/metin not çıkarılır; sembol artık eyle
   await assert.rejects(araclar.trail({ dizin: os.tmpdir() }), /verilirse not/);
   const trailSemasi = ARACLAR.find((a) => a.name === 'trail').inputSchema;
   assert.equal(trailSemasi.required, undefined);
+  assert.equal(typeof trailSemasi.properties.touches, 'object');
+  assert.equal(typeof trailSemasi.properties.replaces, 'object');
+});
+
+test('trail not: touches ve replaces isteğe bağlı geçirilir, geçersizleri reddedilir', async () => {
+  const s = sahte([{ cikti: 'yazildi' }]);
+  const d = os.tmpdir();
+  await yerelAraclar(s).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', touches: 'a.js,src/b.mjs#foo', replaces: '2026-12-19-eski.md', dizin: d });
+  assert.deepEqual(s.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--touches', 'a.js,src/b.mjs#foo', '--replaces', '2026-12-19-eski.md', d]);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'not', baslik: 'K', metin: 'M', touches: 'a\nb', dizin: d }), /touches.*geçersiz/);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'not', baslik: 'K', metin: 'M', replaces: '../x.md', dizin: d }), /replaces.*dosya adı/);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'not', baslik: 'K', metin: 'M', replaces: '-x.md', dizin: d }), /replaces.*dosya adı/);
 });
 
 test('yerelAraclar: araç yoksa açıklayıcı hata, geçersiz eylem ve dizin reddedilir', async () => {
@@ -297,11 +355,44 @@ test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı dö
 });
 
 test('code-mode modülü: öğrenme işlevleri dışa aktarılır, harita/cagri kalkar', () => {
-  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'kontrol', 'notYaz']) {
+  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'duzenKontrol', 'kaliteKapi', 'silmeKontrol', 'kontrol', 'notYaz']) {
     assert.equal(typeof modul[ad], 'function', 'modülde eksik: ' + ad);
   }
   assert.equal(modul.harita, undefined, 'harita kalkmalı');
   assert.equal(modul.cagri, undefined, 'cagri kalkmalı');
+});
+
+test('code-mode sarmalayıcıları doğru köprü eylemini çağırır', async (t) => {
+  const dizin = geciciDizin(t);
+  const sahteArac = path.join(dizin, 'sahte-arac.mjs');
+  fs.writeFileSync(sahteArac, "const a=process.argv.slice(2); if(a.includes('--help')) console.log('--for --impact --affected --test-gate --edit-check --quality-delta --safe-delete'); else console.log(JSON.stringify({ args: a }));\n");
+  const eskiRipwire = process.env.RIPWIRE_BIN;
+  const eskiTrail = process.env.TRAIL_BIN;
+  process.env.RIPWIRE_BIN = sahteArac;
+  process.env.TRAIL_BIN = sahteArac;
+  t.after(() => {
+    if (eskiRipwire === undefined) delete process.env.RIPWIRE_BIN; else process.env.RIPWIRE_BIN = eskiRipwire;
+    if (eskiTrail === undefined) delete process.env.TRAIL_BIN; else process.env.TRAIL_BIN = eskiTrail;
+  });
+  const hedefler = [
+    ['kodAra', { gorev: 'x' }, '--for=x'],
+    ['etki', { sembol: 'Foo' }, '--impact=Foo'],
+    ['testSec', { dosyalar: ['a.js'] }, '--affected=a.js'],
+    ['kapi', {}, '--test-gate'],
+    ['duzenKontrol', { sembol: 'Foo' }, '--edit-check=Foo'],
+    ['kaliteKapi', {}, '--quality-delta'],
+    ['silmeKontrol', { sembol: 'Foo' }, '--safe-delete=Foo'],
+    ['oneri', { gorev: 'x' }, '--help-task=x']
+  ];
+  for (const [ad, secenek, beklenen] of hedefler) {
+    const sonuc = await modul[ad]({ ...secenek, dizin });
+    assert.equal(sonuc.kod, 0, ad);
+    assert.deepEqual(JSON.parse(sonuc.cikti).args, [dizin, beklenen], ad);
+  }
+  const not = await modul.notYaz({ baslik: 'K', metin: 'M', dizin });
+  assert.deepEqual(JSON.parse(not.cikti).args, ['note', '--title', 'K', '-m', 'M', dizin]);
+  const kontrol = await modul.kontrol({ dizin });
+  assert.deepEqual(JSON.parse(kontrol.cikti).args, ['check', '--json', dizin]);
 });
 
 // MCP protokolü: süreç başlatılır, initialize ve tools/list el sıkışması yeni satır ayrımlı JSON ile doğrulanır; çağrılar sahte araçlarla yapılır.
