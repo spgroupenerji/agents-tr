@@ -390,12 +390,17 @@
       "ad": "obsidian-hafiza",
       "repo": "https://github.com/obsidianmd/obsidian-skills",
       "kapsam": "proje",
-      "sinir": "Node 22+ (kanca betiği: ikinci beyin bağlamı, kritik kayıt disiplini, --durum/--baglam/--istem); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu .agents/obsidian/ayar.json ya da OBSIDIAN_SP_KASA ile verilir; kanca kasa içinde yalnız hafiza/ sayfaları ile aktif 01_calisma/<proje>/KONU.md dosyasını okur (sembolik bağlantı reddedilir), oturum bağlamı 24000 / istek bağlamı 18000 bayt, sayfa başına öncelikli pay (KONU 8000, PROFIL 6000, INDEKS 5000, BECERI 6000); ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH'de kanca yazılmaz, kural bloğu ve kanca.mjs --baglam/--istem geçerlidir.",
+      "sinir": "Node 22+ (kanca betiği: ikinci beyin bağlamı, kritik kayıt disiplini, güvenli --kaydet/--baslat/--istem-stdin/--ara/--durum); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu OBSIDIAN_SP_KASA, .agents/obsidian/yerel.json ya da eski ayar.json ile verilir; proje eşlemesi .agents/obsidian/proje.json (ya da eski ayar.json), makineye özel yerel.json/ayar.json .gitignore ile depo dışında, proje.json depoya eklenebilir tutulur; kanca kasa içinde yalnız hafiza/ sayfaları ile aktif 01_calisma/<proje>/KONU.md dosyasını okur (sembolik bağlantı reddedilir), oturum bağlamı 24000 / istek bağlamı 18000 bayt, sayfa başına öncelikli pay (KONU 8000, PROFIL 6000, INDEKS 5000, BECERI 6000), büyük/eklemeli dosyalarda baş+son korunur; ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH'de kanca yazılmaz, kural bloğu ve kanca.mjs --baglam/--istem-stdin geçerlidir.",
       "adimlar": [
         {
           "tip": "sablon",
           "kaynak": "obsidian-kanca.mjs",
           "hedef": ".agents/obsidian/kanca.mjs"
+        },
+        {
+          "tip": "sablon",
+          "kaynak": "obsidian-gitignore.txt",
+          "hedef": ".agents/obsidian/.gitignore"
         },
         {
           "tip": "kural",
@@ -423,6 +428,10 @@
         {
           "tip": "dosya",
           "yol": ".agents/obsidian/kanca.mjs"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/obsidian/.gitignore"
         },
         {
           "tip": "icerik",

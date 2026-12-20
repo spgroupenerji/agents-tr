@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612201147"
+version: "v202612201842"
 ---
 
 # Beceri Paketleri
@@ -25,7 +25,7 @@ Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `ve
 
 ## Manifest biçimi
 
-`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`, `hepsi`, `uyari`) ve isteğe bağlı `yeniden_adlandir`. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini seçer ve `beceri` ile birlikte kullanılamaz; eşleşmeyen `desen` hata verir. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`, `hepsi`, `uyari`) ve isteğe bağlı `yeniden_adlandir`. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini seçer ve `beceri` ile birlikte kullanılamaz; eşleşmeyen `desen` hata verir. Klonlanan her upstream kaynağın çözülen HEAD commit'i ortak manifestte `commitler` alanında (repo → commit) ve dosya özetleri `ozetler` alanında saklanır. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
 
 ## Kullanım
 

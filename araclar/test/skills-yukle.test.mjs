@@ -164,6 +164,9 @@ test('paketYukle: manifestteki upstream kaynaktan beceriyi klonlar ve listeler',
   assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'plugins')));
   assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'alt', 'agir')));
   assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'alt', 'hafif.txt')));
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: kaynak, encoding: 'utf8' }).trim();
+  const manifest = JSON.parse(fs.readFileSync(path.join(hedefKok, 'tr-yukleme.json'), 'utf8'));
+  assert.equal(manifest.paketler.demo.commitler[kaynak], commit);
 });
 
 test('paketYukle: manifest uyarısı sonuca taşınır, geçersiz uyarı reddedilir', (t) => {

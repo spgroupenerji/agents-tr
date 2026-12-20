@@ -929,6 +929,13 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
   return { ad: kayit.ad, durum: 'kuruldu', hedef: hedefKok, platform: p, beceriler: baglam.beceriler, surumler, mcp: baglam.mcp, dosyalar: baglam.dosyalar, kurallar: baglam.kurallar, kancalar: baglam.kancalar, atlananlar: baglam.atlananlar, dogrulama };
 }
 
+function dosyaButunlukDurumu(yol, beklenen) {
+  if (!fs.existsSync(yol)) return 'eksik';
+  if (!beklenen) return '';
+  const ozet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
+  return ozet === beklenen ? '' : 'degisen';
+}
+
 export function durum({ proje, platform = '' }) {
   const hedefProje = kok(proje || depoKoku());
   const hedefKok = path.join(hedefProje, '.agents');
@@ -936,6 +943,7 @@ export function durum({ proje, platform = '' }) {
   const manifest = manifestOku(hedefKok);
   return Object.entries(manifest.paketler).map(([ad, kayit]) => {
     const eksik = [];
+    const degisen = [];
     for (const beceri of kayit.beceriler || []) if (!fs.existsSync(path.join(hedefKok, 'skills', beceri, 'SKILL.md'))) eksik.push('skills/' + beceri);
     for (const m of kayit.mcp || []) if (m.platform === p && !mcpGirdiVarMi(hedefProje, p, m.ad)) eksik.push('mcp/' + m.ad);
     for (const pk of kayit.pipPaketleri || []) if (!fs.existsSync(venvPython(hedefProje, pk.venv))) eksik.push('venv/' + pk.venv);
@@ -948,14 +956,18 @@ export function durum({ proje, platform = '' }) {
       if (!varMi) eksik.push('npm/' + paket);
     }
     for (const yol of kayit.indirilenler || []) if (!fs.existsSync(hedefYol(hedefProje, yol))) eksik.push('indir/' + yol);
-    for (const dosya of kayit.dosyalar || []) if (!fs.existsSync(hedefYol(hedefProje, dosya.hedef))) eksik.push('dosya/' + dosya.hedef);
+    for (const dosya of kayit.dosyalar || []) {
+      const sonuc = dosyaButunlukDurumu(hedefYol(hedefProje, dosya.hedef), dosya.sha256);
+      if (sonuc === 'eksik') eksik.push('dosya/' + dosya.hedef);
+      else if (sonuc === 'degisen') degisen.push('dosya:' + dosya.hedef);
+    }
     for (const kural of kayit.kurallar || []) {
       const yol = hedefYol(hedefProje, kural.dosya || 'AGENTS.md');
       const { bas, son } = kuralIsaretleri(kural.ad);
       if (!fs.existsSync(yol) || !fs.readFileSync(yol, 'utf8').includes(bas) || !fs.readFileSync(yol, 'utf8').includes(son)) eksik.push('kural/' + kural.ad);
     }
     for (const kanca of kayit.kancalar || []) if ((kanca.platform || p) === p && !kancaVarMi(hedefProje, p, kanca.ad)) eksik.push('kanca/' + kanca.ad);
-    return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: kayit.durum || 'ok', eksik };
+    return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: kayit.durum || 'ok', eksik, degisen };
   });
 }
 
@@ -1116,7 +1128,7 @@ function yaz(sonuc, json) {
         console.log(oge.ad + ' | ' + oge.platform + ' | ' + oge.adimlar.length + ' adım');
         for (const adim of oge.adimlar) console.log('  ' + adim.tip + ': ' + (adim.spec || adim.kaynak || adim.ad || adim.komut || adim.hedef));
       } else if (oge.eksik) {
-        console.log(oge.ad + ' | ' + (oge.surum || '-') + ' | ' + (oge.eksik.length ? 'eksik: ' + oge.eksik.join(', ') : 'tam'));
+        console.log(oge.ad + ' | ' + (oge.surum || '-') + ' | ' + (oge.eksik.length ? 'eksik: ' + oge.eksik.join(', ') : 'tam') + (oge.degisen && oge.degisen.length ? ' | değişen: ' + oge.degisen.join(', ') : ''));
       } else {
         console.log(oge.ad + ' | ' + (oge.tip || '') + ' | ' + (oge.kapsam || 'proje') + ' | ' + (oge.yuklu ? 'yüklü' : 'yüklü değil') + (oge.neden ? ' | neden: ' + oge.neden : ''));
       }

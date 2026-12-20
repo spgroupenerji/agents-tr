@@ -212,6 +212,21 @@ export function klonla(repo) {
   }
 }
 
+function commitAl(dizin) {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dizin, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
+function klonlaKaynak(repo, commitler) {
+  const gecici = klonla(repo);
+  const commit = commitAl(gecici);
+  if (commit) commitler[repo] = commit;
+  return gecici;
+}
+
 export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false, ozetler = null }) {
   if (!guvenliAd(beceri)) throw new Error('beceri adı geçersiz: ' + String(beceri));
   if (!Array.isArray(haric) || haric.some((h) => !guvenliGoreli(h))) throw new Error('haric değerleri göreli olmalı: ' + beceri);
@@ -263,11 +278,11 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma, zorla = 
   const tasinan = [];
   const atlanan = [];
   const uyarilar = [];
-  const ozetHaritasi = {};
+  const ozetHaritasi = {}, commitler = {};
   const yeniden = veri.yeniden_adlandir || {};
   for (const kaynak of veri.kaynaklar) {
     if (kaynak.uyari) uyarilar.push(kaynak.uyari);
-    const gecici = klonla(kaynak.repo);
+    const gecici = klonlaKaynak(kaynak.repo, commitler);
     try {
       const kok = kaynak.yol ? klonIciYol(gecici, kaynak.yol) : gecici;
       let dizinler;
@@ -306,7 +321,8 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma, zorla = 
       kaynak: path.join(paketKoku, paket + '.json'),
       yuklenme: new Date().toISOString(),
       beceriler: [...new Set([...onceki, ...tasinan])].sort(),
-      ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi }
+      ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi },
+      commitler: { ...(manifest.paketler[paket]?.commitler || {}), ...commitler }
     };
     manifestYaz(hedefKok, manifest);
   }
