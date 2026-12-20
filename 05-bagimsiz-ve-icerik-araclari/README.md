@@ -1,6 +1,6 @@
 ---
 description: "Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), turkish-anti-ai-skill proje becerisi ve bağımsız stüdyo/uygulama satırları. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # 05. Bağımsız ve İçerik Araçları
@@ -8,7 +8,7 @@ version: "v202612192243"
 > **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#05-bağımsız-ve-içerik-araçları) "05 Bağımsız ve içerik araçları" bloğunu olduğu gibi yapıştır; blok seçimli kurulum kuralını, katalog/dışlanan sınıflandırmasını ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-> **Kurulum seçimlidir; `hepsini kur` seçeneği yoktur.** Bölümdeki satırlardan yalnız kullanıcının açıkça seçtiği kurulur; varsayılan hiçbirini kurmamaktır. `turkish-anti-ai-skill` bir proje becerisidir ve `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur. Diğer satırlar (bağımsız stüdyo/uygulama/araç/servis) proje `.agents/skills` dizinine kopyalanmaz; her biri kullanıcı tarafından **tek tek, ayrı dizinde bağımsız uygulama/stüdyo olarak kurulur** ve yalnız ihtiyaç anında kullanılır. Kod deposu bu araçları taşımaz; işler kendi çalışma dizininde yapılır (ör. tasarım web kodu reposu dışında, kendi tasarım dizininde), **yalnız final çıktılar repoya verilir**. Proje standardına uymayanlar (OpenMontage'ın 700+ becerisi, craft-anything'in masaüstü uygulaması) özellikle bu yüzden ayrı tutulur.
+> **Kurulum seçimlidir; `hepsini kur` seçeneği yoktur.** Bölümdeki satırlardan yalnız kullanıcının açıkça seçtiği kurulur; varsayılan hiçbirini kurmamaktır. `turkish-anti-ai-skill` bir proje becerisidir ve `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur. Diğer satırlar (bağımsız stüdyo/uygulama/araç/servis) proje `.agents/skills` dizinine kopyalanmaz; her biri kullanıcı tarafından **tek tek, ayrı dizinde bağımsız uygulama/stüdyo olarak kurulur** ve yalnız ihtiyaç anında kullanılır. Kod reposu bu araçları taşımaz; işler kendi çalışma dizininde yapılır (ör. tasarım web kodu reposu dışında, kendi tasarım dizininde), **yalnız final çıktılar repoya verilir**. Proje standardına uymayanlar (OpenMontage'ın 700+ becerisi, craft-anything'in masaüstü uygulaması) özellikle bu yüzden ayrı tutulur.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |

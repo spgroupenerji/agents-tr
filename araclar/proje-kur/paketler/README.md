@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Beceri Paketleri
@@ -11,7 +11,7 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 
 | Proje dizini | Paket | Kapsam |
 | --- | --- | --- |
-| `03-obsidian/` | `obsidian.json` | `obsidianmd/obsidian-skills` deposundan yedi Obsidian becerisi (`hepsi:true`); kanca/kural/şablon adımları `obsidian-hafiza` katalog kaydındadır |
+| `03-obsidian/` | `obsidian.json` | `obsidianmd/obsidian-skills` reposundan yedi Obsidian becerisi (`hepsi:true`); kanca/kural/şablon adımları `obsidian-hafiza` katalog kaydındadır |
 | `05-bagimsiz-ve-icerik-araclari/` | — | `turkish-anti-ai-skill` katalog kaydıyla proje becerisi olarak `.agents/skills` altına kurulur; diğer satırlar (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) tek başına ayrı dizinde/izole kurulur, `.agents/skills` içine kopyalanmaz, paket yok |
 | `06-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
 | `07-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |

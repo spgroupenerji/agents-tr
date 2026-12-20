@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Kurulum Bağımlılıkları
@@ -11,7 +11,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 
 | Bağımlılık | En az | Denetim | Neden |
 | --- | --- | --- | --- |
-| Node.js | 22.13 (önerilen güncel LTS; context-mode hook'ları için 24.15) | `node --version` | depo araçları, npm ile kurulan araçlar ve context-mode hook'ları |
+| Node.js | 22.13 (önerilen güncel LTS; context-mode hook'ları için 24.15) | `node --version` | repo araçları, npm ile kurulan araçlar ve context-mode hook'ları |
 | Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
@@ -87,7 +87,7 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 ## Araç kurulum notları (2026-12-19)
 
 - **Trail-Code:** ilk `trail` komutu `trail telemetry disable`'dır; bütün `trail` komutları `DO_NOT_TRACK=1` ile koşar.
-- **Serena:** ilk Serena komutu `serena init`'tir (yapılandırmayı şablondan oluşturur). MCP girdisi `--enable-web-dashboard false --enable-gui-log-window false` bayraklarını ve `SERENA_USAGE_REPORTING=false` ortam değişkenini taşır; dil sunucuları ilk kullanımda Serena tarafından indirilir, `serena download-ls-dependencies <LS>` ile önceden indirilebilir.
+- **Serena:** ilk Serena komutu `serena init`'tir; upstream global `~/.serena/serena_config.yml` dosyasını şablondan oluşturur (bu oluşturma dışında araçlarımız dosyayı okumaz/yazmaz/yedeklemez; `auth_secret` içerir). MCP girdisi `--enable-web-dashboard false --enable-gui-log-window false` bayraklarını ve `SERENA_USAGE_REPORTING=false` ortam değişkenini taşır; dil sunucuları ilk kullanımda Serena tarafından indirilir, `serena download-ls-dependencies <LS>` ile önceden indirilebilir.
 - **fastsh:** önce `<fastsh.exe> install --with-rules --only <kurulu ajan kimlikleri> --dry-run` ile önizlenir, sonra aynı komut `--dry-run` olmadan çalıştırılır; MCP girdisi, kural bloku ve PreToolUse zorlayıcı kanca kurulur.
 - **docling-mcp:** MCP girdisi `timeoutMs: 600000` taşır (soğuk başlangıç 2026-12-19 ölçümünde 30,8 sn); kurulumda bir kez ısıtılır.
 - **ripwire:** beceriler, doğrulanmış release zip'inin `skills/` klasöründen ikiliyle aynı sürümle (v0.7.2) `~/.agents/skills/` altına kurulur; ikili `~/.local/bin` altına iner.

@@ -27,7 +27,7 @@ function frontmatterDamgasi(metin) {
   return m ? m[1] : null;
 }
 const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
-const YAPI_BASLIGI = '## Depo Yapısı';
+const YAPI_BASLIGI = '## Repo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
@@ -177,7 +177,7 @@ klonButunlugu();
 const readme = oku('README.md');
 const satirlar = readme.split(/\r?\n/);
 
-if (existsSync(join(KOK, 'AGENTS.md'))) hata('Depo kökünde AGENTS.md olmamalı (araç çakışması)');
+if (existsSync(join(KOK, 'AGENTS.md'))) hata('Repo kökünde AGENTS.md olmamalı (araç çakışması)');
 
 // Damga vYYYYMMDDHHMM biçiminde ve gerçek bir tarih/saat olmalı.
 function damgaGecerliMi(damga) {
@@ -220,7 +220,7 @@ for (const d of mdDosyalari) {
   }
 }
 
-// README'deki Depo Yapısı tablosu, izlenen her dosyayı ya dosya yoluyla ya da üst diziniyle listeler.
+// README'deki Repo Yapısı tablosu, izlenen her dosyayı ya dosya yoluyla ya da üst diziniyle listeler.
 function yapiDenetle() {
   const bas = satirlar.indexOf(YAPI_BASLIGI);
   if (bas < 0) {
@@ -235,7 +235,7 @@ function yapiDenetle() {
   }
   const izlenen = execFileSync('git', ['ls-files'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter(Boolean);
   for (const dosya of izlenen) {
-    if (!hucreler.some((h) => h === dosya || (h.endsWith('/') && dosya.startsWith(h)))) hata('Depo Yapısı tablosunda eksik dosya: ' + dosya);
+    if (!hucreler.some((h) => h === dosya || (h.endsWith('/') && dosya.startsWith(h)))) hata('Repo Yapısı tablosunda eksik dosya: ' + dosya);
   }
 }
 yapiDenetle();
@@ -646,7 +646,7 @@ if (eksikLlmsKaynak.length === 0) {
   if (!existsSync(join(KOK, 'llms-full.txt')) || okuLf('llms-full.txt') !== llmsFullTxt) hata('llms-full.txt eksik veya güncel değil (node araclar/llms-uret.mjs)');
 }
 
-// Ortam denetimi: filo platformlarının MCP girdileri ve hook'ları depo sınırlarına karşı ölçülür; yalnız okunur.
+// Ortam denetimi: filo platformlarının MCP girdileri ve hook'ları repo sınırlarına karşı ölçülür; yalnız okunur.
 async function cevreDenetle() {
   const ev = homedir();
   const canliAdaylari = [];
@@ -1160,7 +1160,7 @@ async function cevreDenetle() {
     }
   }
 
-  // Dağıtılan köprü kopyası depoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
+  // Dağıtılan köprü kopyası repoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
   function kopruHashDenetle() {
     const kok = join(ev, '.agents', 'agents-tr');
     for (const goreli of KOPRU_DOSYALARI) {
@@ -1175,7 +1175,7 @@ async function cevreDenetle() {
       const canliHash = createHash('sha256').update(readFileSync(canliYolu)).digest('hex');
       if (depoHash !== canliHash) {
         rapor.kopru.push({ dosya: goreli, durum: 'farkli', depo: depoHash.slice(0, 12), canli: canliHash.slice(0, 12) });
-        hata('Köprü kopyası depoyla aynı değil: ' + goreli);
+        hata('Köprü kopyası repoyla aynı değil: ' + goreli);
       } else {
         rapor.kopru.push({ dosya: goreli, durum: 'ayni' });
       }

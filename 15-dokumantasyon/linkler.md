@@ -1,6 +1,6 @@
 ---
 description: "Resmî dokümantasyon bağlantı listesi; README ile aynı dış bağlantı dizisi."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Dokümantasyon Bağlantıları
@@ -58,3 +58,4 @@ version: "v202612192243"
 - https://developers.openai.com/codex/subagents
 - https://developers.openai.com/codex/mcp
 - https://developers.openai.com/codex/cli
+- https://zcode.z.ai/en/docs/subagents

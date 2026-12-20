@@ -270,6 +270,20 @@ test('cikitiCoz agy: hata en çok 500 karakter', () => {
   assert.equal(cikitiCoz('agy', kosu(JSON.stringify({ status: 'ERROR', error: { message: 'x'.repeat(900) } }))).hata.length, 500);
 });
 
+test('cikitiCoz agy: başsız izin reddi denied_actions veya stderr ile anlamlı hatadır', () => {
+  const zarf = JSON.stringify({ status: 'SUCCESS', response: '', denied_actions: [{ action: 'read_file', display_name: 'ReadFile' }] });
+  const den = cikitiCoz('agy', kosu(zarf));
+  assert.equal(den.durum, 'hata');
+  assert.match(den.hata, /read_file/);
+  assert.match(den.hata, /çalışma dizini dışındaki/);
+  const metin = cikitiCoz('agy', kosu(JSON.stringify({ status: 'SUCCESS', response: '', denied_actions: ['read_file'] })));
+  assert.equal(metin.durum, 'hata');
+  assert.match(metin.hata, /read_file/);
+  const stderr = cikitiCoz('agy', kosu(JSON.stringify({ status: 'SUCCESS', response: '' }), { stderr: 'auto-denied permission' }));
+  assert.equal(stderr.durum, 'hata');
+  assert.match(stderr.hata, /başsız agy izin reddi/);
+});
+
 test('cikitiCoz agy: boş stdout ayrıştırılamadır, istisna değil', () => {
   const sonuc = cikitiCoz('agy', kosu(''));
   assert.equal(sonuc.durum, 'ayristirilamadi');
@@ -578,7 +592,8 @@ function sahteAracKur(binDizin, ad, govde) {
     fs.writeFileSync(path.join(binDizin, `${ad}.cmd`), `@echo off\r\nnode "%~dp0sahte-${ad}.js" %*\r\n`, 'utf8');
   } else {
     const yol = path.join(binDizin, ad);
-    fs.writeFileSync(yol, `#!/bin/sh\nexec node "$(dirname "$0")/sahte-${ad}.js" "$@"\n`, 'utf8');
+    const nodeYolu = "'" + process.execPath.replace(/'/g, "'\\''") + "'";
+    fs.writeFileSync(yol, `#!/bin/sh\nexec ${nodeYolu} "$(dirname "$0")/sahte-${ad}.js" "$@"\n`, 'utf8');
     fs.chmodSync(yol, 0o755);
   }
   return betik;
@@ -625,19 +640,15 @@ test('sor: uçtan uca sahte agy (win32 .cmd kısayolu) — yanıt, maskeleme, ka
   dosyaYaz(path.join(dizin, 'dosya.txt'), 'içerik');
   const { ev, bin, kokEnv } = ortamKur(kok);
   sahteAracKur(bin, 'agy', AGY_YANKI);
-  const istek = 'Türkçe ğüşıöç "çift tırnak" & ampersan\nikinci satır';
+  const istek = 'Türkçe ğüşıöç "çift tırnak" & ampersan %PATH% %%\nikinci satır';
   const sonuc = await sor({ arac: 'agy', istek, dizin, zamanAsimiSn: 25, kok: kokEnv });
   assert.equal(sonuc.kod, CIKIS.TAMAM, JSON.stringify(sonuc));
   assert.equal(sonuc.ok, true);
   assert.equal(sonuc.durum, 'basarili');
   assert.match(sonuc.yanit, /^ALINDI:/);
   assert.ok(sonuc.yanit.includes('ğüşıöç "çift tırnak" & ampersan'), sonuc.yanit);
-  if (WIN32) {
-    assert.ok(sonuc.yanit.includes('& ampersan ikinci satır'), sonuc.yanit);
-    assert.ok(sonuc.notlar.some((n) => n.includes('satır sonu')), JSON.stringify(sonuc.notlar));
-  } else {
-    assert.ok(sonuc.yanit.includes('& ampersan\nikinci satır'), sonuc.yanit);
-  }
+  assert.ok(sonuc.yanit.includes('& ampersan %PATH% %%\nikinci satır'), sonuc.yanit);
+  assert.ok(!sonuc.notlar.some((n) => n.includes('satır sonu')), JSON.stringify(sonuc.notlar));
   assert.ok(sonuc.kayitYolu.startsWith('%USERPROFILE%'), sonuc.kayitYolu);
   assert.equal(sonuc.agacDegisti, false);
   const kayitDizini = path.join(ev, '.agents', 'agents-tr', 'kayit', 'cli-alt-ajan');
@@ -653,6 +664,38 @@ test('sor: uçtan uca sahte agy (win32 .cmd kısayolu) — yanıt, maskeleme, ka
   assert.equal(kayit.agac.degisti, false);
   assert.ok(Array.isArray(kayit.komut) && kayit.komut.length > 2);
   assert.equal(typeof kayit.ham.stdout, 'string');
+});
+
+test('sor: istek ve yanıttaki sırlar [MASKELI] olur; kayıt sır taşımaz', async (t) => {
+  const kok = kokAl(t);
+  const dizin = path.join(kok, 'repo');
+  if (!gitRepoKur(t, dizin)) return;
+  const { bin, kokEnv, ev } = ortamKur(kok);
+  sahteAracKur(bin, 'agy', AGY_YANKI);
+  const gizli = 'github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const istek = 'GITHUB_TOKEN=' + gizli + ' parola=supersecret123';
+  const sonuc = await sor({ arac: 'agy', istek, dizin, zamanAsimiSn: 25, kok: kokEnv });
+  assert.equal(sonuc.kod, CIKIS.TAMAM, JSON.stringify(sonuc));
+  assert.ok(!sonuc.yanit.includes(gizli), sonuc.yanit);
+  assert.ok(!sonuc.yanit.includes('supersecret123'), sonuc.yanit);
+  assert.ok(sonuc.yanit.includes('[MASKELI]'), sonuc.yanit);
+  const kayitDizini = path.join(ev, '.agents', 'agents-tr', 'kayit', 'cli-alt-ajan');
+  const ad = fs.readdirSync(kayitDizini)[0];
+  const ham = fs.readFileSync(path.join(kayitDizini, ad), 'utf8');
+  assert.ok(!ham.includes(gizli) && !ham.includes('supersecret123'), ham);
+  const kayit = JSON.parse(ham);
+  assert.ok(kayit.istek.includes('[MASKELI]'), kayit.istek);
+});
+
+test('agacIzle: 500 üzeri izlenmeyen dosyada da değişikliği kaçırmaz', (t) => {
+  if (!gitVarMi()) return t.skip('git bulunamadı');
+  const dizin = kokAl(t);
+  if (!gitRepoKur(t, dizin)) return;
+  for (let i = 0; i <= 500; i++) dosyaYaz(path.join(dizin, 'u', String(i).padStart(3, '0') + '.txt'), 'x');
+  const once = agacIzle(dizin, []);
+  dosyaYaz(path.join(dizin, 'u', '500.txt'), 'uzun içerik');
+  const sonra = agacIzle(dizin, []);
+  assert.notEqual(sonra.etkin, once.etkin);
 });
 
 test('sor: zaman aşımında süreç ağacı öldürülür, durum zaman_asimi ve çıkış 4', async (t) => {

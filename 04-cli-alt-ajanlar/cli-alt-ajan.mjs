@@ -15,7 +15,7 @@ export const CIKIT_LIMITI_BAYT = 2 * 1024 * 1024;
 export const KAYIT_DIZINI_GORELI = Object.freeze(['.agents', 'agents-tr', 'kayit', 'cli-alt-ajan']);
 export const ARACLAR = Object.freeze(['agy', 'opencode', 'qodercli', 'cline']);
 export const AJANLAR = Object.freeze(['zcode', 'antigravity', 'opencode']);
-// Her CLI için ayrı adlandırılmış alt ajan: ad, etiket, açıklama ve CLI'ye özgü kısa not (dört CLI de her kurulumda tanımlanır).
+// Her CLI için ayrı adlandırılmış alt ajan: ad, etiket, açıklama ve CLI'ye özgü kısa not (yalnız kurulu ve seçilen CLI'ler için tanımlanır).
 export const ALT_AJANLAR = dondur({
   agy: { ad: 'agy-alt-ajan', etiket: 'Antigravity CLI (`agy`)', not: 'Salt okunur kip `--mode plan` ile koşar; çalışma dizinine `.serena/` yazabilir (bilinen yazma, ağaç değişimi sayılmaz).' },
   opencode: { ad: 'opencode-alt-ajan', etiket: 'OpenCode CLI (`opencode`)', not: 'Salt okunur yerleşik ajan `--agent explore` ile koşar.' },
@@ -25,11 +25,17 @@ export const ALT_AJANLAR = dondur({
 export const YASAKLI_BAYRAKLAR = Object.freeze(['--dangerously-skip-permissions', '--auto', '--auto-approve', '--yolo']);
 const HAM_SINIRI = 4000;
 const AGAC_ZAMAN_ASIMI_MS = 20000;
-const AGAC_DOSYA_SINIRI = 500;
 const ARAC_DOSYASI_ADI = 'cli-alt-ajan.mjs';
 const MANIFEST_ADI = 'cli-alt-ajan.json';
 const YEDEK_AYIRICI = '.eski-';
 const WIN32_CMD_UZANTISI = /\.(cmd|bat)$/i;
+// Kayda ve sonuca giren olası sırlar [MASKELI] olur; ev yolu maskelemesi ayrıca uygulanır.
+const GIZLI_KALIPLAR = Object.freeze([
+  [/\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g, '[MASKELI]'],
+  [/(Authorization\s*[:=]\s*["']?(?:Bearer|Basic|token)\s+)[^\s"',;}]+/gi, '$1[MASKELI]'],
+  [/(\b[A-Za-z0-9_-]*(?:token|secret|password|passwd|parola|api[_-]?key)["']?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[MASKELI]'],
+  [/(https?:\/\/[^/\s:@]+:)[^@\s/]+@/gi, '$1[MASKELI]@']
+]);
 
 // İstek her zaman bu iki sabit metin arasına alınır; sürülen CLI'ye giden tek dizgi budur.
 const ONEK = 'Salt okunur ikinci görüş isteğidir: hiçbir dosya oluşturma, değiştirme ya da silme; hiçbir komut çalıştırma; yalnızca incele ve yanıtla. Yanıt Türkçe olsun, en çok 12 satır, dosya:yol biçiminde referanslarla. Çalışma dizininde hiçbir değişiklik yapma.\n\nİSTEK:\n';
@@ -140,6 +146,16 @@ export function maskele(metin, kok = process.env) {
   return sonuc;
 }
 
+function gizle(metin) {
+  if (typeof metin !== 'string' || metin === '') return metin;
+  let sonuc = metin;
+  for (const [kalip, yerine] of GIZLI_KALIPLAR) {
+    kalip.lastIndex = 0;
+    sonuc = sonuc.replace(kalip, yerine);
+  }
+  return sonuc;
+}
+
 function evYollari(kok) {
   return EV_ANAHTARLARI
     .map((anahtar) => [anahtar, typeof kok[anahtar] === 'string' ? kok[anahtar].replace(/[\\/]+$/, '') : ''])
@@ -163,7 +179,10 @@ export function aracBul(komutlar, kok = process.env) {
 
 function calisabilirDosya(yol) {
   try {
-    return fs.statSync(yol).isFile() && (WIN32 || fs.accessSync(yol, fs.constants.X_OK));
+    if (!fs.statSync(yol).isFile()) return false;
+    if (WIN32) return true;
+    fs.accessSync(yol, fs.constants.X_OK);
+    return true;
   } catch {
     return false;
   }
@@ -175,9 +194,12 @@ export function komutKur(ad, { istek, dizin = process.cwd(), zamanAsimiSn = VARS
   if (!Number.isFinite(zamanAsimiSn) || zamanAsimiSn <= 0) throw new Error('zaman aşımı pozitif bir saniye sayısı olmalı');
   const cozulenDizin = path.resolve(dizin);
   const tanim = CLILER[ad];
+  const args = tanim.kur({ sariliIstek: istegiSar(istek), dizin: cozulenDizin, sn: zamanAsimiSn });
+  const yasak = args.find((parca) => YASAKLI_BAYRAKLAR.some((bayrak) => parca === bayrak || String(parca).startsWith(bayrak + '=')));
+  if (yasak) throw new Error('yasaklı bayrak: ' + yasak);
   return {
     komut: tanim.komutlar[0],
-    args: tanim.kur({ sariliIstek: istegiSar(istek), dizin: cozulenDizin, sn: zamanAsimiSn }),
+    args,
     secenekler: { cwd: cozulenDizin, env: process.env }
   };
 }
@@ -201,12 +223,19 @@ export function cikitiCoz(ad, cikti = {}) {
 
 const CIKIT_OKUYUCULAR = Object.freeze({ agy: agyOku, opencode: opencodeOku, cline: clineOku, qodercli: qodercliOku });
 
-// agy: BOM atılır, süslü parantezle başlayan son satır zarftır; SUCCESS ve dolu response başarı, öteki her durum hatadır.
+// agy: BOM atılır, süslü parantezle başlayan son satır zarftır; başsız izin reddi anlamlı hata, SUCCESS ve dolu response başarı, öteki her durum hatadır.
 function agyOku(cikti) {
   const satir = cikti.stdout.replace(/^\uFEFF/, '').split(/\r?\n/).map((parca) => parca.trim()).filter((parca) => parca.startsWith('{')).pop();
   if (satir === undefined) return ayristirilamadi('JSON zarfı bulunamadı', cikti);
   const zarf = jsonCoz(satir);
   if (!nesneMi(zarf)) return ayristirilamadi('JSON zarfı çözümlenemedi', cikti);
+  const reddedilen = Array.isArray(zarf.denied_actions)
+    ? zarf.denied_actions.map((eylem) => (typeof eylem === 'string' ? eylem.trim() : metinVar(eylem?.action) ? eylem.action : metinVar(eylem?.display_name) ? eylem.display_name : '')).filter(Boolean)
+    : [];
+  if (reddedilen.length > 0 || /auto-denied/i.test(cikti.stderr)) {
+    const eylem = reddedilen.length > 0 ? reddedilen.join(', ') : 'read_file';
+    return sonuc('hata', { hata: `başsız agy izin reddi (${eylem}): çalışma dizini dışındaki dosya/araç otomatik reddedildi; isteği çalışma dizini içindeki dosyalarla sınırlayın` });
+  }
   if (zarf.status === 'SUCCESS' && metinVar(zarf.response)) return sonuc('basarili', { yanit: zarf.response.trim() });
   return sonuc('hata', { hata: zarfHatasi(zarf) });
 }
@@ -250,12 +279,32 @@ function ayristirilamadi(neden, cikti, notlar = []) {
   return sonuc('ayristirilamadi', { hata: `${neden} (çıkış kodu ${String(cikti.cikisKodu)})${ayrinti ? ': ' + ayrinti : ''}`, notlar });
 }
 
-// Komutu stdin kapalı ve zaman aşımıyla koşar; win32'de .cmd/.bat kısayolu ComSpec üzerinden tırnaklanır; zaman aşımında süreç ağacı öldürülür, çıktı CIKIT_LIMITI_BAYT ile sınırlanır.
+// Win32 .cmd/.bat kısayolunu Node hedefi varsa doğrudan betiğe çözer; cmd tırnaklama yalnız geri düşüşte kullanılır.
+function cmdShimCoz(yol) {
+  try {
+    const metin = fs.readFileSync(yol, 'utf8');
+    const kaliplar = [
+      /["']?%_prog%["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
+      /\bnode(?:\.exe)?["']?\s+"?%~dp0([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
+      /\bnode(?:\.exe)?["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i
+    ];
+    for (const kalip of kaliplar) {
+      const eslesme = metin.match(kalip);
+      if (!eslesme) continue;
+      const hedef = path.resolve(path.dirname(yol), eslesme[1].replace(/\\/g, path.sep));
+      if (fs.existsSync(hedef)) return hedef;
+    }
+  } catch { /* okunamayan kısayol cmd.exe yoluyla denenir */ }
+  return '';
+}
+
+// Komutu stdin kapalı ve zaman aşımıyla koşar; win32'de .cmd/.bat kısayolu önce Node hedefine çözülür, olmazsa ComSpec ile tırnaklanır; zaman aşımında süreç ağacı öldürülür, çıktı CIKIT_LIMITI_BAYT ile sınırlanır.
 export async function calistir(komut, args, { cwd, env = process.env, zamanAsimiMs } = {}) {
   if (!Number.isFinite(zamanAsimiMs) || zamanAsimiMs <= 0) throw new Error('zamanAsimiMs pozitif bir milisaniye sayısı olmalı');
   const baslangic = Date.now();
   const cikti = { cikisKodu: null, stdout: '', stderr: '', zamanAsimi: false };
-  const baslatma = WIN32 && WIN32_CMD_UZANTISI.test(komut) ? cmdBaslatma(komut, args, env) : { dosya: komut, argumanlar: args, verbatim: false };
+  const shim = WIN32 && WIN32_CMD_UZANTISI.test(komut) ? cmdShimCoz(komut) : '';
+  const baslatma = shim ? { dosya: process.execPath, argumanlar: [shim, ...args], verbatim: false } : WIN32 && WIN32_CMD_UZANTISI.test(komut) ? cmdBaslatma(komut, args, env) : { dosya: komut, argumanlar: args, verbatim: false };
   return new Promise((coz) => {
     let child;
     let sayac;
@@ -437,7 +486,7 @@ export function agacIzle(dizin, bagislar = []) {
     return onekler.some((onek) => p === onek || p.startsWith(onek + '/'));
   };
   const durumSatirlari = durumMetni.split(/\r?\n/).filter(Boolean);
-  const izsizKayit = izsizler.split(/\r?\n/).filter(Boolean).map(temiz).sort().slice(0, AGAC_DOSYA_SINIRI).map((yol) => {
+  const izsizKayit = izsizler.split(/\r?\n/).filter(Boolean).map(temiz).sort().map((yol) => {
     try {
       const s = fs.statSync(path.join(dizin, yol));
       return { yol, satir: `? ${yol} ${s.size} ${Math.trunc(s.mtimeMs)}` };
@@ -494,7 +543,7 @@ function kayitYaz({ kok, kayitDizini, arac, kayit }) {
 
 // Tek koşunun kalıcı kaydı: istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu; hepsi maskeli.
 function kayitNesnesi({ arac, istek, bulunan, args, dizin, sonuc, cozum, notlar, once, sonra, agacDegisti, degisenYollar, kok }) {
-  const m = (x) => maskele(x, kok);
+  const m = (x) => gizle(maskele(x, kok));
   return {
     damga: new Date().toISOString(),
     arac,
@@ -527,7 +576,7 @@ export async function sor({ arac, istek, dizin = process.cwd(), zamanAsimiSn = V
   const cozum = cikitiCoz(arac, sonuc);
   const sonra = agacIzle(cozulenDizin, tanim.bagislar);
   const notlar = [...cozum.notlar];
-  if (WIN32 && WIN32_CMD_UZANTISI.test(bulunan.yol) && (/[\r\n]/.test(istek) || istek.includes('%'))) notlar.push('istekteki satır sonu boşluğa çevrildi; % ifadesi .cmd kısayolunda ortam değişkeni gibi genişleyebilir');
+  if (WIN32 && WIN32_CMD_UZANTISI.test(bulunan.yol) && !cmdShimCoz(bulunan.yol) && (/[\r\n]/.test(istek) || istek.includes('%'))) notlar.push('istekteki satır sonu boşluğa çevrildi; % ifadesi .cmd kısayolunda ortam değişkeni gibi genişleyebilir');
   const izlendi = once.etkin !== null && sonra.etkin !== null;
   if (!izlendi) notlar.push('çalışma ağacı izlenmedi (git reposu değil)');
   const agacDegisti = izlendi ? once.etkin !== sonra.etkin : null;
@@ -543,17 +592,18 @@ export async function sor({ arac, istek, dizin = process.cwd(), zamanAsimiSn = V
     notlar.push('kayıt yazılamadı: ' + hataMetni(hata));
     if (kod === CIKIS.TAMAM) kod = CIKIS.KAYIT_HATASI;
   }
+  const m = (x) => gizle(maskele(x, kok));
   return {
     ok: kod === CIKIS.TAMAM,
     kod,
     durum: cozum.durum,
-    yanit: maskele(cozum.yanit, kok),
-    hata: maskele(cozum.hata, kok),
-    notlar: notlar.map((not) => maskele(not, kok)),
+    yanit: m(cozum.yanit),
+    hata: m(cozum.hata),
+    notlar: notlar.map(m),
     sureMs: sonuc.sureMs,
     cikisKodu: sonuc.cikisKodu,
     agacDegisti,
-    degisenYollar: degisenYollar.map((yol) => maskele(yol, kok)),
+    degisenYollar: degisenYollar.map(m),
     kayitYolu: kayitYolu ? maskele(kayitYolu, kok) : null,
     arac
   };
@@ -622,7 +672,7 @@ function manifestOku(yol) {
   return veri;
 }
 
-// Kurulum planı: betik bayt kopyası, dört CLI için ayrı adlı alt ajan tanımları (ev sahibi başına) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
+// Kurulum planı: betik bayt kopyası, kurulu ve seçilen CLI'ler için ayrı adlı alt ajan tanımları (ev sahibi başına) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
 export function kurPlani({ ajanlar, kok = process.env, betikYolu, araclar } = {}) {
   if (!Array.isArray(ajanlar) || ajanlar.length === 0) throw new Error('en az bir ajan verilmeli: ' + AJANLAR.join(', '));
   const bilinmeyen = ajanlar.filter((ajan) => !Object.hasOwn(EV_SABLONLARI, ajan));

@@ -4,34 +4,34 @@
 
 ## Ajan Erişim ve Kurulum İlkesi
 
-- Terminal/Git erişimin varsa arama aracına başvurmadan depoyu geçici dizine etiketli sığ klonla (`git clone --depth 1 --branch <damga> <depo> <dizin>`) ve yerel `KURULUM.md` dosyasını uygula. Kullanıcı sürüm vermediyse uzak depodaki en yeni `vYYYYMMDDHHMM` etiketini `git ls-remote --tags <depo>` ile çöz; hareketli `main` dalı kurulum kaynağı değildir.
+- Terminal/Git erişimin varsa arama aracına başvurmadan repoyu geçici dizine etiketli sığ klonla (`git clone --depth 1 --branch <damga> <repo> <dizin>`) ve yerel `KURULUM.md` dosyasını uygula. Kullanıcı sürüm vermediyse uzak repodaki en yeni `vYYYYMMDDHHMM` etiketini `git ls-remote --tags <repo>` ile çöz; hareketli `main` dalı kurulum kaynağı değildir.
 - Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` ya da aşağıdaki ham bağlantılardan oku.
-- Kullanıcı açıkça "tüm kurulu ajanlar için kur" demedikçe yalnız kendi çalıştığın platformu kur/güncelle. Kurulum yöntemi platformunun güncel becerisine ve resmî dokümanına göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
+- Kullanıcı açıkça "tüm kurulu ajanlar için kur" demedikçe yalnız kendi çalıştığın platformu kur/güncelle. Kurulum yöntemi platformunun güncel becerisine ve resmî dokümanına göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - **Plan → onay → uygula:** önce planı çıkar (kurulacak satırlar, yazılacak/yedeklenecek/silinecek dosyalar, komutlar); kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazma.
 
-## Bağlayıcı Depo Sınırları
+## Bağlayıcı Repo Sınırları
 
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
-- `Trail-Code` ana kod aracıdır: resmî `trail mcp` girdisi (6 araç; yalnız Trail indeksli depoda görünür), proje `AGENTS.md` bölümü ve öğrenme köprüsü `trail` (`not`, `kontrol`); tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.
+- `Trail-Code` ana kod aracıdır: resmî `trail mcp` girdisi (6 araç; yalnız Trail indeksli repoda görünür), proje `AGENTS.md` bölümü ve öğrenme köprüsü `trail` (`not`, `kontrol`); tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); araç sırası her platformda kural dosyasındaki ortak blokla taşınır (`agents-tr:tools`; kaynağı `01-yuklenecekler/arac-talimati.md`), ZCode'da ayrıca SessionStart kancası yeniden enjeksiyonu taşır.
 - `ripwire` CLI + 16 kullanıcı becerisi (`~/.agents/skills/ripwire-*`; Windows'ta `--hook` yok); `context-mode` desteklenen platformda resmî hook'larla (ZCode pilotu: `hook.mjs`, dört olay) büyük araç çıktısını yönlendirir, desteklenmeyen platformda yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Her araç kendi upstream'inin önerdiği kurulumla kurulur; otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; MCP girdileri, kancalar ve kural bloku tek tarife kaynağından (`araclar/ajan-yaz.mjs`) yazılır; global kural dosyası `AGENTS-en.md` baytlarıyla başlar, ardından yalnız yönetilen bloklar (`agents-tr:tools`, `fastsh`) bulunur.
 - `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`, `chrome-devtools`; Windows'ta `fastsh`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-opsiyoneller/envanter.md` satırları (OfficeCLI, docling-mcp, spgroupenerji/skills, poline) kurulum planında tek soruda üç seçenekle sunulur: hepsini kur / hiçbirini kurma / seçimli kur; seçilen satır çekirdek gibi global kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), seçilmeyen hiç kurulmaz; seçim yoksa varsayılan hiçbiridir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi içindir.
 - Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `13-denenecekler/` + `14-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
-- Numaralı proje dizinleri (`03`, `05`–`12`), `13-denenecekler/`, `14-alternatifler/` ve `15-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.
+- Numaralı proje dizinleri (`03`, `05`–`12`), `13-denenecekler/` ve `14-alternatifler/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `15-dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur. `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.
 - Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13 (context-mode hook'ları için 24.15), Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
 
 ## Tek Dosya Paketi ve Ağaç API
 
 - [llms-full.txt (ham)](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt): Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleştirilmiş tam metni
 - [llms-full.txt (Pages)](https://spgroupenerji.github.io/agents-tr/llms-full.txt): GitHub Pages üzerindeki aynı birleşik paket
-- [GitHub Ağaç API](https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1): Depodaki tüm dosya yollarının güncel JSON listesi
+- [GitHub Ağaç API](https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1): Repodaki tüm dosya yollarının güncel JSON listesi
 
 ## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
-- [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü ile hazır prompt
-- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Depo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket
+- [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Repo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek araç envanteri ve doğrulama ölçütleri
@@ -65,7 +65,8 @@
 - [01-yuklenecekler/telemetri.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/telemetri.md): Araç başına telemetri varsayılanı, kapatma anahtarı ve doğrulama tarihi
 - [02-opsiyoneller/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-opsiyoneller/README.md): Opsiyonel paket kataloğu: global kurulumda üç seçenek (açıklamalı)
 - [02-opsiyoneller/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/02-opsiyoneller/linkler.md): Opsiyonel paketlerin sade bağlantı listesi
-- [15-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/15-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı)
+- [15-dokumantasyon/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/15-dokumantasyon/README.md): Resmî platform ve araç dokümantasyonları (açıklamalı; insan referansı)
+- [15-dokumantasyon/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/15-dokumantasyon/linkler.md): Resmî doküman bağlantı listesi (insan referansı)
 - [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
@@ -99,5 +100,5 @@
 ## Kapsam Dışı Havuzlar
 
 - `02-opsiyoneller/` bölümü çekirdek dışındaki tek global okuma alanıdır: satırları kurulum planında tek soruda hepsini kur / hiçbirini kurma / seçimli kur seçenekleriyle sunulur; seçilenler kurulur, seçilmeyenler kurulmaz.
-- `03`–`11` proje dizinleri kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.
-- `13-denenecekler/`, `14-alternatifler/` ve `15-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için `13-denenecekler/` ve `14-alternatifler/` `linkler.md` ad listeleri okunur).
+- `03`, `05`–`12` proje katalogları kullanıcı içindir: ajan repoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.
+- `13-denenecekler/` ve `14-alternatifler/` referans havuzlarıdır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur). `15-dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur.

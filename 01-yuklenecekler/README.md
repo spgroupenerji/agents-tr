@@ -1,19 +1,19 @@
 ---
 description: "Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri listesi."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Ajan Araçları Kataloğu
 
-> Kaynak: kullanıcı notları ve resmî depo/sayfa açıklamaları
+> Kaynak: kullanıcı notları ve resmî repo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Araç kullanım sırası: [arac-talimati.md](arac-talimati.md) · Telemetri tablosu: [telemetri.md](telemetri.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`–`11` proje dizinleri kullanıcıya özel manuel havuzlardır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`, `05`–`12` proje katalogları kullanıcıya özeldir; `04` opsiyonel paket, `13`–`15` referans havuzlarıdır.
 
 ## Katalog ekleme denetimi
 
 `01-yuklenecekler/` çekirdek kataloğuna ya da `02-opsiyoneller/` kataloğuna yeni satır eklemek için bağlantı verildiğinde ajan satırı eklemeden önce iki denetimi yapar ve sonucu kullanıcıya tek cümleyle bildirir:
 
-- **Kurulabilirlik:** Depo kurulabilir bir araç veya beceri sunuyor mu; türü, lisansı, platform desteği ve kurulum yöntemi nedir?
+- **Kurulabilirlik:** Repo kurulabilir bir araç veya beceri sunuyor mu; türü, lisansı, platform desteği ve kurulum yöntemi nedir?
 - **Dış servis ve API anahtarı:** Araç çalışmak için dış API anahtarı, hesap, abonelik veya harici servis istiyor mu; anahtar/hesap zorunlu mu, yoksa anahtarsız da çalışıyor mu?
 
 Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kullanıcıya açıkça uyarılır: "Bu araç dış API anahtarı/hesabı istiyor; anahtarsız çalışmıyor. Yine de `01-yuklenecekler/` kataloğuna ekleyelim mi?" Kullanıcı onayı olmadan satır eklenmez. Anahtar isteğe bağlıysa uyarıda bu ayrım yazılır. Bu kural katalog ekleme ve taşıma işlerinde her oturumda uygulanır; kurulum sırasındaki kimlik bilgisi davranışı `KURULUM.md` Aşama 3 adım 8'dedir.
@@ -21,10 +21,10 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 ## Kod zekâsı, yöntem ve inceleme
 
 - https://github.com/upstash/context7 - Kütüphane ve framework dokümantasyonunu sürüm bazlı MCP üzerinden vererek uydurma API kullanımını engelleyen platform.
-- https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.31.0): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. CLI + resmî `trail mcp` girdisi (6 araç; her platformda, `DO_NOT_TRACK=1` ile) + proje `AGENTS.md` bölümü olarak kullanılır; öğrenme yazma (`not`) ve commit kontrolü (`kontrol`) yerel araç köprüsünün `trail` aracıyla yapılır (MIT).
+- https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.31.0): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. CLI + resmî `trail mcp` girdisi (6 araç; her platformda, `DO_NOT_TRACK=1` ile) + proje `AGENTS.md` bölümü olarak kullanılır (ZCode'da upstream kimlik yoktur; bölüm `trail init --agents agents --no-mcp` ile, MCP girdisi tarifeden); öğrenme yazma (`not`) ve commit kontrolü (`kontrol`) yerel araç köprüsünün `trail` aracıyla yapılır (MIT).
 - https://github.com/mksglu/context-mode - Araç çıktısını sandbox'ta filtreleyip bağlamı hafifleten bağlam sıkıştırma MCP sunucusu (üretici iddiası: %98'e varan azaltma). Yalnız büyük dış çıktı/log için kullanılır; desteklenen platformda (ZCode pilotu) resmî hook'lar büyük Read/Bash/WebFetch çıktısını otomatik sandbox'a yönlendirir, desteklenmeyende MCP-only çalışır.
 - https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti (sabit 2.1.0); 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0-or-later çekirdek, SolidLSP MIT).
-- https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.2): depoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--edit-check`/`--quality-delta`/`--test-gate` ile kalite kapısı kurar; CLI + 16 kullanıcı becerisi (`ripwire-*`; katkıcı beceri kurulmaz) + yerel araç köprüsü (`ripwire`) olarak kurulur, kanca kurulmaz (upstream: Windows'ta sınanmamış) ve ayrı MCP sunucusu açılmaz (Apache-2.0).
+- https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.2): repoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--test-gate` ile kalite kapısı kurar (upstream'de `--edit-check`/`--quality-delta` de var; köprü bunları açmaz); CLI + 16 kullanıcı becerisi (`ripwire-*`; katkıcı beceri kurulmaz) + yerel araç köprüsü (`ripwire`) olarak kurulur, kanca kurulmaz (upstream: Windows'ta sınanmamış) ve ayrı MCP sunucusu açılmaz (Apache-2.0).
 - https://github.com/ChromeDevTools/chrome-devtools-mcp - Ajanların Chrome'u MCP üzerinden kontrol etmesini, DOM ve ağ trafiğini denetlemesini sağlayan resmî Chrome DevTools aracı (1.17.0) ve tarayıcı katmanının ana yapısı. Ajanlar yalnız kullanıcının ayırdığı Chrome'u ve o Chrome'un kendi profilini kullanır; kullanıcının kişisel Chrome'u hiç başlatılmaz, bağlanılmaz, kapatılmaz. Denetçi (`araclar/tarayici/tarayici.mjs`) ayrılan Chrome'u uzaktan hata ayıklama portuyla başlatır ya da çalışan örneği benimser; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır. Eşzamanlı ajanlar varsayılan olarak aynı örneği paylaşır.
 - https://github.com/DietrichGebert/ponytail - Ajanı "odadaki en tembel kıdemli geliştirici" gibi düşündürerek üçüncü parti paket ve aşırı mühendislik yerine en küçük çözümü seçtiren YAGNI becerisi.
 - https://github.com/tt-a1i/simplify-codebase - Kod tabanındaki gereksiz soyutlama ve karmaşıklığı davranışı bozmadan kanıtlayıp temizleyen analiz becerisi.
@@ -41,4 +41,4 @@ Bu bölümdeki `çekirdek-windows` satırları yalnız Windows 10/11 x64/ARM64't
 
 - [Yerel araç köprüsü](arac-rolleri.md) - ripwire'ın tek MCP yüzeyini ve Trail'in öğrenme yüzeyini toplayan sıfır bağımlılıklı yerel köprü: 3 kaba araç (`yerel_durum`, `ripwire`, `trail` — `trail` yalnız öğrenme: `not`, `kontrol`), code-mode modülü (`araclar.mjs`) ve ZCode talimat kancası (`--talimat`; metnin tek kaynağı [arac-talimati.md](arac-talimati.md)'dir).
 
-Araç rolleri, olay ve depo sahipliği: [arac-rolleri.md](arac-rolleri.md). Araç kullanım sırası ve kural bloku: [arac-talimati.md](arac-talimati.md). Hafıza katmanları ve saklama: [hafiza-politikasi.md](hafiza-politikasi.md). Telemetri varsayılanları ve kapatma anahtarları: [telemetri.md](telemetri.md).
+Araç rolleri, olay ve repo sahipliği: [arac-rolleri.md](arac-rolleri.md). Araç kullanım sırası ve kural bloku: [arac-talimati.md](arac-talimati.md). Hafıza katmanları ve saklama: [hafiza-politikasi.md](hafiza-politikasi.md). Telemetri varsayılanları ve kapatma anahtarları: [telemetri.md](telemetri.md).

@@ -37,7 +37,9 @@ const NPM_PAKETLERI = [
   ['@officecli/officecli', 'officecli.js'],
   ['@trailhq/trail-code', 'dist/bin/trail.js']
 ];
-const BIN_ADLARI = ['serena.exe', 'serena-hooks.exe', 'docling-mcp-server.exe', 'fastsh.exe'];
+const WIN32 = process.platform === 'win32';
+const BIN_SONEKI = WIN32 ? '.exe' : '';
+const BIN_ADLARI = ['serena', 'serena-hooks', 'docling-mcp-server', 'fastsh'];
 
 const ANAYASA_METNI = [
   '---',
@@ -100,8 +102,8 @@ function kokOrtami(t) {
     fs.writeFileSync(yol, '// fixture');
   }
   const bin = geciciDizin(t, 'yaz-bin');
-  for (const ad of BIN_ADLARI) fs.writeFileSync(path.join(bin, ad), '');
-  return { kok, appdata, bin, env: { PATH: bin, APPDATA: appdata } };
+  for (const ad of BIN_ADLARI) fs.writeFileSync(path.join(bin, ad + BIN_SONEKI), '');
+  return { kok, appdata, bin, env: { PATH: bin, APPDATA: appdata, NPM_PREFIX: path.join(appdata, 'npm') } };
 }
 
 function depoOrtami(t) {
@@ -151,6 +153,7 @@ function cli(args, ortam) {
   const childEnv = {
     PATH: ortam.bin,
     APPDATA: ortam.appdata,
+    NPM_PREFIX: path.join(ortam.appdata, 'npm'),
     SystemRoot: process.env.SystemRoot,
     COMSPEC: process.env.COMSPEC,
     TEMP: process.env.TEMP,
@@ -265,7 +268,7 @@ test('zcodeKancalariBirlestir: eski talimat matcherı yerinde yenilenir; bozuk s
 test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve sıralı kalır, serena sona eklenir', (t) => {
   const ortam = kokOrtami(t);
   const yonetilen = zcodeKancalari({ env: ortam.env, kok: ortam.kok, platform: 'zcode' });
-  const fastshGrup = { hooks: [{ type: 'process', command: path.join(ortam.bin, 'fastsh.exe'), args: ['hook', 'zcode'], timeoutMs: 9000 }] };
+  const fastshGrup = { hooks: [{ type: 'process', command: path.join(ortam.bin, 'fastsh' + BIN_SONEKI), args: ['hook', 'zcode'], timeoutMs: 9000 }] };
   const cmBetigi = path.join(ortam.appdata, 'npm', 'node_modules', 'context-mode', 'server.mjs');
   const cmGrup = (olay) => ({ hooks: [{ type: 'process', command: process.execPath, args: [cmBetigi, '--agent', 'zcode', '--olay', olay], timeoutMs: 12000 }] });
   const events = {
@@ -564,7 +567,7 @@ test('CLI: geçersiz platform çıkış 2; çözülemeyen komut çıkış 1; hi�
   assert.deepEqual(dizinOzeti(ortam.kok), kokOnce);
 
   const binsiz = geciciDizin(t, 'yaz-binsiz');
-  for (const ad of BIN_ADLARI) if (ad !== 'serena.exe') fs.writeFileSync(path.join(binsiz, ad), '');
+  for (const ad of BIN_ADLARI) if (ad !== 'serena') fs.writeFileSync(path.join(binsiz, ad + BIN_SONEKI), '');
   const ortamSiz = { kok: ortam.kok, appdata: ortam.appdata, bin: binsiz };
   r = cli(['plan', '--platform', 'zcode', ...ortamArgulari(ev, ortam.kok, depo)], ortamSiz);
   assert.equal(r.status, 1);

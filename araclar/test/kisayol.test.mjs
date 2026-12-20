@@ -132,6 +132,10 @@ test('configDosyadanOku: nesne olmayan yapılandırma yine açıklayıcı hatayl
 });
 
 test('kisayolYaz: geçici dizine gerçek kısayol yazar, betiği siler; --sil kaldırır', async (t) => {
+  if (process.platform !== 'win32') {
+    t.skip('kısayol yazımı yalnız Windows\'ta yapılabilir');
+    return;
+  }
   if (!(await powershellVarMi())) {
     t.skip('PowerShell bulunamadı');
     return;
@@ -149,6 +153,10 @@ test('kisayolYaz: geçici dizine gerçek kısayol yazar, betiği siler; --sil ka
 });
 
 test('kisayolYaz: betik başarısızsa açıklayıcı hata verir ve betik yine silinir', async (t) => {
+  if (process.platform !== 'win32') {
+    t.skip('kısayol yazımı yalnız Windows\'ta yapılabilir');
+    return;
+  }
   const kok = geciciDizin(t, 'kisayol-hatayaz-');
   const gecici = geciciDizin(t, 'kisayol-hatabetik-');
   const tanim = kisayolTanimi(config(kok), { yer: 'masaustu', ev: kok });

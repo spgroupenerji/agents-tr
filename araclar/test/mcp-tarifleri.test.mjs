@@ -24,6 +24,8 @@ import {
 } from '../mcp-tarifleri.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
+const WIN32 = process.platform === 'win32';
+const BIN_SONEKI = WIN32 ? '.exe' : '';
 
 function geciciDizin(t, onek) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), onek + '-'));
@@ -52,8 +54,8 @@ function baglamKur(t) {
     fs.writeFileSync(yol, '// fixture');
   }
   const bin = geciciDizin(t, 'tarif-bin');
-  for (const ad of ['serena.exe', 'serena-hooks.exe', 'docling-mcp-server.exe', 'fastsh.exe']) fs.writeFileSync(path.join(bin, ad), '');
-  return { env: { PATH: bin, APPDATA: appdata }, kok, platform: 'zcode', appdata, bin };
+  for (const ad of ['serena', 'serena-hooks', 'docling-mcp-server', 'fastsh']) fs.writeFileSync(path.join(bin, ad + BIN_SONEKI), '');
+  return { env: { PATH: bin, APPDATA: appdata, NPM_PREFIX: path.join(appdata, 'npm') }, kok, platform: 'zcode', appdata, bin };
 }
 
 test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları, kanca sabitleri', () => {
@@ -93,9 +95,9 @@ test('tarifleriCoz: her komut mutlak ve var olan; node tarifleri process.execPat
   for (const ad of ['context7', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'officecli', 'trail']) {
     assert.equal(tarifler[ad].komut, process.execPath, ad);
   }
-  assert.equal(tarifler.serena.komut, path.join(b.bin, 'serena.exe'));
-  assert.equal(tarifler.docling.komut, path.join(b.bin, 'docling-mcp-server.exe'));
-  assert.equal(tarifler.fastsh.komut, path.join(b.bin, 'fastsh.exe'));
+  assert.equal(tarifler.serena.komut, path.join(b.bin, 'serena' + BIN_SONEKI));
+  assert.equal(tarifler.docling.komut, path.join(b.bin, 'docling-mcp-server' + BIN_SONEKI));
+  assert.equal(tarifler.fastsh.komut, path.join(b.bin, 'fastsh' + BIN_SONEKI));
   assert.deepEqual(tarifler.serena.args.slice(0, 3), ['start-mcp-server', '--context', 'zcode']);
   assert.equal(tarifler['yerel-araclar'].args[0], path.join(b.kok, 'yerel', 'yerel-araclar.mjs'));
   assert.equal(tarifler['chrome-devtools'].args[0], path.join(b.kok, 'tarayici', 'sarmala.mjs'));
@@ -201,7 +203,7 @@ test('zcodeKancalari: altı grup, matcher/tür/args/timeout birebir, ek alan yok
     const kanca = grup.hooks[0];
     assert.deepEqual(Object.keys(kanca), ['type', 'command', 'args', 'timeoutMs'], eylem);
     assert.equal(kanca.type, 'process', eylem);
-    assert.equal(kanca.command, path.join(b.bin, 'serena-hooks.exe'), eylem);
+    assert.equal(kanca.command, path.join(b.bin, 'serena-hooks' + BIN_SONEKI), eylem);
     assert.deepEqual(kanca.args, [eylem, '--client', 'zcode'], eylem);
     assert.equal(kanca.timeoutMs, KANCA_ZAMAN_ASIMI_MS, eylem);
   }

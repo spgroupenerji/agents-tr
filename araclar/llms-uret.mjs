@@ -12,8 +12,8 @@ const AYIRAC = '='.repeat(80);
 
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
-  { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü ile hazır prompt' },
-  { yol: 'README.md', aciklama: 'Depo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket' },
+  { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü' },
+  { yol: 'README.md', aciklama: 'Repo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek araç envanteri ve doğrulama ölçütleri' },
@@ -40,7 +40,7 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/olcum.mjs', aciklama: 'Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti' }
 ];
 
-// İndekste listelenecek ek depo dosyaları (tam paketi şişirmeden ham erişim için).
+// İndekste listelenecek ek repo dosyaları (tam paketi şişirmeden ham erişim için).
 export const EK_HAM_DOSYALAR = [
   { yol: 'AGENTS-tr.md', aciklama: 'Anayasanın Türkçe kaynak metni' },
   { yol: '01-yuklenecekler/README.md', aciklama: 'Sürekli aktif çekirdek araç kataloğu (açıklamalı)' },
@@ -48,7 +48,8 @@ export const EK_HAM_DOSYALAR = [
   { yol: '01-yuklenecekler/telemetri.md', aciklama: 'Araç başına telemetri varsayılanı, kapatma anahtarı ve doğrulama tarihi' },
   { yol: '02-opsiyoneller/README.md', aciklama: 'Opsiyonel paket kataloğu: global kurulumda üç seçenek (açıklamalı)' },
   { yol: '02-opsiyoneller/linkler.md', aciklama: 'Opsiyonel paketlerin sade bağlantı listesi' },
-  { yol: '15-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı)' },
+  { yol: '15-dokumantasyon/README.md', aciklama: 'Resmî platform ve araç dokümantasyonları (açıklamalı; insan referansı)' },
+  { yol: '15-dokumantasyon/linkler.md', aciklama: 'Resmî doküman bağlantı listesi (insan referansı)' },
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
@@ -88,17 +89,17 @@ export const SITE_EK_DOSYALAR = [
   { yol: '14-alternatifler/linkler.md', aciklama: 'Alternatiflerin sade bağlantı listesi (insan referansı; kurulumda okunmaz)' }
 ];
 
-// Bağlayıcı depo sınırlarının özeti: llms.txt ve site sayfası buradan okur, ayrıntılı biçimi KURULUM.md §0 taşır.
+// Bağlayıcı repo sınırlarının özeti: llms.txt ve site sayfası buradan okur, ayrıntılı biçimi KURULUM.md §0 taşır.
 export const SINIRLAR = [
   'Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
   'Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
-  '`Trail-Code` ana kod aracıdır: resmî `trail mcp` girdisi (6 araç; yalnız Trail indeksli depoda görünür), proje `AGENTS.md` bölümü ve öğrenme köprüsü `trail` (`not`, `kontrol`); tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.',
+  '`Trail-Code` ana kod aracıdır: resmî `trail mcp` girdisi (6 araç; yalnız Trail indeksli repoda görünür), proje `AGENTS.md` bölümü ve öğrenme köprüsü `trail` (`not`, `kontrol`); tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.',
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); araç sırası her platformda kural dosyasındaki ortak blokla taşınır (`agents-tr:tools`; kaynağı `01-yuklenecekler/arac-talimati.md`), ZCode\u0027da ayrıca SessionStart kancası yeniden enjeksiyonu taşır.',
   '`ripwire` CLI + 16 kullanıcı becerisi (`~/.agents/skills/ripwire-*`; Windows\u0027ta `--hook` yok); `context-mode` desteklenen platformda resmî hook\u0027larla (ZCode pilotu: `hook.mjs`, dört olay) büyük araç çıktısını yönlendirir, desteklenmeyen platformda yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
   'Her araç kendi upstream\u0027inin önerdiği kurulumla kurulur; otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; MCP girdileri, kancalar ve kural bloku tek tarife kaynağından (`araclar/ajan-yaz.mjs`) yazılır; global kural dosyası `AGENTS-en.md` baytlarıyla başlar, ardından yalnız yönetilen bloklar (`agents-tr:tools`, `fastsh`) bulunur.',
   '`01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`, `chrome-devtools`; Windows\u0027ta `fastsh`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-opsiyoneller/envanter.md` satırları (OfficeCLI, docling-mcp, spgroupenerji/skills, poline) kurulum planında tek soruda üç seçenekle sunulur: hepsini kur / hiçbirini kurma / seçimli kur; seçilen satır çekirdek gibi global kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), seçilmeyen hiç kurulmaz; seçim yoksa varsayılan hiçbiridir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi içindir.',
   'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `13-denenecekler/` + `14-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
-  'Numaralı proje dizinleri (`03`, `05`–`12`), `13-denenecekler/`, `14-alternatifler/` ve `15-dokumantasyon/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.',
+  'Numaralı proje dizinleri (`03`, `05`–`12`), `13-denenecekler/` ve `14-alternatifler/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `15-dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur. `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.',
   'Kurulum önkoşulları Aşama −1\u0027de denetlenir: Node.js ≥ 22.13 (context-mode hook\u0027ları için 24.15), Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.'
 ];
 
@@ -127,12 +128,12 @@ export function icerikleriUret() {
     '',
     '## Ajan Erişim ve Kurulum İlkesi',
     '',
-    '- Terminal/Git erişimin varsa arama aracına başvurmadan depoyu geçici dizine etiketli sığ klonla (`git clone --depth 1 --branch <damga> <depo> <dizin>`) ve yerel `KURULUM.md` dosyasını uygula. Kullanıcı sürüm vermediyse uzak depodaki en yeni `vYYYYMMDDHHMM` etiketini `git ls-remote --tags <depo>` ile çöz; hareketli `main` dalı kurulum kaynağı değildir.',
+    '- Terminal/Git erişimin varsa arama aracına başvurmadan repoyu geçici dizine etiketli sığ klonla (`git clone --depth 1 --branch <damga> <repo> <dizin>`) ve yerel `KURULUM.md` dosyasını uygula. Kullanıcı sürüm vermediyse uzak repodaki en yeni `vYYYYMMDDHHMM` etiketini `git ls-remote --tags <repo>` ile çöz; hareketli `main` dalı kurulum kaynağı değildir.',
     '- Yalnız HTTP/URL erişimin varsa arama motorunda alt sayfa arama; doğrudan `llms-full.txt` ya da aşağıdaki ham bağlantılardan oku.',
-    '- Kullanıcı açıkça "tüm kurulu ajanlar için kur" demedikçe yalnız kendi çalıştığın platformu kur/güncelle. Kurulum yöntemi platformunun güncel becerisine ve resmî dokümanına göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.',
+    '- Kullanıcı açıkça "tüm kurulu ajanlar için kur" demedikçe yalnız kendi çalıştığın platformu kur/güncelle. Kurulum yöntemi platformunun güncel becerisine ve resmî dokümanına göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.',
     '- **Plan → onay → uygula:** önce planı çıkar (kurulacak satırlar, yazılacak/yedeklenecek/silinecek dosyalar, komutlar); kullanıcı açıkça "onaysız kur" demedikçe onay alınmadan hiçbir dosyaya yazma.',
     '',
-    '## Bağlayıcı Depo Sınırları',
+    '## Bağlayıcı Repo Sınırları',
     '',
     ...SINIRLAR.map((s) => '- ' + s),
     '',
@@ -140,7 +141,7 @@ export function icerikleriUret() {
     '',
     '- [llms-full.txt (ham)](' + HAM_KOK + '/llms-full.txt): Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleştirilmiş tam metni',
     '- [llms-full.txt (Pages)](' + PAGES_KOK + '/llms-full.txt): GitHub Pages üzerindeki aynı birleşik paket',
-    '- [GitHub Ağaç API](' + API_AGAC + '): Depodaki tüm dosya yollarının güncel JSON listesi',
+    '- [GitHub Ağaç API](' + API_AGAC + '): Repodaki tüm dosya yollarının güncel JSON listesi',
     '',
     '## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)',
     '',
@@ -153,20 +154,20 @@ export function icerikleriUret() {
     '## Kapsam Dışı Havuzlar',
     '',
     '- `02-opsiyoneller/` bölümü çekirdek dışındaki tek global okuma alanıdır: satırları kurulum planında tek soruda hepsini kur / hiçbirini kurma / seçimli kur seçenekleriyle sunulur; seçilenler kurulur, seçilmeyenler kurulmaz.',
-    '- `03`–`11` proje dizinleri kullanıcı içindir: ajan depoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.',
-    '- `13-denenecekler/`, `14-alternatifler/` ve `15-dokumantasyon/` kurulum protokolü kapsamı dışındadır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için `13-denenecekler/` ve `14-alternatifler/` `linkler.md` ad listeleri okunur).',
+    '- `03`, `05`–`12` proje katalogları kullanıcı içindir: ajan repoyu kurarken veya güncellerken bu dizinlere bakmaz, açmaz, okumaz ve kurmaz; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verdiğinde yalnız o bölümün araçlarını projeye kurar.',
+    '- `13-denenecekler/` ve `14-alternatifler/` referans havuzlarıdır; kurulum ve güncellemede açılmaz/okunmaz ve kurulmaz (yalnız silme eşleşmesi için `linkler.md` ad listeleri okunur). `15-dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur.',
     ''
   ];
 
   const paketParcalari = [
     '# spgroupenerji/agents-tr — Tam Kurulum Paketi (llms-full.txt)',
     '',
-    'Kaynak Depo: ' + DEPO_URL,
+    'Kaynak Repo: ' + DEPO_URL,
     'Ham Kök: ' + HAM_KOK,
     'Sürümler: KURULUM=' + surumCikar(kurulum) + ' | AGENTS-en=' + surumCikar(enAnayasa) + ' | README=' + surumCikar(readme),
-    'İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.',
+    'İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.',
     ...SINIRLAR.map((s) => '- ' + s),
-    'Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ çekirdeği ile 02-opsiyoneller/ seçimi içindir. Numaralı proje dizinleri (kullanıcı içindir; yalnız kullanıcı bir bölümün linkini seçip açıkça komut verirse yalnız o bölüm projeye kurulur), 13-denenecekler/, 14-alternatifler/ ve 15-dokumantasyon/ kurulumda okunmaz ve kurulmaz; 04-cli-alt-ajanlar/ yalnız kendi kurulum promptuyla kurulur.',
+    'Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ çekirdeği ile 02-opsiyoneller/ seçimi içindir. Numaralı proje dizinleri (kullanıcı içindir; yalnız kullanıcı bir bölümün linkini seçip açıkça komut verirse yalnız o bölüm projeye kurulur), 13-denenecekler/ ve 14-alternatifler/ kurulumda okunmaz ve kurulmaz; 15-dokumantasyon/ kurulmaz, yalnız resmî doküman bağlantısı bulmak için başvurulur; 04-cli-alt-ajanlar/ yalnız kendi kurulum promptuyla kurulur.',
     ''
   ];
 
@@ -218,7 +219,7 @@ function siteHtmlUret() {
     '  </div>',
     '  <div class="kart">',
     '    <h2>Kurulum İlkesi: Esnek Yöntem, Bağlayıcı Sınırlar</h2>',
-    '    <p>Kurulum üç adımlıdır: <strong>plan çıkar → onay al → uygula</strong>. Kodlama ajanları her aracı kendi platformunun güncel kurulum becerisi ve resmî dokümantasyonu uyarınca kurar; aşağıdaki depo sınırları atlanamaz.</p>',
+    '    <p>Kurulum üç adımlıdır: <strong>plan çıkar → onay al → uygula</strong>. Kodlama ajanları her aracı kendi platformunun güncel kurulum becerisi ve resmî dokümantasyonu uyarınca kurar; aşağıdaki repo sınırları atlanamaz.</p>',
     '    <ul>',
     ...SINIRLAR.map((s) => '      <li>' + htmlKacis(s.replace(/`/g, '')).replace(/([\w@./-]+@[\w.-]+|@[\w.-]+|[\w.-]+\.(?:mjs|ps1|sh|json|md))/g, '<code>$1</code>') + '</li>'),
     '    </ul>',
@@ -248,17 +249,17 @@ export function siteUret(hedefDizin) {
   mkdirSync(hedef, { recursive: true });
   writeFileSync(isaret, 'agents-tr-site\\n', 'utf8');
   writeFileSync(join(hedef, 'llms.txt'), llmsTxt, 'utf8');
-  writeFileSync(join(hedefDizin, 'llms-full.txt'), llmsFullTxt, 'utf8');
-  writeFileSync(join(hedefDizin, 'index.html'), siteHtmlUret(), 'utf8');
-  writeFileSync(join(hedefDizin, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + PAGES_KOK + '/sitemap.xml\n', 'utf8');
+  writeFileSync(join(hedef, 'llms-full.txt'), llmsFullTxt, 'utf8');
+  writeFileSync(join(hedef, 'index.html'), siteHtmlUret(), 'utf8');
+  writeFileSync(join(hedef, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + PAGES_KOK + '/sitemap.xml\n', 'utf8');
 
   const tumDosyalar = [...PAKET_DOSYALARI, ...EK_HAM_DOSYALAR, ...SITE_EK_DOSYALAR];
   for (const d of tumDosyalar) {
-    mkdirSync(dirname(join(hedefDizin, d.yol)), { recursive: true });
-    writeFileSync(join(hedefDizin, d.yol), dosyaOku(d.yol), 'utf8');
+    mkdirSync(dirname(join(hedef, d.yol)), { recursive: true });
+    writeFileSync(join(hedef, d.yol), dosyaOku(d.yol), 'utf8');
   }
   const urller = [PAGES_KOK + '/', PAGES_KOK + '/llms.txt', PAGES_KOK + '/llms-full.txt', ...tumDosyalar.map((d) => PAGES_KOK + '/' + d.yol)];
-  writeFileSync(join(hedefDizin, 'sitemap.xml'), ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urller.map((u) => '  <url><loc>' + htmlKacis(u) + '</loc></url>'), '</urlset>', ''].join('\n'), 'utf8');
+  writeFileSync(join(hedef, 'sitemap.xml'), ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urller.map((u) => '  <url><loc>' + htmlKacis(u) + '</loc></url>'), '</urlset>', ''].join('\n'), 'utf8');
   console.log('Site üretildi: ' + hedefDizin + ' (' + (tumDosyalar.length + 5) + ' dosya)');
 }
 

@@ -1,6 +1,6 @@
 ---
 description: "Hafıza politikası: Trail learnings tek karar katmanıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Hafıza Politikası
@@ -38,7 +38,7 @@ Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<
 
 | Seçim | `trail init` bayrağı | Learnings nerede | Kim görür |
 | --- | --- | --- | --- |
-| Ekip (varsayılan) | `--team` | `.trail/` (commit'lenir) | Depoyu kullanan her ajan ve makine |
+| Ekip (varsayılan) | `--team` | `.trail/` (commit'lenir) | Repoyu kullanan her ajan ve makine |
 | Yalnız sana | `--just-me` | `~/.trail` | Yalnız sen, o makine |
 
 ## Değerlendirilen alternatifler
@@ -46,4 +46,4 @@ Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<
 - **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `14-alternatifler/` içinden kurulur.
 - **trace-mcp**: 2026-11-28'de katalogdan çıkarıldı; sembol grafiği rolünü Trail-Code üstlendi.
 - **Kage**: kavram doğru (kodla doğrulanan dosya hafızası) ama 41 yıldız, son push 2026-08-29 ve GPL-3.0 (2026-11-10 ölçümü); kullanılmaz.
-- **Depo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.
+- **Repo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.

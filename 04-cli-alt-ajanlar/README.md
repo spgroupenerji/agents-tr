@@ -1,11 +1,11 @@
 ---
 description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve her CLI için ayrı adlı ev sahibi alt ajan tanımları (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan; normal ajanın bütün araçlarıyla çalışır, ek görevi ikinci görüş). Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202612200741"
+version: "v202612201147"
 ---
 
 # 04. CLI Alt Ajanları
 
-> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede yalnız `agy` 1.6.1 kurulu; **tanım yalnız kurulu ve seçilen CLI için yazılır** — `agy-alt-ajan.md` kuruldu; eski tek `cli-alt-ajan.md` ve kurulu olmayan üç CLI'nin tanımları silindi (ölçüm 2026-12-20). Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (`doğrulanmalı`; kaynak 10).
+> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede yalnız `agy` 1.6.1 kurulu; **tanım yalnız kurulu ve seçilen CLI için yazılır** — `agy-alt-ajan.md` kuruldu; etkin tanım `agy-alt-ajan.md`'dir; eski tek `cli-alt-ajan.md` etkin değil, yedeği `.eski-*` adıyla durur; kurulu olmayan üç CLI için tanım yoktur (ölçüm 2026-12-20). Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (kaynak 10; bu makinede 2026-12-19'da oturum içinde de görüldü).
 
 ## Amaç
 
@@ -31,9 +31,9 @@ Tek dosya: `cli-alt-ajan.mjs` — yalnız Node çekirdek modülleri (bağımlıl
 
 **Çıkış kodları:** `0` tamam · `2` kullanım hatası · `3` CLI kurulu değil · `4` koşu hatası (CLI hatası, zaman aşımı, ayrıştırılamayan çıktı) · `5` ikinci görüş sırasında çalışma ağacı değişti · `6` kayıt yazılamadı.
 
-- **Duruş:** salt okunur. İstek sabit bir ön/son metinle sarılır ("hiçbir dosya oluşturma, değiştirme ya da silme; komut çalıştırma"); otomatik onay bayrakları (`--dangerously-skip-permissions`, `--auto`, `--auto-approve`, `--yolo`) hiçbir zaman iletilmez.
+- **Duruş:** salt okunur. İstek sabit bir ön/son metinle sarılır ("hiçbir dosya oluşturma, değiştirme ya da silme; komut çalıştırma"); otomatik onay bayrakları (`--dangerously-skip-permissions`, `--auto`, `--auto-approve`, `--yolo`) hiçbir zaman iletilmez. Windows'ta `.cmd/.bat` npm kısayolu node hedefi varsa doğrudan Node betiği olarak koşulur; çözülemezse cmd.exe yolu kullanılır (satır sonu boşluğa çevrilir, `%` genişleyebilir).
 - **Ağaç denetimi:** koşu öncesi/sonrası `git status --porcelain`, `git diff`, `git diff --cached` ve izlenmeyen dosya stat'ları özetlenir; bilinen yazmalar (agy için `.serena/`) dışındaki değişiklik çıkış 5'tir.
-- **Kayıt:** `~/.agents/agents-tr/kayit/cli-alt-ajan/<YYYYMMDDHHMMSS>-<arac>.json` — istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu (son 4000 karakter). Ev yolları `%USERPROFILE%` biçiminde maskelenir.
+- **Kayıt:** `~/.agents/agents-tr/kayit/cli-alt-ajan/<YYYYMMDDHHMMSS>-<arac>.json` — istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu (son 4000 karakter). Ev yolları `%USERPROFILE%` biçiminde maskelenir; yaygın sır kalıpları (GitHub/API belirteçleri, `Authorization`, `token=`/`parola=`/`password=` değerleri, URL kimlik bilgileri) kayıtta, sonuçta ve ham çıktı kuyruğunda `[MASKELI]` olur. Yine de kayda sır/kişisel veri yazılmaz; bu tür istemler `sor` ile sürülmez.
 - **Alt ajan tanımı ve manifest:** her CLI için ayrı dosya: `~/.zcode/agents/<ad>.md` (ZCode; kullanıcı düzeyi), `~/.gemini/config/agents/<ad>.md` (Antigravity), `~/.config/opencode/agents/<ad>.md` (OpenCode); `<ad>` = `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`. Manifest `~/.agents/agents-tr/cli-alt-ajan.json` (`dosyalar`: ajan, araç, hedef, sha256). ZCode tanımı ön yüzü: `name`, `description`; gövde sistem istemidir. Eski tek `cli-alt-ajan.md` adlandırılmış küme gelince (manifest hash'i tutuyorsa) `kur` tarafından silinir; kullanıcı değiştirdiyse bırakılır.
 - **Alt ajan yetkileri:** alt ajan normal ajanın bütün araçları ve yetkileriyle çalışır (tanımda `tools` kısıtı yok; kural dosyası enjekte edilir, `injectAgentsMd` varsayılanı). Yapıları normal ajan gibi, kendi rol ve sınırlarında kullanır: doküman gerçeği (context7), kod aracı (Trail-Code), kapsam aracı (ripwire), dil sunucusu (serena), bağlam aracı (context-mode), tarayıcı denetimi (chrome-devtools), sadeleştirme ve güvenlik yapıları (ponytail, simplify-codebase, vibesec), beceri yapıları (superpowers), Windows'ta komut aracı (fastsh); aynı soruya ikinci aracı çağırmaz, listede olmayan ya da çalışmayanı düşüş ilkesiyle bildirir. Salt okunurluk yalnız `sor` ile sürülen CLI koşusuna aittir.
 
@@ -58,12 +58,12 @@ Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajan
 2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/ altına bayt kopyala.
 3) `node ~/.agents/agents-tr/cli-alt-ajan.mjs durum` ile kurulu CLI'leri listele; kurulu olmayanı kurma, oturum açma.
 4) Kurulu CLI'lerden hangileri için alt ajan kurulacağını bana sor (tek kuruluysa doğrudan o); seçimimi `--araclar <agy,opencode,qodercli,cline>` ile ver; `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur --ajan <etkin ajan> --araclar <seçim>` planını göster; onayımı al; `--uygula` ile uygula (yalnız zcode|antigravity|opencode; yalnız kurulu CLI'ler).
-5) En az bir CLI kuruluysa `sor <cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
+5) En az bir CLI kuruluysa `sor <secili-cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
 6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, deneme sonucu, kayıt yolu. Alt ajanlar (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan) yeni oturumda ya da /reload sonrası görünür.
 Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
 ```
 
-## Doğrulanmış gerçekler (2026-12-19; canlı ölçüm ve resmî doküman)
+## Doğrulanmış gerçekler (2026-12-19/20; canlı ölçüm ve resmî doküman)
 
 | CLI | Tür | Başsız çağrı | Salt okunur duruş | Zaman sınırı | Çıktı | Kaynak |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -77,20 +77,21 @@ Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına ya
 - `agy --help` kullanım metnini **stderr'e** yazar; `durum` stdout boş ve çıkış 0 ise stderr'i okur.
 - Başsız koşu TTY olmadan güven istemine takılmadı (boş dizin 9 sn; iki dosyalı sıfır git reposu 19 sn); zarf tek satır; stderr boş.
 - Kullanıcının global yapılandırmasında Serena etkinse `agy` çalışma dizinine `.serena/` yazar (`project.yml`, `.gitignore`); bilinen yazma sayılır, ağaç değişimi sayılmaz.
+- Başsız `agy` çalışma dizini dışındaki dosya okumasını otomatik reddeder: zarf `status: SUCCESS`, boş `response`, `denied_actions: [read_file]` döner; stderr nedeni yazar. `sor` bunu `başsız agy izin reddi (read_file)...` Türkçe hatası ve çıkış 4 ile raporlar; istek çalışma dizini içindeki dosyalarla sınırlanır.
 - Koşu başına giriş belirteci ~24–26 bin; yanıtlar `file:///` bağlantıları ve ev yolu içerebilir (kayıt ve çıktı maskelenir).
 - ZCode alt ajan tanımı: kullanıcı düzeyi `~/.zcode/agents/<ad>.md`, ön yüz `name` + `description` (ad 3–50 karakter, harf/rakam/tire); gövde sistem istemidir; resmî doküman yeni oturumda ya da `/reload` ile etkinleştiğini söyler (kaynak 10); 2026-12-19'da tek tanım yazıldıktan sonra oturum içinde görüldü (ölçüm). 2026-12-20'den itibaren tanımlar her CLI için ayrı adda: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (dördü de ZCode ad kuralına uyar).
 
 **Dikkat edilecekler (dokümandan):**
 - Antigravity CLI'de başsız modda onay alınamayan araç eylemi **soft-denied** olur: koşu devam eder, çıkış 0 olabilir; başarı `status` alanından okunur (kaynak 1).
 - Cline'da `-p` plan modudur (yazdırma bayrağı değil); Antigravity ve Qoder'de `-p` başsız istek demektir.
-- Üçüncü taraf kaynaklarda `agy -p`'nin TTY olmayan ortamda kilitlenebileceği bildiriliyor: bu makinede ölçülmedi, `doğrulanmalı`.
+- Üçüncü taraf kaynaklarda `agy -p`'nin TTY olmayan ortamda kilitlenebileceği bildiriliyor; bu makinede 2026-12-19/20 koşularında kilitlenme görülmedi (TTY'siz 18,1–106,8 sn); üçüncü taraf raporu `doğrulanmalı`.
 - Antigravity ve OpenCode tanımları resmî belgeye göre yazıldı; bu makinede o istemcilerle canlı denenmedi (`doğrulanmalı`).
 
 ## Bu makinede durum (2026-12-20)
 
-- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya), `%USERPROFILE%\.zcode\agents\` altında **yalnız `agy-alt-ajan.md`** (kurulu tek CLI `agy` otomatik seçildi; `opencode`/`qodercli`/`cline` kurulu olmadığından tanımları `kur` ile silindi), manifest `zcode:agy`. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` yok. Eski tek `cli-alt-ajan.md` ve yedekler `.eski-*` olarak durur.
-- **Canlı `sor agy`** (sıfır deneme reposu, iki dosya; 2026-12-19): 18,1 sn, çıkış 0, `status: SUCCESS`, iki dosya `file:///` bağlantılarıyla okundu; `ağaç: değişmedi`; not: `.serena/` bilinen yazma; kayıt `~/.agents/agents-tr/kayit/cli-alt-ajan/20261219224004-agy.json`.
-- **ZCode alt ajanları:** `agy-alt-ajan` kurulu; yeni oturum ya da `/reload` sonrası araç listesinde yalnız `agy-alt-ajan` görünür (`doğrulanmalı`; bu oturumda dört ad bir kez göründü, sonra üç tanım kuralla silindi).
+- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya; repo dosyasıyla aynı hash), `%USERPROFILE%\.zcode\agents\` altında **yalnız `agy-alt-ajan.md`**; manifest `zcode:agy`. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` bu makinede kurulu değil. Eski tek `cli-alt-ajan.md` etkin değil; yedeği `.eski-*` adıyla durur.
+- **Canlı `sor agy`** (2026-12-20, bu repo üzerinde salt okunur): 106,8 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi; repoyu özetledi. Dosya okuma denemesi (`docs/arac-yapilari-kullanim-tablosu.md` başlığı): 19,7 sn, çıkış 0, ağaç değişmedi, yanıt başlığı döndürdü. 2026-12-19'daki ilk ölçüm (sıfır deneme reposu, iki dosya) 18,1 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi idi. Çalışma dizini dışındaki paket yollarını isteyen denetim isteği başsızda reddedildi (`denied_actions: read_file`, `SUCCESS`, boş yanıt); `sor` bu durumu Türkçe hata ve çıkış 4 ile raporlar.
+- **ZCode alt ajanları:** tanım yeni oturumda ya da `/reload` sonrası görünür; bu makinede kurulu tek CLI `agy` olduğu için yalnız `agy-alt-ajan` tanımı vardır.
 
 ## Güvenlik
 
@@ -101,13 +102,4 @@ Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına ya
 
 ## Kaynaklar
 
-1. https://antigravity.google/docs/cli/headless/
-2. https://antigravity.google/docs/cli/reference/
-3. https://github.com/google-antigravity/antigravity-cli
-4. https://opencode.ai/docs/cli/
-5. https://opencode.ai/v1/docs/cli/
-6. https://opencode.ai/v1/docs/agents/
-7. https://registry.npmjs.org/@qoder-ai/qodercli/latest
-8. https://docs.cline.bot/usage/cli-overview
-9. https://docs.cline.bot/cli/cli-reference
-10. https://zcode.z.ai/en/docs/subagents
+Resmî doküman bağlantıları [15-dokumantasyon §1 ve §4](../15-dokumantasyon/README.md) içindedir. Tablodaki numaralar şu kaynakları gösterir: 1 Antigravity CLI başsız mod · 2 Antigravity CLI başvuru · 3 Antigravity CLI reposu · 4 OpenCode CLI · 5 OpenCode CLI v1 başvuru · 6 OpenCode ajanları · 7 Qoder CLI npm kaydı · 8 Cline CLI genel bakış · 9 Cline CLI başvuru · 10 ZCode alt ajanları.

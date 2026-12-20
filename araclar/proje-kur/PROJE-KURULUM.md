@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -63,7 +63,7 @@ Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) v
 ## 5. Sürüm ve kaynak
 
 - Proje kayıtları `katalog.json` içindeki doğrulanmış sürümlerle (`spec`) kurulur; `@latest` yasaktır. Katalog revizyonu dışında sürüm kendiliğinden yükselmez; `--guncelle` aynı katalog sürümünü yeniden uygular, yeni upstream sürümü katalog güncellemesiyle yayınlanır.
-- Python/npm paketleri açık sürümle (`==` / `@x.y.z`) kurulur; beceri kopyaları depo HEAD commit'i ile klonlanır ve commit manifeste yazılır.
+- Python/npm paketleri açık sürümle (`==` / `@x.y.z`) kurulur; beceri kopyaları repo HEAD commit'i ile klonlanır ve commit manifeste yazılır.
 - Upstream kurulum komutunu değiştirirse sözleşme değişmez; katalog kaydı ve resmî doküman güncellenir.
 
 ## 6. Manifest ve geri alma

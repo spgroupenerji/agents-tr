@@ -1,6 +1,6 @@
 ---
-description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612200845"
+description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
+version: "v202612201147"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -12,11 +12,11 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Rol | Sahip | Benzersiz kanıt | Sınır |
 | --- | --- | --- | --- |
 | Doküman gerçeği | context7 | Kullanılan sürümün resmî dokümanı (`query-docs` `version` parametresiyle) | Sürümsüz "en yeni" bilgi kanıt sayılmaz |
-| Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`), etki alanı, test seçimi, `--edit-check` / `--quality-delta` / `--test-gate` | CLI + 16 kullanıcı becerisi (`ripwire-*`, katkıcı becerisi hariç) + köprü `ripwire` aracı; Windows'ta kanca kurulmaz (upstream: untested on Windows) |
-| Kod grafiği, bağlam ve öğrenme (ana kod aracı) | Trail-Code | Depo haritası (`trail_repo_map`), kod bulma (`trail_find_code`), çağrı zinciri (`trail_trace_calls`), dosya API yüzeyi (`trail_file_api`) — resmî `trail mcp`, 6 araç; learnings (`trail note`, `trail check` — köprü `trail` aracı) | Trail araçları yalnız Trail indeksli depoda görünür (indeks yoksa 0 araç, hata değil); `trail blast` kullanılmaz (etki alanı ripwire'ın) |
-| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sürekli aktif ve köprü dışı: kendi LSP sürecini korur, `yerel-araclar.mjs` içine alınmaz (tek atımlık sarmalama soğuk başlatma cezası üretir); sembol/LSP işinde doğrudan çağrılır; `tools` yüzeyi korunur (v2 REPL token kazancına karşı kısıtlamanın güvenlik sınırı olmaması ve kurulu ajanların 21 araçlık yüzeyi beklemesi nedeniyle); Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır; desteklenen istemcide (ZCode) resmî kancalar: activate/remind/reset/cleanup |
-| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; ZCode'da resmî hook'lar büyük Read/Bash/WebFetch çıktısını otomatik sandbox'a yönlendirir | Yalnız büyük dış çıktı/log için; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir; hook'lar yalnız desteklenen platformda (ZCode pilotu) |
-| Windows komut yürütme ve web özeti | fastsh | Kalıcı süreçte komut yürütme, `run_batch` ile paralel toplu komut ve `fetch` ile web içeriğini yapısal haritaya indirme | Yalnız Windows 10/11; MCP + kural bloğu + PreToolUse zorlayıcı kanca (`install --with-rules`); komut çıktısı fastsh'ın çıktı bütçesiyle sınırlanır; context-mode fastsh dışı büyük çıktıda çağrılır; doküman gerçeği context7'de kalır |
+| Dosya keşfi ve kalite kapısı | ripwire | Görev için doğru dosyalar (`--for`, `--help-task`), etki alanı (`--impact`), test seçimi (`--affected`), `--test-gate`; upstream'de ayrıca `--edit-check` / `--quality-delta` var, köprüye bağlanmadı | CLI + 16 kullanıcı becerisi (`ripwire-*`, katkıcı becerisi hariç) + köprü `ripwire` aracı; Windows'ta kanca kurulmaz (ripwire CLI'da `--hook` bayrağı yoktur; upstream kanca yolu `skills/install.sh --hook` Windows'ta sınanmamış) |
+| Kod grafiği, bağlam ve öğrenme (ana kod aracı) | Trail-Code | Repo haritası (`trail_repo_map`), kod bulma (`trail_find_code`), çağrı zinciri (`trail_trace_calls`), dosya API yüzeyi (`trail_file_api`) — resmî `trail mcp`, 6 araç; learnings (`trail note`, `trail check` — köprü `trail` aracı) | Trail araçları yalnız Trail indeksli repoda görünür (indeks yoksa 0 araç, hata değil); `trail blast` kullanılmaz (etki alanı ripwire'ın) |
+| Sembol ve düzenleme | serena | LSP referansı, güvenli düzenleme, yeniden adlandırma | Sürekli aktif ve köprü dışı: kendi LSP sürecini korur, `yerel-araclar.mjs` içine alınmaz (tek atımlık sarmalama soğuk başlatma cezası üretir); sembol/LSP işinde doğrudan çağrılır; `tools` yüzeyi korunur (v2 REPL token kazancına karşı kısıtlamanın güvenlik sınırı olmaması ve kurulu ajanların ZCode'da 21, Antigravity/OpenCode'da 22 araçlık proje yüzeyini beklemesi nedeniyle); Windows'ta PHP referansı ripwire/grep ile çapraz doğrulanır; desteklenen istemcide (ZCode) resmî kancalar: activate/remind/reset/cleanup |
+| Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; ZCode'da resmî hook'lar büyük Read/Bash çıktısını `ctx_execute`'a, WebFetch'i `ctx_index`+`ctx_search`'e yönlendirir; kancasız platformlarda MCP araçları elle çağrılır (otomatik yönlendirme yok) | Yalnız büyük dış çıktı/log için; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir; hook'lar yalnız ZCode pilotunda kurulur, diğer platformlarda yalnız MCP |
+| Windows komut yürütme ve web özeti | fastsh | Kalıcı süreçte komut yürütme, `run_batch` ile paralel toplu komut ve `fetch` ile web içeriğini yapısal haritaya indirme | Yalnız Windows 10/11; MCP + kural bloğu + PreToolUse zorlayıcı kanca (`install --with-rules`); komut çıktısı fastsh'ın çıktı bütçesiyle sınırlanır; büyük çıktı fastsh kanalından gelse de context-mode ile işlenir; doküman gerçeği context7'de kalır |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
 | Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; tüm platformlarda sürekli aktif; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
 | Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | `08-arayuz-tasarimi/` kataloğunda dışlanan veri satırıdır; elle kopyalanırsa geçerli; öncelik bu satırdadır |
@@ -38,7 +38,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | Olay | Kanca | Koşul | Karar |
 | --- | --- | --- | --- |
 | SessionStart (`startup\|resume\|fork\|clear\|compact`) | köprü `--talimat` | her zaman | `additionalContext`: araç sırası |
-| | context-mode `hook.mjs --agent zcode` | her zaman | `additionalContext`: durum/ipucu |
+| | context-mode `hook.mjs --agent zcode` | her zaman | `additionalContext`: durum/ipucu; önceki oturum varsa `ctx_resume` çağrısı |
 | | Serena `activate --client zcode` | her zaman | `additionalContext`: projeyi etkinleştir, kılavuzu oku |
 | UserPromptSubmit | context-mode | her zaman | eşleşen günlük ipucu |
 | PreToolUse · `Bash` | fastsh `hook zcode` | muafiyet imzası **var** → `{}`; yok → **deny** (fastsh'a yönlendir) | 1. öncelik |
@@ -46,6 +46,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | | Serena `remind --client zcode` | ardışık 3 kod okuma/grep → **deny** (sembol aracı) | sayar |
 | PreToolUse · `Read` | context-mode | tam dosya > 16.384 B → **deny** (`ctx_execute`) | 1. öncelik |
 | | Serena `remind` | kod dosyası okuma sayacı | sayar |
+| PreToolUse · `WebFetch` | context-mode | `WebFetch` → **deny** (`ctx_index` + `ctx_search` yönlendirmesi) | yönlendirir |
 | PreToolUse · `^(Edit\|Write\|mcp__serena__.*\|mcp__yerel-araclar__(ripwire\|trail)\|mcp__context-mode__.*)$` | köprü `--duzen-kapisi` | Serena/ripwire/trail/context-mode çağrıları oturum işareti koyar; var olan kod dosyası `Edit`/`Write` ve eksik hazırlık (Serena kullanılmamış ve/veya ripwire `kod_ara` yapılmamış) → **deny** (bir kez; eksiklerin yönlendirmesi birlikte) | sayar; fail-open |
 | PostToolUse | context-mode | çıktı > 4.096 B → indeksle + `ctx_search` | |
 | | Serena `reset --client zcode` (`^mcp__serena__.*$`) | başarılı sembol çağrısı → sayacı sıfırla | sessiz |
@@ -57,12 +58,12 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 **Bilinen sürtünmeler:** fastsh üzerinden yapılan `rg`/`cat` Serena `remind`'ine görünmez (yalnız `Read|Bash` sayar) — kabul edilmiş sınırlama; rol sırası blokunda sembol işinde Serena açıkça birinci sıradadır. Kanca gecikmeleri (2026-12-19, örnek yüklerle üçer kez): fastsh ≈ 95 ms · Serena `remind` ≈ 205 ms, `activate` ≈ 195 ms · context-mode ≈ 115 ms; bir `Bash` çağrısında üçü birlikte en çok ≈ 0,4 s (zaman aşımı 5 s, upstream değeri). ZCode kancaları yalnız oturum açılışında yüklenir (2026-12-19, ZCode 4.2.1 ölçümü); doğrulama yeni oturumda yapılır.
 
-## Depo sahipliği
+## Repo sahipliği
 
-| Veri | Depo | Yazan | Yeniden üretilebilir |
+| Veri | Repo | Yazan | Yeniden üretilebilir |
 | --- | --- | --- | --- |
 | Kod haritası | proje kökünde `graft/` (git dışı) | Trail-Code | Evet (`trail build`) |
-| Karar ve öğrenme (depo) | proje kökünde `.trail/learnings/` | Ajan (`trail note`) | Hayır; git ile taşır (`--team`) ya da `~/.trail` içinde kalır (`--just-me`) |
+| Karar ve öğrenme (repo) | proje kökünde `.trail/learnings/` | Ajan (`trail note`) | Hayır; `trail init --team` ile git'e girer; `--just-me` seçilirse öğrenmeler `~/.trail` içinde kalır (kişisel satır) |
 | Kişisel öğrenme | `~/.trail/` | Ajan (`trail note --personal`) | Hayır |
 | Araç çıktısı | context-mode | context-mode | Evet |
 | Serbest not | `docs/` | Kullanıcı | Kuralsız not defteri |

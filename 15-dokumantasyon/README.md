@@ -1,11 +1,11 @@
 ---
 description: "Ajan platformları ve araçlar için resmî dokümantasyon bağlantıları (insan referansı)."
-version: "v202612192243"
+version: "v202612201147"
 ---
 
 # Dokümantasyon
 
-Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; bu dizin insan referansıdır, ajan paketine dâhil edilmez. Filo platformları için Context7 kimlikleri `platformlar.md` içindedir.
+Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; o yetmezse bu dizindeki resmî doküman bağlantılarından ilgili olanı okur. Bu dizin insan referansıdır; kurulmaz, ajan paketine dâhil edilmez. Platformlar için Context7 kimlikleri (platformlar.md'de tanımlı olanlar) `platformlar.md` içindedir.
 
 ## 1. Filo Platformları
 
@@ -13,7 +13,7 @@ Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; bu diz
 - https://deepseek-harness.github.io/deepseek-harness/en/guide/mcp-memory - DSH'te MCP istemcisi kurulumu: `@deepseek-ai/dsh-mcp-client` eklentisi ve kalıcı `cordis.patch.yml` katmanı.
 - https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/skills - DSH beceri alt sistemi: beceri dizinleri ve keşif sırası.
 - https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/system-prompt - DSH sistem promptunun `persona-prefix`/`persona-suffix` slotlarıyla biçimlenmesi.
-- https://github.com/deepseek-ai/deepseek-harness - DSH kaynak deposu ve kurulum özeti.
+- https://github.com/deepseek-ai/deepseek-harness - DSH kaynak reposu ve kurulum özeti.
 - https://zcode.z.ai/en/docs/agents - ZCode'un okuduğu kural dosyaları: kullanıcı ve çalışma alanı `AGENTS.md`.
 - https://zcode.z.ai/en/docs/skill - ZCode beceri dizinleri ve beceri yükleme kuralı.
 - https://zcode.z.ai/en/docs/mcp-services - ZCode MCP yapılandırması (`~/.zcode/cli/config.json` içinde `mcp.servers`).
@@ -55,11 +55,11 @@ Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; bu diz
 
 ## 4. Kodlama Ajanı CLI'leri — Başsız Kullanım ve Alt Ajan Tanımı
 
-Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'lerini başsız alt ajan olarak sürme). Satırlar 2026-12-19'da resmî sayfalardan okunarak yazıldı; doğrulanamayanlar `doğrulanmalı` etiketini taşır.
+Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'lerini başsız alt ajan olarak sürme). Satırlar 2026-12-19'da resmî sayfalardan okunarak yazıldı; doğrulanamayan noktalar `doğrulanmalı` etiketiyle belirtilir.
 
 - https://antigravity.google/docs/cli/headless/ - Antigravity CLI başsız mod: `agy -p "<istek>"` ile tek istek; `--output-format text|json|stream-json`, `--input-format text|stream-json`, `--json-schema`, `--print-timeout <süre>`; başsız modda onay alınamayan araç eylemi **soft-denied** (koşu sürer, çıkış 0 olur, stderr'de bildirim verilir); JSON zarfı `conversation_id`, `status` (`SUCCESS`/`ERROR`/`CANCELED`/`INTERRUPTED`/`INVALID`/`WAITING`/`RUNNING`), `response`, `error` (yalnız hatada); CI örneği.
 - https://antigravity.google/docs/cli/reference/ - Antigravity CLI bayrak referansı: `-p`/`--print`/`--prompt`, `--mode accept-edits|auto|plan`, `--model`, `--effort low…max`, `--agent`, `-c`/`--continue`, `--conversation`, `--dangerously-skip-permissions`, `--sandbox`, `--settings`; alt komutlar `agy models`, `agy agents`, `agy mcp`.
-- https://github.com/google-antigravity/antigravity-cli - Antigravity CLI resmî deposu: komut `agy`; kurulum betikleri (macOS/Linux, Windows PowerShell, CMD); kimlik doğrulama sistem anahtar zinciri, yoksa Google oturumu; etkileşim verisi paylaşımı (ayarlardan kapatılabilir).
+- https://github.com/google-antigravity/antigravity-cli - Antigravity CLI resmî reposu: komut `agy`; kurulum betikleri (macOS/Linux, Windows PowerShell, CMD); kimlik doğrulama sistem anahtar zinciri, yoksa Google oturumu; etkileşim verisi paylaşımı (ayarlardan kapatılabilir).
 - https://antigravity.google/docs/subagents/ - Antigravity alt ajanları: özel alt ajan Markdown + YAML önyüz; keşif yolları `.agents/agents/<ad>.md` (veya `<ad>/agent.md`, çalışma alanı) ve `~/.gemini/config/agents/<ad>.md` (veya `<ad>/agent.md`, makine); önyüz zorunlu `name`, `description`, isteğe bağlı `tools`.
 - https://antigravity.google/docs/workspace-trust/ - Antigravity App çalışma alanı güveni (Workspace trust) ayarları (CLI ayrı başlangıç güven istemi kullanır); başsız koşuda ilk kullanım onayının davranışı `doğrulanmalı`.
 - https://opencode.ai/docs/cli/ - OpenCode CLI giriş: `opencode <dizin>`; Automation bölümü `opencode run "<istek>"` (etkileşimsiz; betik ve CI); paylaşılan arka plan servisi, `--standalone`, `--server <url>`.
@@ -73,3 +73,4 @@ Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'leri
 - https://developers.openai.com/codex/subagents - Codex alt ajanları: özel ajan TOML dosyaları `~/.codex/agents/` (kişisel) ya da `.codex/agents/` (proje); zorunlu alanlar `name`, `description`, `developer_instructions`; üst ajanın izinlerini, sağlayıcısını ve MCP sunucularını miras alır; yerleşik `explorer` okuma ağırlıklı keşif ajanı.
 - https://developers.openai.com/codex/mcp - Codex MCP bağlantısı: araç ve bilgi kaynaklarını MCP ile bağlama (web, masaüstü, CLI ve IDE kurulum seçenekleri).
 - https://developers.openai.com/codex/cli - Codex CLI giriş sayfası.
+- https://zcode.z.ai/en/docs/subagents - ZCode alt ajanları: kullanıcı düzeyi tanım dosyaları, `name`/`description` ön yüzü ve alt ajan keşfi.

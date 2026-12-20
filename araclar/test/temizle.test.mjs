@@ -40,7 +40,7 @@ function dizinOzeti(kok) {
 // Düzenek: sahte tmp, sahte ev ve sahte kok gerçek tmp kökünün altında kardeş dizinlerdir;
 // geçici kurulum dizinleri yalnız sahte tmp altında aranır, gerçek tmp/ev hiç dokunulmaz.
 function duzenekKur(t) {
-  const cevre = kokAl(t);
+  const cevre = fs.realpathSync(kokAl(t));
   const tmp = path.join(cevre, 'tmp');
   const ev = path.join(cevre, 'ev');
   const kok = path.join(cevre, 'kok');
