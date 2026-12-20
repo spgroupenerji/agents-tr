@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: hangi belge neyi ifade eder; hedeflere giderken dikkat ettiğimiz noktalar ve çıkardığımız dersler; sahibin ilkeleri; bilinen tuzaklar; yerel kalan süreç malzemesi. Ajanların okuduğu bir kural dosyası değildir."
-version: "v202612200835"
+version: "v202612200845"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -69,7 +69,7 @@ Hedef numaraları [hedef belgesinin](repo-hedefi-ve-ajan-davranisi.md) Bölüm 3
 
 | Hedef | Dikkat noktası | Çıkarılan ders (kanıtı) |
 | --- | --- | --- |
-| H-01, H-02 — doğruluk, uydurma yok | Sürümle ölç, sonra yaz; öğrenmeyi sınırla ve kaydet | "ZCode şemaları erteler" iddiası ölçümle çelişiyordu → `doğrulanmalı`'ya indirildi, talimattaki erteleme satırı kaldırıldı (E-05) |
+| H-01, H-02 — doğruluk, uydurma yok | Sürümle ölç, sonra yaz; öğrenmeyi sınırla ve kaydet | "ZCode şemaları erteler" iddiası ölçümle çelişiyordu → `doğrulanmalı`'ya indirildi, talimattaki erteleme satırı kaldırıldı (E-05) · **2026-12-20:** ZCode MCP araç şemalarını oturumda erteliyor (canlı oturum: şemalar ertelenmiş listelendi, çağrıdan önce araç aramasıyla yüklendi) → erteleme notu talimata geri eklendi, canlı açılış bloğuna ertelenmiş şema yükleme yönlendirmesi yazıldı |
 | H-03, H-04, H-05 — kod araçları | Aynı soruya ikinci yüzey açılmaz; resmî araç esas, köprü yalnız eksik parçayı taşır | Köprü harita ve çağrı zinciri taşıyordu (aynı soru iki yüzeyden) → köprüdeki `trail` aracı yalnız öğrenme taşır · 2026-12-19 ana oturum: Trail MCP 0 çağrı, Serena 8/8 hata, başarılı yapısal çağrı 0 → düşüş ilkesi, yapısal erişim merdiveni, işlevsel hazırlık (`indeksli`, `yapilandirilmis`), canlı açılış bloğu |
 | H-06 — komut ve büyük çıktı | Betik dosyaya yazılır, dosyadan koşturulur; komutun çift tırnağına gömülmez | Ters tırnak kabukta komut çalıştırdı; `for` döngüsü kabuk ayrıştırma hatası verdi |
 | H-07 — kayıt | Başarısız deneme komutu ve hata bölümüyle kayda geçer | Windows'ta `GIT_CONFIG_GLOBAL` olarak boş aygıt yolu git'i `\\.\nul` hatasıyla düşürdü → var olmayan bir dosya yolu kullanılır |

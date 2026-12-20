@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı README'deki hazır kurulum promptunu verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; ayrıca revize edilecek yerler ve yorum bekleyenler. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612192243"
+version: "v202612200845"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -58,7 +58,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini ve kullan
 | E-02 | Yerel araç köprüsü, ana kod aracının işini kopyalıyordu (harita, çağrı zinciri) | yapıldı: köprüdeki `trail` aracı yalnız öğrenme taşıyor | — |
 | E-03 | Kanca denetimi ad'a (araç adına) dayalı yasak listesiydi | yapıldı: kanca karar matrisi; 2026-12-19: zorlama kancaları açılıştan sonra eklendiği için oturumda koşmadı (yeniden başlatma şartı `KURULUM.md` madde 14) | — |
 | E-04 | Proje kurulum komutu envanterde eski bayraklarla, protokolde upstream varsayılanıyla | yapıldı | Öğrenme kapsamı (`--team` / `--just-me`) nerede sorulsun? |
-| E-05 | "ZCode şemaları erteler" iddiası ölçümle çelişiyor | `doğrulanmalı`'ya indirildi; talimattan erteleme satırı kaldırıldı | yeni oturumda ölçüm |
+| E-05 | "ZCode şemaları erteler" iddiası ölçümle çelişiyordu | yapıldı: 2026-12-20 canlı oturumda MCP araç şemaları ertelenmiş listelendi ve araç aramasıyla yüklendi; erteleme notu talimata geri eklendi, `--duzen-kapisi` ripwire/trail/context-mode MCP çağrılarını da kapsar | — |
 | E-06 | Zaman aşımı değerleri altı belgede elle yazılıydı; iki değer birbirinden farklıydı | yapıldı: tarif tablosuna bağlandı | — |
 | E-07 | Yapılandırma yazımı için hem elle adımlar hem araç talimatı yan yana duruyor | dokunulmadı | Araç tek yol olsun mu; araç çalışmazsa diye elle yol kalsın mı? |
 | E-08 | Hazır kurulum metni iki kopya (README ve protokol) | bayt eşit; iki kopya duruyor | Tek kopyaya indirilsin mi? |
