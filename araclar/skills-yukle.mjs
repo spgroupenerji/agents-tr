@@ -213,18 +213,20 @@ export function klonla(repo) {
 }
 
 function commitAl(dizin) {
-  try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dizin, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    return '';
-  }
+  return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dizin, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
 function klonlaKaynak(repo, commitler) {
   const gecici = klonla(repo);
-  const commit = commitAl(gecici);
-  if (commit) commitler[repo] = commit;
-  return gecici;
+  try {
+    const commit = commitAl(gecici);
+    if (!commit) throw new Error("kaynak commit'i okunamadı: " + repo);
+    commitler[repo] = commit;
+    return gecici;
+  } catch (e) {
+    fs.rmSync(gecici, { recursive: true, force: true });
+    throw e;
+  }
 }
 
 export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false, ozetler = null }) {

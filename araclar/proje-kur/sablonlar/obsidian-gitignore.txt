@@ -1,5 +1,4 @@
 # Makineye özel kasa yolu ve eski birleşik ayar depoya girmez.
 yerel.json
 ayar.json
-*.kilit
 *.gecici-*

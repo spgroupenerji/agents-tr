@@ -930,10 +930,20 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
 }
 
 function dosyaButunlukDurumu(yol, beklenen) {
-  if (!fs.existsSync(yol)) return 'eksik';
-  if (!beklenen) return '';
-  const ozet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
-  return ozet === beklenen ? '' : 'degisen';
+  let st;
+  try {
+    st = fs.lstatSync(yol);
+  } catch {
+    return 'eksik';
+  }
+  if (st.isSymbolicLink() || !st.isFile()) return 'gecersiz';
+  try {
+    if (!beklenen) return '';
+    const ozet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
+    return ozet === beklenen ? '' : 'degisen';
+  } catch {
+    return 'okunamadi';
+  }
 }
 
 export function durum({ proje, platform = '' }) {
@@ -960,6 +970,7 @@ export function durum({ proje, platform = '' }) {
       const sonuc = dosyaButunlukDurumu(hedefYol(hedefProje, dosya.hedef), dosya.sha256);
       if (sonuc === 'eksik') eksik.push('dosya/' + dosya.hedef);
       else if (sonuc === 'degisen') degisen.push('dosya:' + dosya.hedef);
+      else if (sonuc) eksik.push('dosya/' + dosya.hedef + ' (' + sonuc + ')');
     }
     for (const kural of kayit.kurallar || []) {
       const yol = hedefYol(hedefProje, kural.dosya || 'AGENTS.md');
@@ -1049,6 +1060,8 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     if (digerDosyalar.has(dosya.hedef)) { atlanan.push({ dosya: dosya.hedef, neden: 'baska-paket' }); continue; }
     const yol = hedefYol(hedefProje, dosya.hedef);
     if (!fs.existsSync(yol)) continue;
+    const korunanAyar = path.basename(yol) === '.gitignore' && ['yerel.json', 'ayar.json'].some((ad) => fs.existsSync(path.join(path.dirname(yol), ad)));
+    if (korunanAyar) { atlanan.push({ dosya: dosya.hedef, neden: 'kullanici-ayari' }); continue; }
     const mevcutOzet = createHash('sha256').update(fs.readFileSync(yol)).digest('hex');
     if (mevcutOzet !== dosya.sha256) { atlanan.push({ dosya: dosya.hedef, neden: 'degismis' }); continue; }
     if (!kuruCalisma) {
@@ -1076,7 +1089,7 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
     if (!kuruCalisma) { try { if (!kancaSil(hedefProje, platformAdi, kanca.ad)) continue; } catch (e) { atlanan.push({ kanca: kanca.ad, neden: e instanceof Error ? e.message : String(e) }); continue; } }
     silinen.push('kanca:' + kanca.ad);
   }
-  const hataVar = atlanan.some((a) => a.neden !== 'baska-paket');
+  const hataVar = atlanan.some((a) => a.neden !== 'baska-paket' && a.neden !== 'kullanici-ayari');
   if (!kuruCalisma) {
     if (hataVar) {
       manifest.paketler[ad] = { ...kayit, durum: 'kaldir-hatasi' };
