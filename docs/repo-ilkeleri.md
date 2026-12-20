@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612202034"
+version: "v202612202043"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -139,7 +139,7 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 
 ## 6. Açık borçlar ve kararlar
 
-1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 367 test yeşil, CI `push`/`pull_request` main ve `workflow_dispatch` ile izlenir.
+1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 368 test yeşil, CI `push`/`pull_request` main ve `workflow_dispatch` ile izlenir.
 2. **Anayasa boyutu:** `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
 3. **Alt ajan kayıt gizliliği:** Koşu kaydına giren istek/yanıt ve ham çıktı `[MASKELI]` sır kalıpları (GitHub/API belirteçleri, `Authorization`, token/parola/api-key değerleri, URL kimlik bilgileri) ve `%USERPROFILE%`/`%LOCALAPPDATA%`/`%APPDATA%` ev yolu maskesiyle yazılır; ham çıktı kuyruğu 4000 karakterle sınırlıdır; sır/kişisel veri içeren istemler `sor` ile sürülmez (README).
 4. **Platform kapsamı:** `platformlar.md` 10 platformu belgeler; otomatik yazıcılar (`ajan-yaz.mjs`/`mcp-tarifleri.mjs`) ZCode, Antigravity ve OpenCode'u, `proje-kur` proje katalogları bağlamında DSH'yi kapsar (DSH global MCP elle yazılır); diğer satırlar doğrulanmalı/elle kurulum referansıdır. Kapsamı genişletme/daraltma kararı sahip isteğine bağlıdır.
