@@ -524,7 +524,7 @@ const tamZcodeOlaylari = () => ({
   PreToolUse: [
     { matcher: 'Bash', hooks: [FASTSH_ZCODE_KANCASI] },
     { matcher: CM_ESLESME_DESENI, hooks: [CONTEXT_MODE_KANCASI] },
-    { matcher: '^(Edit|Write|mcp__serena__.*)$', hooks: [duzenZcodeKancasi()] },
+    { matcher: '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$', hooks: [duzenZcodeKancasi()] },
     { matcher: 'Read|Bash', hooks: [serenaZcodeKancasi('remind')] }
   ],
   PostToolUse: [

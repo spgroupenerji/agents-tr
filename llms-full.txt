@@ -2,7 +2,7 @@
 
 Kaynak Depo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612192243 | AGENTS-en=v202612150450 | README=v202612200801
+Sürümler: KURULUM=v202612192243 | AGENTS-en=v202612150450 | README=v202612200835
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki depo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -260,7 +260,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612200801"
+version: "v202612200835"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -508,20 +508,20 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612200801 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612200835 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612192243 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları, doğrulama ve kopyala-kullan hazır prompt |
 | [`platformlar.md`](platformlar.md) | v202612192243 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612200801 | Bu repoyu şekillendirme ilkeleri: hangi belge neyi ifade eder, hedef başına dikkat noktaları ve dersler, sahip ilkeleri, bilinen tuzaklar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612200835 | Bu repoyu şekillendirme ilkeleri: hangi belge neyi ifade eder, hedef başına dikkat noktaları ve dersler, sahip ilkeleri, bilinen tuzaklar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612192243 | Reponun hedefi ve ajan davranışı — açıklama: hazır kurulum promptu verildiğinde ajan neye kavuşur; ajanı ulaştırmak istediğimiz on iki hedef ve her hedefe hangi araçla, neden o araçla ulaşıldığı; kaynak değil açıklamadır |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612192243 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612171748 | Çekirdek araçların sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612192243 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612192243 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612200801 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
-| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612200801 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612200835 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612200835 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612192243 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612192243 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612192243 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
@@ -1235,7 +1235,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612200801"
+version: "v202612200835"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -1281,7 +1281,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | | Serena `remind --client zcode` | ardışık 3 kod okuma/grep → **deny** (sembol aracı) | sayar |
 | PreToolUse · `Read` | context-mode | tam dosya > 16.384 B → **deny** (`ctx_execute`) | 1. öncelik |
 | | Serena `remind` | kod dosyası okuma sayacı | sayar |
-| PreToolUse · `^(Edit\|Write\|mcp__serena__.*)$` | köprü `--duzen-kapisi` | `mcp__serena__.*` → oturum işareti; var olan kod dosyası `Edit`/`Write` ve oturumda Serena yok → **deny** (bir kez: `activate_project`, `get_symbols_overview`/`find_symbol`, `replace_content`) | sayar; fail-open |
+| PreToolUse · `^(Edit\|Write\|mcp__serena__.*\|mcp__yerel-araclar__(ripwire\|trail)\|mcp__context-mode__.*)$` | köprü `--duzen-kapisi` | Serena/ripwire/trail/context-mode çağrıları oturum işareti koyar; var olan kod dosyası `Edit`/`Write` ve eksik hazırlık (Serena kullanılmamış ve/veya ripwire `kod_ara` yapılmamış) → **deny** (bir kez; eksiklerin yönlendirmesi birlikte) | sayar; fail-open |
 | PostToolUse | context-mode | çıktı > 4.096 B → indeksle + `ctx_search` | |
 | | Serena `reset --client zcode` (`^mcp__serena__.*$`) | başarılı sembol çağrısı → sayacı sıfırla | sessiz |
 | Stop | Serena `cleanup --client zcode` | oturum verisini sil (`~/.serena/hook_data/<oturum>`) | sessiz |
@@ -2685,9 +2685,11 @@ export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date
   satirlar.push('- Hazır olanlar (' + olcumDizini + ') — yapısal: ' + [parca('trail', 'kod aracı'), parca('serena', 'dil sunucusu'), parca('ripwire', 'kapsam aracı')].join('; ') + '.');
   satirlar.push('- Destek: ' + [parca('superpowers', 'superpowers'), parca('proje-kur', 'proje-kur')].join('; ') + '.');
   satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
-  if ((hazirlik.kanit.find((x) => x.ad === 'serena') || {}).durum === 'yapilandirilmis') {
-    satirlar.push('- Serena araçları oturumda ertelenmiş olabilir: kullanmadan önce araç aramayla şemalarını yükle (`get_symbols_overview`, `find_symbol`, `replace_content`).');
+  const kanitDurumu = (ad) => (hazirlik.kanit.find((x) => x.ad === ad) || {}).durum;
+  if (kanitDurumu('ripwire') === 'var' || ['indeksli', 'indeksiz', 'proje-yok'].includes(kanitDurumu('trail'))) {
+    satirlar.push('- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `kod_ara` → `etki` → `test_sec` → commit/PR öncesi `kapi`; karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).');
   }
+  satirlar.push('- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).');
   const ilkGorulme = oturumIzle(veri, home, simdi);
   if (kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
   return { hookEventName: olay, additionalContext: satirlar.join('\n') + '\n\n' + talimatMetni() };
@@ -2737,40 +2739,57 @@ function kapiDurumYaz(yol, veri) {
 }
 
 // Düzen kapısı (PreToolUse): Serena aracı çağrılınca oturuma işaret koyar; kod dosyasında Serena kullanılmadan ilk Edit/Write'ta bir kez deny + yönlendirme döner. Her hatada açık kapı.
-export function duzenKapisi(girdi, { home = os.homedir() } = {}) {
+export function duzenKapisi(girdi, { home = os.homedir(), env = process.env, platform = process.platform, bul } = {}) {
   const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
   const arac = typeof veri.tool_name === 'string' ? veri.tool_name : '';
   const oturum = typeof veri.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(veri.session_id) ? veri.session_id : '';
   if (!oturum) return null;
   const durumYolu = kapiDurumDosyasi(home, oturum);
-  if (arac.startsWith('mcp__serena__')) {
-    const durum = kapiDurumOku(durumYolu);
-    if (durum.serena !== true) {
-      durum.serena = true;
+  const durum = kapiDurumOku(durumYolu);
+  const isaretle = (alan) => {
+    if (durum[alan] !== true) {
+      durum[alan] = true;
       kapiDurumYaz(durumYolu, durum);
     }
     return null;
-  }
+  };
+  if (arac.startsWith('mcp__serena__')) return isaretle('serena');
+  if (arac.startsWith('mcp__yerel-araclar__ripwire')) return isaretle('ripwire');
+  if (arac.startsWith('mcp__yerel-araclar__trail')) return isaretle('trail');
+  if (arac.startsWith('mcp__context-mode__')) return isaretle('baglam');
   if (arac !== 'Edit' && arac !== 'Write') return null;
   const giris = veri.tool_input !== null && typeof veri.tool_input === 'object' ? veri.tool_input : {};
   const hedef = typeof giris.file_path === 'string' ? giris.file_path : (typeof giris.path === 'string' ? giris.path : '');
   if (!hedef || !KAPI_KOD_UZANTILARI.includes(path.extname(hedef).toLowerCase())) return null;
   if (!fs.existsSync(hedef)) return null;
-  const durum = kapiDurumOku(durumYolu);
-  if (durum.serena === true || durum.uyarildi === true) return null;
+  if (durum.serena === true && durum.ripwire === true) return null;
+  if (durum.uyarildi === true) return null;
   const kokDizin = repoKoku(path.dirname(path.resolve(hedef)));
   if (!kokDizin) return null;
-  const proje = serenaProjeDurumu(kokDizin);
-  if (proje.durum !== 'yapilandirilmis') return null;
+  const eksikler = [];
+  if (serenaProjeDurumu(kokDizin).durum === 'yapilandirilmis' && durum.serena !== true) {
+    eksikler.push('Serena: `initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`; `get_symbols_overview`/`find_symbol` ile incele; düzenlemeyi `replace_content` ile yap');
+  }
+  let ripwireVar = false;
+  try {
+    const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
+    ripwireVar = Boolean(bulFn('ripwire'));
+  } catch {
+    ripwireVar = false;
+  }
+  if (ripwireVar && durum.ripwire !== true) {
+    eksikler.push('ripwire: köprü `ripwire` aracıyla `kod_ara` (görev metni; değişiklik sonrası `test_sec`/`kapi`); şemalar ertelenmişse araç aramayla yükle');
+  }
+  if (!eksikler.length) return null;
   durum.uyarildi = true;
   if (!kapiDurumYaz(durumYolu, durum)) return null;
-  const etkinlestirme = '`initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`';
+  const metin = 'Kod dosyası düzenlemesinden önce eksik hazırlık: ' + eksikler.join(' | ') + '. Bu uyarı oturumda bir kez; aynı işlemi yineleyebilirsin.';
   return JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
-      permissionDecisionReason: 'Kod dosyası düzenlemesinden önce Serena sembol araçları kullanılır: ' + etkinlestirme + '; `get_symbols_overview`/`find_symbol` ile incele, düzenlemeyi `replace_content` ile yap. Araç şemaları ertelenmişse önce araç aramayla yükle. Serena bu repoda çalışmıyorsa düşüşü bildir. Bu uyarı oturumda bir kez; aynı işlemi yineleyebilirsin.',
-      additionalContext: 'Serena kullanılmadan kod dosyası düzenleniyordu; ' + etkinlestirme + ' ve `replace_content` kullan.'
+      permissionDecisionReason: metin,
+      additionalContext: metin
     }
   });
 }
@@ -3319,7 +3338,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe) ve ajan kural dosyalarına yazılan yönetilen blok (İngilizce)."
-version: "v202612200801"
+version: "v202612200835"
 ---
 
 # Araç Talimatı
@@ -3346,11 +3365,11 @@ Bu sunucu depo araçlarının yerel yüzeyidir: `yerel_durum`, `ripwire` ve Trai
 Araç sırası — aynı soruya ikinci araç çağrılmaz:
 
 1. Yönelim ve "nerede/neden": Trail MCP — depoya yabancıysan `trail_repo_map`; dosya açmadan ya da grep'ten önce `trail_find_code` (görevin öğrenmelerinin kodun üstünde yazdırır); bir seviyeden derin çağrı zinciri `trail_trace_calls`. Trail'in araçları yalnız Trail indeksli depoda görünür (`trail init` + `trail build`); görünmüyorsa düşüş ilkesi uygulanır.
-2. Değişiklik kapsamı: köprü `ripwire` — değişiklik öncesi `kod_ara`, etki alanı `etki`, test seçimi `test_sec`, commit/PR öncesi `kapi`; hangi komutun ne zaman koşacağını `ripwire-*` becerileri söyler.
+2. Değişiklik kapsamı: köprü `ripwire` — değişiklik öncesi `kod_ara`, etki alanı `etki`, test seçimi `test_sec`, commit/PR öncesi `kapi`; hangi komutun ne zaman koşacağını `ripwire-*` becerileri söyler. Bu kapılar çalışan basamaktan bağımsızdır: kod değişikliğinde atlanmaz; köprü araç şemaları ertelenmişse önce araç aramayla yükle (`mcp__yerel-araclar__ripwire`).
 3. Kesin sembol ve düzenleme: Serena — proje etkinleştirilir (basamak 2'deki iki çağrı), sonra `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` ve sembolik düzenleme araçları; `Active language servers` boşsa düşüş ilkesi uygulanır (`serena_repl` yoktur; araçlar tools modundadır).
-4. Karar ve hata kaydı: öğrenme köprü `trail` aracıyla yazılır (`not`; **Decided / Tried and ruled out / Watch out** bölümleriyle), commit öncesi `kontrol` koşar.
+4. Karar ve hata kaydı: öğrenme köprü `trail` aracıyla yazılır (`not`; **Decided / Tried and ruled out / Watch out** bölümleriyle), commit öncesi `kontrol` koşar. Trail MCP indeksi yoksa Trail'in bu repodaki yüzeyi budur; şema ertelenmişse araç aramayla yükle (`mcp__yerel-araclar__trail`).
 5. Komut (Windows): fastsh — `run`, `run_batch`, `session`; `# allow-shell` yalnız kabuk döngüsü, PowerShell cmdlet'i ve uzun iş (>30 sn) için.
-6. Büyük çıktı: context-mode — `ctx_execute`, `ctx_search`; sayı, hash ve tam liste komutla doğrulanır.
+6. Büyük çıktı: context-mode — `ctx_execute`, `ctx_search`; sayı, hash ve tam liste komutla doğrulanır. Şemalar ertelenmişse araç aramayla yükle (`mcp__context-mode__ctx_execute`, `ctx_search`); büyük çıktı `fastsh` kanalından gelse de önce bağlam aracıyla işlenir.
 7. Doküman gerçeği: context7 — kullanılan sürümle.
 
 Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/Trail kullan; komut satırı isteyen işler fastsh'tan gider. Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`. 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste. Kapanışta bu oturumun yapısal araç kullanımını `node ~/.agents/agents-tr/olcum.mjs --kapanis` ile ölç; yapısal çağrı 0 ise bunu sapma olarak raporla. Code Mode: köprünün işlevleri `~/.agents/agents-tr/yerel/araclar.mjs` modülündedir (`durum`, `kodAra`, `etki`, `testSec`, `kapi`, `oneri`, `kontrol`, `notYaz`); betik içinde çağır, çıktıyı betikte filtrele.
@@ -3361,11 +3380,11 @@ Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read
 
 1. Start of a task: verify only the tools you will touch with `yerel_durum` (local bridge); if it reports `yok`, stop and ask (constitution 4.8).
 2. Orientation and "where/why": Trail-Code first — `trail_repo_map` when new to a repository, `trail_find_code` before grepping or opening files, `trail_trace_calls` for call chains deeper than one level. Trail's tools appear only in repositories that carry a Trail index (`trail init` + `trail build`); if absent, the drop principle applies.
-3. Change scoping: ripwire — `kod_ara` (`--for`) before a change, `etki` for blast radius, `test_sec` to choose tests, `kapi` before a commit or PR; the `ripwire-*` skills say when.
+3. Change scoping: ripwire — `kod_ara` (`--for`) before a change, `etki` for blast radius, `test_sec` to choose tests, `kapi` before a commit or PR; the `ripwire-*` skills say when. These gates are independent of the working rung and are not skipped on code changes; if the bridge tool schemas are deferred, load them via tool search first (`mcp__yerel-araclar__ripwire`).
 4. Exact symbols and edits: Serena — activate the project (the two calls in ladder step 2), then `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` and the symbolic edit tools; if `Active language servers` is empty, the drop principle applies.
-5. Decisions and errors: record a learning through the bridge `trail` tool (`not` — Decided / Tried and ruled out / Watch out) and run `kontrol` before a commit.
+5. Decisions and errors: record a learning through the bridge `trail` tool (`not` — Decided / Tried and ruled out / Watch out) and run `kontrol` before a commit. Where no Trail MCP index exists, this bridge is Trail's surface in the repo; load its schema via tool search if deferred (`mcp__yerel-araclar__trail`).
 6. Commands on Windows: fastsh `run`, `run_batch`, `session`; `# allow-shell` only for shell loops, PowerShell cmdlets and long-running tasks.
-7. Bulky output: context-mode (`ctx_execute`, `ctx_search`); confirm numbers, hashes and full lists with a command.
+7. Bulky output: context-mode (`ctx_execute`, `ctx_search`); confirm numbers, hashes and full lists with a command. Load the schemas via tool search if deferred (`mcp__context-mode__ctx_execute`, `ctx_search`); bulky output is processed with context-mode even when it arrives via the `fastsh` channel.
 8. Documentation truth: context7, with the version in use.
 
 **Drop principle:** If a structural tool is missing from the tool list, errors, or gives no function, that is a **drop**: state it in one sentence, move to the next working rung named by the readiness evidence, record the error in the time-stamped learning log, and write it as a deviation in the closing report. No silent drops.
@@ -3422,7 +3441,7 @@ export const KANCA_ZAMAN_ASIMI_MS = 5000;
 // Resmî ZCode kanca sözleşmesi (zcode-guide 0.3.0): SessionStart eşleşme değerleri startup|resume|fork|clear|compact; hepsi kapsanır.
 export const TALIMAT_ESLESME = 'startup|resume|fork|clear|compact';
 // Düzen kapısı eşleyicisi: Serena kullanımını işaretlemek için Serena araçları, kapı için Edit/Write.
-export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*)$';
+export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$';
 
 // Platforma özel tarif değerleri: serena --context ve context-mode --agent ölçülen kurulumlardan.
 const SERENA_BAGLAMLARI = Object.freeze({ zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' });

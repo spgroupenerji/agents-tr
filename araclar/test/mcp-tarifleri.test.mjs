@@ -72,7 +72,7 @@ test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları
   });
   assert.equal(KANCA_ZAMAN_ASIMI_MS, 5000);
   assert.equal(TALIMAT_ESLESME, 'startup|resume|fork|clear|compact');
-  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*)$');
+  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$');
   assert.equal(varsayilanKok(), path.join(os.homedir(), '.agents', 'agents-tr'));
 });
 

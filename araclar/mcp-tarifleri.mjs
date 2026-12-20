@@ -38,7 +38,7 @@ export const KANCA_ZAMAN_ASIMI_MS = 5000;
 // Resmî ZCode kanca sözleşmesi (zcode-guide 0.3.0): SessionStart eşleşme değerleri startup|resume|fork|clear|compact; hepsi kapsanır.
 export const TALIMAT_ESLESME = 'startup|resume|fork|clear|compact';
 // Düzen kapısı eşleyicisi: Serena kullanımını işaretlemek için Serena araçları, kapı için Edit/Write.
-export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*)$';
+export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$';
 
 // Platforma özel tarif değerleri: serena --context ve context-mode --agent ölçülen kurulumlardan.
 const SERENA_BAGLAMLARI = Object.freeze({ zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' });

@@ -1,6 +1,6 @@
 ---
 description: "Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe) ve ajan kural dosyalarına yazılan yönetilen blok (İngilizce)."
-version: "v202612200801"
+version: "v202612200835"
 ---
 
 # Araç Talimatı
@@ -27,11 +27,11 @@ Bu sunucu depo araçlarının yerel yüzeyidir: `yerel_durum`, `ripwire` ve Trai
 Araç sırası — aynı soruya ikinci araç çağrılmaz:
 
 1. Yönelim ve "nerede/neden": Trail MCP — depoya yabancıysan `trail_repo_map`; dosya açmadan ya da grep'ten önce `trail_find_code` (görevin öğrenmelerinin kodun üstünde yazdırır); bir seviyeden derin çağrı zinciri `trail_trace_calls`. Trail'in araçları yalnız Trail indeksli depoda görünür (`trail init` + `trail build`); görünmüyorsa düşüş ilkesi uygulanır.
-2. Değişiklik kapsamı: köprü `ripwire` — değişiklik öncesi `kod_ara`, etki alanı `etki`, test seçimi `test_sec`, commit/PR öncesi `kapi`; hangi komutun ne zaman koşacağını `ripwire-*` becerileri söyler.
+2. Değişiklik kapsamı: köprü `ripwire` — değişiklik öncesi `kod_ara`, etki alanı `etki`, test seçimi `test_sec`, commit/PR öncesi `kapi`; hangi komutun ne zaman koşacağını `ripwire-*` becerileri söyler. Bu kapılar çalışan basamaktan bağımsızdır: kod değişikliğinde atlanmaz; köprü araç şemaları ertelenmişse önce araç aramayla yükle (`mcp__yerel-araclar__ripwire`).
 3. Kesin sembol ve düzenleme: Serena — proje etkinleştirilir (basamak 2'deki iki çağrı), sonra `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` ve sembolik düzenleme araçları; `Active language servers` boşsa düşüş ilkesi uygulanır (`serena_repl` yoktur; araçlar tools modundadır).
-4. Karar ve hata kaydı: öğrenme köprü `trail` aracıyla yazılır (`not`; **Decided / Tried and ruled out / Watch out** bölümleriyle), commit öncesi `kontrol` koşar.
+4. Karar ve hata kaydı: öğrenme köprü `trail` aracıyla yazılır (`not`; **Decided / Tried and ruled out / Watch out** bölümleriyle), commit öncesi `kontrol` koşar. Trail MCP indeksi yoksa Trail'in bu repodaki yüzeyi budur; şema ertelenmişse araç aramayla yükle (`mcp__yerel-araclar__trail`).
 5. Komut (Windows): fastsh — `run`, `run_batch`, `session`; `# allow-shell` yalnız kabuk döngüsü, PowerShell cmdlet'i ve uzun iş (>30 sn) için.
-6. Büyük çıktı: context-mode — `ctx_execute`, `ctx_search`; sayı, hash ve tam liste komutla doğrulanır.
+6. Büyük çıktı: context-mode — `ctx_execute`, `ctx_search`; sayı, hash ve tam liste komutla doğrulanır. Şemalar ertelenmişse araç aramayla yükle (`mcp__context-mode__ctx_execute`, `ctx_search`); büyük çıktı `fastsh` kanalından gelse de önce bağlam aracıyla işlenir.
 7. Doküman gerçeği: context7 — kullanılan sürümle.
 
 Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read/Grep/ripwire/Trail kullan; komut satırı isteyen işler fastsh'tan gider. Proje bazlı araç kurulumu: `node ~/.agents/agents-tr/proje-kur.mjs liste`; kurulum `kur <ad> --proje <dizin>`. 100 model isteği veya 300K bağlam eşiğinde dur; kısa devir özeti yaz ve yeni oturum/handoff iste. Kapanışta bu oturumun yapısal araç kullanımını `node ~/.agents/agents-tr/olcum.mjs --kapanis` ile ölç; yapısal çağrı 0 ise bunu sapma olarak raporla. Code Mode: köprünün işlevleri `~/.agents/agents-tr/yerel/araclar.mjs` modülündedir (`durum`, `kodAra`, `etki`, `testSec`, `kapi`, `oneri`, `kontrol`, `notYaz`); betik içinde çağır, çıktıyı betikte filtrele.
@@ -42,11 +42,11 @@ Dosya içeriğini okuma/arama için Bash (cat/sed/head/tail/grep/rg) yerine Read
 
 1. Start of a task: verify only the tools you will touch with `yerel_durum` (local bridge); if it reports `yok`, stop and ask (constitution 4.8).
 2. Orientation and "where/why": Trail-Code first — `trail_repo_map` when new to a repository, `trail_find_code` before grepping or opening files, `trail_trace_calls` for call chains deeper than one level. Trail's tools appear only in repositories that carry a Trail index (`trail init` + `trail build`); if absent, the drop principle applies.
-3. Change scoping: ripwire — `kod_ara` (`--for`) before a change, `etki` for blast radius, `test_sec` to choose tests, `kapi` before a commit or PR; the `ripwire-*` skills say when.
+3. Change scoping: ripwire — `kod_ara` (`--for`) before a change, `etki` for blast radius, `test_sec` to choose tests, `kapi` before a commit or PR; the `ripwire-*` skills say when. These gates are independent of the working rung and are not skipped on code changes; if the bridge tool schemas are deferred, load them via tool search first (`mcp__yerel-araclar__ripwire`).
 4. Exact symbols and edits: Serena — activate the project (the two calls in ladder step 2), then `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` and the symbolic edit tools; if `Active language servers` is empty, the drop principle applies.
-5. Decisions and errors: record a learning through the bridge `trail` tool (`not` — Decided / Tried and ruled out / Watch out) and run `kontrol` before a commit.
+5. Decisions and errors: record a learning through the bridge `trail` tool (`not` — Decided / Tried and ruled out / Watch out) and run `kontrol` before a commit. Where no Trail MCP index exists, this bridge is Trail's surface in the repo; load its schema via tool search if deferred (`mcp__yerel-araclar__trail`).
 6. Commands on Windows: fastsh `run`, `run_batch`, `session`; `# allow-shell` only for shell loops, PowerShell cmdlets and long-running tasks.
-7. Bulky output: context-mode (`ctx_execute`, `ctx_search`); confirm numbers, hashes and full lists with a command.
+7. Bulky output: context-mode (`ctx_execute`, `ctx_search`); confirm numbers, hashes and full lists with a command. Load the schemas via tool search if deferred (`mcp__context-mode__ctx_execute`, `ctx_search`); bulky output is processed with context-mode even when it arrives via the `fastsh` channel.
 8. Documentation truth: context7, with the version in use.
 
 **Drop principle:** If a structural tool is missing from the tool list, errors, or gives no function, that is a **drop**: state it in one sentence, move to the next working rung named by the readiness evidence, record the error in the time-stamped learning log, and write it as a deviation in the closing report. No silent drops.

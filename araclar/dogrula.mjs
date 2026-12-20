@@ -975,7 +975,7 @@ async function cevreDenetle() {
           processAlanDenetle('ZCode', kanca);
           if (sinif === 'kopru') {
             const kopruArg = Array.isArray(kanca && kanca.args) ? String(kanca.args[1] || '') : '';
-            const beklenenDegerler = olay === 'SessionStart' ? ['startup', 'resume', 'fork', 'clear', 'compact'] : olay === 'PreToolUse' ? ['Edit', 'Write', 'mcp__serena__get_symbols_overview'] : null;
+            const beklenenDegerler = olay === 'SessionStart' ? ['startup', 'resume', 'fork', 'clear', 'compact'] : olay === 'PreToolUse' ? ['Edit', 'Write', 'mcp__serena__get_symbols_overview', 'mcp__yerel-araclar__ripwire', 'mcp__context-mode__ctx_execute'] : null;
             const beklenenArg = olay === 'SessionStart' ? '--talimat' : olay === 'PreToolUse' ? '--duzen-kapisi' : '';
             let eslesiyor = false;
             try {

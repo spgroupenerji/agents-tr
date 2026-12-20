@@ -612,7 +612,8 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
     '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.',
-    '- Serena araçları oturumda ertelenmiş olabilir: kullanmadan önce araç aramayla şemalarını yükle (`get_symbols_overview`, `find_symbol`, `replace_content`).'
+    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `kod_ara` → `etki` → `test_sec` → commit/PR öncesi `kapi`; karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
+    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
   for (const girdi of [null, 'dizgi', 42, []]) {
@@ -662,7 +663,7 @@ test('--talimat canlı bloğu: çalışma dizini repo değilse alttaki git repos
   assert.ok(canli.some((s) => s.startsWith('- Çalışma dizini `' + ev + '` bir repo değil; alttaki repo `' + alt + '` için ölçüldü')), canli.join('\n'));
   assert.ok(canli.includes('- Hazır olanlar (' + alt + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `yok` — ikili bulunamadı.'), canli.join('\n'));
   assert.ok(canli.includes('- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.'), canli.join('\n'));
-  assert.ok(canli.some((s) => s.includes('ertelenmiş olabilir')), canli.join('\n'));
+  assert.ok(canli.some((s) => s.includes('ertelenmişse')), canli.join('\n'));
 });
 
 test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir kez reddeder; Serena çağrısı ve istisnalarda serbest bırakır', (t) => {
@@ -674,7 +675,8 @@ test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir ke
   const dosya = path.join(repo, 'araclar', 'ornek.mjs');
   fs.mkdirSync(path.dirname(dosya), { recursive: true });
   fs.writeFileSync(dosya, 'export const x = 1;\n');
-  const duzen = (oturum, d = dosya, arac = 'Edit') => duzenKapisi({ session_id: oturum, tool_name: arac, tool_input: { file_path: d } }, { home: ev });
+  const serenaOrtami = { home: ev, bul: () => null };
+  const duzen = (oturum, d = dosya, arac = 'Edit') => duzenKapisi({ session_id: oturum, tool_name: arac, tool_input: { file_path: d } }, serenaOrtami);
   const ilk = duzen('o-1');
   assert.ok(ilk, 'ilk düzenleme reddedilmeli');
   const cozulen = JSON.parse(ilk);
@@ -696,6 +698,22 @@ test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir ke
   assert.equal(duzen('o-4', path.join(dues, 'a.mjs')), null);
   assert.equal(duzenKapisi({ tool_name: 'Edit', tool_input: { file_path: dosya } }, { home: ev }), null);
   assert.equal(duzenKapisi(null, { home: ev }), null);
+});
+
+test('duzenKapisi: ripwire kuruluysa kod düzenlemesi öncesi bir kez kod_ara ister; ripwire çağrısı işaretler', (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+  const dosya = path.join(repo, 'a.mjs');
+  fs.writeFileSync(dosya, 'x');
+  const ortam = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
+  const duzen = (oturum) => duzenKapisi({ session_id: oturum, tool_name: 'Edit', tool_input: { file_path: dosya } }, ortam);
+  const ilk = duzen('r-1');
+  assert.ok(ilk, 'ripwire çağrılmadan ilk düzenleme reddedilmeli');
+  assert.match(JSON.parse(ilk).hookSpecificOutput.permissionDecisionReason, /ripwire.*kod_ara/);
+  assert.equal(duzen('r-1'), null, 'ikinci deneme serbest');
+  assert.equal(duzenKapisi({ session_id: 'r-2', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: {} }, ortam), null);
+  assert.equal(duzen('r-2'), null, 'ripwire çağrısı sonrası serbest');
 });
 
 test('--duzen-kapisi: stdin girdisiyle red/geç JSON çıktısı verir, bozuk girdide sessiz geçer', async (t) => {

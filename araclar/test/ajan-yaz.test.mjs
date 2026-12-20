@@ -591,7 +591,7 @@ test('CLI: fastsh girdisi, context-mode kancası ve fastsh-enforce yokken plan u
   assert.equal(r.status, 0, r.stderr);
   const zc = JSON.parse(fs.readFileSync(path.join(ev, '.zcode', 'cli', 'config.json'), 'utf8'));
   assert.equal(zc.mcp.servers.fastsh, undefined);
-  assert.equal(JSON.stringify(zc.hooks.events).includes('context-mode'), false);
+  assert.equal(JSON.stringify(zc.hooks.events).includes('hook.mjs'), false);
   const ah = JSON.parse(fs.readFileSync(path.join(ev, '.gemini', 'config', 'hooks.json'), 'utf8'));
   assert.equal(ah['fastsh-enforce'], undefined);
   assert.equal(ah['agents-tr-kapanis'] !== undefined, true);

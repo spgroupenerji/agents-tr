@@ -111,9 +111,11 @@ export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date
   satirlar.push('- Hazır olanlar (' + olcumDizini + ') — yapısal: ' + [parca('trail', 'kod aracı'), parca('serena', 'dil sunucusu'), parca('ripwire', 'kapsam aracı')].join('; ') + '.');
   satirlar.push('- Destek: ' + [parca('superpowers', 'superpowers'), parca('proje-kur', 'proje-kur')].join('; ') + '.');
   satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
-  if ((hazirlik.kanit.find((x) => x.ad === 'serena') || {}).durum === 'yapilandirilmis') {
-    satirlar.push('- Serena araçları oturumda ertelenmiş olabilir: kullanmadan önce araç aramayla şemalarını yükle (`get_symbols_overview`, `find_symbol`, `replace_content`).');
+  const kanitDurumu = (ad) => (hazirlik.kanit.find((x) => x.ad === ad) || {}).durum;
+  if (kanitDurumu('ripwire') === 'var' || ['indeksli', 'indeksiz', 'proje-yok'].includes(kanitDurumu('trail'))) {
+    satirlar.push('- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `kod_ara` → `etki` → `test_sec` → commit/PR öncesi `kapi`; karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).');
   }
+  satirlar.push('- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).');
   const ilkGorulme = oturumIzle(veri, home, simdi);
   if (kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
   return { hookEventName: olay, additionalContext: satirlar.join('\n') + '\n\n' + talimatMetni() };
@@ -163,40 +165,57 @@ function kapiDurumYaz(yol, veri) {
 }
 
 // Düzen kapısı (PreToolUse): Serena aracı çağrılınca oturuma işaret koyar; kod dosyasında Serena kullanılmadan ilk Edit/Write'ta bir kez deny + yönlendirme döner. Her hatada açık kapı.
-export function duzenKapisi(girdi, { home = os.homedir() } = {}) {
+export function duzenKapisi(girdi, { home = os.homedir(), env = process.env, platform = process.platform, bul } = {}) {
   const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
   const arac = typeof veri.tool_name === 'string' ? veri.tool_name : '';
   const oturum = typeof veri.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(veri.session_id) ? veri.session_id : '';
   if (!oturum) return null;
   const durumYolu = kapiDurumDosyasi(home, oturum);
-  if (arac.startsWith('mcp__serena__')) {
-    const durum = kapiDurumOku(durumYolu);
-    if (durum.serena !== true) {
-      durum.serena = true;
+  const durum = kapiDurumOku(durumYolu);
+  const isaretle = (alan) => {
+    if (durum[alan] !== true) {
+      durum[alan] = true;
       kapiDurumYaz(durumYolu, durum);
     }
     return null;
-  }
+  };
+  if (arac.startsWith('mcp__serena__')) return isaretle('serena');
+  if (arac.startsWith('mcp__yerel-araclar__ripwire')) return isaretle('ripwire');
+  if (arac.startsWith('mcp__yerel-araclar__trail')) return isaretle('trail');
+  if (arac.startsWith('mcp__context-mode__')) return isaretle('baglam');
   if (arac !== 'Edit' && arac !== 'Write') return null;
   const giris = veri.tool_input !== null && typeof veri.tool_input === 'object' ? veri.tool_input : {};
   const hedef = typeof giris.file_path === 'string' ? giris.file_path : (typeof giris.path === 'string' ? giris.path : '');
   if (!hedef || !KAPI_KOD_UZANTILARI.includes(path.extname(hedef).toLowerCase())) return null;
   if (!fs.existsSync(hedef)) return null;
-  const durum = kapiDurumOku(durumYolu);
-  if (durum.serena === true || durum.uyarildi === true) return null;
+  if (durum.serena === true && durum.ripwire === true) return null;
+  if (durum.uyarildi === true) return null;
   const kokDizin = repoKoku(path.dirname(path.resolve(hedef)));
   if (!kokDizin) return null;
-  const proje = serenaProjeDurumu(kokDizin);
-  if (proje.durum !== 'yapilandirilmis') return null;
+  const eksikler = [];
+  if (serenaProjeDurumu(kokDizin).durum === 'yapilandirilmis' && durum.serena !== true) {
+    eksikler.push('Serena: `initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`; `get_symbols_overview`/`find_symbol` ile incele; düzenlemeyi `replace_content` ile yap');
+  }
+  let ripwireVar = false;
+  try {
+    const bulFn = bul || ((ad) => aracKomutu(ad, { env, platform }));
+    ripwireVar = Boolean(bulFn('ripwire'));
+  } catch {
+    ripwireVar = false;
+  }
+  if (ripwireVar && durum.ripwire !== true) {
+    eksikler.push('ripwire: köprü `ripwire` aracıyla `kod_ara` (görev metni; değişiklik sonrası `test_sec`/`kapi`); şemalar ertelenmişse araç aramayla yükle');
+  }
+  if (!eksikler.length) return null;
   durum.uyarildi = true;
   if (!kapiDurumYaz(durumYolu, durum)) return null;
-  const etkinlestirme = '`initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`';
+  const metin = 'Kod dosyası düzenlemesinden önce eksik hazırlık: ' + eksikler.join(' | ') + '. Bu uyarı oturumda bir kez; aynı işlemi yineleyebilirsin.';
   return JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
-      permissionDecisionReason: 'Kod dosyası düzenlemesinden önce Serena sembol araçları kullanılır: ' + etkinlestirme + '; `get_symbols_overview`/`find_symbol` ile incele, düzenlemeyi `replace_content` ile yap. Araç şemaları ertelenmişse önce araç aramayla yükle. Serena bu repoda çalışmıyorsa düşüşü bildir. Bu uyarı oturumda bir kez; aynı işlemi yineleyebilirsin.',
-      additionalContext: 'Serena kullanılmadan kod dosyası düzenleniyordu; ' + etkinlestirme + ' ve `replace_content` kullan.'
+      permissionDecisionReason: metin,
+      additionalContext: metin
     }
   });
 }

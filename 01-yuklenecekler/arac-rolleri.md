@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve depo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612200801"
+version: "v202612200835"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -46,7 +46,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | | Serena `remind --client zcode` | ardışık 3 kod okuma/grep → **deny** (sembol aracı) | sayar |
 | PreToolUse · `Read` | context-mode | tam dosya > 16.384 B → **deny** (`ctx_execute`) | 1. öncelik |
 | | Serena `remind` | kod dosyası okuma sayacı | sayar |
-| PreToolUse · `^(Edit\|Write\|mcp__serena__.*)$` | köprü `--duzen-kapisi` | `mcp__serena__.*` → oturum işareti; var olan kod dosyası `Edit`/`Write` ve oturumda Serena yok → **deny** (bir kez: `activate_project`, `get_symbols_overview`/`find_symbol`, `replace_content`) | sayar; fail-open |
+| PreToolUse · `^(Edit\|Write\|mcp__serena__.*\|mcp__yerel-araclar__(ripwire\|trail)\|mcp__context-mode__.*)$` | köprü `--duzen-kapisi` | Serena/ripwire/trail/context-mode çağrıları oturum işareti koyar; var olan kod dosyası `Edit`/`Write` ve eksik hazırlık (Serena kullanılmamış ve/veya ripwire `kod_ara` yapılmamış) → **deny** (bir kez; eksiklerin yönlendirmesi birlikte) | sayar; fail-open |
 | PostToolUse | context-mode | çıktı > 4.096 B → indeksle + `ctx_search` | |
 | | Serena `reset --client zcode` (`^mcp__serena__.*$`) | başarılı sembol çağrısı → sayacı sıfırla | sessiz |
 | Stop | Serena `cleanup --client zcode` | oturum verisini sil (`~/.serena/hook_data/<oturum>`) | sessiz |
