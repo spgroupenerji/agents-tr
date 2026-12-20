@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612200707"
+version: "v202612200732"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -233,7 +233,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612200707 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612200732 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -252,7 +252,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612192243 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612171721 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612192243 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
-| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612200707 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; alt ajan normal ajanın bütün araçlarıyla çalışır (ikinci görüş); opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612200732 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`) normal ajanın bütün araçlarıyla çalışır (ikinci görüş); opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612192243 | CLI alt ajanları bağlantı listesi |
 | [`03-obsidian/`](03-obsidian/) | v202612171645 | Obsidian ve ajan hafızası proje kataloğu: 7 beceri, proje kancası (SessionStart/UserPromptSubmit/PreInvocation), yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |

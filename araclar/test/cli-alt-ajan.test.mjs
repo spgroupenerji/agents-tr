@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   AJANLAR,
-  ALT_AJAN_ADI,
-  ALT_AJAN_GOVDESI,
+  ALT_AJANLAR,
+  altAjanGovdesi,
   ARACLAR,
   CIKIS,
   CIKIT_LIMITI_BAYT,
@@ -57,6 +58,10 @@ function dosyaYaz(yol, icerik) {
   return yol;
 }
 
+function ozetHex(veri) {
+  return createHash('sha256').update(veri).digest('hex');
+}
+
 // Sahte araç: win32'de npm kısayolu uzantılı, posix'te çalıştırılabilir içeriksiz dosya; gerçek CLI değil.
 function aracDosyasiKur(dizin, ad) {
   const yol = dosyaYaz(path.join(dizin, ad + (WIN32 ? '.cmd' : '')), '');
@@ -72,9 +77,15 @@ test('sabitler: çıkış kodları, eşikler ve ad tabloları planla birebir', (
   assert.deepEqual(KAYIT_DIZINI_GORELI, ['.agents', 'agents-tr', 'kayit', 'cli-alt-ajan']);
   assert.deepEqual(ARACLAR, ['agy', 'opencode', 'qodercli', 'cline']);
   assert.deepEqual(AJANLAR, ['zcode', 'antigravity', 'opencode']);
-  assert.equal(ALT_AJAN_ADI, 'cli-alt-ajan');
+  assert.deepEqual(ARACLAR.map((arac) => ALT_AJANLAR[arac].ad), ['agy-alt-ajan', 'opencode-alt-ajan', 'qodercli-alt-ajan', 'cline-alt-ajan']);
+  assert.ok(Object.isFrozen(ALT_AJANLAR) && Object.isFrozen(ALT_AJANLAR.agy));
+  for (const arac of ARACLAR) {
+    assert.match(ALT_AJANLAR[arac].ad, /^[A-Za-z0-9-]{3,50}$/, 'alt ajan adı ZCode kuralına uymalı');
+    assert.ok(ALT_AJANLAR[arac].etiket.includes(arac), arac);
+    assert.ok(ALT_AJANLAR[arac].not.trim() !== '', arac);
+  }
   assert.deepEqual(YASAKLI_BAYRAKLAR, ['--dangerously-skip-permissions', '--auto', '--auto-approve', '--yolo']);
-  for (const sabit of [CIKIS, KAYIT_DIZINI_GORELI, ARACLAR, AJANLAR, YASAKLI_BAYRAKLAR]) assert.ok(Object.isFrozen(sabit));
+  for (const sabit of [CIKIS, KAYIT_DIZINI_GORELI, ARACLAR, AJANLAR, YASAKLI_BAYRAKLAR, ALT_AJANLAR]) assert.ok(Object.isFrozen(sabit));
 });
 
 test('istegiSar: isteği ONEK ve SON ile sarar', () => {
@@ -745,22 +756,35 @@ test('ana: sor --json maskeli sonuç döndürür; kayit --json listeler; bilinme
 
 // ---- F3: kurulum/kaldırma ve ev sahibi şablonları ----
 
-test('EV_SABLONLARI ve ALT_AJAN_GOVDESI: hedef dizinler, ön yüzler ve gövde plana uygun', () => {
+test('EV_SABLONLARI ve altAjanGovdesi: her CLI için ayrı adlı alt ajan, hedef dizinler, ön yüzler ve normal ajan gövdesi', () => {
   assert.deepEqual(EV_SABLONLARI.zcode.dizin, ['.zcode', 'agents']);
   assert.deepEqual(EV_SABLONLARI.antigravity.dizin, ['.gemini', 'config', 'agents']);
   assert.deepEqual(EV_SABLONLARI.opencode.dizin, ['.config', 'opencode', 'agents']);
-  for (const ajan of AJANLAR) assert.equal(EV_SABLONLARI[ajan].dosyaAdi, `${ALT_AJAN_ADI}.md`);
-  assert.match(EV_SABLONLARI.zcode.onYuz, /^---\nname: cli-alt-ajan\ndescription: Normal ajanın bütün araçları ve yetkileriyle çalışır; .+\n---\n$/);
-  assert.match(EV_SABLONLARI.antigravity.onYuz, /name: cli-alt-ajan/);
-  assert.match(EV_SABLONLARI.opencode.onYuz, /^---\ndescription: Normal ajanın bütün araçları ve yetkileriyle çalışır; .+\nmode: subagent\n---\n$/);
-  for (const ajan of AJANLAR) assert.ok(!EV_SABLONLARI[ajan].onYuz.includes('edit: deny'), ajan);
-  assert.match(EV_SABLONLARI.zcode.onYuz, /bütün araçları/);
-  assert.ok(ALT_AJAN_GOVDESI.startsWith('Sen cli-alt-ajan\'sın: normal kodlama ajanının bütün araçları'));
-  for (const yapi of ['context7', 'Trail-Code', 'ripwire', 'serena', 'context-mode', 'chrome-devtools', 'ponytail', 'simplify-codebase', 'vibesec', 'superpowers', 'fastsh']) {
-    assert.ok(ALT_AJAN_GOVDESI.includes(yapi), 'gövde yapıyı anmalı: ' + yapi);
+  assert.throws(() => altAjanGovdesi('olmayan'), Error);
+  for (const arac of ARACLAR) {
+    const alt = ALT_AJANLAR[arac];
+    const govde = altAjanGovdesi(arac);
+    assert.ok(govde.startsWith(`Sen ${alt.ad}'sın: normal kodlama ajanının bütün araçları`), arac);
+    assert.ok(govde.includes(`sor ${arac} "<istek>"`), arac + ': kendi CLI komutu');
+    assert.ok(govde.includes('Araç notu: ' + alt.not), arac);
+    assert.ok(govde.includes('Çıkış kodunu oku') && govde.includes('durum'), arac);
+    assert.ok(!govde.includes('Kendi başına dosya oluşturma'), 'gövde normal ajan yetkilerini kısıtlamamalı');
+    for (const yapi of ['context7', 'Trail-Code', 'ripwire', 'serena', 'context-mode', 'chrome-devtools', 'ponytail', 'simplify-codebase', 'vibesec', 'superpowers', 'fastsh']) {
+      assert.ok(govde.includes(yapi), arac + ': gövde yapıyı anmalı: ' + yapi);
+    }
   }
-  assert.ok(ALT_AJAN_GOVDESI.includes('durum') && ALT_AJAN_GOVDESI.includes('sor <cli>') && ALT_AJAN_GOVDESI.includes('Çıkış kodunu oku'));
-  assert.ok(!ALT_AJAN_GOVDESI.includes('Kendi başına dosya oluşturma'), 'gövde normal ajan yetkilerini kısıtlamamalı');
+  for (const ajan of AJANLAR) {
+    const onYuz = (arac) => EV_SABLONLARI[ajan].onYuz(ALT_AJANLAR[arac]);
+    for (const arac of ARACLAR) {
+      const yuz = onYuz(arac);
+      assert.ok(yuz.includes('description: Normal ajanın bütün araçları ve yetkileriyle çalışır; ek görevi makinede kurulu ' + ALT_AJANLAR[arac].etiket), ajan + '/' + arac);
+      assert.ok(!yuz.includes('edit: deny') && !yuz.includes('dosya değiştirmez'), ajan + '/' + arac);
+      if (ajan === 'opencode') assert.match(yuz, /^---\ndescription: .+\nmode: subagent\n---\n$/);
+      else assert.ok(yuz.startsWith('---\nname: ' + ALT_AJANLAR[arac].ad + '\ndescription: '), ajan + '/' + arac);
+    }
+    const adlar = new Set(ARACLAR.map((arac) => ALT_AJANLAR[arac].ad));
+    assert.equal(adlar.size, 4, 'her CLI ayrı ad');
+  }
   assert.ok(Object.isFrozen(EV_SABLONLARI) && Object.isFrozen(EV_SABLONLARI.zcode));
   for (const ajan of AJANLAR) assert.ok(['canli', 'dokuman'].includes(EV_SABLONLARI[ajan].dogrulama));
 });
@@ -769,27 +793,31 @@ test('kurPlani: hedefleri planlar, hiçbir dosya yazmaz; kurUygula yazar, betik 
   const ev = kokAl(t);
   const kok = { USERPROFILE: ev };
   const plan = kurPlani({ ajanlar: ['zcode'], kok });
-  assert.equal(plan.kalemler.length, 3);
+  assert.equal(plan.kalemler.length, 6, JSON.stringify(plan.kalemler.map((k) => [k.hedef, k.eylem])));
   const hedefler = plan.kalemler.map((k) => k.hedef);
-  assert.ok(hedefler.includes(path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`)));
+  for (const arac of ARACLAR) assert.ok(hedefler.includes(path.join(ev, '.zcode', 'agents', ALT_AJANLAR[arac].ad + '.md')), arac);
   assert.ok(hedefler.includes(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs')));
   assert.ok(hedefler.includes(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json')));
   assert.ok(plan.kalemler.every((k) => k.eylem === 'yaz'));
   for (const hedef of hedefler) assert.equal(fs.existsSync(hedef), false);
   const uygulama = kurUygula(plan);
-  assert.equal(uygulama.yazilanlar.length, 3);
+  assert.equal(uygulama.yazilanlar.length, 6);
   assert.deepEqual(uygulama.yedekler, []);
+  assert.deepEqual(uygulama.silinenler, []);
   const araclarDizini = path.dirname(fileURLToPath(import.meta.url));
   const kaynak = fs.readFileSync(path.resolve(araclarDizini, '..', '..', '04-cli-alt-ajanlar', 'cli-alt-ajan.mjs'));
   const kopya = fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs'));
   assert.equal(Buffer.compare(kopya, kaynak), 0);
-  const tanim = fs.readFileSync(path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`), 'utf8');
-  assert.ok(tanim.includes('name: cli-alt-ajan') && tanim.includes(ALT_AJAN_GOVDESI));
+  for (const arac of ARACLAR) {
+    const alt = ALT_AJANLAR[arac];
+    const tanim = fs.readFileSync(path.join(ev, '.zcode', 'agents', alt.ad + '.md'), 'utf8');
+    assert.ok(tanim.startsWith('---\nname: ' + alt.ad + '\n') && tanim.includes(altAjanGovdesi(arac)), alt.ad);
+  }
   const manifest = JSON.parse(fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json'), 'utf8'));
   assert.equal(new Date(manifest.kurulumZamani).toISOString(), manifest.kurulumZamani);
-  assert.equal(manifest.dosyalar.length, 1);
-  assert.equal(manifest.dosyalar[0].ajan, 'zcode');
-  assert.match(manifest.dosyalar[0].sha256, /^[0-9a-f]{64}$/);
+  assert.equal(manifest.dosyalar.length, 4);
+  assert.deepEqual(manifest.dosyalar.map((d) => [d.ajan, d.arac, path.basename(d.hedef)]), ARACLAR.map((arac) => ['zcode', arac, ALT_AJANLAR[arac].ad + '.md']));
+  for (const d of manifest.dosyalar) assert.match(d.sha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(manifest.yedekler, []);
   const plan2 = kurPlani({ ajanlar: ['zcode'], kok });
   assert.ok(plan2.kalemler.every((k) => k.eylem === 'ayni'), JSON.stringify(plan2.kalemler.map((k) => [k.hedef, k.eylem])));
@@ -799,7 +827,7 @@ test('kur: değiştirilen tanım güncellenir, eski içerik .eski-<damga> yedeğ
   const ev = kokAl(t);
   const kok = { USERPROFILE: ev };
   kurUygula(kurPlani({ ajanlar: ['zcode', 'opencode'], kok }));
-  const tanimYolu = path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`);
+  const tanimYolu = path.join(ev, '.zcode', 'agents', ALT_AJANLAR.agy.ad + '.md');
   fs.appendFileSync(tanimYolu, '\nKULLANICI EKLEMESİ\n', 'utf8');
   const plan = kurPlani({ ajanlar: ['zcode', 'opencode'], kok });
   const tanimKalemi = plan.kalemler.find((k) => k.hedef === tanimYolu);
@@ -811,7 +839,7 @@ test('kur: değiştirilen tanım güncellenir, eski içerik .eski-<damga> yedeğ
   const yedekIcerik = fs.readFileSync(uygulama.yedekler[0], 'utf8');
   assert.ok(yedekIcerik.includes('KULLANICI EKLEMESİ'));
   const yeni = fs.readFileSync(tanimYolu, 'utf8');
-  assert.ok(!yeni.includes('KULLANICI EKLEMESİ') && yeni.includes(ALT_AJAN_GOVDESI));
+  assert.ok(!yeni.includes('KULLANICI EKLEMESİ') && yeni.includes(altAjanGovdesi('agy')));
   const manifest = JSON.parse(fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json'), 'utf8'));
   assert.deepEqual(manifest.yedekler, uygulama.yedekler);
 });
@@ -822,23 +850,26 @@ test('kur: bilinmeyen ajan Error; üç ajanın hedefleri tabloyla birebir; ana k
   assert.throws(() => kurPlani({ ajanlar: ['olmayan'], kok }), Error);
   assert.throws(() => kurPlani({ ajanlar: [], kok }), Error);
   const uc = kurPlani({ ajanlar: [...AJANLAR], kok });
+  assert.equal(uc.kalemler.length, 14, '1 betik + 3 ev sahibi × 4 CLI + manifest');
   for (const ajan of AJANLAR) {
-    const beklenen = path.join(ev, ...EV_SABLONLARI[ajan].dizin, EV_SABLONLARI[ajan].dosyaAdi);
-    assert.ok(uc.kalemler.some((k) => k.hedef === beklenen), ajan);
+    for (const arac of ARACLAR) {
+      const beklenen = path.join(ev, ...EV_SABLONLARI[ajan].dizin, ALT_AJANLAR[arac].ad + '.md');
+      assert.ok(uc.kalemler.some((k) => k.hedef === beklenen), ajan + '/' + arac);
+    }
   }
   const planCikti = cikisYakala();
   assert.equal(await ana(['kur', '--ajan', 'zcode', '--kok', ev], { kok, cikis: planCikti.cikis }), CIKIS.TAMAM);
   assert.ok(planCikti.yazilanlar.some((s) => s.startsWith('yaz') && s.includes('%USERPROFILE%')));
   assert.ok(planCikti.yazilanlar.at(-1).includes('--uygula'));
-  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`)), false);
+  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'agents', ALT_AJANLAR.agy.ad + '.md')), false);
   const uygulaCikti = cikisYakala();
   assert.equal(await ana(['kur', '--ajan', 'zcode', '--kok', ev, '--uygula'], { kok, cikis: uygulaCikti.cikis }), CIKIS.TAMAM);
-  assert.ok(uygulaCikti.yazilanlar.at(-1).includes('uygulandı: 3 dosya yazıldı'));
+  assert.ok(uygulaCikti.yazilanlar.at(-1).includes('uygulandı: 6 dosya yazıldı'));
   assert.equal(fs.existsSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json')), true);
   const kaldirPlan = cikisYakala();
   assert.equal(await ana(['kaldir', '--kok', ev], { kok, cikis: kaldirPlan.cikis }), CIKIS.TAMAM);
   assert.ok(kaldirPlan.yazilanlar.some((s) => s.startsWith('sil')));
-  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`)), true);
+  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'agents', ALT_AJANLAR.agy.ad + '.md')), true);
   const kaldirUygula = cikisYakala();
   assert.equal(await ana(['kaldir', '--kok', ev, '--uygula'], { kok, cikis: kaldirUygula.cikis }), CIKIS.TAMAM);
   for (const kalem of uc.kalemler) assert.equal(fs.existsSync(kalem.hedef), false, kalem.hedef);
@@ -848,7 +879,7 @@ test('kaldirPlani: kullanıcının değiştirdiği dosyayı bırakır; kaldirUyg
   const ev = kokAl(t);
   const kok = { USERPROFILE: ev };
   kurUygula(kurPlani({ ajanlar: ['zcode'], kok }));
-  const tanimYolu = path.join(ev, '.zcode', 'agents', `${ALT_AJAN_ADI}.md`);
+  const tanimYolu = path.join(ev, '.zcode', 'agents', ALT_AJANLAR.agy.ad + '.md');
   const betikYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs');
   const manifestYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json');
   fs.appendFileSync(tanimYolu, '\nDEĞİŞTİ\n', 'utf8');
@@ -863,13 +894,43 @@ test('kaldirPlani: kullanıcının değiştirdiği dosyayı bırakır; kaldirUyg
   assert.equal(fs.existsSync(betikYolu), false);
   assert.equal(fs.existsSync(tanimYolu), true);
   assert.equal(fs.existsSync(manifestYolu), true);
-  fs.writeFileSync(tanimYolu, EV_SABLONLARI.zcode.onYuz + ALT_AJAN_GOVDESI, 'utf8');
+  fs.writeFileSync(tanimYolu, EV_SABLONLARI.zcode.onYuz(ALT_AJANLAR.agy) + altAjanGovdesi('agy'), 'utf8');
   const plan2 = kaldirPlani({ kok });
-  const beklenenEy = (hedef) => (hedef === betikYolu ? 'yok' : 'sil');
-  assert.ok(plan2.kalemler.every((k) => k.eylem === beklenenEy(k.hedef)), JSON.stringify(plan2.kalemler.map((k) => [k.hedef, k.eylem])));
+  const digerTanımlar = ARACLAR.filter((arac) => arac !== 'agy').map((arac) => path.join(ev, '.zcode', 'agents', ALT_AJANLAR[arac].ad + '.md'));
+  const yokBeklenen = new Set([betikYolu, ...digerTanımlar]);
+  assert.ok(plan2.kalemler.every((k) => k.eylem === (yokBeklenen.has(k.hedef) ? 'yok' : 'sil')), JSON.stringify(plan2.kalemler.map((k) => [k.hedef, k.eylem])));
   const sonuc2 = kaldirUygula(plan2);
   assert.deepEqual(sonuc2.birakilanlar, []);
   assert.equal(fs.existsSync(tanimYolu), false);
   assert.equal(fs.existsSync(manifestYolu), false);
   assert.deepEqual(kaldirPlani({ kok }).kalemler, []);
+});
+
+test('kur: eski tek tanım (cli-alt-ajan.md) adlandırılmış alt ajanlara geçişte silinir; kullanıcı değiştirmişse bırakılır', (t) => {
+  const ev = kokAl(t);
+  const kok = { USERPROFILE: ev };
+  const eskiTanim = dosyaYaz(path.join(ev, '.zcode', 'agents', 'cli-alt-ajan.md'), '---\nname: cli-alt-ajan\n---\neski\n');
+  const manifestYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json');
+  fs.mkdirSync(path.dirname(manifestYolu), { recursive: true });
+  fs.writeFileSync(manifestYolu, JSON.stringify({ kurulumZamani: new Date().toISOString(), betik: { hedef: path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs'), sha256: '0'.repeat(64) }, dosyalar: [{ ajan: 'zcode', hedef: eskiTanim, sha256: ozetHex(fs.readFileSync(eskiTanim)) }], yedekler: [] }, null, 2));
+  const plan = kurPlani({ ajanlar: ['zcode'], kok });
+  assert.equal(plan.kalemler.find((k) => k.hedef === eskiTanim).eylem, 'sil');
+  const uygulama = kurUygula(plan);
+  assert.ok(uygulama.silinenler.includes(eskiTanim));
+  assert.equal(fs.existsSync(eskiTanim), false);
+  const manifest = JSON.parse(fs.readFileSync(manifestYolu, 'utf8'));
+  assert.equal(manifest.dosyalar.length, 4);
+  assert.ok(manifest.dosyalar.every((d) => d.arac && d.ajan === 'zcode'));
+  const ev2 = kokAl(t);
+  const kok2 = { USERPROFILE: ev2 };
+  const eski2 = dosyaYaz(path.join(ev2, '.zcode', 'agents', 'cli-alt-ajan.md'), 'kullanıcı içeriği');
+  const manifestYolu2 = path.join(ev2, '.agents', 'agents-tr', 'cli-alt-ajan.json');
+  fs.mkdirSync(path.dirname(manifestYolu2), { recursive: true });
+  fs.writeFileSync(manifestYolu2, JSON.stringify({ kurulumZamani: new Date().toISOString(), betik: { hedef: path.join(ev2, '.agents', 'agents-tr', 'cli-alt-ajan.mjs'), sha256: '0'.repeat(64) }, dosyalar: [{ ajan: 'zcode', hedef: eski2, sha256: '1'.repeat(64) }], yedekler: [] }, null, 2));
+  const plan2 = kurPlani({ ajanlar: ['zcode'], kok: kok2 });
+  assert.equal(plan2.kalemler.find((k) => k.hedef === eski2).eylem, 'birak');
+  const uygulama2 = kurUygula(plan2);
+  assert.equal(fs.existsSync(eski2), true);
+  assert.equal(uygulama2.silinenler.includes(eski2), false);
+  assert.equal(JSON.parse(fs.readFileSync(manifestYolu2, 'utf8')).dosyalar.length, 4);
 });
