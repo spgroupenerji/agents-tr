@@ -214,8 +214,8 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     serena: { command: NODE_YOLU, args: serenaBayraklari(tam, 'antigravity'), ...(tam ? { timeoutSeconds: 300 } : {}) }
   } });
   const opencode = (tam) => JSON.stringify({ mcp: {
-    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: 240000, protocol: 'legacy' } : {}) },
-    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: 240000, protocol: 'legacy' } : {}) }
+    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' } : {}) },
+    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' } : {}) }
   } });
   const dsh = (tam) => {
     const kopru = ['- id: mcp-yerel-araclar', "  name: '@deepseek-ai/dsh-mcp-client'", '  config:', '    serverName: yerel-araclar', '    transport: stdio', "    command: 'node'", `    args: ['${kopruYolu}']`];
@@ -238,6 +238,12 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     assert.match(eksik.cikti, /timeout|timeoutMs|timeoutSeconds|toolCallTimeoutMs/);
     assert.match(eksik.cikti, /--agent-interface tools/);
   }
+  const yarim = cevreDenetimi(t, { '.config/opencode/opencode.json': JSON.stringify({ mcp: {
+    'yerel-araclar': { type: 'local', command: ['node', kopruYolu], timeout: { startup: 240000, catalog: 1000 }, protocol: 'legacy' },
+    serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(true, 'ide')], timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' }
+  } }), ...ocKurali() });
+  assert.equal(yarim.kod, 1);
+  assert.match(yarim.cikti, /OpenCode: yerel-araclar timeout en az 240000 olmalı \(startup ve catalog\)/);
 });
 
 test('ortam denetimi: OpenCode yerel MCP girdileri açık protocol ister', (t) => {

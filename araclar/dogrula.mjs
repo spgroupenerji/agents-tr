@@ -886,8 +886,13 @@ async function cevreDenetle() {
         }
         if ((ad === 'yerel-araclar' || ad === 'serena') && !kapali.includes(ad) && ZAMAN_ASIMI_ALANLARI[platform]) {
           const [alan, carpan] = ZAMAN_ASIMI_ALANLARI[platform];
-          const zamanAsimi = Number(tanim[alan]) * carpan;
-          if (!Number.isFinite(zamanAsimi) || zamanAsimi < 240000) hata(platform + ': ' + ad + ' ' + alan + ' en az ' + (240000 / carpan) + ' olmalı (varsayılan 30 sn ripwire/trail build için yetersiz)');
+          const ham = tanim[alan];
+          const nesneTimeout = platform === 'OpenCode' && ham && typeof ham === 'object' && !Array.isArray(ham);
+          const zamanAsimi = nesneTimeout ? Math.min(Number(ham.startup), Number(ham.catalog)) * carpan : Number(ham) * carpan;
+          const gecerli = nesneTimeout
+            ? Number.isFinite(Number(ham.startup)) && Number.isFinite(Number(ham.catalog)) && Number(ham.startup) * carpan >= 240000 && Number(ham.catalog) * carpan >= 240000
+            : Number.isFinite(zamanAsimi) && zamanAsimi >= 240000;
+          if (!gecerli) hata(platform + ': ' + ad + ' ' + alan + ' en az ' + (240000 / carpan) + ' olmalı' + (nesneTimeout ? ' (startup ve catalog)' : '') + ' (varsayılan 30 sn ripwire/trail build için yetersiz)');
         }
         // VS Code'da yalnız Copilot native yüzeyi timeout alanı taşır; alan varsa en az 240 sn olmalı, editör yüzeyinde alan yoktur.
         if ((ad === 'yerel-araclar' || ad === 'serena') && !kapali.includes(ad) && platform === 'VS Code (Copilot)' && tanim.timeout !== undefined) {
