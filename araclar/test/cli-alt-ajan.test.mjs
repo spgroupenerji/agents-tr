@@ -750,10 +750,17 @@ test('EV_SABLONLARI ve ALT_AJAN_GOVDESI: hedef dizinler, ön yüzler ve gövde p
   assert.deepEqual(EV_SABLONLARI.antigravity.dizin, ['.gemini', 'config', 'agents']);
   assert.deepEqual(EV_SABLONLARI.opencode.dizin, ['.config', 'opencode', 'agents']);
   for (const ajan of AJANLAR) assert.equal(EV_SABLONLARI[ajan].dosyaAdi, `${ALT_AJAN_ADI}.md`);
-  assert.match(EV_SABLONLARI.zcode.onYuz, /^---\nname: cli-alt-ajan\ndescription: .+\n---\n$/);
+  assert.match(EV_SABLONLARI.zcode.onYuz, /^---\nname: cli-alt-ajan\ndescription: Normal ajanın bütün araçları ve yetkileriyle çalışır; .+\n---\n$/);
   assert.match(EV_SABLONLARI.antigravity.onYuz, /name: cli-alt-ajan/);
-  assert.match(EV_SABLONLARI.opencode.onYuz, /mode: subagent\npermission:\n  edit: deny/);
+  assert.match(EV_SABLONLARI.opencode.onYuz, /^---\ndescription: Normal ajanın bütün araçları ve yetkileriyle çalışır; .+\nmode: subagent\n---\n$/);
+  for (const ajan of AJANLAR) assert.ok(!EV_SABLONLARI[ajan].onYuz.includes('edit: deny'), ajan);
+  assert.match(EV_SABLONLARI.zcode.onYuz, /bütün araçları/);
+  assert.ok(ALT_AJAN_GOVDESI.startsWith('Sen cli-alt-ajan\'sın: normal kodlama ajanının bütün araçları'));
+  for (const yapi of ['context7', 'Trail-Code', 'ripwire', 'serena', 'context-mode', 'chrome-devtools', 'ponytail', 'simplify-codebase', 'vibesec', 'superpowers', 'fastsh']) {
+    assert.ok(ALT_AJAN_GOVDESI.includes(yapi), 'gövde yapıyı anmalı: ' + yapi);
+  }
   assert.ok(ALT_AJAN_GOVDESI.includes('durum') && ALT_AJAN_GOVDESI.includes('sor <cli>') && ALT_AJAN_GOVDESI.includes('Çıkış kodunu oku'));
+  assert.ok(!ALT_AJAN_GOVDESI.includes('Kendi başına dosya oluşturma'), 'gövde normal ajan yetkilerini kısıtlamamalı');
   assert.ok(Object.isFrozen(EV_SABLONLARI) && Object.isFrozen(EV_SABLONLARI.zcode));
   for (const ajan of AJANLAR) assert.ok(['canli', 'dokuman'].includes(EV_SABLONLARI[ajan].dogrulama));
 });

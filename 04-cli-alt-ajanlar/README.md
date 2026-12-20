@@ -1,6 +1,6 @@
 ---
-description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve ev sahibi ajanın alt ajan tanımı. Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202612192243"
+description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve normal ajanın bütün araçlarıyla çalışan ev sahibi alt ajan tanımı (ikinci görüş). Opsiyonel paket; kendi kurulum promptuyla eklenir."
+version: "v202612200707"
 ---
 
 # 04. CLI Alt Ajanları
@@ -35,6 +35,7 @@ Tek dosya: `cli-alt-ajan.mjs` — yalnız Node çekirdek modülleri (bağımlıl
 - **Ağaç denetimi:** koşu öncesi/sonrası `git status --porcelain`, `git diff`, `git diff --cached` ve izlenmeyen dosya stat'ları özetlenir; bilinen yazmalar (agy için `.serena/`) dışındaki değişiklik çıkış 5'tir.
 - **Kayıt:** `~/.agents/agents-tr/kayit/cli-alt-ajan/<YYYYMMDDHHMMSS>-<arac>.json` — istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu (son 4000 karakter). Ev yolları `%USERPROFILE%` biçiminde maskelenir.
 - **Alt ajan tanımı ve manifest:** ajan dosyası `~/.zcode/agents/cli-alt-ajan.md` (ZCode; kullanıcı düzeyi), `~/.gemini/config/agents/cli-alt-ajan.md` (Antigravity), `~/.config/opencode/agents/cli-alt-ajan.md` (OpenCode); manifest `~/.agents/agents-tr/cli-alt-ajan.json`. ZCode tanımı ön yüzü: `name`, `description`; gövde sistem istemidir.
+- **Alt ajan yetkileri:** alt ajan normal ajanın bütün araçları ve yetkileriyle çalışır (tanımda `tools` kısıtı yok; kural dosyası enjekte edilir, `injectAgentsMd` varsayılanı). Yapıları normal ajan gibi, kendi rol ve sınırlarında kullanır: doküman gerçeği (context7), kod aracı (Trail-Code), kapsam aracı (ripwire), dil sunucusu (serena), bağlam aracı (context-mode), tarayıcı denetimi (chrome-devtools), sadeleştirme ve güvenlik yapıları (ponytail, simplify-codebase, vibesec), beceri yapıları (superpowers), Windows'ta komut aracı (fastsh); aynı soruya ikinci aracı çağırmaz, listede olmayan ya da çalışmayanı düşüş ilkesiyle bildirir. Salt okunurluk yalnız `sor` ile sürülen CLI koşusuna aittir.
 
 ## Kurulum promptu
 
