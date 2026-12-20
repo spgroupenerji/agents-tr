@@ -1,11 +1,11 @@
 ---
 description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve her CLI için ayrı adlı ev sahibi alt ajan tanımları (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan; normal ajanın bütün araçlarıyla çalışır, ek görevi ikinci görüş). Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202612200732"
+version: "v202612200741"
 ---
 
 # 04. CLI Alt Ajanları
 
-> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede `agy` 1.6.1 kurulu; dört tanım yazıldı ve eski tek `cli-alt-ajan.md` kaldırıldı. Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (`doğrulanmalı`; kaynak 10).
+> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede yalnız `agy` 1.6.1 kurulu; **tanım yalnız kurulu ve seçilen CLI için yazılır** — `agy-alt-ajan.md` kuruldu; eski tek `cli-alt-ajan.md` ve kurulu olmayan üç CLI'nin tanımları silindi (ölçüm 2026-12-20). Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (`doğrulanmalı`; kaynak 10).
 
 ## Amaç
 
@@ -14,7 +14,7 @@ Ana kodlama ajanı (ZCode, Antigravity, OpenCode), kullanıcının makinesinde *
 ## Kapsam
 
 - **Opsiyoneldir, el kurulumu değildir.** Kendi kurulum promptu vardır; yapıştırılınca yalnız söylenen ajana eklenir. Global kurulum ve güncelleme bu dizine dokunmaz (`KURULUM.md` §0 madde 12).
-- **Kurulu olan kullanılır.** Dört CLI aranır; kurulu olmayan kurulmaz, hesap açılmaz, oturum açılmaz.
+- **Kurulu olan kullanılır.** Dört CLI aranır; kurulu olmayan kurulmaz, hesap açılmaz, oturum açılmaz. **Alt ajan tanımı yalnız kurulu CLI'ler için yazılır:** tek CLI kuruluysa doğrudan o; birden fazla kuruluysa hangileri için alt ajan kurulacağı kullanıcıya sorulur ve `--araclar` ile verilir; kurulu olmayan CLI seçilemez, tanımı yazılmaz.
 - **Dışında:** sürülen CLI'lerin kurulumu ve hesap/yetişkilendirme yönetimi; kişisel tarayıcı; VS Code (Copilot).
 
 ## Nasıl çalışır
@@ -25,7 +25,7 @@ Tek dosya: `cli-alt-ajan.mjs` — yalnız Node çekirdek modülleri (bağımlıl
 | --- | --- |
 | `durum [--json]` | PATH'te kurulu CLI'leri, sürümlerini ve `--help` bayraklarını denetler; hiçbir şey kurmaz |
 | `sor <arac> "<istek>" [--dizin <repo>] [--zaman-asimi <sn>] [--json]` | Aracı başsız ve salt okunur çalıştırır; yanıt, süre, ağaç denetimi, kayıt |
-| `kur --ajan <zcode\|antigravity\|opencode>[,…] [--uygula] [--kok <dizin>]` | Betiği, her CLI için ayrı adlı alt ajan tanımlarını (ev sahibi başına 4 dosya) ve manifesti yazar; bayraksız yalnız plan; eski tek tanımı (hash tutuyorsa) siler |
+| `kur --ajan <zcode\|antigravity\|opencode>[,…] [--araclar <agy,opencode,qodercli,cline>] [--uygula] [--kok <dizin>]` | Betiği ve **yalnız kurulu** CLI'ler için ayrı adlı alt ajan tanımlarını + manifesti yazar; tek kurulu CLI otomatik, birden fazla kuruluysa seçim kullanıcıya sorulup `--araclar` ile verilir; bayraksız yalnız plan; eski tek tanımı ya da seçim dışı kalan tanımı (hash tutuyorsa) siler |
 | `kaldir [--uygula]` | Manifeste göre kaldırır; kullanıcının değiştirdiği dosyaya dokunmaz |
 | `kayit [--son <N>] [--json]` | Zaman etiketli koşu kayıtlarını listeler |
 
@@ -46,7 +46,7 @@ Tek dosya: `cli-alt-ajan.mjs` — yalnız Node çekirdek modülleri (bağımlıl
 | `qodercli-alt-ajan` | Qoder CLI (`qodercli`) | `sor qodercli` ile ikinci görüş; not: düz metin yanıt |
 | `cline-alt-ajan` | Cline CLI (`cline`) | `sor cline` ile ikinci görüş; not: plan modu (`-p`) |
 
-Dördü de normal ajandır: aynı araçlar, aynı kural dosyası (araç sırası, düşüş ilkesi); CLI'si kurulu değilse söyleyip durur, kurmaz.
+Dördü de normal ajandır: aynı araçlar, aynı kural dosyası (araç sırası, düşüş ilkesi); CLI'si kurulu değilse söyleyip durur, kurmaz. Tanımlar bu makinede yalnız **kurulu ve seçilen** CLI'ler için yazılır (dördü birden değil).
 
 ## Kurulum promptu
 
@@ -57,10 +57,10 @@ Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajan
 1) En yeni vYYYYMMDDHHMM etiketini etiketli sığ klonla (klon içindeki betiği çalıştırma; yalnız oku).
 2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/ altına bayt kopyala.
 3) `node ~/.agents/agents-tr/cli-alt-ajan.mjs durum` ile kurulu CLI'leri listele; kurulu olmayanı kurma, oturum açma.
-4) `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur --ajan <etkin ajan>` planını göster; onayımı al; `--uygula` ile uygula (yalnız zcode|antigravity|opencode).
+4) Kurulu CLI'lerden hangileri için alt ajan kurulacağını bana sor (tek kuruluysa doğrudan o); seçimimi `--araclar <agy,opencode,qodercli,cline>` ile ver; `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur --ajan <etkin ajan> --araclar <seçim>` planını göster; onayımı al; `--uygula` ile uygula (yalnız zcode|antigravity|opencode; yalnız kurulu CLI'ler).
 5) En az bir CLI kuruluysa `sor <cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
 6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, deneme sonucu, kayıt yolu. Alt ajanlar (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan) yeni oturumda ya da /reload sonrası görünür.
-Sınırlar: CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
+Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
 ```
 
 ## Doğrulanmış gerçekler (2026-12-19; canlı ölçüm ve resmî doküman)
@@ -88,9 +88,9 @@ Sınırlar: CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız do
 
 ## Bu makinede durum (2026-12-20)
 
-- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya), `%USERPROFILE%\.zcode\agents\` altında dört alt ajan tanımı (`agy-alt-ajan.md`, `opencode-alt-ajan.md`, `qodercli-alt-ajan.md`, `cline-alt-ajan.md`), manifest. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` yok. Eski tek `cli-alt-ajan.md` kurulumla silindi (yedekleri `.eski-*`).
+- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya), `%USERPROFILE%\.zcode\agents\` altında **yalnız `agy-alt-ajan.md`** (kurulu tek CLI `agy` otomatik seçildi; `opencode`/`qodercli`/`cline` kurulu olmadığından tanımları `kur` ile silindi), manifest `zcode:agy`. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` yok. Eski tek `cli-alt-ajan.md` ve yedekler `.eski-*` olarak durur.
 - **Canlı `sor agy`** (sıfır deneme reposu, iki dosya; 2026-12-19): 18,1 sn, çıkış 0, `status: SUCCESS`, iki dosya `file:///` bağlantılarıyla okundu; `ağaç: değişmedi`; not: `.serena/` bilinen yazma; kayıt `~/.agents/agents-tr/kayit/cli-alt-ajan/20261219224004-agy.json`.
-- **ZCode alt ajanları:** dört tanım yazıldı; yeni adların araç listesinde görünmesi yeni oturum ya da `/reload` sonrası doğrulanır (`doğrulanmalı`).
+- **ZCode alt ajanları:** `agy-alt-ajan` kurulu; yeni oturum ya da `/reload` sonrası araç listesinde yalnız `agy-alt-ajan` görünür (`doğrulanmalı`; bu oturumda dört ad bir kez göründü, sonra üç tanım kuralla silindi).
 
 ## Güvenlik
 

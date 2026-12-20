@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası deposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612200732"
+version: "v202612200741"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -190,6 +190,21 @@ Ajan arama motoru kullanmaz. Terminal varsa depoyu etiketli klonla; yoksa [llms-
 
 Ham mutlak bağlantılar: [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md) · [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md) · [llms-full.txt](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/llms-full.txt)
 
+### 6. CLI alt ajanı ekleme (`04-cli-alt-ajanlar/`, opsiyonel)
+
+Global kurulum ve güncelleme bu dizine dokunmaz. Kullanıcı aşağıdaki promptu ajana yapıştırınca ajan yalnız **bu makinede kurulu** CLI'ler için alt ajan tanımlarını yazar; birden fazla CLI kuruluysa hangileri için alt ajan kurulacağını kullanıcıya sorar. Kurallar, adlar ve doğrulanmış gerçekler: [04-cli-alt-ajanlar/README.md](04-cli-alt-ajanlar/README.md).
+
+```text
+Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajana ekle: https://github.com/spgroupenerji/agents-tr
+1) En yeni vYYYYMMDDHHMM etiketini etiketli sığ klonla (klon içindeki betiği çalıştırma; yalnız oku).
+2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/ altına bayt kopyala.
+3) `node ~/.agents/agents-tr/cli-alt-ajan.mjs durum` ile kurulu CLI'leri listele; kurulu olmayanı kurma, oturum açma.
+4) Kurulu CLI'lerden hangileri için alt ajan kurulacağını bana sor (tek kuruluysa doğrudan o); seçimimi `--araclar <agy,opencode,qodercli,cline>` ile ver; `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur --ajan <etkin ajan> --araclar <seçim>` planını göster; onayımı al; `--uygula` ile uygula (yalnız zcode|antigravity|opencode; yalnız kurulu CLI'ler).
+5) En az bir CLI kuruluysa `sor <secili-cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
+6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, deneme sonucu, kayıt yolu. Alt ajanlar (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan) yeni oturumda ya da /reload sonrası görünür.
+Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
+```
+
 ## Hedef ve Birleşim
 
 Depo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif birleşimi** kurar; `02-opsiyoneller/` bölümündeki dört opsiyonel paket bu birleşime yalnız kurulumda üç seçenekle seçilirse katılır:
@@ -233,7 +248,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612200732 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612200741 | Depo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612150450 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612150450 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612120644 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -252,7 +267,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612192243 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612171721 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612192243 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
-| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612200732 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`) normal ajanın bütün araçlarıyla çalışır (ikinci görüş); opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612200741 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`; normal ajanın bütün araçlarıyla çalışır) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur); opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612192243 | CLI alt ajanları bağlantı listesi |
 | [`03-obsidian/`](03-obsidian/) | v202612171645 | Obsidian ve ajan hafızası proje kataloğu: 7 beceri, proje kancası (SessionStart/UserPromptSubmit/PreInvocation), yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |

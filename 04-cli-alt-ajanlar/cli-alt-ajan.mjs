@@ -85,8 +85,8 @@ Komutlar:
   durum [--json]                                       PATH'te kurulu CLI'leri listeler; sürüm ve beklenen bayrakları denetler. Hiçbir şey kurmaz.
   sor <arac> "<istek>" [--dizin <repo>] [--zaman-asimi <sn>] [--json]
                                                        Aracı başsız ve salt okunur çalıştırır; yanıtı, süreyi, ağaç denetimini ve kaydı döndürür.
-  kur --ajan <${AJANLAR.join('|')},…> [--plan|--uygula] [--kok <dizin>] [--json]
-                                                       Alt ajan tanımlarını (her CLI için ayrı ad) ve betiği ev dizinine yazar; bayraksız yalnız planı gösterir.
+  kur --ajan <${AJANLAR.join('|')},…> [--araclar <${ARACLAR.join('|')},…>] [--plan|--uygula] [--kok <dizin>] [--json]
+                                                       Yalnız kurulu CLI'ler için alt ajan tanımlarını (her CLI ayrı ad) ve betiği ev dizinine yazar; tek kurulu CLI otomatik, birden fazla kuruluysa --araclar seçimi (kullanıcıya sorulur); bayraksız yalnız plan.
   kaldir [--plan|--uygula] [--kok <dizin>] [--json]    Kurulumu manifeste göre kaldırır; kullanıcının değiştirdiği dosyaya dokunmaz.
   kayit [--son <N>] [--json]                           Zaman etiketli koşu kayıtlarını listeler.
   --help                                               Bu yardımı gösterir.
@@ -623,10 +623,24 @@ function manifestOku(yol) {
 }
 
 // Kurulum planı: betik bayt kopyası, dört CLI için ayrı adlı alt ajan tanımları (ev sahibi başına) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
-export function kurPlani({ ajanlar, kok = process.env, betikYolu } = {}) {
+export function kurPlani({ ajanlar, kok = process.env, betikYolu, araclar } = {}) {
   if (!Array.isArray(ajanlar) || ajanlar.length === 0) throw new Error('en az bir ajan verilmeli: ' + AJANLAR.join(', '));
   const bilinmeyen = ajanlar.filter((ajan) => !Object.hasOwn(EV_SABLONLARI, ajan));
   if (bilinmeyen.length) throw new Error('bilinmeyen ajan: ' + bilinmeyen.join(', ') + '; geçerli: ' + AJANLAR.join(', '));
+  // Yalnız PATH'te kurulu CLI'ler için tanım yazılır: tek kuruluysa otomatik; birden fazla kuruluysa seçim kullanıcıya sorulur (--araclar).
+  const kurulu = ARACLAR.filter((arac) => aracBul(CLILER[arac].komutlar, kok).bulundu);
+  if (!kurulu.length) throw new Error('kurulu CLI bulunamadı (' + ARACLAR.join(', ') + '): alt ajan kurulamaz; önce CLI kur ya da PATH\'i denetle');
+  let secilen = araclar;
+  if (secilen === undefined) {
+    if (kurulu.length === 1) secilen = kurulu;
+    else throw new Error('birden fazla CLI kurulu (' + kurulu.join(', ') + '): hangileri için alt ajan kurulacağı kullanıcıya sorulmalı; seçim --araclar <' + ARACLAR.join('|') + '> ile verilir');
+  } else {
+    if (!Array.isArray(secilen) || secilen.length === 0) throw new Error('--araclar boş olamaz; geçerli: ' + ARACLAR.join(', '));
+    const gecersiz = secilen.filter((arac) => !ARACLAR.includes(arac));
+    if (gecersiz.length) throw new Error('bilinmeyen araç: ' + gecersiz.join(', ') + '; geçerli: ' + ARACLAR.join(', '));
+    const kuruluDegil = secilen.filter((arac) => !kurulu.includes(arac));
+    if (kuruluDegil.length) throw new Error('kurulu olmayan araç seçildi: ' + kuruluDegil.join(', ') + '; kurulu: ' + kurulu.join(', '));
+  }
   const betik = fs.readFileSync(betikYolu || fileURLToPath(import.meta.url));
   const betikHedef = aracHedefi(kok);
   const manifestYolu = manifestHedefi(kok);
@@ -634,12 +648,13 @@ export function kurPlani({ ajanlar, kok = process.env, betikYolu } = {}) {
   const kalemler = [{ hedef: betikHedef, eylem: kalemDurumu(betikHedef, betik), ozet: 'araç betiği (bayt kopya)', icerik: betik }];
   const dosyalar = new Map();
   for (const d of Array.isArray(onceki?.dosyalar) ? onceki.dosyalar : []) {
-    if (d && d.ajan && d.arac) dosyalar.set(d.ajan + ':' + d.arac, d);
+    // Başka ev sahiplerinin kayıtları korunur; bu çağrıdaki ev sahipleri için yalnız seçilen (kurulu) araçlar yazılır.
+    if (d && d.ajan && d.arac && !ajanlar.includes(d.ajan)) dosyalar.set(d.ajan + ':' + d.arac, d);
   }
   for (const ajan of ajanlar) {
     const sablon = EV_SABLONLARI[ajan];
     const dogrulama = sablon.dogrulama === 'canli' ? 'canlı doğrulanmış' : 'belgeye göre; canlı doğrulanmadı';
-    for (const arac of ARACLAR) {
+    for (const arac of secilen) {
       const alt = ALT_AJANLAR[arac];
       const hedef = ajanHedefi(kok, ajan, arac);
       const icerik = sablon.onYuz(alt) + altAjanGovdesi(arac);
@@ -648,7 +663,7 @@ export function kurPlani({ ajanlar, kok = process.env, betikYolu } = {}) {
     }
   }
   // Yeni düzende üretilmeyen eski girdiler (ör. tek cli-alt-ajan.md): manifestteki özeti tutuyorsa silinir, kullanıcı değiştirdiyse bırakılır.
-  const yeniHedefler = new Set(kalemler.map((k) => k.hedef));
+  const yeniHedefler = new Set([...kalemler.map((k) => k.hedef), ...[...dosyalar.values()].map((d) => d.hedef)]);
   const eskiGirdiler = [...(onceki?.betik ? [{ hedef: onceki.betik.hedef, sha256: onceki.betik.sha256 }] : []), ...(Array.isArray(onceki?.dosyalar) ? onceki.dosyalar : [])];
   for (const eski of eskiGirdiler) {
     if (!eski || !eski.hedef || yeniHedefler.has(eski.hedef)) continue;
@@ -824,18 +839,21 @@ function kayitKomutu(argv, { kok, cikis }) {
 }
 
 function kurKomutu(argv, { kok, cikis }) {
-  const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false, options: { ajan: { type: 'string' }, plan: { type: 'boolean', default: false }, uygula: { type: 'boolean', default: false }, kok: { type: 'string' }, json: { type: 'boolean', default: false } } });
+  const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false, options: { ajan: { type: 'string' }, araclar: { type: 'string' }, plan: { type: 'boolean', default: false }, uygula: { type: 'boolean', default: false }, kok: { type: 'string' }, json: { type: 'boolean', default: false } } });
   if (values.plan && values.uygula) throw new Error('--plan ve --uygula birlikte verilmez');
   if (!values.ajan) throw new Error('--ajan zorunlu: ' + AJANLAR.join(', '));
   const ajanlar = values.ajan.split(',').map((a) => a.trim()).filter(Boolean);
+  const araclar = values.araclar === undefined ? undefined : values.araclar.split(',').map((a) => a.trim()).filter(Boolean);
   const evKok = values.kok === undefined ? kok : evKokKok(kok, values.kok);
-  const plan = kurPlani({ ajanlar, kok: evKok });
+  const kurulu = ARACLAR.filter((arac) => aracBul(CLILER[arac].komutlar, evKok).bulundu);
+  const plan = kurPlani({ ajanlar, kok: evKok, araclar });
   const yazdir = (hedef) => maskele(hedef, evKok);
   if (values.json) {
     const uygulama = values.uygula ? kurUygula(plan) : null;
-    cikis.yaz(JSON.stringify({ ajanlar, kalemler: plan.kalemler.map((k) => ({ hedef: yazdir(k.hedef), eylem: k.eylem, ozet: k.ozet })), uygulandi: Boolean(uygulama), yazilanlar: (uygulama?.yazilanlar || []).map(yazdir), yedekler: (uygulama?.yedekler || []).map(yazdir) }, null, 2));
+    cikis.yaz(JSON.stringify({ ajanlar, kurulu, araclar: araclar === undefined ? null : araclar, kalemler: plan.kalemler.map((k) => ({ hedef: yazdir(k.hedef), eylem: k.eylem, ozet: k.ozet })), uygulandi: Boolean(uygulama), yazilanlar: (uygulama?.yazilanlar || []).map(yazdir), yedekler: (uygulama?.yedekler || []).map(yazdir), silinenler: (uygulama?.silinenler || []).map(yazdir) }, null, 2));
     return CIKIS.TAMAM;
   }
+  cikis.yaz('kurulu CLI: ' + (kurulu.length ? kurulu.join(', ') : 'yok'));
   for (const kalem of plan.kalemler) cikis.yaz(`${kalem.eylem.padEnd(9)} ${yazdir(kalem.hedef)} — ${kalem.ozet}`);
   if (values.uygula) {
     const uygulama = kurUygula(plan);
