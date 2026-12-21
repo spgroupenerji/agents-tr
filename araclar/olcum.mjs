@@ -50,7 +50,7 @@ const KOD_UZANTILARI = new Set([
   '.sh', '.bash', '.ps1', '.html', '.css', '.scss', '.less', '.vue', '.svelte', '.astro'
 ]);
 const ARAC_ESLEME = Object.freeze({
-  bash: 'Bash', edit: 'Edit', read: 'Read', write: 'Write', grep: 'Grep', glob: 'Glob',
+  bash: 'Bash', shell: 'Bash', edit: 'Edit', read: 'Read', write: 'Write', grep: 'Grep', glob: 'Glob',
   webfetch: 'WebFetch', websearch: 'WebSearch', task: 'Task', todowrite: 'TodoWrite'
 });
 
@@ -321,6 +321,74 @@ export function kapanisMetni(oturum, sonuc) {
   return satirlar.join('\n');
 }
 
+// OpenCode 2.6+ araç çıktısı state.content metin parçalarında, hata metni state.error.message alanındadır.
+function opencodeCikti(p) {
+  const icerik = p && p.state && Array.isArray(p.state.content) ? p.state.content : [];
+  return icerik.map((c) => (c && typeof c.text === 'string' ? c.text : '')).join('');
+}
+
+function opencodeHataMetni(p) {
+  const e = p && p.state ? p.state.error : '';
+  if (typeof e === 'string') return e;
+  return e && typeof e.message === 'string' ? e.message : '';
+}
+
+function opencodeAracKaydi(p, yeniSema) {
+  const ad = p && (p.name || p.tool) ? (p.name || p.tool) : '?';
+  const hata = !(p && p.state && p.state.status === 'completed');
+  const cikti = yeniSema ? opencodeCikti(p) : (p && p.state ? p.state.output : '');
+  const hataMetni = yeniSema ? opencodeHataMetni(p) : ((p && p.state && (p.state.error || p.state.output)) || '');
+  const komut = p && p.state && p.state.input ? p.state.input.command : '';
+  return { ad, hata, cikti, hataMetni, komut };
+}
+
+function opencodeAracEkle(araclar, editNedenleri, bash, k) {
+  const bayt = baytHesapla(k.cikti);
+  araclarEkle(araclar, k.ad, { cagri: 1, hata: k.hata ? 1 : 0, bayt });
+  const adKucuk = k.ad.toLowerCase();
+  if (adKucuk === 'edit' && k.hata) editNedenleri[editNedeni(k.hataMetni)]++;
+  if (adKucuk !== 'bash' && adKucuk !== 'shell') return;
+  const sinif = komutSinifi(k.komut);
+  bash.toplam++;
+  bash[sinif]++;
+  bash.bayt += bayt;
+  if (sinif === 'okuma') bash.okumaBayt += bayt;
+  if (sinif === 'arama') bash.aramaBayt += bayt;
+}
+
+function opencodeAraclariTopla(kayitlar, yeniSema) {
+  const araclar = {};
+  const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
+  const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+  let bozuk = 0;
+  for (const r of kayitlar) {
+    let p;
+    try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
+    opencodeAracEkle(araclar, editNedenleri, bash, opencodeAracKaydi(p, yeniSema));
+  }
+  return { araclar, editNedenleri, bash, bozuk };
+}
+
+function opencodeTokenlariTopla(kayitlar) {
+  const token = { istekSayisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, enBuyukIstek: 0, buyukIstek: 0, ortalamaIstek: 0 };
+  let bozuk = 0;
+  for (const r of kayitlar) {
+    let m;
+    try { m = JSON.parse(r.data); } catch { bozuk++; continue; }
+    const t = m && m.tokens ? m.tokens : {};
+    const girdi = sayi(t.input);
+    token.istekSayisi++;
+    token.girdi += girdi;
+    token.cikti += sayi(t.output);
+    token.reasoning += sayi(t.reasoning);
+    token.cacheOkuma += sayi(t.cache && t.cache.read);
+    token.enBuyukIstek = Math.max(token.enBuyukIstek, girdi);
+    if (girdi >= BUYUK_ISTEK_TOKEN) token.buyukIstek++;
+  }
+  token.ortalamaIstek = token.istekSayisi ? Math.round(token.girdi / token.istekSayisi) : 0;
+  return { token, bozuk };
+}
+
 export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { simdi = Date.now() } = {}) {
   if (!fs.existsSync(dbYolu)) return kaynakYok(dbYolu, 'OpenCode veritabanı yok');
   const kesim = simdi - gun * GUN_MS;
@@ -331,47 +399,23 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
     return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) };
   }
   try {
-    const araclar = {};
-    const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
-    const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
-    let bozuk = 0;
-    for (const r of db.prepare('select data from part where time_created >= ? and json_extract(data, \'$.type\') = \'tool\'').all(kesim)) {
-      let p;
-      try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
-      const ad = p && p.tool ? p.tool : '?';
-      const durum = p && p.state && p.state.status ? p.state.status : '';
-      const hata = durum !== 'completed';
-      const cikti = p && p.state ? p.state.output : '';
-      const bayt = baytHesapla(cikti);
-      araclarEkle(araclar, ad, { cagri: 1, hata: hata ? 1 : 0, bayt });
-      if (ad.toLowerCase() === 'edit' && hata) editNedenleri[editNedeni((p.state && (p.state.error || p.state.output)) || '')]++;
-      if (ad.toLowerCase() === 'bash') {
-        const komut = p && p.state && p.state.input ? p.state.input.command : '';
-        const sinif = komutSinifi(komut);
-        bash.toplam++;
-        bash[sinif]++;
-        bash.bayt += bayt;
-        if (sinif === 'okuma') bash.okumaBayt += bayt;
-        if (sinif === 'arama') bash.aramaBayt += bayt;
-      }
-    }
-    const token = { istekSayisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, enBuyukIstek: 0, buyukIstek: 0, ortalamaIstek: 0 };
-    for (const r of db.prepare('select data from message where json_extract(data, \'$.role\') = \'assistant\' and json_extract(data, \'$.time.created\') >= ?').all(kesim)) {
-      let m;
-      try { m = JSON.parse(r.data); } catch { bozuk++; continue; }
-      const t = m && m.tokens ? m.tokens : {};
-      const girdi = sayi(t.input);
-      token.istekSayisi++;
-      token.girdi += girdi;
-      token.cikti += sayi(t.output);
-      token.reasoning += sayi(t.reasoning);
-      token.cacheOkuma += sayi(t.cache && t.cache.read);
-      token.enBuyukIstek = Math.max(token.enBuyukIstek, girdi);
-      if (girdi >= BUYUK_ISTEK_TOKEN) token.buyukIstek++;
-    }
-    token.ortalamaIstek = token.istekSayisi ? Math.round(token.girdi / token.istekSayisi) : 0;
-    const compaction = db.prepare('select count(*) n from part where time_created >= ? and json_extract(data, \'$.type\') = \'compaction\'').get(kesim).n;
-    return { durum: 'ok', kaynak: dbYolu, araclar, editNedenleri, bash, token, compaction: { toplam: sayi(compaction) }, bozukKayit: bozuk };
+    const tablolar = new Set(db.prepare("select name from sqlite_master where type = 'table'").all().map((r) => r.name));
+    const yeniSema = tablolar.has('session_part') && tablolar.has('session_message');
+    const aracKayitlari = yeniSema
+      ? db.prepare("select data from session_part where time_created >= ? and type = 'tool'").all(kesim)
+      : db.prepare("select data from part where time_created >= ? and json_extract(data, '$.type') = 'tool'").all(kesim);
+    const mesajKayitlari = yeniSema
+      ? db.prepare("select data from session_message where type = 'assistant' and json_extract(data, '$.time.created') >= ?").all(kesim)
+      : db.prepare("select data from message where json_extract(data, '$.role') = 'assistant' and json_extract(data, '$.time.created') >= ?").all(kesim);
+    const compaction = yeniSema
+      ? db.prepare("select count(*) n from session_part where time_created >= ? and type = 'compaction'").get(kesim).n
+      : db.prepare("select count(*) n from part where time_created >= ? and json_extract(data, '$.type') = 'compaction'").get(kesim).n;
+    const arac = opencodeAraclariTopla(aracKayitlari, yeniSema);
+    const tokenSonuc = opencodeTokenlariTopla(mesajKayitlari);
+    return {
+      durum: 'ok', kaynak: dbYolu, araclar: arac.araclar, editNedenleri: arac.editNedenleri, bash: arac.bash,
+      token: tokenSonuc.token, compaction: { toplam: sayi(compaction) }, bozukKayit: arac.bozuk + tokenSonuc.bozuk
+    };
   } finally {
     db.close();
   }

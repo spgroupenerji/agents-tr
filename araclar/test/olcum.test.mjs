@@ -101,6 +101,35 @@ test('opencodeOku: part ve message kayıtlarından araç ve token özetini çık
   assert.equal(sonuc.compaction.toplam, 1);
 });
 
+test('opencodeOku: session_part ve session_message şemasından araç ve token özetini çıkarır', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'opencode.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec(`
+    create table session_part (message_id text, session_id text, ordinal integer, type text, call_id text, time_created integer, time_updated integer, data text);
+    create table session_message (id text, session_id text, type text, seq integer, time_created integer, time_updated integer, data text);
+  `);
+  const simdi = Date.now();
+  const part = db.prepare('insert into session_part (type, time_created, data) values (?, ?, ?)');
+  part.run('tool', simdi, JSON.stringify({ type: 'tool', name: 'shell', state: { status: 'completed', input: { command: 'grep x a.txt' }, content: [{ type: 'text', text: 'a' }] } }));
+  part.run('tool', simdi, JSON.stringify({ type: 'tool', name: 'edit', state: { status: 'error', input: {}, error: { type: 'unknown', message: 'File has been modified since read' } } }));
+  part.run('tool', simdi, JSON.stringify({ type: 'tool', name: 'read', state: { status: 'completed', input: {}, content: [{ type: 'text', text: 'b' }] } }));
+  part.run('compaction', simdi, JSON.stringify({ type: 'compaction' }));
+  db.prepare('insert into session_message (type, time_created, data) values (?, ?, ?)').run('assistant', simdi, JSON.stringify({ tokens: { input: 1000, output: 10, reasoning: 5, cache: { read: 900 } }, time: { created: simdi } }));
+  db.close();
+
+  const sonuc = await opencodeOku(dbYolu, 7);
+  assert.equal(sonuc.durum, 'ok');
+  assert.equal(sonuc.araclar.Bash.cagri, 1);
+  assert.equal(sonuc.araclar.Bash.bayt, 1);
+  assert.equal(sonuc.araclar.Edit.hata, 1);
+  assert.equal(sonuc.editNedenleri.degisti, 1);
+  assert.equal(sonuc.bash.arama, 1);
+  assert.equal(sonuc.token.istekSayisi, 1);
+  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.compaction.toplam, 1);
+});
+
 test('kopruOku: zaman penceresindeki köprü çağrılarını sayar', (t) => {
   const dizin = gecici(t);
   const log = path.join(dizin, 'kopru.jsonl');
