@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612202043"
+version: "v202612210309"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -150,8 +150,9 @@ https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/11-ucboyut-ve-
 Şu bölümün araçlarını yalnız çalıştığın projeye kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle; önce planı göster, onay al.
 Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz) · KURULUM: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/KURULUM.md
 Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa KURULUM.md Aşama 3b'deki proje-kur altyapısını (proje-kur.mjs, skills-yukle.mjs, olcum.mjs, proje-kur/) global kural/MCP/beceri yazmadan etiketli kaynaktan ~/.agents/agents-tr/ altına kopyala ve surum.txt'e `<damga>` yaz. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; güncelleme ve artık adaylarını plana yazıp kullanıcıya sor; onay almadan yazma/güncelleme/silme.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar). Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt eskiyse onaydan sonra `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Bu bölümde paket-only satır yok; paket kurma.
+Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/seo-geo.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
+Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt eskiyse onaydan sonra `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla.
+Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle seo-geo --kuru-calisma` ile kurulacak becerileri planda göster; onaydan sonra aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa `--guncelle` ekleyerek proje kökünde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
 İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
 https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/12-seo-geo/linkler.md
 ```
@@ -248,7 +249,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612202043 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612210309 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -286,14 +287,14 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`10-programatik-video/linkler.md`](10-programatik-video/linkler.md) | v202612171748 | Kodla video üretimi ve seslendirme bağlantı listesi |
 | [`11-ucboyut-ve-simulasyon/`](11-ucboyut-ve-simulasyon/) | v202612192243 | 3B modelleme ve teknik simülasyon proje kataloğu |
 | [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612161809 | 3B/simulasyon bağlantı listesi |
-| [`12-seo-geo/`](12-seo-geo/) | v202612192243 | SEO, GEO ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
-| [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612161809 | SEO/GEO proje bağlantı listesi |
+| [`12-seo-geo/`](12-seo-geo/) | v202612210309 | SEO, GEO, pazarlama ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
+| [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612210309 | SEO/GEO proje bağlantı listesi |
 | [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612201307 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
-| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612201842 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
+| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612210309 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`13-denenecekler/`](13-denenecekler/) | v202612201147 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612192243 | Aynı havuzun bağlantı listesi |
-| [`14-alternatifler/`](14-alternatifler/) | v202612201147 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612171706 | Aynı havuzun bağlantı listesi |
+| [`14-alternatifler/`](14-alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
+| [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612210309 | Aynı havuzun bağlantı listesi |
 | [`15-dokumantasyon/`](15-dokumantasyon/) | v202612201147 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`15-dokumantasyon/linkler.md`](15-dokumantasyon/linkler.md) | v202612201147 | Resmî dokümantasyon bağlantı listesi |
 
@@ -370,7 +371,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/temizle.mjs` | Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir (kaldırma yalnız listelenir) |
 | `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
 | `araclar/proje-kur/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP ve kanca, manifest, doğrulama ve geri alma |
-| `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun`, `tersine-muhendislik`, `video`, `uc-boyut`; uyumluluk: `seo-geo`) ve bölüm-paket eşlemesi |
+| `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun`, `tersine-muhendislik`, `video`, `uc-boyut`, `seo-geo`) ve bölüm-paket eşlemesi |
 | `araclar/proje-kur/sablonlar/` | `proje-kur` adımlarının projeye kopyaladığı şablonlar: Obsidian ikinci beyin kancası (`obsidian-kanca.mjs`), kural metni (`obsidian-kural.txt`) ve ayar gizlilik dosyası (`obsidian-gitignore.txt`) |
 | `12-seo-geo/linkler.md` | SEO/GEO bağlantı listesi |
 | `13-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |

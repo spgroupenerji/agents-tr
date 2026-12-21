@@ -1,34 +1,7 @@
 {
   "surum": 1,
-  "guncelleme": "2026-12-17",
+  "guncelleme": "2026-12-21",
   "kayitlar": [
-    {
-      "ad": "seo-expert",
-      "takmaAdlar": [
-        "seo"
-      ],
-      "repo": "https://github.com/eyaprak/skills",
-      "kapsam": "proje",
-      "sinir": "Node (kalite kapısı), ağ.",
-      "adimlar": [
-        {
-          "tip": "kopyala",
-          "repo": "https://github.com/eyaprak/skills",
-          "yol": "seo-expert",
-          "beceri": "seo-expert"
-        }
-      ],
-      "dogrula": [
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/seo-expert/SKILL.md"
-        },
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/seo-expert/scripts/quality-gate.mjs"
-        }
-      ]
-    },
     {
       "ad": "geo-optimizer",
       "takmaAdlar": [

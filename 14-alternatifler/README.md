@@ -1,6 +1,6 @@
 ---
-description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin ve güvenlik alternatifleri."
-version: "v202612201147"
+description: "Zorunlu katalogdan çıkarılan, ihtiyaç halinde kurulabilecek kod zekâsı, hafıza, yöntem, tasarım, video, metin, SEO, pazarlama ve güvenlik alternatifleri."
+version: "v202612210309"
 ---
 
 # Alternatifler
@@ -84,3 +84,9 @@ Bu dizin, zorunlu kurulum kataloğundan ([01-yuklenecekler](../01-yuklenecekler/
 | Repo | Tür | Bağımlılık | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- | --- |
 | [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast) | CLI | API | Dinamik, indekslenmiş eylem uzayıyla çalışan tarayıcı ajanı (`jev` yerel denetçisi + `jev_ultrafast` Python kitaplığı + `browser-harness` CLI; MIT, Python ≥3.12, `browser-harness` 0.1.13, v0.1.0). 2026-12-15'te zorunlu katalogdan çıkarıldı ve makineden kaldırıldı; ihtiyaç halinde repo bağlantısındaki sabit commit (cf3c406) ile `uv tool install --with-executables-from browser-harness` kurulur. Yalnız `tarayici.mjs ac --sahib jev` ile alınan örnek üzerinden `BU_CDP_URL` ile bağlanır; `browser-harness-mcp` MCP olarak kaydedilmez; sayfa metni ve yazılan değerler TypeSafe/metin modeli API'sine gittiği için gizli veri ve parola içeren sayfada kullanılmaz; `TYPESAFE_API_KEY` ve `TEXT_MODEL_API_KEY` (OpenRouter) zorunludur; `BH_TELEMETRY=0`. | `uv tool install --with-executables-from browser-harness "git+<repo>@<commit>"` | alternatif |
+
+## 9. SEO ve Pazarlama Alternatifleri
+
+| Repo | Tür | Bağımlılık | Rol | Kurulum | Durum |
+| --- | --- | --- | --- | --- | --- |
+| [eyaprak/seo-expert](https://github.com/eyaprak/skills/tree/main/seo-expert) | skill | — | Uçtan uca SEO içerik hattı: trend analizi, derin araştırma, taslak onayı, 18 kontrollü kalite kapısı (puan ≥70, 2 yeniden deneme), FAQ ve Article JSON-LD ile yayına hazır HTML. **Sınır:** Node v18+ (kalite kapısı ve HTML biçimleme), ağ; görsel üretimi için `GOOGLE_GEMINI_API_KEY` isteğe bağlıdır. 2026-12-21'de `12-seo-geo/` proje kataloğundan buraya taşındı; ihtiyaç halinde `eyaprak/skills` deposu klonlanıp `seo-expert/` klasörü `.agents/skills/seo-expert` altına kopyalanır. | `git clone --depth 1` | alternatif |

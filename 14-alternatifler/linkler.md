@@ -1,6 +1,6 @@
 ---
 description: "Alternatif araç havuzunun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612171706"
+version: "v202612210309"
 ---
 
 # Bağlantılar
@@ -41,3 +41,4 @@ version: "v202612171706"
 - https://github.com/morluto/rea
 - https://github.com/usestrix/strix
 - https://github.com/browser-use/jev-ultrafast
+- https://github.com/eyaprak/skills/tree/main/seo-expert
