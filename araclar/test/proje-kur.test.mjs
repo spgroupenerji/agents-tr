@@ -704,6 +704,63 @@ test('obsidian kancası: ayar katmanları, doluluk paneli ve --baslat', (t) => {
   assert.ok(iki.stdout.includes('zaten var'));
 });
 
+test('obsidian kancası: --ayarla kasa yolunu ve proje eşlemesini doğrularak yazar; --baslat ve --durum çalışır', (t) => {
+  const ortam = obsidianKancasi(t, { ayar: false, kasaYok: true });
+  const yaz = (goreli, icerik) => {
+    const tam = path.join(ortam.kasa, goreli);
+    fs.mkdirSync(path.dirname(tam), { recursive: true });
+    fs.writeFileSync(tam, icerik, 'utf8');
+  };
+  yaz('hafiza/INDEKS.md', '# INDEKS\n- harita\n');
+  yaz('hafiza/PROFIL.md', '# PROFIL\n- tercih\n');
+  const ayar = ortam.calistir(['--ayarla', '--kasa', path.relative(ortam.proje, ortam.kasa), '--proje-adi', 'innopark']);
+  assert.equal(ayar.status, 0, ayar.stderr);
+  assert.ok(ayar.stdout.includes('yerel.json'));
+  assert.ok(ayar.stdout.includes('proje.json'));
+  const yerel = JSON.parse(fs.readFileSync(path.join(ortam.proje, '.agents', 'obsidian', 'yerel.json'), 'utf8'));
+  assert.equal(yerel.kasa, path.resolve(ortam.kasa));
+  const projeAyar = JSON.parse(fs.readFileSync(path.join(ortam.proje, '.agents', 'obsidian', 'proje.json'), 'utf8'));
+  assert.equal(projeAyar.proje, 'innopark');
+  const durum = ortam.calistir(['--durum']);
+  assert.equal(durum.status, 0, durum.stderr);
+  assert.ok(durum.stdout.includes('proje: innopark'));
+  assert.ok(durum.stdout.includes('kasaKaynagi: yerel'));
+  assert.ok(durum.stdout.includes('01_calisma/innopark/KONU.md: yok | öneri: --baslat'));
+  const baslat = ortam.calistir(['--baslat']);
+  assert.equal(baslat.status, 0, baslat.stderr);
+  assert.ok(fs.existsSync(path.join(ortam.kasa, '01_calisma', 'innopark', 'KONU.md')));
+});
+
+test('obsidian kancası: --ayarla geçersiz değerleri reddeder, mevcut ayarı korur', (t) => {
+  const ortam = obsidianKancasi(t, { ayar: false, kasaYok: true });
+  const bosKasa = path.join(ortam.kok, 'bos-kasa');
+  fs.mkdirSync(bosKasa);
+  const gecersizKasa = ortam.calistir(['--ayarla', '--kasa', bosKasa, '--proje-adi', 'innopark']);
+  assert.equal(gecersizKasa.status, 1);
+  assert.match(gecersizKasa.stderr, /kasa geçersiz/);
+  assert.ok(!fs.existsSync(path.join(ortam.proje, '.agents', 'obsidian', 'yerel.json')));
+  const yaz = (goreli, icerik) => {
+    const tam = path.join(ortam.kasa, goreli);
+    fs.mkdirSync(path.dirname(tam), { recursive: true });
+    fs.writeFileSync(tam, icerik, 'utf8');
+  };
+  yaz('hafiza/INDEKS.md', '# INDEKS\n- harita\n');
+  const ayarDizini = path.join(ortam.proje, '.agents', 'obsidian');
+  fs.mkdirSync(ayarDizini, { recursive: true });
+  fs.writeFileSync(path.join(ayarDizini, 'yerel.json'), JSON.stringify({ kasa: 'eski', korunan: 'kalir' }), 'utf8');
+  const ok = ortam.calistir(['--ayarla', '--kasa', ortam.kasa, '--proje-adi', 'yeni-proje']);
+  assert.equal(ok.status, 0, ok.stderr);
+  const yerel = JSON.parse(fs.readFileSync(path.join(ayarDizini, 'yerel.json'), 'utf8'));
+  assert.equal(yerel.kasa, path.resolve(ortam.kasa));
+  assert.equal(yerel.korunan, 'kalir');
+  const gecersizAd = ortam.calistir(['--ayarla', '--proje-adi', '../kacis']);
+  assert.equal(gecersizAd.status, 1);
+  assert.match(gecersizAd.stderr, /proje adı geçersiz/);
+  const bosSecenek = ortam.calistir(['--ayarla']);
+  assert.equal(bosSecenek.status, 1);
+  assert.match(bosSecenek.stderr, /--kasa <dizin> ya da --proje-adi <ad>/);
+});
+
 test('obsidian kancası: --kaydet biçim, sınır, tekrar önleme ve günlük hedefi uygular', (t) => {
   const { kasa, calistir } = obsidianKancasi(t);
   const konuYolu = path.join(kasa, '01_calisma', 'proje', 'KONU.md');

@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612201307"
+version: "v202612210356"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -21,8 +21,8 @@ Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir a
 ## 2. Akış
 
 1. Katalogdan kaydı bul: `proje-kur liste` ve `proje-kur plan <ad|url> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`.
-2. Planı gör: hedef dizinler, adımlar, doğrulama. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez.
-3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; mevcut kaydı onayla yenilemek için `--guncelle` eklenir (`plan`/`durum` mevcut durumu gösterir).
+2. Planı gör: hedef dizinler, adımlar, doğrulama. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez. Bölüm ayarı gerekiyorsa (ör. `obsidian-hafiza` için `--kasa <dizin> --proje-adi <ad>`) bu değerler plana yazılır.
+3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; açık kullanıcı istemi kurulum onayıdır. Güncelleme (`--guncelle`), silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da kullanıcının açıkça vermediği proje dışı hedefe yazma öncesi ayrı açık onay alınır. Kurulum sonrası bölüm ayarları (ör. `node <proje>/.agents/obsidian/kanca.mjs --ayarla --kasa <dizin> --proje-adi <ad>`, `--baslat`, `--durum`) plan ve uygulama kapsamındadır (`plan`/`durum` mevcut durumu gösterir).
 4. Doğrula: betik `dogrula` adımlarını çalıştırır; çıkış 0 değilse kayıt `dogrulama-hatasi` olarak manifeste yazılır.
 5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP, pip/npm paketleri, şablon dosyaları, kural blokları ve kancaları tutar.
 6. Kaldır: `proje-kur kaldir <ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler.
@@ -96,7 +96,7 @@ Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256
 - Proje kapsamında global `npm i -g`, `uv tool install`, `pipx install`.
 - Global ajan yapılandırmasına yazmak; proje becerisini `~/.agents/skills` köküne kopyalamak.
 - Sürüm uydurmak, `@latest` kullanmak, doğrulanmamış ikili çalıştırmak.
-- Kullanıcı onayı olmadan proje dışına yazmak.
+- Kullanıcı onayı olmadan proje dışına yazmak; kullanıcının açıkça verdiği kasa dizini onaylıdır ve yalnız `hafiza/`, `01_calisma/<proje>/` ile proje `.agents/obsidian/` ayar dosyalarına yazılır.
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
 - Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
 - Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 11 Agent-Reach satırı).

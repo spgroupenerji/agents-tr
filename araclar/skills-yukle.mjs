@@ -474,12 +474,21 @@ function yaz(sonuc, json) {
   console.log(JSON.stringify(sonuc, null, 2));
 }
 
+function cozumleGirdi(values) {
+  if (values.proje && values.hedef) throw new Error('--proje ve --hedef birlikte kullanılamaz');
+  return {
+    paketKoku: values['paket-koku'] || VARSAYILAN_PAKET_KOKU,
+    hedefKok: values.hedef || path.join(values.proje ? path.resolve(values.proje) : depoKoku(), '.agents')
+  };
+}
+
 async function ana() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       ev: { type: 'string', default: os.homedir() },
       'paket-koku': { type: 'string', default: '' },
+      proje: { type: 'string', default: '' },
       hedef: { type: 'string', default: '' },
       json: { type: 'boolean', default: false },
       'kuru-calisma': { type: 'boolean', default: false },
@@ -487,8 +496,7 @@ async function ana() {
       yardim: { type: 'boolean', default: false }
     }
   });
-  const paketKoku = values['paket-koku'] || VARSAYILAN_PAKET_KOKU;
-  const hedefKok = values.hedef || path.join(depoKoku(), '.agents');
+  const { paketKoku, hedefKok } = cozumleGirdi(values);
   const komut = positionals[0] || 'durum';
   const paket = positionals[1] || '';
   if (values.yardim || komut === 'yardim') {

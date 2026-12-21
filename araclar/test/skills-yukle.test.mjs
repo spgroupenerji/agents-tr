@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { depoDurumu, manifestKayitTuru, paketKaldir, paketleriTemizle, paketListesi, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
+
+const BETIK = fileURLToPath(new URL('../skills-yukle.mjs', import.meta.url));
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-yukle-'));
@@ -27,6 +30,20 @@ function ortam(t) {
   beceriOlustur(path.join(paketKoku, 'video'), 'brag');
   return { dizin, paketKoku, hedefKok };
 }
+
+test('CLI --proje: becerileri verilen proje dizinine yükler, --hedef ile çakışmayı reddeder', (t) => {
+  const { dizin, paketKoku } = ortam(t);
+  const proje = path.join(dizin, 'seçili-proje');
+  fs.mkdirSync(proje, { recursive: true });
+  const sonuc = spawnSync(process.execPath, [BETIK, 'yukle', 'video', '--proje', proje, '--paket-koku', paketKoku], { encoding: 'utf8' });
+  assert.equal(sonuc.status, 0, sonuc.stderr);
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'skills', 'brag', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'tr-yukleme.json')));
+  assert.ok(!fs.existsSync(path.join(dizin, 'repo', '.agents', 'skills', 'brag')));
+  const cakisma = spawnSync(process.execPath, [BETIK, 'yukle', 'video', '--proje', proje, '--hedef', path.join(proje, '.agents'), '--paket-koku', paketKoku], { encoding: 'utf8' });
+  assert.equal(cakisma.status, 1);
+  assert.match(cakisma.stderr, /birlikte kullanılamaz/);
+});
 
 test('paketAdiGecerliMi: yol ve tire ile başlayan adları reddeder', () => {
   assert.equal(paketAdiGecerliMi('oyun'), true);

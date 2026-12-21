@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: repo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve 02-opsiyoneller seçimini platformun global ortamına kuran icra adımları."
-version: "v202612202034"
+version: "v202612210356"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -11,7 +11,7 @@ version: "v202612202034"
 ## 0. Kapsam ve değişmezler
 
 - **Yüklenenler:** `AGENTS-tr.md` anayasasının birebir İngilizce çevirisi olan `AGENTS-en.md` + `01-yuklenecekler/` envanterindeki `Kapsam=çekirdek` araçlar ve beceriler + `02-opsiyoneller/envanter.md` satırlarından kurulum planında üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) seçilenler.
-- **Bölüm varsayılanı:** Kullanıcı bir `03`, `05`–`12` bölüm linkini verip "kur" derse kurulum **proje bazlıdır**; ajan `proje-kur ... --proje .` çalıştırır ve global yapılandırmaya yazmaz. Global kurulum yalnız kullanıcı açıkça "global kur" dediğinde ve yalnız bu protokolün kapsamındaki `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; bölümlerin global kurulum yolu yoktur.
+- **Bölüm varsayılanı:** Kullanıcı bir `03`, `05`–`12` bölüm linkini verip "kur" derse kurulum **proje bazlıdır**; ajan hedef proje dizinini (kullanıcı vermediyse çalışma dizinini) `--proje <dizin>` ile kullanır ve global yapılandırmaya yazmaz. Hedef proje dizini ve bölüm ayarları (03-obsidian için kasa dizini, proje adı) eksikse tek soruda istenir; bu açık istem kurulum onayıdır, yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma öncesi ayrı açık onay beklenir. Global kurulum yalnız kullanıcı açıkça "global kur" dediğinde ve yalnız bu protokolün kapsamındaki `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; bölümlerin global kurulum yolu yoktur.
 - **Çeviri eşitliği:** `AGENTS-tr.md` Türkçe kaynaktır, `AGENTS-en.md` onun birebir çevirisidir; iki dosya aynı damgayı ve aynı bölüm/kural numaralarını taşır. Global kural dosyasına İngilizce dosyanın içeriği yazılır.
 - **Platform kapsamı (yalnız kendi platformu):** Kullanıcı açıkça "bilgisayardaki tüm kurulu ajan/araçlar için kur" gibi bir ifade kullanmadıkça ajan kurulum ve güncellemeyi **yalnızca kendi çalıştığı aktif platform** için yapar; makinedeki diğer platformların kural, beceri veya MCP yapılandırmalarına dokunmaz.
 - **Çoklu platformda gerçek kurulum şartı:** Kullanıcı bilgisayardaki tüm kurulu ajan/araçlar için kurulum veya güncelleme isterse ajan önce makinede **gerçekten kurulu olan** platformları doğrular (`platformlar.md` tespit işaretleri + kurulu ikili/komut varlığı) ve **yalnız kurulu olan platformlar** için kurulum yapar. Tarama, platform matrisinde satırı olan platformlarla sınırlıdır; kurulu olmayan ya da matriste olmayan platform için (ör. Claude Code, Cursor) dizin açılmaz, komut çalıştırılmaz.

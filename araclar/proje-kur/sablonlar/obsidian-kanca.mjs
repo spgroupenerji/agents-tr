@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Proje bazlı Obsidian ikinci beyin kancası: ZCode (SessionStart, UserPromptSubmit) ve Antigravity (SessionStart, PreInvocation) için bağlam enjekte eder.
 // Kanca yalnız kasadaki hafiza/ sayfaları ile aktif proje KONU.md dosyasını okur; kayitlar/, raw/ ve .obsidian okunmaz.
-// Elle kullanım: node kanca.mjs --durum | --baglam | --istem "<görev>" | --istem-stdin | --ara "<sorgu>" | --baslat | --kaydet --hedef <ad> --metin "<karar>"
+// Elle kullanım: node kanca.mjs --durum | --baglam | --istem "<görev>" | --istem-stdin | --ara "<sorgu>" | --ayarla --kasa "<yol>" [--proje-adi "<ad>"] | --baslat | --kaydet --hedef <ad> --metin "<karar>"
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -200,6 +200,68 @@ function ayarOku(proje) {
     projeUyarisi: projeKarari.uyari
   };
 }
+
+function ayarDizini(proje) {
+  const ara = path.join(proje, '.agents');
+  const dizin = path.join(ara, 'obsidian');
+  for (const [yol, ad] of [[ara, '.agents'], [dizin, '.agents/obsidian']]) {
+    try {
+      const st = fs.lstatSync(yol);
+      if (st.isSymbolicLink() || !st.isDirectory()) throw new Error('ayar dizini güvenli değil: ' + ad);
+    } catch (e) {
+      if (!e || e.code !== 'ENOENT') throw e;
+    }
+  }
+  fs.mkdirSync(dizin, { recursive: true });
+  return dizin;
+}
+
+function ayarDosyaYolu(dizin, ad) {
+  const yol = path.join(dizin, ad);
+  try {
+    const st = fs.lstatSync(yol);
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error('ayar dosyası güvenli değil: ' + ad);
+  } catch (e) {
+    if (!e || e.code !== 'ENOENT') throw e;
+  }
+  return yol;
+}
+
+function jsonDosyaYaz(yol, veri) {
+  const gecici = yol + '.gecici-' + process.pid + '-' + randomUUID();
+  fs.writeFileSync(gecici, JSON.stringify(veri, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  try {
+    fs.renameSync(gecici, yol);
+  } catch {
+    try {
+      fs.copyFileSync(gecici, yol);
+    } finally {
+      try { fs.rmSync(gecici, { force: true }); } catch { /* geçici dosya yoksa sorun değil */ }
+    }
+  }
+}
+
+function ayarVerisiHazirla(proje, ad, alan, deger) {
+  const dosya = ayarDosyasiOku(proje, ad);
+  if (dosya.hata) throw new Error(dosya.hata);
+  return { ad, alan, deger, veri: { ...dosya.veri, [alan]: deger } };
+}
+
+function ayarla(proje, secenek) {
+  const kasaHam = String(secenek.kasa ?? '').trim();
+  const projeHam = String(secenek.proje ?? '').trim();
+  if (!kasaHam && !projeHam) throw new Error('--ayarla için --kasa <dizin> ya da --proje-adi <ad> gerekli');
+  const kasaYol = kasaHam ? path.resolve(proje, kasaHam) : '';
+  if (kasaYol && !kasaDosyasi(kasaYol, 'hafiza', 'INDEKS.md')) throw new Error('kasa geçersiz ya da hafiza/INDEKS.md yok: ' + kasaYol);
+  const projeAd = projeHam ? guvenliAd(projeHam) : '';
+  if (projeHam && !projeAd) throw new Error('proje adı geçersiz: ' + projeHam);
+  const yazilacaklar = [];
+  if (kasaHam) yazilacaklar.push(ayarVerisiHazirla(proje, 'yerel.json', 'kasa', kasaYol));
+  if (projeHam) yazilacaklar.push(ayarVerisiHazirla(proje, 'proje.json', 'proje', projeAd));
+  const dizin = ayarDizini(proje);
+  for (const y of yazilacaklar) jsonDosyaYaz(ayarDosyaYolu(dizin, y.ad), y.veri);
+  return yazilacaklar.map(({ ad, alan, deger }) => ({ dosya: '.agents/obsidian/' + ad, alan, deger }));
+}
 function projeAdi(proje, ayar) {
   return guvenliAd(ayar.proje) || guvenliAd(path.basename(path.resolve(proje))) || 'proje';
 }
@@ -378,7 +440,7 @@ function oturumBaglami(proje) {
   if (ayar.kasaHatasi) return '[Obsidian hafızası] Yapılandırma hatası: ' + ayar.kasaHatasi + '; kasa okunmadı.';
   const bulunan = kasaBul(proje, ayar);
   if (!bulunan) {
-    return '[Obsidian hafızası] Kasa bulunamadı. `.agents/obsidian/yerel.json` (ya da eski `.agents/obsidian/ayar.json`) içine `{"kasa":"<kasa yolu>"}` yaz ya da `OBSIDIAN_SP_KASA` ortam değişkenini ayarla; kasa kökünde `hafiza/INDEKS.md` bulunmalı.';
+    return '[Obsidian hafızası] Kasa bulunamadı. `node .agents/obsidian/kanca.mjs --ayarla --kasa "<kasa yolu>" --proje-adi "<proje adı>"` çalıştır ya da `.agents/obsidian/yerel.json` (eski `.agents/obsidian/ayar.json`) içine `{"kasa":"<kasa yolu>"}` yaz; `OBSIDIAN_SP_KASA` ortam değişkeni de kullanılabilir; kasa kökünde `hafiza/INDEKS.md` bulunmalı.';
   }
   const kasa = bulunan.yol;
   const ad = projeAdi(proje, ayar);
@@ -398,7 +460,7 @@ function oturumBaglami(proje) {
   const parcalar = [onek];
   for (const anahtar of ['indeks', 'profil', 'beceri', 'konu']) if (bloklar[anahtar]) parcalar.push(bloklar[anahtar]);
   if (!icerikler.konu) {
-    const eksik = '\n\n## Aktif proje kaydı\n01_calisma/' + ad + '/KONU.md bulunamadı; proje adı farklıysa `.agents/obsidian/proje.json` ya da `.agents/obsidian/ayar.json` içine `{"proje":"<01_calisma adı>"}` yaz veya `node .agents/obsidian/kanca.mjs --baslat` çalıştır. Kalıcı kararları bu dosyaya tek satır olarak yaz.';
+    const eksik = '\n\n## Aktif proje kaydı\n01_calisma/' + ad + '/KONU.md bulunamadı; proje adı farklıysa `node .agents/obsidian/kanca.mjs --ayarla --proje-adi "<01_calisma adı>"` çalıştır ya da `.agents/obsidian/proje.json` / `.agents/obsidian/ayar.json` içine `{"proje":"<01_calisma adı>"}` yaz ve `node .agents/obsidian/kanca.mjs --baslat` çalıştır. Kalıcı kararları bu dosyaya tek satır olarak yaz.';
     if (baytUzunlugu(eksik) <= kalan) parcalar.push(eksik);
   }
   return parcalar.join('');
@@ -820,7 +882,7 @@ function kaydet(proje, secenek) {
   if (ayar.kasaHatasi) throw new Error('Yapılandırma hatası: ' + ayar.kasaHatasi);
   if (ayar.projeUyarisi) throw new Error('Proje ayarı geçersiz: ' + ayar.projeUyarisi);
   const bulunan = kasaBul(proje, ayar);
-  if (!bulunan) throw new Error('Kasa bulunamadı; .agents/obsidian/yerel.json ya da OBSIDIAN_SP_KASA ayarla');
+  if (!bulunan) throw new Error('Kasa bulunamadı; `node .agents/obsidian/kanca.mjs --ayarla --kasa "<kasa dizini>" --proje-adi "<proje adı>"` çalıştır ya da OBSIDIAN_SP_KASA ayarla');
   const ad = projeAdi(proje, ayar);
   const hedefAdi = String(secenek.hedef || '').trim().toLowerCase();
   const tanim = yazmaTanimi(hedefAdi, ad, yerelTarih());
@@ -849,7 +911,7 @@ function baslat(proje) {
   if (ayar.kasaHatasi) throw new Error('Yapılandırma hatası: ' + ayar.kasaHatasi);
   if (ayar.projeUyarisi) throw new Error('Proje ayarı geçersiz: ' + ayar.projeUyarisi);
   const bulunan = kasaBul(proje, ayar);
-  if (!bulunan) throw new Error('Kasa bulunamadı; .agents/obsidian/yerel.json ya da OBSIDIAN_SP_KASA ayarla');
+  if (!bulunan) throw new Error('Kasa bulunamadı; `node .agents/obsidian/kanca.mjs --ayarla --kasa "<kasa dizini>" --proje-adi "<proje adı>"` çalıştır ya da OBSIDIAN_SP_KASA ayarla');
   const ad = projeAdi(proje, ayar);
   const parcalar = ['01_calisma', ad, 'KONU.md'];
   const hedef = yazmaYoluCoz(bulunan.yol, parcalar, true);
@@ -883,7 +945,7 @@ function aramaYap(proje, sorgu) {
   if (ayar.kasaHatasi) throw new Error('Yapılandırma hatası: ' + ayar.kasaHatasi);
   if (ayar.projeUyarisi) throw new Error('Proje ayarı geçersiz: ' + ayar.projeUyarisi);
   const bulunan = kasaBul(proje, ayar);
-  if (!bulunan) throw new Error('Kasa bulunamadı; .agents/obsidian/yerel.json ya da OBSIDIAN_SP_KASA ayarla');
+  if (!bulunan) throw new Error('Kasa bulunamadı; `node .agents/obsidian/kanca.mjs --ayarla --kasa "<kasa dizini>" --proje-adi "<proje adı>"` çalıştır ya da OBSIDIAN_SP_KASA ayarla');
   const kelimeler = trKatla(sorgu).split(/\s+/).filter(Boolean);
   if (!kelimeler.length) throw new Error('arama sorgusu boş olamaz');
   const ad = projeAdi(proje, ayar);
@@ -918,6 +980,11 @@ async function stdinOku(enFazla) {
 
 function cliDurum(proje) {
   durumYazdir(proje);
+}
+
+function cliAyarla(proje) {
+  const sonuc = ayarla(proje, { kasa: argDeger('--kasa'), proje: argDeger('--proje-adi') });
+  for (const s of sonuc) process.stdout.write('ayar yazıldı: ' + s.dosya + ' (' + s.alan + '=' + s.deger + ')\n');
 }
 
 function cliBaslat(proje) {
@@ -965,6 +1032,7 @@ function cliIstem(proje) {
 
 const CLI_ISLEYICILERI = [
   ['--durum', cliDurum],
+  ['--ayarla', cliAyarla],
   ['--baslat', cliBaslat],
   ['--baglam', cliBaglam],
   ['--ara', cliAra],
@@ -1037,7 +1105,7 @@ async function main() {
   kancaOlayi(proje, olay);
 }
 
-const CLI_BAYRAKLARI = ['--durum', '--baslat', '--baglam', '--ara', '--kaydet', '--istem', '--istem-stdin'];
+const CLI_BAYRAKLARI = ['--durum', '--ayarla', '--baslat', '--baglam', '--ara', '--kaydet', '--istem', '--istem-stdin'];
 main().catch((e) => {
   if (CLI_BAYRAKLARI.some((b) => process.argv.includes(b))) {
     process.stderr.write('Obsidian kancası hatası: ' + (e && e.message ? e.message : String(e)) + '\n');
