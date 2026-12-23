@@ -77,10 +77,16 @@ test('kullaniciKisayolTanimi: kullanıcının Chrome kısayolunu port bayraklar�
   const kok = geciciDizin(t, 'kisayol-kullanici-');
   const appdata = geciciDizin(t, 'kisayol-kullanici-appdata-');
   const tanim = kullaniciKisayolTanimi(config(kok), { appdata });
-  assert.equal(tanim.hedefYolu, path.join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome.lnk'));
+  assert.equal(tanim.hedefYolu, path.join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome Test p9222.lnk'));
   assert.equal(tanim.hedef, path.join(kok, 'chrome-win64', 'chrome.exe'));
   assert.deepEqual(tanim.argumanlar, BAYRAKLAR);
   assert.ok(tanim.aciklama.length > 0, 'kısayol açıklaması boş olmamalı');
+});
+
+test('kullaniciKisayolTanimi: kısayol adı portu taşır', (t) => {
+  const kok = geciciDizin(t, 'kisayol-portad-');
+  const appdata = geciciDizin(t, 'kisayol-portad-appdata-');
+  assert.ok(kullaniciKisayolTanimi(config(kok), { port: 9300, appdata }).hedefYolu.endsWith('Chrome Test p9300.lnk'));
 });
 
 test('kisayolTanimi: geçersiz kısayol adı reddedilir', (t) => {
@@ -213,19 +219,19 @@ test('tarayici.mjs kisayol: geçersiz yer hata çıkışıyla raporlanır', asyn
   assert.match(String(hata.hataCikti || hata.message), /--yer geçersiz/);
 });
 
-test('kullanici-kisayol.mjs --plan: Chrome.lnk tanımını basar, dosya yazmaz', async (t) => {
+test('kullanici-kisayol.mjs --plan: Chrome Test p9222.lnk tanımını basar, dosya yazmaz', async (t) => {
   const kok = geciciDizin(t, 'kisayol-kullanici-cli-');
   fs.writeFileSync(path.join(kok, 'tarayici.json'), JSON.stringify({ uygulama: path.join(kok, 'chrome-win64', 'chrome.exe') }));
   const betik = fileURLToPath(new URL('../tarayici/kullanici-kisayol.mjs', import.meta.url));
   const cikti = await kos(['--plan'], kok, betik);
   const tanim = JSON.parse(cikti);
   assert.equal(tanim.hedef, path.join(kok, 'chrome-win64', 'chrome.exe'));
-  assert.ok(tanim.hedefYolu.endsWith(path.join('Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome.lnk')));
+  assert.ok(tanim.hedefYolu.endsWith(path.join('Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome Test p9222.lnk')));
   assert.deepEqual(tanim.argumanlar, BAYRAKLAR);
   assert.deepEqual(fs.readdirSync(kok), ['tarayici.json']);
 });
 
-test('kullaniciKisayolTanimi: geçici masaüstüne Chrome.lnk yazar ve --sil kaldırır', async (t) => {
+test('kullaniciKisayolTanimi: geçici masaüstüne Chrome Test p9222.lnk yazar ve --sil kaldırır', async (t) => {
   if (process.platform !== 'win32') {
     t.skip('kısayol yazımı yalnız Windows\'ta yapılabilir');
     return;
@@ -239,6 +245,6 @@ test('kullaniciKisayolTanimi: geçici masaüstüne Chrome.lnk yazar ve --sil kal
   const tanim = kullaniciKisayolTanimi(config(kok), { yer: 'masaustu', ev: kok });
   const sonuc = await kisayolYaz(tanim, { gecici });
   assert.equal(sonuc.yazildi, tanim.hedefYolu);
-  assert.ok(fs.existsSync(path.join(kok, 'Desktop', 'Chrome.lnk')));
+  assert.ok(fs.existsSync(path.join(kok, 'Desktop', 'Chrome Test p9222.lnk')));
   assert.equal(kisayolSil(tanim).silindi, true);
 });
