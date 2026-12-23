@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VARSAYILAN_CHROME_DEVTOOLS_SURUM, configDogrula, configDosyadanOku, hataAyiklamaBayraklari, kisayolBetigi, kisayolSil, kisayolTanimi, kisayolYaz, kuruluDevtoolsSurumu, npmGenelDizinleri, powershellDizesi } from '../tarayici/cekirdek.mjs';
+import { VARSAYILAN_CHROME_DEVTOOLS_SURUM, configDogrula, configDosyadanOku, hataAyiklamaBayraklari, kullaniciKisayolTanimi, kisayolBetigi, kisayolSil, kisayolTanimi, kisayolYaz, kuruluDevtoolsSurumu, npmGenelDizinleri, powershellDizesi } from '../tarayici/cekirdek.mjs';
 
 const BAYRAKLAR = ['--remote-debugging-port=9222', '--remote-debugging-address=127.0.0.1'];
 
@@ -27,10 +27,9 @@ function powershellVarMi() {
   });
 }
 
-function kos(argumanlar, kok) {
-  const tarayici = fileURLToPath(new URL('../tarayici/tarayici.mjs', import.meta.url));
+function kos(argumanlar, kok, betik = fileURLToPath(new URL('../tarayici/tarayici.mjs', import.meta.url))) {
   return new Promise((cozum, reddet) => {
-    execFile(process.execPath, [tarayici, ...argumanlar], { env: { ...process.env, TARAYICI_KOK: kok }, windowsHide: true, encoding: 'utf8' }, (hata, cikti, hataCikti) => {
+    execFile(process.execPath, [betik, ...argumanlar], { env: { ...process.env, TARAYICI_KOK: kok }, windowsHide: true, encoding: 'utf8' }, (hata, cikti, hataCikti) => {
       if (hata) {
         hata.hataCikti = hataCikti;
         reddet(hata);
@@ -72,6 +71,23 @@ test('kisayolTanimi: geçersiz yer ve port reddedilir', (t) => {
   assert.throws(() => kisayolTanimi(config(kok), { yer: 'gorecel' }), /Kısayol yeri geçersiz/);
   assert.throws(() => kisayolTanimi(config(kok), { port: 70000 }), /geçersiz/);
   assert.throws(() => kisayolTanimi(config(kok), { port: 'x' }), /geçersiz/);
+});
+
+test('kullaniciKisayolTanimi: kullanıcının Chrome kısayolunu port bayraklarıyla üretir', (t) => {
+  const kok = geciciDizin(t, 'kisayol-kullanici-');
+  const appdata = geciciDizin(t, 'kisayol-kullanici-appdata-');
+  const tanim = kullaniciKisayolTanimi(config(kok), { appdata });
+  assert.equal(tanim.hedefYolu, path.join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome.lnk'));
+  assert.equal(tanim.hedef, path.join(kok, 'chrome-win64', 'chrome.exe'));
+  assert.deepEqual(tanim.argumanlar, BAYRAKLAR);
+  assert.ok(tanim.aciklama.length > 0, 'kısayol açıklaması boş olmamalı');
+});
+
+test('kisayolTanimi: geçersiz kısayol adı reddedilir', (t) => {
+  const kok = geciciDizin(t, 'kisayol-ad-');
+  for (const ad of ['', '.lnk', '../Chrome.lnk', 'Chrome.txt', 'Chrome.lnk/']) {
+    assert.throws(() => kisayolTanimi(config(kok), { ad }), /Kısayol adı geçersiz/);
+  }
 });
 
 test('powershellDizesi: ASCII dışı karakterleri [char] ile kurar, tek tırnağı katlar', () => {
@@ -195,4 +211,34 @@ test('tarayici.mjs kisayol: geçersiz yer hata çıkışıyla raporlanır', asyn
   assert.ok(hata, 'komut başarısız olmalı');
   assert.notEqual(hata.code, 0);
   assert.match(String(hata.hataCikti || hata.message), /--yer geçersiz/);
+});
+
+test('kullanici-kisayol.mjs --plan: Chrome.lnk tanımını basar, dosya yazmaz', async (t) => {
+  const kok = geciciDizin(t, 'kisayol-kullanici-cli-');
+  fs.writeFileSync(path.join(kok, 'tarayici.json'), JSON.stringify({ uygulama: path.join(kok, 'chrome-win64', 'chrome.exe') }));
+  const betik = fileURLToPath(new URL('../tarayici/kullanici-kisayol.mjs', import.meta.url));
+  const cikti = await kos(['--plan'], kok, betik);
+  const tanim = JSON.parse(cikti);
+  assert.equal(tanim.hedef, path.join(kok, 'chrome-win64', 'chrome.exe'));
+  assert.ok(tanim.hedefYolu.endsWith(path.join('Microsoft', 'Windows', 'Start Menu', 'Programs', 'Chrome.lnk')));
+  assert.deepEqual(tanim.argumanlar, BAYRAKLAR);
+  assert.deepEqual(fs.readdirSync(kok), ['tarayici.json']);
+});
+
+test('kullaniciKisayolTanimi: geçici masaüstüne Chrome.lnk yazar ve --sil kaldırır', async (t) => {
+  if (process.platform !== 'win32') {
+    t.skip('kısayol yazımı yalnız Windows\'ta yapılabilir');
+    return;
+  }
+  if (!(await powershellVarMi())) {
+    t.skip('PowerShell bulunamadı');
+    return;
+  }
+  const kok = geciciDizin(t, 'kisayol-kullanici-yaz-');
+  const gecici = geciciDizin(t, 'kisayol-kullanici-betik-');
+  const tanim = kullaniciKisayolTanimi(config(kok), { yer: 'masaustu', ev: kok });
+  const sonuc = await kisayolYaz(tanim, { gecici });
+  assert.equal(sonuc.yazildi, tanim.hedefYolu);
+  assert.ok(fs.existsSync(path.join(kok, 'Desktop', 'Chrome.lnk')));
+  assert.equal(kisayolSil(tanim).silindi, true);
 });

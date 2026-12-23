@@ -1612,6 +1612,9 @@ export const SURUM_DESENI = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
 export const KISAYOL_YERLERI = Object.freeze(['baslat', 'masaustu']);
 export const KISAYOL_DOSYA_ADI = 'Test Chrome (ajanlar için).lnk';
 const KISAYOL_ACIKLAMA = 'Ajanlara ayrılan test Chrome: uzaktan hata ayıklama portuyla başlatılır';
+const KULLANICI_KISAYOL_DOSYA_ADI = 'Chrome.lnk';
+const KULLANICI_KISAYOL_ACIKLAMA = 'Chrome: uzaktan hata ayıklama portuyla başlatılır';
+const KISAYOL_ADI_DESENI = /^[^<>:"/\\|?*\x00-\x1f]+\.lnk$/i;
 const KISAYOL_BETIK_ONEKI = 'agents-tr-kisayol-';
 const KOMUT_DEGERLI_SECENEKLERI = Object.freeze({ ac: ['sahib', 'port'], kapat: ['sahib', 'pid'], durum: [], kisayol: ['yer', 'port'] });
 const KOMUT_BAYRAK_SECENEKLERI = Object.freeze({ ac: ['ayri'], kapat: [], durum: [], kisayol: ['plan', 'sil'] });
@@ -1822,11 +1825,17 @@ export function configDosyadanOku(kok, { kuruluSurum } = {}) {
 }
 
 // Kısayol tanımı: .lnk yolu yer ile ev/APPDATA'dan belirlenir; bayraklar denetçinin başlatma bayraklarıyla aynıdır.
-export function kisayolTanimi(config, { yer = 'baslat', port = 0, ev = os.homedir(), appdata = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming') } = {}) {
+export function kisayolTanimi(config, { yer = 'baslat', port = 0, ad = KISAYOL_DOSYA_ADI, aciklama = KISAYOL_ACIKLAMA, ev = os.homedir(), appdata = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming') } = {}) {
   if (!KISAYOL_YERLERI.includes(yer)) throw new Error('Kısayol yeri geçersiz: ' + yer + ' (baslat ya da masaustu)');
+  if (typeof ad !== 'string' || !KISAYOL_ADI_DESENI.test(ad)) throw new Error('Kısayol adı geçersiz: ' + ad + ' (.lnk uzantılı dosya adı olmalı)');
   const hedefPort = port ? tamSayi(port, 'port', 1, EN_BUYUK_PORT) : config.chromePortlari.alt;
   const dizin = yer === 'masaustu' ? path.join(ev, 'Desktop') : path.join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
-  return { hedefYolu: path.join(dizin, KISAYOL_DOSYA_ADI), hedef: config.uygulama, argumanlar: hataAyiklamaBayraklari(hedefPort), aciklama: KISAYOL_ACIKLAMA };
+  return { hedefYolu: path.join(dizin, ad), hedef: config.uygulama, argumanlar: hataAyiklamaBayraklari(hedefPort), aciklama };
+}
+
+// Kullanıcının kendi Chrome kısayolu: aynı port bayrakları, ayrı ad ve açıklama.
+export function kullaniciKisayolTanimi(config, secenekler = {}) {
+  return kisayolTanimi(config, { ...secenekler, ad: KULLANICI_KISAYOL_DOSYA_ADI, aciklama: KULLANICI_KISAYOL_ACIKLAMA });
 }
 
 // PowerShell dizgesi kurar: tek tırnağı katlar, ASCII dışı her kod noktasını [char]0x… ile ekler; betik böylece salt ASCII kalır.
