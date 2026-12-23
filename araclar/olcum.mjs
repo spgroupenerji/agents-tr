@@ -397,7 +397,7 @@ function opencodeTokenlariTopla(kayitlar) {
     let m;
     try { m = JSON.parse(r.data); } catch { bozuk++; continue; }
     const t = m && m.tokens ? m.tokens : {};
-    const girdi = sayi(t.input);
+    const girdi = sayi(t.input) + sayi(t.cache && t.cache.read) + sayi(t.cache && t.cache.write);
     token.istekSayisi++;
     token.girdi += girdi;
     token.cikti += sayi(t.output);

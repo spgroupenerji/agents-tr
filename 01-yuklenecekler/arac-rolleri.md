@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612231731"
+version: "v202612231805"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -48,7 +48,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | | Serena `remind` | kod dosyası okuma sayacı | sayar |
 | PreToolUse · `WebFetch` | context-mode | `WebFetch` → **deny** (`ctx_index` + `ctx_search` yönlendirmesi) | yönlendirir |
 | PreToolUse · `^(Edit\|Write\|mcp__serena__.*\|mcp__fastsh__.*\|mcp__yerel-araclar__(ripwire\|trail)\|mcp__context-mode__.*)$` | köprü `--duzen-kapisi` | Serena/ripwire/trail/context-mode/fastsh çağrıları oturum işareti koyar; var olan kod dosyası `Edit`/`Write`, Serena sembolik düzenlemesi ya da fastsh yazma komutu ve eksik hazırlık (Serena kullanılmamış ve/veya ripwire `kod_ara` yapılmamış) → **deny** (bir kez; eksiklerin yönlendirmesi birlikte) | sayar; fail-open |
-| PostToolUse | context-mode | çıktı > 4.096 B → indeksle + `ctx_search` (ZCode kancasının eşleşmesi `mcp__fastsh__.*` kapsar) | |
+| PostToolUse | context-mode | ZCode'da etkisiz: ZCode sözleşmesi PostToolUse araç çıktısını değiştirmez ve context-mode 2.2.22/2.2.24 `hook.mjs` `ke()` kümesi `zcode`'u içermez (2026-12-23 ölçümü: >8 KB fastsh çıktısı indekslenmedi, `ctx_stats` 0); büyük çıktı fastsh `max_output_bytes` + taşma dosyasıyla sınırlanır | |
 | | Serena `reset --client zcode` (`^mcp__serena__.*$`) | başarılı sembol çağrısı → sayacı sıfırla | sessiz |
 | Stop | Serena `cleanup --client zcode` | oturum verisini sil (`~/.serena/hook_data/<oturum>`) | sessiz |
 | | köprü `kapanis-denetle.mjs` | ZCode ve Antigravity kapanış raporu denetimi (karmaşık turda §2.8 biçimi; en fazla iki geri itme) | denetler |

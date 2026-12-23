@@ -87,7 +87,7 @@ test('opencodeOku: part ve message kayıtlarından araç ve token özetini çık
   part.run(simdi, JSON.stringify({ type: 'tool', tool: 'edit', state: { status: 'error', output: 'File has been modified since read' } }));
   part.run(simdi, JSON.stringify({ type: 'tool', tool: 'read', state: { status: 'completed', output: 'b' } }));
   part.run(simdi, JSON.stringify({ type: 'compaction' }));
-  db.prepare('insert into message values (?)').run(JSON.stringify({ role: 'assistant', tokens: { input: 1000, output: 10, reasoning: 5, cache: { read: 900 } }, time: { created: simdi } }));
+  db.prepare('insert into message values (?)').run(JSON.stringify({ role: 'assistant', tokens: { input: 1000, output: 10, reasoning: 5, cache: { read: 900, write: 100 } }, time: { created: simdi } }));
   db.close();
 
   const sonuc = await opencodeOku(dbYolu, 7);
@@ -97,7 +97,9 @@ test('opencodeOku: part ve message kayıtlarından araç ve token özetini çık
   assert.equal(sonuc.editNedenleri.degisti, 1);
   assert.equal(sonuc.bash.arama, 1);
   assert.equal(sonuc.token.istekSayisi, 1);
-  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.token.girdi, 2000);
+  assert.equal(sonuc.token.cacheOkuma, 900);
+  assert.equal(sonuc.token.enBuyukIstek, 2000);
   assert.equal(sonuc.compaction.toplam, 1);
 });
 
@@ -126,7 +128,7 @@ test('opencodeOku: session_part ve session_message şemasından araç ve token �
   assert.equal(sonuc.editNedenleri.degisti, 1);
   assert.equal(sonuc.bash.arama, 1);
   assert.equal(sonuc.token.istekSayisi, 1);
-  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.token.girdi, 1900);
   assert.equal(sonuc.compaction.toplam, 1);
 });
 
@@ -166,7 +168,7 @@ test('opencodeOturumOku: yalnız verilen oturumun araç, kod düzenleme, token v
   assert.equal(sonuc.token.turn, 1);
   assert.equal(sonuc.token.modelIstegi, 1);
   assert.equal(sonuc.token.istekSayisi, 1);
-  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.token.girdi, 1900);
   assert.equal(sonuc.token.aracCagrisi, 6);
   assert.equal(sonuc.compaction.toplam, 1);
 });
