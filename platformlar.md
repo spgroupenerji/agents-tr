@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612202034"
+version: "v202612231731"
 ---
 
 # Platform Matrisi
@@ -95,7 +95,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | --- | --- | --- | --- |
 | ZCode | ertelenmiş (`ToolSearch`) | Hayır; bağlamda araç adları var, şema araç aramasıyla (ToolSearch) gelir | 2026-12-15 canlı oturum: 97 MCP aracı ertelenmiş listelendi; 2026-12-20 canlı oturum: MCP araç şemaları ertelenmiş listelendi, çağrıdan önce araç aramasıyla yüklendi |
 | Antigravity | lazy | Hayır; şemalar `~/.gemini/antigravity/mcp/<sunucu>/<araç>.json`, çağrı `call_mcp_tool` ile | Resmî doküman 2026-12-15; makinede `eager` yok |
-| OpenCode | Code Mode (`codemode: true`) | Hayır; araçlar sunucu ad alanında gruplanır | Resmî doküman 2026-12-15; 2.x sürümü kurulumda doğrulanır |
+| OpenCode | Code Mode (`codemode: true`) | Hayır; araçlar sunucu ad alanında gruplanır; çağrı `execute` içinden `search` + `tools.<sunucu>.<araç>` (tireli sunucu `tools["yerel-araclar"]`) | Resmî doküman 2026-12-15; 2026-12-23 OpenCode 2.6.7 oturum/DB ölçümü: MCP çağrıları yalnız `execute` içinden yapıldı; ayrıntı `01-yuklenecekler/arac-talimati.md` OpenCode Code Mode notu |
 | DeepSeek Harness | 0.1.2-rc.1 eager; 0.3.0-rc.2+ `toolLoading: on-demand` | 0.1.2-rc.1 evet; on-demand'de yükleyici + katalog satırı | Upstream `packages/mcp/mcp-client/src/config.ts` (dsh-v0.3.0-rc.2) + 2026-10-08 notu |
 
 `dogrula --cevre` ağır sunucuda `eager`, `codemode: false` ya da eksik `toolLoading: on-demand` durumunu uyarı olarak verir; `dogrula --sema` etkin stdio sunucularının araç sayısını ve şema baytını ölçer. Diğer platformların erteleme davranışı bu turda doğrulanmadı.

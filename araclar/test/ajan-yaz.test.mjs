@@ -11,6 +11,7 @@ import {
   contextModeEslesmeleriniGenislet,
   kuralDosyasiHesapla,
   mcpBirlestir,
+  mcpGirdisiKoru,
   yapilandirmaOku,
   zcodeKancalariBirlestir
 } from '../ajan-yaz.mjs';
@@ -177,6 +178,17 @@ function denemeBlok() {
 function denemeBlokEski() {
   return denemeBlok().replace('1. Trail-Code first.', '1. Eski sıra.');
 }
+
+test('mcpGirdisiKoru: mevcut kullanıcı env anahtarları korunur, hedef anahtarları kazanır, girdi değiştirilmez', () => {
+  const mevcut = { type: 'local', environment: { CONTEXT7_API_KEY: '{env:CONTEXT7_API_KEY}', ESKI: '1' }, timeout: { startup: 1 } };
+  const hedef = { type: 'local', environment: { YENI: '2' }, disabled: false };
+  const sonuc = mcpGirdisiKoru(mevcut, hedef);
+  assert.deepEqual(sonuc.environment, { CONTEXT7_API_KEY: '{env:CONTEXT7_API_KEY}', ESKI: '1', YENI: '2' });
+  assert.equal(sonuc.disabled, false);
+  assert.deepEqual(hedef.environment, { YENI: '2' });
+  assert.deepEqual(mevcut.environment, { CONTEXT7_API_KEY: '{env:CONTEXT7_API_KEY}', ESKI: '1' });
+  assert.deepEqual(mcpGirdisiKoru(null, hedef), hedef);
+});
 
 test('mcpBirlestir: boş mevcuda 8 hedef eklenir; aynı girdi ayni; zaman aşımı farkı guncellenen; fastsh ve envanter dışı aynen kalır', (t) => {
   const ortam = kokOrtami(t);

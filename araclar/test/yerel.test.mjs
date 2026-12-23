@@ -274,10 +274,19 @@ test('hazirlikOlc: kod aracı durumu indeksi ölçer; .trail dizini tek başına
   assert.equal(indeksiz.durum, 'indeksiz');
   assert.match(indeksiz.not, /indeks yok; MCP 0 araç listeler, hata değildir; init proje yazımıdır$/);
   assert.match(indeksiz.kanit, /^ikili: \/sahte\/trail; /);
+  const bosCache = path.join(kok, 'bos-cache');
+  fs.mkdirSync(path.join(bosCache, '.trail', 'cache', '.graph'), { recursive: true });
+  assert.equal(olc(bosCache).durum, 'indeksiz');
   const indeksli = path.join(kok, 'indeksli');
-  fs.mkdirSync(path.join(indeksli, '.trail'), { recursive: true });
-  fs.mkdirSync(path.join(indeksli, 'graft'));
+  fs.mkdirSync(path.join(indeksli, '.trail', 'cache', '.graph'), { recursive: true });
+  fs.writeFileSync(path.join(indeksli, '.trail', 'cache', '.graph', 'wiring.json'), '{}');
   assert.equal(olc(indeksli).durum, 'indeksli');
+  assert.match(olc(indeksli).not, /\.trail\/cache\/\.graph\/wiring\.json/);
+  const eski = path.join(kok, 'eski');
+  fs.mkdirSync(path.join(eski, '.trail'), { recursive: true });
+  fs.mkdirSync(path.join(eski, 'graft', '.graph'), { recursive: true });
+  fs.writeFileSync(path.join(eski, 'graft', '.graph', 'wiring.json'), '{}');
+  assert.equal(olc(eski).durum, 'indeksli');
   const projesiz = path.join(kok, 'projesiz');
   fs.mkdirSync(projesiz);
   assert.equal(olc(projesiz).durum, 'proje-yok');
@@ -330,8 +339,9 @@ test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; ç
   const home = path.join(kok, 'home');
   const dizin = path.join(kok, 'proje');
   const projeYml = path.join(dizin, '.serena', 'project.yml');
-  fs.mkdirSync(path.join(dizin, '.trail'), { recursive: true });
-  fs.mkdirSync(path.join(dizin, 'graft'));
+  const trailIndeks = path.join(dizin, '.trail', 'cache', '.graph', 'wiring.json');
+  fs.mkdirSync(path.dirname(trailIndeks), { recursive: true });
+  fs.writeFileSync(trailIndeks, '{}');
   fs.mkdirSync(path.join(dizin, '.serena'));
   fs.writeFileSync(projeYml, 'language_servers:\n- typescript\n');
   const yon = (yok) => hazirlikOlc({ home, dizin, bul: sahteAracBul(yok), env: {}, platform: 'win32' }).yonlendirme;
@@ -340,7 +350,7 @@ test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; ç
   assert.match(yon(['trail', 'serena']), /^3\. basamak: kapsam aracı `kod_ara`\/`etki`/);
   assert.equal(yon(['ripwire', 'trail', 'serena']), '4. basamak: metin arama ve okuma; düşüşü bildir');
   // İndekssiz kod aracı birinci basamak sayılmaz.
-  fs.rmdirSync(path.join(dizin, 'graft'));
+  fs.rmSync(trailIndeks);
   assert.match(yon([]), /^2\. basamak: dil sunucusu/);
   // Dil listesi boşsa dil sunucusu ikinci basamak sayılmaz.
   fs.writeFileSync(projeYml, 'language_servers: []\n');

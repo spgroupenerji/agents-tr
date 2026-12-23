@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı README'deki hazır kurulum promptunu verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612202034"
+version: "v202612231731"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -95,7 +95,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-08 | Kurulum promptunun tek kaynağı `README.md` "Kurulum komutları"dır; `KURULUM.md` §11 yalnız ona bağlantı verir. |
 | E-09 | `docs/agents/` altındaki 3 sahipsiz dosya kaldırıldı (kurulu olmayan beceri kümesine, olmayan `GLOSSARY.md`/`docs/kararlar/` yollarına atıf yapıyordu). |
 | E-10 | `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
-| E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca yalnız ZCode köprüsüne özgü Code Mode notu açık başlıkla durur. |
+| E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca Code Mode notları (ZCode köprüsü ve OpenCode) açık başlıkla durur; OpenCode notu kural bloğunda iki dilde de yer alır. |
 | E-12 | `llms.txt`/`llms-full.txt` güncel kaynak belgelerden üretilir; `dogrula` ve `llms-uret --denetle` ile denetlenir. |
 | E-13 | Doğrulama: `KURULUM.md` Aşama 5 ölçüt tablosu + yeni oturumda ajan içi doğrulama + `olcum.mjs --kapanis`. |
 | E-14 | VS Code (Copilot) matriste doğrulanmalı/referans satırıdır; otomatik yazıcı kapsamı dışındadır; silinmedi. |

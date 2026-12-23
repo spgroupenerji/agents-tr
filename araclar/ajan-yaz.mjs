@@ -74,6 +74,20 @@ export function contextModeEslesmeleriniGenislet(events) {
   return sonuc;
 }
 
+// Kullanıcı eklediği ortam anahtarlarını (ör. CONTEXT7_API_KEY) tarife güncellemesinde korur; hedef anahtarlar kazanır.
+export function mcpGirdisiKoru(mevcut, hedef) {
+  if (!mevcut || typeof mevcut !== 'object' || Array.isArray(mevcut)) return hedef;
+  const sonuc = { ...hedef };
+  for (const alan of ['env', 'environment']) {
+    const eski = mevcut[alan];
+    const yeni = hedef && hedef[alan];
+    if (eski && typeof eski === 'object' && !Array.isArray(eski) && yeni && typeof yeni === 'object' && !Array.isArray(yeni)) {
+      sonuc[alan] = { ...eski, ...yeni };
+    }
+  }
+  return sonuc;
+}
+
 export function mcpBirlestir(mevcut, hedefler) {
   const kaynak = nesneMi(mevcut, 'mcp sunucuları', '(birleştirme)');
   const sunucular = {};
@@ -299,15 +313,15 @@ export function planOlustur(baglam, secenek = {}) {
   const ogeler = [];
   for (const platform of platformlar) {
     const tarifler = tarifleriCoz({ env, kok, platform });
-    const hedefSunucular = {};
-    for (const ad of SUNUCULAR) {
-      if (KURUCU_SUNUCULARI.includes(ad)) continue;
-      hedefSunucular[ad] = GIRDICI[platform](tarifler[ad]);
-    }
     const yollar = PLATFORM_YOLLARI[platform];
     const yapYolu = path.join(ev, ...yollar.yapilandirma);
     const mevcutYap = yapilandirmaOku(yapYolu);
     const mevcutSunucular = mcpSunuculariniAl(mevcutYap, platform, yapYolu);
+    const hedefSunucular = {};
+    for (const ad of SUNUCULAR) {
+      if (KURUCU_SUNUCULARI.includes(ad)) continue;
+      hedefSunucular[ad] = mcpGirdisiKoru(mevcutSunucular[ad], GIRDICI[platform](tarifler[ad]));
+    }
     if (!mevcutSunucular.fastsh) uyarilar.push(platform + ': fastsh MCP girdisi yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
     const sunucuSonuc = mcpBirlestir(mevcutSunucular, hedefSunucular);
     const oge = {

@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612202034"
+version: "v202612231731"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -29,7 +29,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Hazırlık kanıtı
 
-Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` işlev kanıtı verir: kod aracı `indeksli`/`indeksiz`/`proje-yok`/`yok` (`.trail` dizini tek başına indeks değildir; `graft` dizini aranır), dil sunucusu `yapilandirilmis`/`yapilandirilmamis`/`yok` (`.serena/project.yml` içinde dolu `language_servers`; `excluded_tools` denetimi eksikse not düşülür), kapsam aracı `var`/`yok` (ripwire sürümü), node önkoşulu (ZCode context-mode kancaları için ≥24.15), destek `superpowers`/`proje-kur`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`; 2026-12-19 ölçümü: `serena project health-check` taze süreçte `.mjs` sembollerini çalıştırdı; oturum süreci sıfır dil sunucusuyla kalınca tüm Serena araçları hata verdi). `hazirlik.yonlendirme` çalışan ilk basamağı ve ilk çağrıyı söyler; oturum açılış kancası aynı özeti canlı blok olarak talimatın önüne koyar. `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz; basamak düşüşü düşüş ilkesiyle bildirilir ve kaydedilir (`arac-talimati.md`). Trail `init` proje yazımıdır (`agents-tr` içinde yasak); superpowers becerileri ve proje-kur çalışma zamanı önkoşuldur, rol değildir. Kancalar yalnız oturum açılışında okunur; yazıcılardan sonra tek yeniden başlatma gerekir; oturum içinde değişen kancalar açılış dışı olaylarda `Kancalar bu oturum başladıktan sonra değişti` satırıyla uyarılır.
+Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` işlev kanıtı verir: kod aracı `indeksli`/`indeksiz`/`proje-yok`/`yok` (`.trail` dizini tek başına indeks değildir; `.trail/cache/.graph/wiring.json` ya da eski `graft/.graph/wiring.json` aranır), dil sunucusu `yapilandirilmis`/`yapilandirilmamis`/`yok` (`.serena/project.yml` içinde dolu `language_servers`; `excluded_tools` denetimi eksikse not düşülür), kapsam aracı `var`/`yok` (ripwire sürümü), node önkoşulu (ZCode context-mode kancaları için ≥24.15), destek `superpowers`/`proje-kur`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`; 2026-12-19 ölçümü: `serena project health-check` taze süreçte `.mjs` sembollerini çalıştırdı; oturum süreci sıfır dil sunucusuyla kalınca tüm Serena araçları hata verdi). `hazirlik.yonlendirme` çalışan ilk basamağı ve ilk çağrıyı söyler; oturum açılış kancası aynı özeti canlı blok olarak talimatın önüne koyar. `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz; basamak düşüşü düşüş ilkesiyle bildirilir ve kaydedilir (`arac-talimati.md`). Trail `init` proje yazımıdır (`agents-tr` içinde yasak); superpowers becerileri ve proje-kur çalışma zamanı önkoşuldur, rol değildir. Kancalar yalnız oturum açılışında okunur; yazıcılardan sonra tek yeniden başlatma gerekir; oturum içinde değişen kancalar açılış dışı olaylarda `Kancalar bu oturum başladıktan sonra değişti` satırıyla uyarılır.
 
 ## Kanca karar matrisi
 
@@ -63,7 +63,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 | Veri | Repo | Yazan | Yeniden üretilebilir |
 | --- | --- | --- | --- |
-| Kod haritası | proje kökünde `graft/` (git dışı) | Trail-Code | Evet (`trail build`) |
+| Kod haritası | proje kökünde `.trail/cache/` (git dışı; eski `graft/`) | Trail-Code | Evet (`trail build`) |
 | Karar ve öğrenme (repo) | proje kökünde `.trail/learnings/` | Ajan (`trail note`) | Hayır; `trail init --team` ile git'e girer; `--just-me` seçilirse öğrenmeler `~/.trail` içinde kalır (kişisel satır) |
 | Kişisel öğrenme | `~/.trail/` | Ajan (`trail note --personal`) | Hayır |
 | Makine-yerel proje bağlamı | `.serena/memories/` (git dışı) | Ajan (Serena bellek araçları) | Hayır; karar kanıtı değildir, git-izli kural taşımaz |

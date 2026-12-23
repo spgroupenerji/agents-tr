@@ -51,7 +51,7 @@ const KOD_UZANTILARI = new Set([
 ]);
 const ARAC_ESLEME = Object.freeze({
   bash: 'Bash', shell: 'Bash', edit: 'Edit', read: 'Read', write: 'Write', grep: 'Grep', glob: 'Glob',
-  webfetch: 'WebFetch', websearch: 'WebSearch', task: 'Task', todowrite: 'TodoWrite'
+  execute: 'Execute', webfetch: 'WebFetch', websearch: 'WebSearch', task: 'Task', todowrite: 'TodoWrite'
 });
 
 function sayi(deger) {
@@ -265,7 +265,7 @@ export function kapanisMetni(oturum, sonuc) {
   const a = sonuc.araclar || {};
   const topla = (kosul) => Object.entries(a).filter(([ad]) => kosul(ad.toLowerCase())).reduce((s, [, o]) => ({ cagri: s.cagri + sayi(o.cagri), hata: s.hata + sayi(o.hata) }), { cagri: 0, hata: 0 });
   const serena = topla((ad) => ad.includes('serena'));
-  const kopru = topla((ad) => ad.includes('yerel-araclar'));
+  const kopru = topla((ad) => ad.includes('yerel-araclar') || ad.includes('trail'));
   const context7 = topla((ad) => ad.includes('context7'));
   const contextMode = topla((ad) => ad.includes('context-mode'));
   const chrome = topla((ad) => ad.includes('chrome'));
@@ -338,14 +338,34 @@ function opencodeAracKaydi(p, yeniSema) {
   const hata = !(p && p.state && p.state.status === 'completed');
   const cikti = yeniSema ? opencodeCikti(p) : (p && p.state ? p.state.output : '');
   const hataMetni = yeniSema ? opencodeHataMetni(p) : ((p && p.state && (p.state.error || p.state.output)) || '');
-  const komut = p && p.state && p.state.input ? p.state.input.command : '';
-  return { ad, hata, cikti, hataMetni, komut };
+  const girdi = p && p.state && p.state.input ? p.state.input : {};
+  const komut = girdi.command || '';
+  const yol = girdi.path || girdi.file_path || girdi.filePath || '';
+  const kod = typeof girdi.code === 'string' ? girdi.code : '';
+  return { ad, hata, cikti, hataMetni, komut, yol, kod };
 }
 
-function opencodeAracEkle(araclar, editNedenleri, bash, k) {
+// Code Mode'da MCP araçları execute içinden tools.<ns>.<işlev>(...) ya da tools["<ns>"].<işlev>(...) ile çağrılır.
+function opencodeExecuteAraclari(kod) {
+  const adlar = [];
+  const desen = /tools(?:\.([A-Za-z0-9_]+)|\["([^"]+)"\])\.?(?:\["([^"]+)"\]|([A-Za-z0-9_-]+))?\s*\(/g;
+  for (const m of String(kod || '').matchAll(desen)) {
+    const alan = m[1] || m[2] || '';
+    const islev = m[3] || m[4] || '';
+    if (!alan || alan === 'search' || !islev) continue;
+    adlar.push(alan + '.' + islev);
+  }
+  return adlar;
+}
+
+function opencodeAracEkle(araclar, editNedenleri, bash, kodDosyalari, k) {
   const bayt = baytHesapla(k.cikti);
   araclarEkle(araclar, k.ad, { cagri: 1, hata: k.hata ? 1 : 0, bayt });
   const adKucuk = k.ad.toLowerCase();
+  if ((adKucuk === 'edit' || adKucuk === 'write') && kodDosyasiMi(k.yol)) kodDosyalari.add(String(k.yol).toLowerCase());
+  if (adKucuk === 'execute') {
+    for (const ad of opencodeExecuteAraclari(k.kod)) araclarEkle(araclar, ad, { cagri: 1, hata: 0, bayt: 0 });
+  }
   if (adKucuk === 'edit' && k.hata) editNedenleri[editNedeni(k.hataMetni)]++;
   if (adKucuk !== 'bash' && adKucuk !== 'shell') return;
   const sinif = komutSinifi(k.komut);
@@ -360,13 +380,14 @@ function opencodeAraclariTopla(kayitlar, yeniSema) {
   const araclar = {};
   const editNedenleri = { okunmadi: 0, degisti: 0, coklu: 0, bulunamadi: 0, diger: 0 };
   const bash = { toplam: 0, okuma: 0, arama: 0, diger: 0, bayt: 0, okumaBayt: 0, aramaBayt: 0 };
+  const kodDosyalari = new Set();
   let bozuk = 0;
   for (const r of kayitlar) {
     let p;
     try { p = JSON.parse(r.data); } catch { bozuk++; continue; }
-    opencodeAracEkle(araclar, editNedenleri, bash, opencodeAracKaydi(p, yeniSema));
+    opencodeAracEkle(araclar, editNedenleri, bash, kodDosyalari, opencodeAracKaydi(p, yeniSema));
   }
-  return { araclar, editNedenleri, bash, bozuk };
+  return { araclar, editNedenleri, bash, kodDuzenleme: kodDosyalari.size, bozuk };
 }
 
 function opencodeTokenlariTopla(kayitlar) {
@@ -414,11 +435,132 @@ export async function opencodeOku(dbYolu = OPENCODE_DB, gun = VARSAYILAN_GUN, { 
     const tokenSonuc = opencodeTokenlariTopla(mesajKayitlari);
     return {
       durum: 'ok', kaynak: dbYolu, araclar: arac.araclar, editNedenleri: arac.editNedenleri, bash: arac.bash,
+      kodDuzenleme: arac.kodDuzenleme,
       token: tokenSonuc.token, compaction: { toplam: sayi(compaction) }, bozukKayit: arac.bozuk + tokenSonuc.bozuk
     };
   } finally {
     db.close();
   }
+}
+
+// Oturum bazlı OpenCode ölçümü: session_part/session_message şemasında session_id süzgeciyle çalışır.
+export async function opencodeOturumOku(dbYolu = OPENCODE_DB, oturumId = '') {
+  if (!oturumId) throw new Error('oturum kimliği gerekli');
+  if (!fs.existsSync(dbYolu)) return kaynakYok(dbYolu, 'OpenCode veritabanı yok');
+  let db;
+  try {
+    db = await sqliteAc(dbYolu);
+  } catch (e) {
+    return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) };
+  }
+  try {
+    const tablolar = new Set(db.prepare("select name from sqlite_master where type = 'table'").all().map((r) => r.name));
+    if (!(tablolar.has('session_part') && tablolar.has('session_message'))) {
+      return { durum: 'destek-yok', kaynak: dbYolu, hata: 'oturum bazlı OpenCode ölçümü session_part/session_message şeması ister' };
+    }
+    const aracKayitlari = db.prepare("select data from session_part where session_id = ? and type = 'tool'").all(oturumId);
+    const mesajKayitlari = db.prepare("select data from session_message where session_id = ? and type = 'assistant'").all(oturumId);
+    const kullaniciSayisi = sayi((db.prepare("select count(*) n from session_message where session_id = ? and type = 'user'").get(oturumId) || {}).n);
+    const compaction = sayi((db.prepare("select count(*) n from session_part where session_id = ? and type = 'compaction'").get(oturumId) || {}).n)
+      + sayi((db.prepare("select count(*) n from session_message where session_id = ? and type = 'compaction'").get(oturumId) || {}).n);
+    const arac = opencodeAraclariTopla(aracKayitlari, true);
+    const tokenSonuc = opencodeTokenlariTopla(mesajKayitlari);
+    const aracCagrisi = Object.values(arac.araclar).reduce((s, o) => s + sayi(o.cagri), 0);
+    return {
+      durum: 'ok', kaynak: dbYolu, araclar: arac.araclar, editNedenleri: arac.editNedenleri, bash: arac.bash,
+      kodDuzenleme: arac.kodDuzenleme,
+      token: { ...tokenSonuc.token, turn: kullaniciSayisi, modelIstegi: tokenSonuc.token.istekSayisi, aracCagrisi, uzunTurn: 0 },
+      compaction: { toplam: compaction }, bozukKayit: arac.bozuk + tokenSonuc.bozuk
+    };
+  } finally {
+    db.close();
+  }
+}
+
+function opencodeOturumTablosu(db) {
+  const tablolar = new Set(db.prepare("select name from sqlite_master where type = 'table'").all().map((r) => r.name));
+  if (tablolar.has('session_v2')) return 'session_v2';
+  return tablolar.has('session') ? 'session' : '';
+}
+
+export async function opencodeOturumBul(dbYolu = OPENCODE_DB, oturumId = '') {
+  if (!oturumId || !fs.existsSync(dbYolu)) return null;
+  let db;
+  try {
+    db = await sqliteAc(dbYolu);
+  } catch (e) {
+    throw new Error('veritabanı açılamadı: ' + dbYolu + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
+  }
+  try {
+    const tablo = opencodeOturumTablosu(db);
+    if (!tablo) return null;
+    return db.prepare('select id, title, directory, time_created, time_updated from ' + tablo + ' where id = ?').get(oturumId) || null;
+  } catch {
+    return null;
+  } finally {
+    db.close();
+  }
+}
+
+export async function opencodeSonOturumBul(dbYolu = OPENCODE_DB, dizin = process.cwd(), saat = 6, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(dbYolu)) return null;
+  const kesim = simdi - sayi(saat) * 3600 * 1000;
+  let db;
+  try {
+    db = await sqliteAc(dbYolu);
+  } catch (e) {
+    throw new Error('veritabanı açılamadı: ' + dbYolu + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
+  }
+  try {
+    const tablo = opencodeOturumTablosu(db);
+    if (!tablo) return null;
+    const hedef = normDizin(dizin);
+    for (const r of db.prepare('select id, title, directory, time_created, time_updated from ' + tablo + ' where time_updated >= ? order by time_updated desc limit 100').all(kesim)) {
+      if (normDizin(r.directory) === hedef) return r;
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    db.close();
+  }
+}
+
+// Kapanış ölçümü için ZCode ve OpenCode kaynaklarından kimlik/dizin eşleşen oturumu seçer; platform verilirse daraltır.
+export async function kapanisOturumuBul({
+  zcodeDb = ZCODE_DB,
+  opencodeDb = OPENCODE_DB,
+  oturum = '',
+  dizin = process.cwd(),
+  saat = 6,
+  platform = 'hepsi',
+  simdi = Date.now()
+} = {}) {
+  const secim = String(platform || 'hepsi');
+  const zcodeAcik = secim !== 'opencode';
+  const opencodeAcik = secim !== 'zcode';
+  if (oturum) {
+    if (zcodeAcik) {
+      const z = await oturumBul(zcodeDb, oturum);
+      if (z) return { platform: 'zcode', oturum: z };
+    }
+    if (opencodeAcik) {
+      const o = await opencodeOturumBul(opencodeDb, oturum);
+      if (o) return { platform: 'opencode', oturum: o };
+    }
+    return null;
+  }
+  const adaylar = [];
+  if (zcodeAcik) {
+    const z = await sonOturumBul(zcodeDb, dizin, saat, { simdi });
+    if (z) adaylar.push({ platform: 'zcode', oturum: z });
+  }
+  if (opencodeAcik) {
+    const o = await opencodeSonOturumBul(opencodeDb, dizin, saat, { simdi });
+    if (o) adaylar.push({ platform: 'opencode', oturum: o });
+  }
+  adaylar.sort((a, b) => sayi(b.oturum.time_updated) - sayi(a.oturum.time_updated));
+  return adaylar[0] || null;
 }
 
 // Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adları metadata call alanından sayılır, token/status kısmi kalır.
@@ -538,18 +680,39 @@ async function ana() {
   });
   if (values.yardim) {
     console.log('Kullanım: node araclar/olcum.mjs [--gun 7] [--platform hepsi|zcode|opencode|antigravity|kopru] [--json]');
-    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--json]');
+    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--platform zcode|opencode] [--json]');
     return;
   }
   if (values.kapanis) {
-    const oturum = values.oturum ? await oturumBul(values['zcode-db'], values.oturum) : await sonOturumBul(values['zcode-db'], values.dizin, Number(values.saat) || 6);
-    if (!oturum) {
-      console.error('Kapanış: oturum bulunamadı (' + (values.oturum || values.dizin) + '); --oturum <id> ver.');
+    const platform = String(values.platform || 'hepsi');
+    if (!['hepsi', 'zcode', 'opencode'].includes(platform)) {
+      console.error('Kapanış: --platform zcode|opencode olmalı: ' + platform);
+      process.exitCode = 1;
       return;
     }
-    const sonuc = await zcodeOturumOku(values['zcode-db'], oturum.id);
-    if (values.json) console.log(JSON.stringify({ oturum, olcum: sonuc }, null, 2));
-    else console.log(kapanisMetni(oturum, sonuc));
+    const bulunan = await kapanisOturumuBul({
+      zcodeDb: values['zcode-db'],
+      opencodeDb: values['opencode-db'],
+      oturum: values.oturum,
+      dizin: values.dizin,
+      saat: Number(values.saat) || 6,
+      platform
+    });
+    if (!bulunan) {
+      console.error('Kapanış: oturum bulunamadı (' + (values.oturum || values.dizin) + '); --oturum <id> ver.');
+      process.exitCode = 1;
+      return;
+    }
+    const sonuc = bulunan.platform === 'opencode'
+      ? await opencodeOturumOku(values['opencode-db'], bulunan.oturum.id)
+      : await zcodeOturumOku(values['zcode-db'], bulunan.oturum.id);
+    if (sonuc.durum !== 'ok') {
+      console.error('Kapanış: ' + (sonuc.hata || sonuc.not || sonuc.durum));
+      process.exitCode = 1;
+      return;
+    }
+    if (values.json) console.log(JSON.stringify({ platform: bulunan.platform, oturum: bulunan.oturum, olcum: sonuc }, null, 2));
+    else console.log(kapanisMetni(bulunan.oturum, sonuc));
     return;
   }
   const gun = Math.max(0, Number(values.gun) || VARSAYILAN_GUN);

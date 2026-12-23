@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AJAN_ENV, chromeDevtoolsKomutu, kopruAraligi, komutYoluBul, mcpArgumanlari, sahipAdi, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { AJAN_ENV, chromeDevtoolsKomutu, kopruAranacakAraliklar, kopruAraligi, kopruDinle, komutYoluBul, mcpArgumanlari, sahipAdi, shimIcinScript } from '../tarayici/sarmala.mjs';
 import { configDogrula } from '../tarayici/cekirdek.mjs';
 import { damgaUret } from '../surum.mjs';
 
@@ -73,6 +74,43 @@ test('kopruAraligi: bilinen ajan kendi dört portluk aralığını, bilinmeyen g
   assert.deepEqual(kopruAraligi(config, 'opencode'), { alt: 9244, ust: 9247 });
   assert.deepEqual(kopruAraligi(config, 'bilinmeyen'), { alt: 9248, ust: 9260 });
   assert.deepEqual(kopruAraligi(config, ''), { alt: 9248, ust: 9260 });
+});
+
+test('kopruAranacakAraliklar: ajan kendi aralığı ardından genel aralığa taşar; bilinmeyen yalnız genel aralık', () => {
+  const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
+  assert.deepEqual(kopruAranacakAraliklar(config, 'opencode'), [
+    { alt: 9244, ust: 9247 },
+    { alt: 9248, ust: 9260 }
+  ]);
+  assert.deepEqual(kopruAranacakAraliklar(config, 'bilinmeyen'), [{ alt: 9248, ust: 9260 }]);
+  assert.deepEqual(kopruAranacakAraliklar(config, ''), [{ alt: 9248, ust: 9260 }]);
+});
+
+function sahteKopruSunucu(doluPortlar) {
+  const sunucu = new EventEmitter();
+  sunucu.listen = (port) => process.nextTick(() => {
+    if (doluPortlar.has(port)) {
+      const hata = new Error('adres kullanımda');
+      hata.code = 'EADDRINUSE';
+      sunucu.emit('error', hata);
+    } else {
+      sunucu.emit('listening');
+    }
+  });
+  return sunucu;
+}
+
+test('kopruDinle: ajan aralığı dolunca genel aralıktaki ilk boş portu seçer, tüm aralıklar doluysa hata verir', async () => {
+  const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
+  const araliklar = kopruAranacakAraliklar(config, 'opencode');
+  const port = await kopruDinle(sahteKopruSunucu(new Set([9244, 9245, 9246, 9247])), araliklar, new Set());
+  assert.equal(port, 9248);
+  const hepsiDolu = new Set([9244, 9245, 9246, 9247]);
+  for (let p = 9248; p <= 9260; p++) hepsiDolu.add(p);
+  await assert.rejects(
+    () => kopruDinle(sahteKopruSunucu(hepsiDolu), araliklar, new Set()),
+    /boş port kalmadı: 9244-9247, 9248-9260/
+  );
 });
 
 test('damgaUret: makine saat diliminden bağımsız sabit UTC+3', () => {

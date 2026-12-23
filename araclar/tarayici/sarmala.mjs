@@ -67,6 +67,13 @@ export function kopruAraligi(config, ajan) {
   return bas ? { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 } : config.genelKopruPortlari;
 }
 
+// Taşan oturumlar kendi ajan aralığı dolunca KURULUM §0/2'deki genel köprü aralığına düşer.
+export function kopruAranacakAraliklar(config, ajan) {
+  const kendi = kopruAraligi(config, ajan);
+  const genel = config.genelKopruPortlari;
+  return kendi.alt === genel.alt && kendi.ust === genel.ust ? [kendi] : [kendi, genel];
+}
+
 // chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, arka plan sekmeleri, isteğe bağlı slim/headless ve config ekleri.
 export function mcpArgumanlari(config, kopruPort, ekler = []) {
   const args = ['--browserUrl', 'http://127.0.0.1:' + kopruPort, '--no-usage-statistics'];
@@ -82,27 +89,30 @@ export function mcpArgumanlari(config, kopruPort, ekler = []) {
   return [...args, ...ekler];
 }
 
-// Köprüyü verilen aralıktaki ilk gerçekten boş porta oturtur; aynı ajanın ikinci oturumu bir sonrakine kayar.
-async function kopruDinle(sunucu, aralik, dinleyici) {
-  for (let port = aralik.alt; port <= aralik.ust; port++) {
-    if (dinleyici.has(port)) continue;
-    const sonuc = await new Promise((cozum) => {
-      const dinlendi = () => {
-        sunucu.removeListener('error', dinlemedi);
-        cozum(null);
-      };
-      const dinlemedi = (e) => {
-        sunucu.removeListener('listening', dinlendi);
-        cozum(e);
-      };
-      sunucu.once('error', dinlemedi);
-      sunucu.once('listening', dinlendi);
-      sunucu.listen(port, '127.0.0.1');
-    });
-    if (!sonuc) return port;
-    if (sonuc.code !== 'EADDRINUSE') throw new Error('Köprü dinleyemedi (' + port + '): ' + sonuc.message);
+// Köprüyü verilen aralıklardaki ilk gerçekten boş porta oturtur; ajan aralığı doluysa genel aralığa taşar.
+export async function kopruDinle(sunucu, araliklar, dinleyici) {
+  const liste = Array.isArray(araliklar) ? araliklar : [araliklar];
+  for (const aralik of liste) {
+    for (let port = aralik.alt; port <= aralik.ust; port++) {
+      if (dinleyici.has(port)) continue;
+      const sonuc = await new Promise((cozum) => {
+        const dinlendi = () => {
+          sunucu.removeListener('error', dinlemedi);
+          cozum(null);
+        };
+        const dinlemedi = (e) => {
+          sunucu.removeListener('listening', dinlendi);
+          cozum(e);
+        };
+        sunucu.once('error', dinlemedi);
+        sunucu.once('listening', dinlendi);
+        sunucu.listen(port, '127.0.0.1');
+      });
+      if (!sonuc) return port;
+      if (sonuc.code !== 'EADDRINUSE') throw new Error('Köprü dinleyemedi (' + port + '): ' + sonuc.message);
+    }
   }
-  throw new Error('Köprü için boş port kalmadı: ' + aralik.alt + '-' + aralik.ust);
+  throw new Error('Köprü için boş port kalmadı: ' + liste.map((a) => a.alt + '-' + a.ust).join(', '));
 }
 
 async function ana() {
@@ -113,7 +123,7 @@ async function ana() {
   let kira = null;
   const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam });
   const sunucu = gecikmeliKopru({ gercekPortAl: async () => (kira = await denetci.ac({ sahip })) });
-  const kopruPort = await kopruDinle(sunucu, kopruAraligi(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
+  const kopruPort = await kopruDinle(sunucu, kopruAranacakAraliklar(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
   const komut = chromeDevtoolsKomutu(config);
   const cocuk = spawn(komut.komut, [...komut.args, ...mcpArgumanlari(config, kopruPort, process.argv.slice(2))], {
     stdio: 'inherit',

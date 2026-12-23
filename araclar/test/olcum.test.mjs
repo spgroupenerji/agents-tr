@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { antigravityOku, editNedeni, kapanisMetni, komutSinifi, kopruOku, opencodeOku, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
+import { antigravityOku, editNedeni, kapanisMetni, kapanisOturumuBul, komutSinifi, kopruOku, opencodeOku, opencodeOturumBul, opencodeOturumOku, opencodeSonOturumBul, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'olcum-test-'));
@@ -128,6 +128,91 @@ test('opencodeOku: session_part ve session_message şemasından araç ve token �
   assert.equal(sonuc.token.istekSayisi, 1);
   assert.equal(sonuc.token.girdi, 1000);
   assert.equal(sonuc.compaction.toplam, 1);
+});
+
+test('opencodeOturumOku: yalnız verilen oturumun araç, kod düzenleme, token ve Code Mode MCP çağrılarını toplar', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'opencode.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec(`
+    create table session_part (message_id text, session_id text, ordinal integer, type text, call_id text, time_created integer, time_updated integer, data text);
+    create table session_message (id text, session_id text, type text, seq integer, time_created integer, time_updated integer, data text);
+  `);
+  const simdi = Date.now();
+  const part = db.prepare('insert into session_part (session_id, type, time_created, data) values (?, ?, ?, ?)');
+  const mesaj = db.prepare('insert into session_message (session_id, type, time_created, data) values (?, ?, ?, ?)');
+  part.run('ses-a', 'tool', simdi, JSON.stringify({ type: 'tool', name: 'shell', state: { status: 'completed', input: { command: 'grep x a.txt' }, content: [{ type: 'text', text: 'a' }] } }));
+  part.run('ses-a', 'tool', simdi, JSON.stringify({ type: 'tool', name: 'edit', state: { status: 'error', input: { path: 'C:/proje/a.mjs' }, error: { type: 'unknown', message: 'File has been modified since read' } } }));
+  part.run('ses-a', 'tool', simdi, JSON.stringify({ type: 'tool', name: 'write', state: { status: 'completed', input: { path: 'C:/proje/b.cs', content: 'x' }, content: [{ type: 'text', text: 'ok' }] } }));
+  part.run('ses-a', 'tool', simdi, JSON.stringify({ type: 'tool', name: 'execute', state: { status: 'completed', input: { code: 'const r = await tools["yerel-araclar"].ripwire({ eylem: "kod_ara" }); await tools.serena.get_symbols_overview({ relative_path: "a.mjs" }); return r;' }, content: [{ type: 'text', text: 'ok' }] } }));
+  part.run('ses-a', 'compaction', simdi, JSON.stringify({ type: 'compaction' }));
+  mesaj.run('ses-a', 'assistant', simdi, JSON.stringify({ tokens: { input: 1000, output: 10, reasoning: 5, cache: { read: 900 } }, time: { created: simdi } }));
+  mesaj.run('ses-a', 'user', simdi, JSON.stringify({ time: { created: simdi } }));
+  part.run('ses-b', 'tool', simdi, JSON.stringify({ type: 'tool', name: 'shell', state: { status: 'completed', input: { command: 'cat b.txt' }, content: [{ type: 'text', text: 'b' }] } }));
+  mesaj.run('ses-b', 'assistant', simdi, JSON.stringify({ tokens: { input: 999, output: 99, reasoning: 9, cache: { read: 0 } }, time: { created: simdi } }));
+  db.close();
+
+  const sonuc = await opencodeOturumOku(dbYolu, 'ses-a');
+  assert.equal(sonuc.durum, 'ok');
+  assert.equal(sonuc.araclar.Bash.cagri, 1);
+  assert.equal(sonuc.araclar.Edit.hata, 1);
+  assert.equal(sonuc.araclar.Write.cagri, 1);
+  assert.equal(sonuc.araclar.Execute.cagri, 1);
+  assert.equal(sonuc.araclar['yerel-araclar.ripwire'].cagri, 1);
+  assert.equal(sonuc.araclar['serena.get_symbols_overview'].cagri, 1);
+  assert.equal(sonuc.editNedenleri.degisti, 1);
+  assert.equal(sonuc.bash.arama, 1);
+  assert.equal(sonuc.kodDuzenleme, 2);
+  assert.equal(sonuc.token.turn, 1);
+  assert.equal(sonuc.token.modelIstegi, 1);
+  assert.equal(sonuc.token.istekSayisi, 1);
+  assert.equal(sonuc.token.girdi, 1000);
+  assert.equal(sonuc.token.aracCagrisi, 6);
+  assert.equal(sonuc.compaction.toplam, 1);
+});
+
+test('opencodeOturumBul ve opencodeSonOturumBul: kimlik ve dizin eşleşmesiyle oturumu bulur', async (t) => {
+  const dizin = gecici(t);
+  const dbYolu = path.join(dizin, 'opencode.db');
+  const db = new DatabaseSync(dbYolu);
+  db.exec('create table session_v2 (id text, title text, directory text, time_created integer, time_updated integer);');
+  const simdi = Date.now();
+  db.prepare('insert into session_v2 values (?,?,?,?,?)').run('ses_a', 'A', 'C:\\is\\bir', simdi, simdi - 1000);
+  db.prepare('insert into session_v2 values (?,?,?,?,?)').run('ses_b', 'B', 'C:/is/bir/', simdi, simdi);
+  db.prepare('insert into session_v2 values (?,?,?,?,?)').run('ses_eski', 'E', 'C:/is/bir', simdi - 7 * 60 * 60 * 1000, simdi - 7 * 60 * 60 * 1000);
+  db.close();
+
+  assert.equal((await opencodeOturumBul(dbYolu, 'ses_b')).title, 'B');
+  assert.equal(await opencodeOturumBul(dbYolu, 'yok'), null);
+  assert.equal((await opencodeSonOturumBul(dbYolu, 'C:/is/bir', 6, { simdi })).id, 'ses_b');
+  assert.equal(await opencodeSonOturumBul(dbYolu, 'C:/baska', 6, { simdi }), null);
+});
+
+test('kapanisOturumuBul: ZCode ve OpenCode arasında kimlik, dizin ve platform seçimini uygular', async (t) => {
+  const dizin = gecici(t);
+  const zcodeDb = path.join(dizin, 'zcode.db');
+  const opencodeDb = path.join(dizin, 'opencode.db');
+  const zdb = new DatabaseSync(zcodeDb);
+  zdb.exec('create table session (id text, title text, directory text, time_created integer, time_updated integer);');
+  const simdi = Date.now();
+  zdb.prepare('insert into session values (?,?,?,?,?)').run('sess_z', 'Z', 'C:/is/bir', simdi, simdi - 2000);
+  zdb.close();
+  const odb = new DatabaseSync(opencodeDb);
+  odb.exec('create table session_v2 (id text, title text, directory text, time_created integer, time_updated integer);');
+  odb.prepare('insert into session_v2 values (?,?,?,?,?)').run('ses_o', 'O', 'C:/is/bir', simdi, simdi - 1000);
+  odb.close();
+
+  const ortak = { zcodeDb, opencodeDb, dizin: 'C:/is/bir', saat: 6, simdi };
+  assert.deepEqual((await kapanisOturumuBul({ ...ortak, oturum: 'sess_z' })).platform, 'zcode');
+  assert.deepEqual((await kapanisOturumuBul({ ...ortak, oturum: 'ses_o' })).platform, 'opencode');
+  assert.equal((await kapanisOturumuBul({ ...ortak, oturum: 'yok' })), null);
+  assert.equal((await kapanisOturumuBul(ortak)).platform, 'opencode');
+  assert.equal((await kapanisOturumuBul({ ...ortak, platform: 'zcode' })).platform, 'zcode');
+  assert.equal((await kapanisOturumuBul({ ...ortak, platform: 'opencode' })).platform, 'opencode');
+  const yeniZ = new DatabaseSync(zcodeDb);
+  yeniZ.prepare('update session set time_updated = ? where id = ?').run(simdi + 5000, 'sess_z');
+  yeniZ.close();
+  assert.equal((await kapanisOturumuBul(ortak)).platform, 'zcode');
 });
 
 test('kopruOku: zaman penceresindeki köprü çağrılarını sayar', (t) => {
