@@ -95,11 +95,8 @@ export function raporDenetle(metin) {
 
 export const TRANSCRIPT_SON_BAYT = 2 * 1024 * 1024;
 
-// Antigravity transcript.jsonl içinden EN YENİ model kaydını ya da ZCode Stop mesajını okur.
-// En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
-export function sonRaporuBul(transcriptYolu) {
+function transcriptKuyruguOku(transcriptYolu) {
   if (!transcriptYolu || !fs.existsSync(transcriptYolu)) return null;
-  let metin;
   try {
     // Sondan sınırlı pencere: tüm transcript belleğe alınmaz.
     const fd = fs.openSync(transcriptYolu, 'r');
@@ -108,13 +105,21 @@ export function sonRaporuBul(transcriptYolu) {
       const baslangic = Math.max(0, boyut - TRANSCRIPT_SON_BAYT);
       const tampon = Buffer.alloc(boyut - baslangic);
       if (tampon.length) fs.readSync(fd, tampon, 0, tampon.length, baslangic);
-      metin = tampon.toString('utf8');
+      let metin = tampon.toString('utf8');
       if (baslangic > 0) {
         const ilkSatirSonu = metin.indexOf('\n');
         if (ilkSatirSonu >= 0) metin = metin.slice(ilkSatirSonu + 1);
       }
+      return metin;
     } finally { fs.closeSync(fd); }
   } catch { return null; }
+}
+
+// Antigravity transcript.jsonl içinden EN YENİ model kaydını ya da ZCode Stop mesajını okur.
+// En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
+export function sonRaporuBul(transcriptYolu) {
+  const metin = transcriptKuyruguOku(transcriptYolu);
+  if (!metin) return null;
   const satirlar = metin.split(/\r?\n/);
   for (let i = satirlar.length - 1; i >= 0; i--) {
     if (!satirlar[i].trim()) continue;
@@ -132,6 +137,29 @@ export function sonRaporuBul(transcriptYolu) {
     }
   }
   return null;
+}
+
+function satirJsonOku(satir) {
+  if (!satir.trim()) return null;
+  try { return JSON.parse(satir); } catch { return null; }
+}
+
+// Antigravity Stop hook executionNum devam sayacıdır (ilk duruşta 0); gerçek tur araç çağrısı transcript tool_calls dizisinden sayılır.
+export function turAracSayisiBul(transcriptYolu) {
+  const metin = transcriptKuyruguOku(transcriptYolu);
+  if (!metin) return null;
+  const satirlar = metin.split(/\r?\n/);
+  let gorulenModel = false;
+  let toplam = 0;
+  for (let i = satirlar.length - 1; i >= 0; i--) {
+    const kayit = satirJsonOku(satirlar[i]);
+    if (!kayit) continue;
+    if (kayit.type === 'USER_INPUT') break;
+    if (kayit.type !== 'PLANNER_RESPONSE' || kayit.source !== 'MODEL') continue;
+    gorulenModel = true;
+    toplam += Array.isArray(kayit.tool_calls) ? kayit.tool_calls.length : 0;
+  }
+  return gorulenModel ? toplam : null;
 }
 
 export function nedenMetni(denetim) {
@@ -159,37 +187,39 @@ function durumYaz(durumYolu, durum) {
 
 // Stop girdisinden karar üretir: ZCode (hook_event_name/toolCallCount/last_assistant_message) ve Antigravity (executionNum/transcript) desteklenir.
 // Basit oturum, devam eden Antigravity turu ve okunamayan transcript durdurulmaz.
-export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
+export function kararVer(girdi, { oku = sonRaporuBul, aracSay = turAracSayisiBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
   if (!girdi || typeof girdi !== 'object') return { karar: 'allow' };
   const olay = girdi.hookEventName || girdi.hook_event_name;
   if (olay && olay !== 'Stop') return { karar: 'allow' };
   const zcode = girdi.hook_event_name === 'Stop' || (!Object.hasOwn(girdi, 'executionNum') && (Object.hasOwn(girdi, 'toolCallCount') || typeof girdi.last_assistant_message === 'string' || Object.hasOwn(girdi, 'stop_hook_active')));
-  if (!zcode && girdi.continuationActive === true) return { karar: 'allow' };
-  const sayac = zcode ? Number(girdi.toolCallCount) : Number(girdi.executionNum);
-  if (!Number.isFinite(sayac) || sayac < esik) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
+  const platform = zcode ? 'zcode' : 'antigravity';
+  if (!zcode && girdi.continuationActive === true) return { karar: 'allow', platform };
   const yol = girdi.transcriptPath || girdi.transcript_path;
+  const transcriptArac = !zcode && yol ? aracSay(yol) : null;
+  const sayac = zcode ? Number(girdi.toolCallCount) : (transcriptArac !== null ? transcriptArac : Number(girdi.executionNum));
+  const turAracSayisi = zcode ? Number(girdi.toolCallCount) : transcriptArac;
+  if (!Number.isFinite(sayac) || sayac < esik) return { karar: 'allow', platform, turAracSayisi };
   const metin = zcode && typeof girdi.last_assistant_message === 'string' && girdi.last_assistant_message.trim()
     ? girdi.last_assistant_message
     : oku(yol);
-  if (!metin) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
+  if (!metin) return { karar: 'allow', platform, turAracSayisi };
   const denetim = raporDenetle(metin);
   const anahtar = String(girdi.conversationId || girdi.session_id || yol || 'varsayilan');
-  const platform = zcode ? 'zcode' : 'antigravity';
   if (denetim.gecerli) {
     const durum = durumOku(durumYolu);
     if (durum[anahtar]) { delete durum[anahtar]; durumYaz(durumYolu, durum); }
-    return { karar: 'allow', denetim, platform };
+    return { karar: 'allow', denetim, platform, turAracSayisi };
   }
   const durum = durumOku(durumYolu);
   const adet = (durum[anahtar] && durum[anahtar].adet) || 0;
   if (adet >= MAKS_CONTINUE) {
     delete durum[anahtar];
     durumYaz(durumYolu, durum);
-    return { karar: 'allow', denetim, platform };
+    return { karar: 'allow', denetim, platform, turAracSayisi };
   }
   durum[anahtar] = { adet: adet + 1, sonSayac: sayac, platform };
   durumYaz(durumYolu, durum);
-  return { karar: 'continue', reason: nedenMetni(denetim), denetim, platform };
+  return { karar: 'continue', reason: nedenMetni(denetim), denetim, platform, turAracSayisi };
 }
 
 const KAPANIS_LOG_SINIRI_BAYT = 10 * 1024 * 1024;
@@ -207,6 +237,7 @@ function logla(girdi, sonuc) {
       model: girdi.modelName || '',
       executionNum: Number(girdi.executionNum) || 0,
       toolCallCount: Number(girdi.toolCallCount) || 0,
+      turAracSayisi: Number.isFinite(sonuc.turAracSayisi) ? sonuc.turAracSayisi : null,
       karar: sonuc.karar,
       nedenler: (sonuc.denetim && sonuc.denetim.nedenler) || [],
       satir: sonuc.denetim ? sonuc.denetim.satir : 0,

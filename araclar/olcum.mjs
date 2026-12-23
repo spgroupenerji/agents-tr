@@ -11,6 +11,8 @@ export const VARSAYILAN_GUN = 7;
 export const ZCODE_DB = path.join(os.homedir(), '.zcode', 'cli', 'db', 'db.sqlite');
 export const OPENCODE_DB = path.join(os.homedir(), '.local', 'share', 'opencode', 'opencode.db');
 export const ANTIGRAVITY_KOK = path.join(os.homedir(), '.gemini', 'antigravity', 'conversations');
+export const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), '.gemini', 'antigravity', 'conversation_summaries.db');
+export const ANTIGRAVITY_BRAIN_KOK = path.join(os.homedir(), '.gemini', 'antigravity', 'brain');
 export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 
 const GUN_MS = 24 * 60 * 60 * 1000;
@@ -24,23 +26,57 @@ const ANTIGRAVITY_ARAC_ESLEME = Object.freeze({
   mcp_fastsh_run_batch: 'mcp__fastsh__run_batch'
 });
 
-// Antigravity adım metadata'sı protobuf'tur: call_<id> alanından sonra 0x12 uzunluklu araç adı gelir; yalnız bu alan güvenle okunur.
+function varintOku(buf, bas) {
+  let deger = 0;
+  let kaydir = 0;
+  let i = bas;
+  while (i < buf.length && kaydir < 35) {
+    const byte = buf[i++];
+    deger |= (byte & 0x7f) << kaydir;
+    if ((byte & 0x80) === 0) return { deger, sonraki: i };
+    kaydir += 7;
+  }
+  return null;
+}
+
+// Antigravity call_mcp_tool JSON argümanından iç sunucu/araç adını mcp__<sunucu>__<araç> biçiminde çözer.
+function antigravityMcpAdiCoz(hamArgs, varsayilan = 'call_mcp_tool') {
+  try {
+    const obj = typeof hamArgs === 'string' ? JSON.parse(hamArgs) : (hamArgs || {});
+    const sunucu = typeof obj.ServerName === 'string' ? obj.ServerName.replace(/^"|"$/g, '') : '';
+    const arac = typeof obj.ToolName === 'string' ? obj.ToolName.replace(/^"|"$/g, '') : '';
+    if (sunucu && arac) return 'mcp__' + sunucu + '__' + arac;
+  } catch { /* JSON değilse dış araç adı korunur */ }
+  return varsayilan;
+}
+
+function antigravityMcpJsonOku(b, son) {
+  if (son + 2 > b.length || b[son] !== 0x1a) return { ad: 'call_mcp_tool', son };
+  const jsonOk = varintOku(b, son + 1);
+  if (!jsonOk || jsonOk.deger <= 0 || jsonOk.sonraki + jsonOk.deger > b.length) return { ad: 'call_mcp_tool', son };
+  const jsonMetin = b.subarray(jsonOk.sonraki, jsonOk.sonraki + jsonOk.deger).toString('utf8');
+  return { ad: antigravityMcpAdiCoz(jsonMetin, 'call_mcp_tool'), son: jsonOk.sonraki + jsonOk.deger };
+}
+
+// Antigravity adım metadata'sı protobuf'tur: call_<id> (0x0a), araç adı (0x12), call_mcp_tool için argüman JSON (0x1a).
 function antigravityAracAdlari(metadata) {
   const b = Buffer.isBuffer(metadata) ? metadata : Buffer.from(metadata || []);
   const adlar = [];
   for (let i = 0; i + 2 < b.length; i++) {
     if (b[i] !== 0x0a) continue;
-    const idUzunluk = b[i + 1];
-    if (!idUzunluk || i + 2 + idUzunluk > b.length) continue;
-    const kimlik = b.subarray(i + 2, i + 2 + idUzunluk).toString('latin1');
+    const idOk = varintOku(b, i + 1);
+    if (!idOk || !idOk.deger || idOk.sonraki + idOk.deger > b.length) continue;
+    const kimlik = b.subarray(idOk.sonraki, idOk.sonraki + idOk.deger).toString('latin1');
     if (!/^call_[A-Za-z0-9_-]+$/.test(kimlik)) continue;
-    const n = i + 2 + idUzunluk;
+    const n = idOk.sonraki + idOk.deger;
     if (n + 2 > b.length || b[n] !== 0x12) continue;
-    const adUzunluk = b[n + 1];
-    if (!adUzunluk || n + 2 + adUzunluk > b.length) continue;
-    const ad = b.subarray(n + 2, n + 2 + adUzunluk).toString('utf8');
+    const adOk = varintOku(b, n + 1);
+    if (!adOk || !adOk.deger || adOk.sonraki + adOk.deger > b.length) continue;
+    let ad = b.subarray(adOk.sonraki, adOk.sonraki + adOk.deger).toString('utf8');
+    let son = adOk.sonraki + adOk.deger;
+    if (ad === 'call_mcp_tool') ({ ad, son } = antigravityMcpJsonOku(b, son));
     if (/^[A-Za-z0-9_.:-]+$/.test(ad)) adlar.push(ANTIGRAVITY_ARAC_ESLEME[ad] || ad);
-    i = n + adUzunluk - 1;
+    i = son - 1;
   }
   return adlar;
 }
@@ -526,10 +562,11 @@ export async function opencodeSonOturumBul(dbYolu = OPENCODE_DB, dizin = process
   }
 }
 
-// Kapanış ölçümü için ZCode ve OpenCode kaynaklarından kimlik/dizin eşleşen oturumu seçer; platform verilirse daraltır.
+// Kapanış ölçümü için ZCode, OpenCode ve Antigravity kaynaklarından kimlik/dizin eşleşen oturumu seçer; platform verilirse daraltır.
 export async function kapanisOturumuBul({
   zcodeDb = ZCODE_DB,
   opencodeDb = OPENCODE_DB,
+  antigravityOzetDb = ANTIGRAVITY_SUMMARIES_DB,
   oturum = '',
   dizin = process.cwd(),
   saat = 6,
@@ -537,30 +574,135 @@ export async function kapanisOturumuBul({
   simdi = Date.now()
 } = {}) {
   const secim = String(platform || 'hepsi');
-  const zcodeAcik = secim !== 'opencode';
-  const opencodeAcik = secim !== 'zcode';
+  const kaynaklar = [
+    ['zcode', () => oturumBul(zcodeDb, oturum), () => sonOturumBul(zcodeDb, dizin, saat, { simdi })],
+    ['opencode', () => opencodeOturumBul(opencodeDb, oturum), () => opencodeSonOturumBul(opencodeDb, dizin, saat, { simdi })],
+    ['antigravity', () => antigravityOturumBul(antigravityOzetDb, oturum), () => antigravitySonOturumBul(antigravityOzetDb, dizin, saat, { simdi })]
+  ].filter(([ad]) => secim === 'hepsi' || secim === ad);
   if (oturum) {
-    if (zcodeAcik) {
-      const z = await oturumBul(zcodeDb, oturum);
-      if (z) return { platform: 'zcode', oturum: z };
-    }
-    if (opencodeAcik) {
-      const o = await opencodeOturumBul(opencodeDb, oturum);
-      if (o) return { platform: 'opencode', oturum: o };
+    for (const [ad, idBul] of kaynaklar) {
+      const kayit = await idBul();
+      if (kayit) return { platform: ad, oturum: kayit };
     }
     return null;
   }
   const adaylar = [];
-  if (zcodeAcik) {
-    const z = await sonOturumBul(zcodeDb, dizin, saat, { simdi });
-    if (z) adaylar.push({ platform: 'zcode', oturum: z });
-  }
-  if (opencodeAcik) {
-    const o = await opencodeSonOturumBul(opencodeDb, dizin, saat, { simdi });
-    if (o) adaylar.push({ platform: 'opencode', oturum: o });
+  for (const [ad, , sonBul] of kaynaklar) {
+    const kayit = await sonBul();
+    if (kayit) adaylar.push({ platform: ad, oturum: kayit });
   }
   adaylar.sort((a, b) => sayi(b.oturum.time_updated) - sayi(a.oturum.time_updated));
   return adaylar[0] || null;
+}
+
+function uriDizinleri(workspaceUris) {
+  let liste = [];
+  try { liste = JSON.parse(workspaceUris || '[]'); } catch { liste = []; }
+  if (!Array.isArray(liste)) return [];
+  return liste.map((u) => {
+    const ham = String(u || '');
+    if (!ham.startsWith('file://')) return ham;
+    try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+  });
+}
+
+function antigravityOturumKaydi(r) {
+  const zaman = Date.parse(String(r.last_modified_time || '').replace(' ', 'T'));
+  const dizinler = uriDizinleri(r.workspace_uris);
+  return {
+    id: r.conversation_id,
+    title: r.title || r.conversation_id,
+    directory: dizinler[0] || '',
+    dizinler,
+    step_count: sayi(r.step_count),
+    time_updated: Number.isFinite(zaman) ? zaman : 0
+  };
+}
+
+export async function antigravityOturumBul(ozetDb = ANTIGRAVITY_SUMMARIES_DB, oturumId = '') {
+  if (!oturumId || !fs.existsSync(ozetDb)) return null;
+  let db;
+  try { db = await sqliteAc(ozetDb); } catch { return null; }
+  try {
+    const r = db.prepare('select conversation_id, title, step_count, last_modified_time, workspace_uris from conversation_summaries where conversation_id = ?').get(oturumId);
+    return r ? antigravityOturumKaydi(r) : null;
+  } catch { return null; } finally { db.close(); }
+}
+
+export async function antigravitySonOturumBul(ozetDb = ANTIGRAVITY_SUMMARIES_DB, dizin = process.cwd(), saat = 6, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(ozetDb)) return null;
+  const kesim = simdi - sayi(saat) * 3600 * 1000;
+  let db;
+  try { db = await sqliteAc(ozetDb); } catch { return null; }
+  try {
+    const hedef = normDizin(dizin);
+    for (const r of db.prepare('select conversation_id, title, step_count, last_modified_time, workspace_uris from conversation_summaries order by last_modified_time desc limit 100').all()) {
+      const kayit = antigravityOturumKaydi(r);
+      if (kayit.time_updated < kesim) continue;
+      if (kayit.dizinler.some((d) => normDizin(d) === hedef)) return kayit;
+    }
+    return null;
+  } catch { return null; } finally { db.close(); }
+}
+
+function antigravityAracCagrisiIsle(tc, araclar, kodDosyalari) {
+  const hamAd = String((tc && tc.name) || '?');
+  const args = tc && tc.args && typeof tc.args === 'object' ? tc.args : {};
+  const ad = hamAd === 'call_mcp_tool' ? antigravityMcpAdiCoz(args, hamAd) : (ANTIGRAVITY_ARAC_ESLEME[hamAd] || hamAd);
+  araclarEkle(araclar, ad, { cagri: 1 });
+  if (ad !== 'Edit' && ad !== 'Write') return;
+  const yol = String(args.Path || args.path || args.file_path || '').replace(/^"|"$/g, '');
+  if (kodDosyasiMi(yol)) kodDosyalari.add(yol.toLowerCase());
+}
+
+function antigravityTranscriptOku(transcriptYolu) {
+  const araclar = {};
+  const kodDosyalari = new Set();
+  const token = { turn: 0, modelIstegi: 0, aracCagrisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, uzunTurn: 0 };
+  let bozuk = 0;
+  for (const satir of fs.readFileSync(transcriptYolu, 'utf8').split(/\r?\n/)) {
+    if (!satir.trim()) continue;
+    let k;
+    try { k = JSON.parse(satir); } catch { bozuk++; continue; }
+    if (k.type === 'USER_INPUT') token.turn++;
+    if (k.type !== 'PLANNER_RESPONSE') continue;
+    token.modelIstegi++;
+    const cache = sayi(k.cache_read_tokens);
+    token.girdi += sayi(k.input_tokens) + cache;
+    token.cacheOkuma += cache;
+    token.cikti += sayi(k.output_tokens);
+    const cagrilar = Array.isArray(k.tool_calls) ? k.tool_calls : [];
+    for (const tc of cagrilar) {
+      antigravityAracCagrisiIsle(tc, araclar, kodDosyalari);
+      token.aracCagrisi++;
+    }
+  }
+  return { durum: 'ok', kaynak: transcriptYolu, araclar, kodDuzenleme: kodDosyalari.size, token, compaction: { toplam: 0 }, bozukKayit: bozuk };
+}
+
+async function antigravityStepsOku(dbYolu) {
+  const araclar = {};
+  const token = { turn: 0, modelIstegi: 0, aracCagrisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, uzunTurn: 0 };
+  let db;
+  try { db = await sqliteAc(dbYolu); } catch (e) { return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) }; }
+  try {
+    for (const r of db.prepare('select metadata from steps').all()) {
+      for (const ad of antigravityAracAdlari(r.metadata)) {
+        araclarEkle(araclar, ad, { cagri: 1 });
+        token.aracCagrisi++;
+      }
+    }
+    return { durum: 'ok', kaynak: dbYolu, araclar, token, compaction: { toplam: 0 }, bozukKayit: 0 };
+  } finally { db.close(); }
+}
+
+// Antigravity oturum kapanış ölçümü: transcript.jsonl varsa token + araç + turn sayar; yoksa conversations/<id>.db steps alanından okur.
+export async function antigravityOturumOku({ kok = ANTIGRAVITY_KOK, brainKok = ANTIGRAVITY_BRAIN_KOK, oturumId = '' } = {}) {
+  if (!oturumId) throw new Error('oturum kimliği gerekli');
+  const transcriptYolu = path.join(brainKok, oturumId, '.system_generated', 'logs', 'transcript.jsonl');
+  if (fs.existsSync(transcriptYolu)) return antigravityTranscriptOku(transcriptYolu);
+  const dbYolu = path.join(kok, oturumId + '.db');
+  return fs.existsSync(dbYolu) ? antigravityStepsOku(dbYolu) : kaynakYok(dbYolu, 'Antigravity transcript ve konuşma DB yok');
 }
 
 // Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adları metadata call alanından sayılır, token/status kısmi kalır.
@@ -670,6 +812,8 @@ async function ana() {
       'zcode-db': { type: 'string', default: ZCODE_DB },
       'opencode-db': { type: 'string', default: OPENCODE_DB },
       'antigravity-kok': { type: 'string', default: ANTIGRAVITY_KOK },
+      'antigravity-ozet-db': { type: 'string', default: ANTIGRAVITY_SUMMARIES_DB },
+      'antigravity-brain-kok': { type: 'string', default: ANTIGRAVITY_BRAIN_KOK },
       'kopru-log': { type: 'string', default: KOPRU_LOG },
       kapanis: { type: 'boolean', default: false },
       oturum: { type: 'string', default: '' },
@@ -680,19 +824,20 @@ async function ana() {
   });
   if (values.yardim) {
     console.log('Kullanım: node araclar/olcum.mjs [--gun 7] [--platform hepsi|zcode|opencode|antigravity|kopru] [--json]');
-    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--platform zcode|opencode] [--json]');
+    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--platform zcode|opencode|antigravity] [--json]');
     return;
   }
   if (values.kapanis) {
     const platform = String(values.platform || 'hepsi');
-    if (!['hepsi', 'zcode', 'opencode'].includes(platform)) {
-      console.error('Kapanış: --platform zcode|opencode olmalı: ' + platform);
+    if (!['hepsi', 'zcode', 'opencode', 'antigravity'].includes(platform)) {
+      console.error('Kapanış: --platform zcode|opencode|antigravity olmalı: ' + platform);
       process.exitCode = 1;
       return;
     }
     const bulunan = await kapanisOturumuBul({
       zcodeDb: values['zcode-db'],
       opencodeDb: values['opencode-db'],
+      antigravityOzetDb: values['antigravity-ozet-db'],
       oturum: values.oturum,
       dizin: values.dizin,
       saat: Number(values.saat) || 6,
@@ -705,7 +850,9 @@ async function ana() {
     }
     const sonuc = bulunan.platform === 'opencode'
       ? await opencodeOturumOku(values['opencode-db'], bulunan.oturum.id)
-      : await zcodeOturumOku(values['zcode-db'], bulunan.oturum.id);
+      : bulunan.platform === 'antigravity'
+        ? await antigravityOturumOku({ kok: values['antigravity-kok'], brainKok: values['antigravity-brain-kok'], oturumId: bulunan.oturum.id })
+        : await zcodeOturumOku(values['zcode-db'], bulunan.oturum.id);
     if (sonuc.durum !== 'ok') {
       console.error('Kapanış: ' + (sonuc.hata || sonuc.not || sonuc.durum));
       process.exitCode = 1;

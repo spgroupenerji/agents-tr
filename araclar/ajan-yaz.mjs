@@ -18,7 +18,7 @@ import {
   zcodeGirdisi,
   zcodeKancalari
 } from './mcp-tarifleri.mjs';
-import { anayasayaBenziyor, kuralDosyasiAyrist, kuralDosyasiKur } from './kural-sozlesme.mjs';
+import { ANTIGRAVITY_KURAL_SINIRI_BAYT, anayasayaBenziyor, antigravityKuralBirlestir, antigravityKuralBol, kuralDosyasiAyrist, kuralDosyasiKur } from './kural-sozlesme.mjs';
 
 const YEDEK_SINIRI = 2;
 const KURAL_BLOK_ADI = 'agents-tr:tools';
@@ -291,6 +291,73 @@ function contextModeKancasiVar(events) {
   return gruplar.some((grup) => Array.isArray(grup && grup.hooks) && grup.hooks.some((kanca) => [kanca.args && kanca.args[0], kanca.command].some((deger) => typeof deger === 'string' && deger.includes('context-mode'))));
 }
 
+function kuralOgesiHazirla({ ev, yollar, platform, onek, bloklar, kullaniciOnayi, uyarilar }) {
+  const kuralYolu = path.join(ev, ...yollar.kural);
+  const ekKuralYolu = yollar.ekKural ? path.join(ev, ...yollar.ekKural) : '';
+  const mevcutAna = fs.existsSync(kuralYolu) ? fs.readFileSync(kuralYolu, 'utf8') : '';
+  const mevcutEk = ekKuralYolu && fs.existsSync(ekKuralYolu) ? fs.readFileSync(ekKuralYolu, 'utf8') : '';
+  const mevcutMetin = ekKuralYolu ? antigravityKuralBirlestir(mevcutAna, mevcutEk) : mevcutAna;
+  if (platform !== 'antigravity' && !mevcutMetin.includes(FASTSH_BLOK_BASI)) {
+    uyarilar.push(platform + ': fastsh kural bloğu yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
+  }
+  const hesap = kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi });
+  let durum = hesap.durum;
+  if (ekKuralYolu && durum !== 'atlandi') {
+    const bol = antigravityKuralBol(hesap.metin);
+    durum = mevcutAna === bol.ana && mevcutEk === bol.ek ? 'ayni' : 'yazilacak';
+  }
+  return { platform, tur: 'kural', yol: kuralYolu, ekYol: ekKuralYolu, mevcutVar: Boolean(mevcutMetin), durum, notlar: hesap.notlar, onek, bloklar, kullaniciOnayi };
+}
+
+function kuralOgesiniDogrula(oge) {
+  const ana = fs.readFileSync(oge.yol, 'utf8');
+  if (!oge.ekYol) {
+    const tekrar = kuralDosyasiHesapla(ana, { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+    return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
+  }
+  if (Buffer.byteLength(ana, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) return 'Antigravity kural dosyası 24000 bayt sınırını aşıyor: ' + oge.yol;
+  const ek = fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  if (ek && Buffer.byteLength(ek, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) return 'Antigravity ek kural dosyası 24000 bayt sınırını aşıyor: ' + oge.ekYol;
+  const tekrar = kuralDosyasiHesapla(antigravityKuralBirlestir(ana, ek), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+  return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
+}
+
+function kuralDosyaYaz(yol, tur, platform, icerik, { kok, damga, yedekler, yazilan }) {
+  const mevcutVar = fs.existsSync(yol);
+  let yedekYolu = '';
+  if (mevcutVar) {
+    yedekYolu = yedekle(kok, damga, yol, platform);
+    yedekler.push({ damga, platform, dosya: path.basename(yol), yedek: yedekYolu });
+  }
+  atomicYaz(yol, icerik);
+  yazilan.push({ platform, tur, durum: mevcutVar ? 'guncelleme' : 'ekleme', yol });
+  return yedekYolu;
+}
+
+function kuralParcaliUygula(oge, hedefMetin, durum) {
+  const mevcutAna = fs.existsSync(oge.yol) ? fs.readFileSync(oge.yol, 'utf8') : '';
+  const mevcutEk = fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  const bol = antigravityKuralBol(hedefMetin);
+  const anaDegisti = mevcutAna !== bol.ana;
+  const ekDegisti = mevcutEk !== bol.ek && Boolean(bol.ek);
+  if (!anaDegisti && !ekDegisti) return;
+  let yedekYolu = '';
+  if (anaDegisti) yedekYolu = kuralDosyaYaz(oge.yol, oge.tur, oge.platform, bol.ana, durum);
+  if (ekDegisti) {
+    const ekYedek = kuralDosyaYaz(oge.ekYol, 'ekKural', oge.platform, bol.ek, durum);
+    if (!yedekYolu) yedekYolu = ekYedek;
+  }
+  durum.yazilanOgeler.push(oge);
+  const sorun = ogeyiDogrula(oge);
+  if (sorun) durum.dogrulama.push({ yol: oge.yol, yedek: yedekYolu, mesaj: sorun });
+}
+
+function kuralYoluOku(oge) {
+  const mevcutAna = fs.existsSync(oge.yol) ? fs.readFileSync(oge.yol, 'utf8') : '';
+  const mevcutEk = oge.ekYol && fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  return oge.ekYol ? antigravityKuralBirlestir(mevcutAna, mevcutEk) : mevcutAna;
+}
+
 export function planOlustur(baglam, secenek = {}) {
   const ev = baglam.ev;
   const depo = baglam.depo;
@@ -358,13 +425,7 @@ export function planOlustur(baglam, secenek = {}) {
         kancaDegisikligi: { eklenen: kancaSonuc.eklenen, guncellenen: kancaSonuc.guncellenen }
       });
     }
-    const kuralYolu = path.join(ev, ...yollar.kural);
-    const mevcutMetin = fs.existsSync(kuralYolu) ? fs.readFileSync(kuralYolu, 'utf8') : '';
-    if (platform !== 'antigravity' && !mevcutMetin.includes(FASTSH_BLOK_BASI)) {
-      uyarilar.push(platform + ': fastsh kural bloğu yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
-    }
-    const hesap = kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi });
-    ogeler.push({ platform, tur: 'kural', yol: kuralYolu, mevcutVar: Boolean(mevcutMetin), durum: hesap.durum, notlar: hesap.notlar, onek, bloklar, kullaniciOnayi });
+    ogeler.push(kuralOgesiHazirla({ ev, yollar, platform, onek, bloklar, kullaniciOnayi, uyarilar }));
   }
   for (const oge of ogeler) {
     if (oge.tur === 'kural') continue;
@@ -402,10 +463,7 @@ function mcpHedefNesnesi(mevcut, oge) {
 
 // Yazım sonrası doğrulama: yönetilen kısımlar yeniden okunur ve hedefle birebir karşılaştırılır.
 function ogeyiDogrula(oge) {
-  if (oge.tur === 'kural') {
-    const tekrar = kuralDosyasiHesapla(fs.readFileSync(oge.yol, 'utf8'), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
-    return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
-  }
+  if (oge.tur === 'kural') return kuralOgesiniDogrula(oge);
   const yeniden = yapilandirmaOku(oge.yol);
   if (oge.tur === 'yapilandirma') {
     const sunucular = oge.platform === 'antigravity'
@@ -433,6 +491,9 @@ function manifestOgeleriniEkle(sunucular, dosyalar, kancalar, oge) {
   const goreli = oge.tur === 'kancalar' ? yollar.kancalar : oge.tur === 'kural' ? yollar.kural : yollar.yapilandirma;
   if (!dosyalar.some((kayit) => kayit.platform === oge.platform && kayit.tur === oge.tur)) {
     dosyalar.push({ platform: oge.platform, tur: oge.tur, goreli });
+  }
+  if (oge.tur === 'kural' && oge.ekYol && yollar.ekKural && !dosyalar.some((kayit) => kayit.platform === oge.platform && kayit.tur === 'ekKural')) {
+    dosyalar.push({ platform: oge.platform, tur: 'ekKural', goreli: yollar.ekKural });
   }
   if (oge.hedefSunucular) {
     for (const ad of Object.keys(oge.hedefSunucular)) {
@@ -475,11 +536,14 @@ export function uygula(plan, baglam = {}) {
     let hedefMetin = '';
     let notlar = [];
     if (oge.tur === 'kural') {
-      const mevcutMetin = mevcutVar ? fs.readFileSync(oge.yol, 'utf8') : '';
-      const hesap = kuralDosyasiHesapla(mevcutMetin, { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+      const hesap = kuralDosyasiHesapla(kuralYoluOku(oge), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
       durum = hesap.durum;
       hedefMetin = hesap.metin;
       notlar = hesap.notlar;
+      if (oge.ekYol && durum !== 'atlandi') {
+        kuralParcaliUygula(oge, hedefMetin, { kok, damga, yedekler, yazilan, yazilanOgeler, dogrulama });
+        continue;
+      }
     } else {
       const mevcut = yapilandirmaOku(oge.yol);
       let hedefNesne;

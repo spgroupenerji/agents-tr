@@ -69,7 +69,7 @@ test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları
   assert.deepEqual([...PLATFORM_ADLARI], ['zcode', 'antigravity', 'opencode']);
   assert.deepEqual(PLATFORM_YOLLARI, {
     zcode: { yapilandirma: ['.zcode', 'cli', 'config.json'], kural: ['.zcode', 'AGENTS.md'] },
-    antigravity: { yapilandirma: ['.gemini', 'config', 'mcp_config.json'], kancalar: ['.gemini', 'config', 'hooks.json'], kural: ['.gemini', 'AGENTS.md'] },
+    antigravity: { yapilandirma: ['.gemini', 'config', 'mcp_config.json'], kancalar: ['.gemini', 'config', 'hooks.json'], kural: ['.gemini', 'AGENTS.md'], ekKural: ['.gemini', 'config', 'rules', 'agents-tr-ek.md'] },
     opencode: { yapilandirma: ['.config', 'opencode', 'opencode.json'], kural: ['.config', 'opencode', 'AGENTS.md'] }
   });
   assert.equal(KANCA_ZAMAN_ASIMI_MS, 5000);

@@ -28,7 +28,7 @@ import {
   zcodeGirdisi,
   zcodeKancalari
 } from '../mcp-tarifleri.mjs';
-import { kuralDosyasiAyrist, kuralDosyasiKur } from '../kural-sozlesme.mjs';
+import { antigravityKuralBirlestir, kuralDosyasiAyrist, kuralDosyasiKur } from '../kural-sozlesme.mjs';
 
 const DEPO_GERCEK = fileURLToPath(new URL('../..', import.meta.url));
 const BETIK = path.join(DEPO_GERCEK, 'araclar', 'ajan-yaz.mjs');
@@ -518,9 +518,15 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
 
   const blok = kuralBlokMetni(path.join(depo, '01-yuklenecekler', 'arac-talimati.md'));
   const onek = fs.readFileSync(path.join(depo, 'AGENTS-en.md'), 'utf8').replace(/\r\n?/g, '\n').trim();
-  for (const kuralYolu of [path.join(ev, '.zcode', 'AGENTS.md'), path.join(ev, '.gemini', 'AGENTS.md'), path.join(ev, '.config', 'opencode', 'AGENTS.md')]) {
+  for (const kuralYolu of [path.join(ev, '.zcode', 'AGENTS.md'), path.join(ev, '.config', 'opencode', 'AGENTS.md')]) {
     assert.equal(fs.readFileSync(kuralYolu, 'utf8'), onek + '\n' + blok + '\n', kuralYolu);
   }
+  const agAna = fs.readFileSync(path.join(ev, '.gemini', 'AGENTS.md'), 'utf8');
+  const agEkYolu = path.join(ev, '.gemini', 'config', 'rules', 'agents-tr-ek.md');
+  const agEk = fs.existsSync(agEkYolu) ? fs.readFileSync(agEkYolu, 'utf8') : '';
+  assert.ok(Buffer.byteLength(agAna, 'utf8') <= 24000, 'Antigravity ana kural dosyası <= 24000 B');
+  assert.ok(Buffer.byteLength(agEk, 'utf8') <= 24000, 'Antigravity ek kural dosyası <= 24000 B');
+  assert.equal(antigravityKuralBirlestir(agAna, agEk), onek + '\n' + blok + '\n');
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ortam.kok, 'kurulum.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest).sort(), [
@@ -529,7 +535,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
   ]);
   assert.deepEqual([...manifest.platformlar].sort(), ['antigravity', 'opencode', 'zcode']);
   assert.equal(manifest.sunucular.length, 24);
-  assert.equal(manifest.dosyalar.length, 7);
+  assert.equal(manifest.dosyalar.length, 8);
   assert.equal(manifest.kancalar.length, 8);
   assert.deepEqual(manifest.temizlenenler, []);
 
@@ -581,7 +587,7 @@ test('CLI uygula: yedek yalnız değişen ve önceden var olan dosya için; hede
   assert.equal(yedekler[0].icerik.includes('"timeoutMs":2'), true);
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ortam.kok, 'kurulum.json'), 'utf8'));
-  assert.equal(manifest.dosyalar.length, 7);
+  assert.equal(manifest.dosyalar.length, 8);
   assert.equal(manifest.yedekler.length, 3);
 });
 

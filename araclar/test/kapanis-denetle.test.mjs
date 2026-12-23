@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { kararVer, raporDenetle, saySatir, sonRaporuBul, tabloDenetle } from '../kapanis-denetle.mjs';
+import { kararVer, raporDenetle, saySatir, sonRaporuBul, tabloDenetle, turAracSayisiBul } from '../kapanis-denetle.mjs';
 
 const UYUMLU = [
   '**Nasıl geldim?** Testler ve ölçüm geçti.',
@@ -195,4 +195,32 @@ test('sonRaporuBul: ZCode transcript jsonl son assistant mesajını okur', (t) =
   const dosya = path.join(dizin, 'transcript.jsonl');
   fs.writeFileSync(dosya, JSON.stringify({ message: { role: 'assistant', content: [{ type: 'text', text: 'zcode raporu' }] } }) + '\n');
   assert.equal(sonRaporuBul(dosya), 'zcode raporu');
+});
+
+test('turAracSayisiBul ve kararVer: Antigravity executionNum 0 iken son tur tool_calls sayılır', (t) => {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-ag-tur-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  const durumYolu = path.join(dizin, 'durum.json');
+  const dosya = path.join(dizin, 'transcript.jsonl');
+  const kayitlar = [
+    { type: 'USER_INPUT', content: 'eski' },
+    { type: 'PLANNER_RESPONSE', source: 'MODEL', tool_calls: Array.from({ length: 12 }, () => ({ name: 'read_file' })) },
+    { type: 'USER_INPUT', content: 'yeni' },
+    { type: 'PLANNER_RESPONSE', source: 'MODEL', tool_calls: Array.from({ length: 6 }, () => ({ name: 'read_file' })) },
+    { type: 'PLANNER_RESPONSE', source: 'MODEL', tool_calls: Array.from({ length: 4 }, () => ({ name: 'edit_file' })), content: UYUMSUZ }
+  ];
+  fs.writeFileSync(dosya, kayitlar.map((k) => JSON.stringify(k)).join('\n') + '\n');
+  assert.equal(turAracSayisiBul(dosya), 10);
+  const sonuc = kararVer({ hookEventName: 'Stop', executionNum: 0, continuationActive: false, transcriptPath: dosya, conversationId: 'ag-1' }, { durumYolu });
+  assert.equal(sonuc.karar, 'continue');
+  assert.equal(sonuc.turAracSayisi, 10);
+  assert.equal(kararVer({ hookEventName: 'Stop', executionNum: 0, continuationActive: true, transcriptPath: dosya, conversationId: 'ag-1' }, { durumYolu }).karar, 'allow');
+
+  const kisa = path.join(dizin, 'kisa.jsonl');
+  fs.writeFileSync(kisa, [
+    { type: 'USER_INPUT', content: 'kisa' },
+    { type: 'PLANNER_RESPONSE', source: 'MODEL', tool_calls: [{ name: 'read_file' }], content: UYUMSUZ }
+  ].map((k) => JSON.stringify(k)).join('\n') + '\n');
+  assert.equal(turAracSayisiBul(kisa), 1);
+  assert.equal(kararVer({ hookEventName: 'Stop', executionNum: 0, continuationActive: false, transcriptPath: kisa, conversationId: 'ag-2' }, { durumYolu }).karar, 'allow');
 });

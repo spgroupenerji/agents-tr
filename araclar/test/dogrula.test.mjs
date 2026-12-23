@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { kuralBlokMetni } from '../mcp-tarifleri.mjs';
+import { antigravityKuralBol } from '../kural-sozlesme.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
 const EV_ANAHTARI = process.platform === 'win32' ? 'USERPROFILE' : 'HOME';
@@ -556,9 +557,14 @@ const kuralDosyasiIcerigi = ({ fastsh = true, crlf = false, serbest = '', blokBo
 };
 const ZCODE_KURAL_YOLU = '.zcode/AGENTS.md';
 const AG_KURAL_YOLU = '.gemini/AGENTS.md';
+const AG_EK_KURAL_YOLU = '.gemini/config/rules/agents-tr-ek.md';
 const OC_KURAL_YOLU = '.config/opencode/AGENTS.md';
 const zcodeKurali = (secenekler) => ({ [ZCODE_KURAL_YOLU]: kuralDosyasiIcerigi(secenekler) });
-const agKurali = (secenekler) => ({ [AG_KURAL_YOLU]: kuralDosyasiIcerigi({ fastsh: false, ...secenekler }) });
+const agKurali = (secenekler) => {
+  const tam = kuralDosyasiIcerigi({ fastsh: false, ...secenekler });
+  const bol = antigravityKuralBol(tam);
+  return bol.ek ? { [AG_KURAL_YOLU]: bol.ana, [AG_EK_KURAL_YOLU]: bol.ek } : { [AG_KURAL_YOLU]: bol.ana };
+};
 const ocKurali = (secenekler) => ({ [OC_KURAL_YOLU]: kuralDosyasiIcerigi(secenekler) });
 
 test('kanca izin tablosu: ZCode tam matris hatasız', (t) => {
@@ -734,6 +740,15 @@ test('kural dosyası sözleşmesi: Antigravity kural dosyasında fastsh bloğu b
   const sonuc = cevreDenetimi(t, { '.gemini/config/mcp_config.json': JSON.stringify({ mcpServers: { 'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutSeconds: 300 } } }), ...agKurali({ fastsh: true }) });
   assert.equal(sonuc.kod, 0, sonuc.cikti);
   assert.match(sonuc.cikti, /UYARI Antigravity kural dosyası: beklenmeyen blok: fastsh/);
+});
+
+test('kural dosyası sözleşmesi: bölünmemiş 24 KB üstü Antigravity kural dosyası hatadır', (t) => {
+  const sonuc = cevreDenetimi(t, {
+    '.gemini/config/mcp_config.json': JSON.stringify({ mcpServers: { 'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutSeconds: 300 } } }),
+    [AG_KURAL_YOLU]: kuralDosyasiIcerigi({ fastsh: false })
+  });
+  assert.equal(sonuc.kod, 1);
+  assert.match(sonuc.cikti, /24000 bayt sınırını aşıyor/);
 });
 
 test('platform süzgeci: --platform kapsam dışı platformları bilgiye çevirir', (t) => {

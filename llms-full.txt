@@ -3576,7 +3576,8 @@ export const PLATFORM_YOLLARI = Object.freeze({
   antigravity: Object.freeze({
     yapilandirma: Object.freeze(['.gemini', 'config', 'mcp_config.json']),
     kancalar: Object.freeze(['.gemini', 'config', 'hooks.json']),
-    kural: Object.freeze(['.gemini', 'AGENTS.md'])
+    kural: Object.freeze(['.gemini', 'AGENTS.md']),
+    ekKural: Object.freeze(['.gemini', 'config', 'rules', 'agents-tr-ek.md'])
   }),
   opencode: Object.freeze({ yapilandirma: Object.freeze(['.config', 'opencode', 'opencode.json']), kural: Object.freeze(['.config', 'opencode', 'AGENTS.md']) })
 });
@@ -3779,6 +3780,14 @@ export const BLOK_ISARETLERI = Object.freeze({
 });
 
 export const YONETILEN_BLOKLAR = Object.freeze(Object.keys(BLOK_ISARETLERI));
+export const ANTIGRAVITY_KURAL_SINIRI_BAYT = 24000;
+export const ANTIGRAVITY_EK_FRONTMATTER = [
+  '---',
+  'trigger: always_on',
+  'description: "SP GROUP agents-tr constitution tail and tool order block (Antigravity 24 KB per-file limit)."',
+  '---',
+  ''
+].join('\n') + '\n';
 
 const ANAYASA_BASLIKLARI = Object.freeze(['## 1. Principles', '## 11. Versioning and Release']);
 
@@ -3838,6 +3847,37 @@ export function kuralDosyasiKur(onek, bloklar) {
   return onek + '\n' + bloklar.join('\n\n') + '\n';
 }
 
+// Antigravity her kural dosyasını 24.000 baytta kestiği için büyük metni satır sınırından ana + ek always_on dosyasına böler.
+export function antigravityKuralBol(metin, sinirBayt = ANTIGRAVITY_KURAL_SINIRI_BAYT) {
+  const norm = String(metin || '').replace(/\r\n?/g, '\n');
+  if (Buffer.byteLength(norm, 'utf8') <= sinirBayt) return { ana: norm, ek: '' };
+  let bayt = 0;
+  let kesim = 0;
+  const satirlar = norm.match(/[^\n]*\n|[^\n]+/g) || [];
+  for (const satir of satirlar) {
+    const uzunluk = Buffer.byteLength(satir, 'utf8');
+    if (bayt + uzunluk > sinirBayt) break;
+    bayt += uzunluk;
+    kesim += satir.length;
+  }
+  if (kesim === 0) throw new Error('Antigravity kural bölme başarısız: ilk satır ' + sinirBayt + ' bayt sınırını aşıyor');
+  const ana = norm.slice(0, kesim);
+  const ek = ANTIGRAVITY_EK_FRONTMATTER + norm.slice(kesim);
+  if (Buffer.byteLength(ek, 'utf8') > sinirBayt) {
+    throw new Error('Antigravity ek kural dosyası ' + sinirBayt + ' bayt sınırını aşıyor (' + Buffer.byteLength(ek, 'utf8') + ' B)');
+  }
+  return { ana, ek };
+}
+
+// Bölünmüş Antigravity ana ve ek kural dosyalarını tek metinde birleştirir; ek frontmatter soyulur.
+export function antigravityKuralBirlestir(anaMetin, ekMetin = '') {
+  const ana = String(anaMetin || '').replace(/\r\n?/g, '\n');
+  const ek = String(ekMetin || '').replace(/\r\n?/g, '\n');
+  if (!ek) return ana;
+  const govde = ek.startsWith(ANTIGRAVITY_EK_FRONTMATTER) ? ek.slice(ANTIGRAVITY_EK_FRONTMATTER.length) : ek;
+  return ana + govde;
+}
+
 // Metin anayasa imzası taşıyor mu: frontmatter ile iki imza başlığı.
 export function anayasayaBenziyor(metin) {
   return metin.startsWith('---') && ANAYASA_BASLIKLARI.every((baslik) => metin.includes(baslik));
@@ -3867,7 +3907,7 @@ import {
   zcodeGirdisi,
   zcodeKancalari
 } from './mcp-tarifleri.mjs';
-import { anayasayaBenziyor, kuralDosyasiAyrist, kuralDosyasiKur } from './kural-sozlesme.mjs';
+import { ANTIGRAVITY_KURAL_SINIRI_BAYT, anayasayaBenziyor, antigravityKuralBirlestir, antigravityKuralBol, kuralDosyasiAyrist, kuralDosyasiKur } from './kural-sozlesme.mjs';
 
 const YEDEK_SINIRI = 2;
 const KURAL_BLOK_ADI = 'agents-tr:tools';
@@ -4140,6 +4180,73 @@ function contextModeKancasiVar(events) {
   return gruplar.some((grup) => Array.isArray(grup && grup.hooks) && grup.hooks.some((kanca) => [kanca.args && kanca.args[0], kanca.command].some((deger) => typeof deger === 'string' && deger.includes('context-mode'))));
 }
 
+function kuralOgesiHazirla({ ev, yollar, platform, onek, bloklar, kullaniciOnayi, uyarilar }) {
+  const kuralYolu = path.join(ev, ...yollar.kural);
+  const ekKuralYolu = yollar.ekKural ? path.join(ev, ...yollar.ekKural) : '';
+  const mevcutAna = fs.existsSync(kuralYolu) ? fs.readFileSync(kuralYolu, 'utf8') : '';
+  const mevcutEk = ekKuralYolu && fs.existsSync(ekKuralYolu) ? fs.readFileSync(ekKuralYolu, 'utf8') : '';
+  const mevcutMetin = ekKuralYolu ? antigravityKuralBirlestir(mevcutAna, mevcutEk) : mevcutAna;
+  if (platform !== 'antigravity' && !mevcutMetin.includes(FASTSH_BLOK_BASI)) {
+    uyarilar.push(platform + ': fastsh kural bloğu yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
+  }
+  const hesap = kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi });
+  let durum = hesap.durum;
+  if (ekKuralYolu && durum !== 'atlandi') {
+    const bol = antigravityKuralBol(hesap.metin);
+    durum = mevcutAna === bol.ana && mevcutEk === bol.ek ? 'ayni' : 'yazilacak';
+  }
+  return { platform, tur: 'kural', yol: kuralYolu, ekYol: ekKuralYolu, mevcutVar: Boolean(mevcutMetin), durum, notlar: hesap.notlar, onek, bloklar, kullaniciOnayi };
+}
+
+function kuralOgesiniDogrula(oge) {
+  const ana = fs.readFileSync(oge.yol, 'utf8');
+  if (!oge.ekYol) {
+    const tekrar = kuralDosyasiHesapla(ana, { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+    return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
+  }
+  if (Buffer.byteLength(ana, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) return 'Antigravity kural dosyası 24000 bayt sınırını aşıyor: ' + oge.yol;
+  const ek = fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  if (ek && Buffer.byteLength(ek, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) return 'Antigravity ek kural dosyası 24000 bayt sınırını aşıyor: ' + oge.ekYol;
+  const tekrar = kuralDosyasiHesapla(antigravityKuralBirlestir(ana, ek), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+  return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
+}
+
+function kuralDosyaYaz(yol, tur, platform, icerik, { kok, damga, yedekler, yazilan }) {
+  const mevcutVar = fs.existsSync(yol);
+  let yedekYolu = '';
+  if (mevcutVar) {
+    yedekYolu = yedekle(kok, damga, yol, platform);
+    yedekler.push({ damga, platform, dosya: path.basename(yol), yedek: yedekYolu });
+  }
+  atomicYaz(yol, icerik);
+  yazilan.push({ platform, tur, durum: mevcutVar ? 'guncelleme' : 'ekleme', yol });
+  return yedekYolu;
+}
+
+function kuralParcaliUygula(oge, hedefMetin, durum) {
+  const mevcutAna = fs.existsSync(oge.yol) ? fs.readFileSync(oge.yol, 'utf8') : '';
+  const mevcutEk = fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  const bol = antigravityKuralBol(hedefMetin);
+  const anaDegisti = mevcutAna !== bol.ana;
+  const ekDegisti = mevcutEk !== bol.ek && Boolean(bol.ek);
+  if (!anaDegisti && !ekDegisti) return;
+  let yedekYolu = '';
+  if (anaDegisti) yedekYolu = kuralDosyaYaz(oge.yol, oge.tur, oge.platform, bol.ana, durum);
+  if (ekDegisti) {
+    const ekYedek = kuralDosyaYaz(oge.ekYol, 'ekKural', oge.platform, bol.ek, durum);
+    if (!yedekYolu) yedekYolu = ekYedek;
+  }
+  durum.yazilanOgeler.push(oge);
+  const sorun = ogeyiDogrula(oge);
+  if (sorun) durum.dogrulama.push({ yol: oge.yol, yedek: yedekYolu, mesaj: sorun });
+}
+
+function kuralYoluOku(oge) {
+  const mevcutAna = fs.existsSync(oge.yol) ? fs.readFileSync(oge.yol, 'utf8') : '';
+  const mevcutEk = oge.ekYol && fs.existsSync(oge.ekYol) ? fs.readFileSync(oge.ekYol, 'utf8') : '';
+  return oge.ekYol ? antigravityKuralBirlestir(mevcutAna, mevcutEk) : mevcutAna;
+}
+
 export function planOlustur(baglam, secenek = {}) {
   const ev = baglam.ev;
   const depo = baglam.depo;
@@ -4207,13 +4314,7 @@ export function planOlustur(baglam, secenek = {}) {
         kancaDegisikligi: { eklenen: kancaSonuc.eklenen, guncellenen: kancaSonuc.guncellenen }
       });
     }
-    const kuralYolu = path.join(ev, ...yollar.kural);
-    const mevcutMetin = fs.existsSync(kuralYolu) ? fs.readFileSync(kuralYolu, 'utf8') : '';
-    if (platform !== 'antigravity' && !mevcutMetin.includes(FASTSH_BLOK_BASI)) {
-      uyarilar.push(platform + ': fastsh kural bloğu yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
-    }
-    const hesap = kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi });
-    ogeler.push({ platform, tur: 'kural', yol: kuralYolu, mevcutVar: Boolean(mevcutMetin), durum: hesap.durum, notlar: hesap.notlar, onek, bloklar, kullaniciOnayi });
+    ogeler.push(kuralOgesiHazirla({ ev, yollar, platform, onek, bloklar, kullaniciOnayi, uyarilar }));
   }
   for (const oge of ogeler) {
     if (oge.tur === 'kural') continue;
@@ -4251,10 +4352,7 @@ function mcpHedefNesnesi(mevcut, oge) {
 
 // Yazım sonrası doğrulama: yönetilen kısımlar yeniden okunur ve hedefle birebir karşılaştırılır.
 function ogeyiDogrula(oge) {
-  if (oge.tur === 'kural') {
-    const tekrar = kuralDosyasiHesapla(fs.readFileSync(oge.yol, 'utf8'), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
-    return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
-  }
+  if (oge.tur === 'kural') return kuralOgesiniDogrula(oge);
   const yeniden = yapilandirmaOku(oge.yol);
   if (oge.tur === 'yapilandirma') {
     const sunucular = oge.platform === 'antigravity'
@@ -4282,6 +4380,9 @@ function manifestOgeleriniEkle(sunucular, dosyalar, kancalar, oge) {
   const goreli = oge.tur === 'kancalar' ? yollar.kancalar : oge.tur === 'kural' ? yollar.kural : yollar.yapilandirma;
   if (!dosyalar.some((kayit) => kayit.platform === oge.platform && kayit.tur === oge.tur)) {
     dosyalar.push({ platform: oge.platform, tur: oge.tur, goreli });
+  }
+  if (oge.tur === 'kural' && oge.ekYol && yollar.ekKural && !dosyalar.some((kayit) => kayit.platform === oge.platform && kayit.tur === 'ekKural')) {
+    dosyalar.push({ platform: oge.platform, tur: 'ekKural', goreli: yollar.ekKural });
   }
   if (oge.hedefSunucular) {
     for (const ad of Object.keys(oge.hedefSunucular)) {
@@ -4324,11 +4425,14 @@ export function uygula(plan, baglam = {}) {
     let hedefMetin = '';
     let notlar = [];
     if (oge.tur === 'kural') {
-      const mevcutMetin = mevcutVar ? fs.readFileSync(oge.yol, 'utf8') : '';
-      const hesap = kuralDosyasiHesapla(mevcutMetin, { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
+      const hesap = kuralDosyasiHesapla(kuralYoluOku(oge), { onek: oge.onek, bloklar: oge.bloklar, kullaniciOnayi: oge.kullaniciOnayi });
       durum = hesap.durum;
       hedefMetin = hesap.metin;
       notlar = hesap.notlar;
+      if (oge.ekYol && durum !== 'atlandi') {
+        kuralParcaliUygula(oge, hedefMetin, { kok, damga, yedekler, yazilan, yazilanOgeler, dogrulama });
+        continue;
+      }
     } else {
       const mevcut = yapilandirmaOku(oge.yol);
       let hedefNesne;
@@ -5146,11 +5250,8 @@ export function raporDenetle(metin) {
 
 export const TRANSCRIPT_SON_BAYT = 2 * 1024 * 1024;
 
-// Antigravity transcript.jsonl içinden EN YENİ model kaydını ya da ZCode Stop mesajını okur.
-// En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
-export function sonRaporuBul(transcriptYolu) {
+function transcriptKuyruguOku(transcriptYolu) {
   if (!transcriptYolu || !fs.existsSync(transcriptYolu)) return null;
-  let metin;
   try {
     // Sondan sınırlı pencere: tüm transcript belleğe alınmaz.
     const fd = fs.openSync(transcriptYolu, 'r');
@@ -5159,13 +5260,21 @@ export function sonRaporuBul(transcriptYolu) {
       const baslangic = Math.max(0, boyut - TRANSCRIPT_SON_BAYT);
       const tampon = Buffer.alloc(boyut - baslangic);
       if (tampon.length) fs.readSync(fd, tampon, 0, tampon.length, baslangic);
-      metin = tampon.toString('utf8');
+      let metin = tampon.toString('utf8');
       if (baslangic > 0) {
         const ilkSatirSonu = metin.indexOf('\n');
         if (ilkSatirSonu >= 0) metin = metin.slice(ilkSatirSonu + 1);
       }
+      return metin;
     } finally { fs.closeSync(fd); }
   } catch { return null; }
+}
+
+// Antigravity transcript.jsonl içinden EN YENİ model kaydını ya da ZCode Stop mesajını okur.
+// En yeni kayıt boşsa eski kayda DÜŞMEZ (null döner, allow): boş yanıt üstünde eski geçersiz raporu denetleyip sonsuz continue üretmez.
+export function sonRaporuBul(transcriptYolu) {
+  const metin = transcriptKuyruguOku(transcriptYolu);
+  if (!metin) return null;
   const satirlar = metin.split(/\r?\n/);
   for (let i = satirlar.length - 1; i >= 0; i--) {
     if (!satirlar[i].trim()) continue;
@@ -5183,6 +5292,29 @@ export function sonRaporuBul(transcriptYolu) {
     }
   }
   return null;
+}
+
+function satirJsonOku(satir) {
+  if (!satir.trim()) return null;
+  try { return JSON.parse(satir); } catch { return null; }
+}
+
+// Antigravity Stop hook executionNum devam sayacıdır (ilk duruşta 0); gerçek tur araç çağrısı transcript tool_calls dizisinden sayılır.
+export function turAracSayisiBul(transcriptYolu) {
+  const metin = transcriptKuyruguOku(transcriptYolu);
+  if (!metin) return null;
+  const satirlar = metin.split(/\r?\n/);
+  let gorulenModel = false;
+  let toplam = 0;
+  for (let i = satirlar.length - 1; i >= 0; i--) {
+    const kayit = satirJsonOku(satirlar[i]);
+    if (!kayit) continue;
+    if (kayit.type === 'USER_INPUT') break;
+    if (kayit.type !== 'PLANNER_RESPONSE' || kayit.source !== 'MODEL') continue;
+    gorulenModel = true;
+    toplam += Array.isArray(kayit.tool_calls) ? kayit.tool_calls.length : 0;
+  }
+  return gorulenModel ? toplam : null;
 }
 
 export function nedenMetni(denetim) {
@@ -5210,37 +5342,39 @@ function durumYaz(durumYolu, durum) {
 
 // Stop girdisinden karar üretir: ZCode (hook_event_name/toolCallCount/last_assistant_message) ve Antigravity (executionNum/transcript) desteklenir.
 // Basit oturum, devam eden Antigravity turu ve okunamayan transcript durdurulmaz.
-export function kararVer(girdi, { oku = sonRaporuBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
+export function kararVer(girdi, { oku = sonRaporuBul, aracSay = turAracSayisiBul, esik = KARMA_ESIK, durumYolu = null } = {}) {
   if (!girdi || typeof girdi !== 'object') return { karar: 'allow' };
   const olay = girdi.hookEventName || girdi.hook_event_name;
   if (olay && olay !== 'Stop') return { karar: 'allow' };
   const zcode = girdi.hook_event_name === 'Stop' || (!Object.hasOwn(girdi, 'executionNum') && (Object.hasOwn(girdi, 'toolCallCount') || typeof girdi.last_assistant_message === 'string' || Object.hasOwn(girdi, 'stop_hook_active')));
-  if (!zcode && girdi.continuationActive === true) return { karar: 'allow' };
-  const sayac = zcode ? Number(girdi.toolCallCount) : Number(girdi.executionNum);
-  if (!Number.isFinite(sayac) || sayac < esik) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
+  const platform = zcode ? 'zcode' : 'antigravity';
+  if (!zcode && girdi.continuationActive === true) return { karar: 'allow', platform };
   const yol = girdi.transcriptPath || girdi.transcript_path;
+  const transcriptArac = !zcode && yol ? aracSay(yol) : null;
+  const sayac = zcode ? Number(girdi.toolCallCount) : (transcriptArac !== null ? transcriptArac : Number(girdi.executionNum));
+  const turAracSayisi = zcode ? Number(girdi.toolCallCount) : transcriptArac;
+  if (!Number.isFinite(sayac) || sayac < esik) return { karar: 'allow', platform, turAracSayisi };
   const metin = zcode && typeof girdi.last_assistant_message === 'string' && girdi.last_assistant_message.trim()
     ? girdi.last_assistant_message
     : oku(yol);
-  if (!metin) return { karar: 'allow', platform: zcode ? 'zcode' : 'antigravity' };
+  if (!metin) return { karar: 'allow', platform, turAracSayisi };
   const denetim = raporDenetle(metin);
   const anahtar = String(girdi.conversationId || girdi.session_id || yol || 'varsayilan');
-  const platform = zcode ? 'zcode' : 'antigravity';
   if (denetim.gecerli) {
     const durum = durumOku(durumYolu);
     if (durum[anahtar]) { delete durum[anahtar]; durumYaz(durumYolu, durum); }
-    return { karar: 'allow', denetim, platform };
+    return { karar: 'allow', denetim, platform, turAracSayisi };
   }
   const durum = durumOku(durumYolu);
   const adet = (durum[anahtar] && durum[anahtar].adet) || 0;
   if (adet >= MAKS_CONTINUE) {
     delete durum[anahtar];
     durumYaz(durumYolu, durum);
-    return { karar: 'allow', denetim, platform };
+    return { karar: 'allow', denetim, platform, turAracSayisi };
   }
   durum[anahtar] = { adet: adet + 1, sonSayac: sayac, platform };
   durumYaz(durumYolu, durum);
-  return { karar: 'continue', reason: nedenMetni(denetim), denetim, platform };
+  return { karar: 'continue', reason: nedenMetni(denetim), denetim, platform, turAracSayisi };
 }
 
 const KAPANIS_LOG_SINIRI_BAYT = 10 * 1024 * 1024;
@@ -5258,6 +5392,7 @@ function logla(girdi, sonuc) {
       model: girdi.modelName || '',
       executionNum: Number(girdi.executionNum) || 0,
       toolCallCount: Number(girdi.toolCallCount) || 0,
+      turAracSayisi: Number.isFinite(sonuc.turAracSayisi) ? sonuc.turAracSayisi : null,
       karar: sonuc.karar,
       nedenler: (sonuc.denetim && sonuc.denetim.nedenler) || [],
       satir: sonuc.denetim ? sonuc.denetim.satir : 0,
@@ -5329,6 +5464,8 @@ export const VARSAYILAN_GUN = 7;
 export const ZCODE_DB = path.join(os.homedir(), '.zcode', 'cli', 'db', 'db.sqlite');
 export const OPENCODE_DB = path.join(os.homedir(), '.local', 'share', 'opencode', 'opencode.db');
 export const ANTIGRAVITY_KOK = path.join(os.homedir(), '.gemini', 'antigravity', 'conversations');
+export const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), '.gemini', 'antigravity', 'conversation_summaries.db');
+export const ANTIGRAVITY_BRAIN_KOK = path.join(os.homedir(), '.gemini', 'antigravity', 'brain');
 export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
 
 const GUN_MS = 24 * 60 * 60 * 1000;
@@ -5342,23 +5479,57 @@ const ANTIGRAVITY_ARAC_ESLEME = Object.freeze({
   mcp_fastsh_run_batch: 'mcp__fastsh__run_batch'
 });
 
-// Antigravity adım metadata'sı protobuf'tur: call_<id> alanından sonra 0x12 uzunluklu araç adı gelir; yalnız bu alan güvenle okunur.
+function varintOku(buf, bas) {
+  let deger = 0;
+  let kaydir = 0;
+  let i = bas;
+  while (i < buf.length && kaydir < 35) {
+    const byte = buf[i++];
+    deger |= (byte & 0x7f) << kaydir;
+    if ((byte & 0x80) === 0) return { deger, sonraki: i };
+    kaydir += 7;
+  }
+  return null;
+}
+
+// Antigravity call_mcp_tool JSON argümanından iç sunucu/araç adını mcp__<sunucu>__<araç> biçiminde çözer.
+function antigravityMcpAdiCoz(hamArgs, varsayilan = 'call_mcp_tool') {
+  try {
+    const obj = typeof hamArgs === 'string' ? JSON.parse(hamArgs) : (hamArgs || {});
+    const sunucu = typeof obj.ServerName === 'string' ? obj.ServerName.replace(/^"|"$/g, '') : '';
+    const arac = typeof obj.ToolName === 'string' ? obj.ToolName.replace(/^"|"$/g, '') : '';
+    if (sunucu && arac) return 'mcp__' + sunucu + '__' + arac;
+  } catch { /* JSON değilse dış araç adı korunur */ }
+  return varsayilan;
+}
+
+function antigravityMcpJsonOku(b, son) {
+  if (son + 2 > b.length || b[son] !== 0x1a) return { ad: 'call_mcp_tool', son };
+  const jsonOk = varintOku(b, son + 1);
+  if (!jsonOk || jsonOk.deger <= 0 || jsonOk.sonraki + jsonOk.deger > b.length) return { ad: 'call_mcp_tool', son };
+  const jsonMetin = b.subarray(jsonOk.sonraki, jsonOk.sonraki + jsonOk.deger).toString('utf8');
+  return { ad: antigravityMcpAdiCoz(jsonMetin, 'call_mcp_tool'), son: jsonOk.sonraki + jsonOk.deger };
+}
+
+// Antigravity adım metadata'sı protobuf'tur: call_<id> (0x0a), araç adı (0x12), call_mcp_tool için argüman JSON (0x1a).
 function antigravityAracAdlari(metadata) {
   const b = Buffer.isBuffer(metadata) ? metadata : Buffer.from(metadata || []);
   const adlar = [];
   for (let i = 0; i + 2 < b.length; i++) {
     if (b[i] !== 0x0a) continue;
-    const idUzunluk = b[i + 1];
-    if (!idUzunluk || i + 2 + idUzunluk > b.length) continue;
-    const kimlik = b.subarray(i + 2, i + 2 + idUzunluk).toString('latin1');
+    const idOk = varintOku(b, i + 1);
+    if (!idOk || !idOk.deger || idOk.sonraki + idOk.deger > b.length) continue;
+    const kimlik = b.subarray(idOk.sonraki, idOk.sonraki + idOk.deger).toString('latin1');
     if (!/^call_[A-Za-z0-9_-]+$/.test(kimlik)) continue;
-    const n = i + 2 + idUzunluk;
+    const n = idOk.sonraki + idOk.deger;
     if (n + 2 > b.length || b[n] !== 0x12) continue;
-    const adUzunluk = b[n + 1];
-    if (!adUzunluk || n + 2 + adUzunluk > b.length) continue;
-    const ad = b.subarray(n + 2, n + 2 + adUzunluk).toString('utf8');
+    const adOk = varintOku(b, n + 1);
+    if (!adOk || !adOk.deger || adOk.sonraki + adOk.deger > b.length) continue;
+    let ad = b.subarray(adOk.sonraki, adOk.sonraki + adOk.deger).toString('utf8');
+    let son = adOk.sonraki + adOk.deger;
+    if (ad === 'call_mcp_tool') ({ ad, son } = antigravityMcpJsonOku(b, son));
     if (/^[A-Za-z0-9_.:-]+$/.test(ad)) adlar.push(ANTIGRAVITY_ARAC_ESLEME[ad] || ad);
-    i = n + adUzunluk - 1;
+    i = son - 1;
   }
   return adlar;
 }
@@ -5844,10 +6015,11 @@ export async function opencodeSonOturumBul(dbYolu = OPENCODE_DB, dizin = process
   }
 }
 
-// Kapanış ölçümü için ZCode ve OpenCode kaynaklarından kimlik/dizin eşleşen oturumu seçer; platform verilirse daraltır.
+// Kapanış ölçümü için ZCode, OpenCode ve Antigravity kaynaklarından kimlik/dizin eşleşen oturumu seçer; platform verilirse daraltır.
 export async function kapanisOturumuBul({
   zcodeDb = ZCODE_DB,
   opencodeDb = OPENCODE_DB,
+  antigravityOzetDb = ANTIGRAVITY_SUMMARIES_DB,
   oturum = '',
   dizin = process.cwd(),
   saat = 6,
@@ -5855,30 +6027,135 @@ export async function kapanisOturumuBul({
   simdi = Date.now()
 } = {}) {
   const secim = String(platform || 'hepsi');
-  const zcodeAcik = secim !== 'opencode';
-  const opencodeAcik = secim !== 'zcode';
+  const kaynaklar = [
+    ['zcode', () => oturumBul(zcodeDb, oturum), () => sonOturumBul(zcodeDb, dizin, saat, { simdi })],
+    ['opencode', () => opencodeOturumBul(opencodeDb, oturum), () => opencodeSonOturumBul(opencodeDb, dizin, saat, { simdi })],
+    ['antigravity', () => antigravityOturumBul(antigravityOzetDb, oturum), () => antigravitySonOturumBul(antigravityOzetDb, dizin, saat, { simdi })]
+  ].filter(([ad]) => secim === 'hepsi' || secim === ad);
   if (oturum) {
-    if (zcodeAcik) {
-      const z = await oturumBul(zcodeDb, oturum);
-      if (z) return { platform: 'zcode', oturum: z };
-    }
-    if (opencodeAcik) {
-      const o = await opencodeOturumBul(opencodeDb, oturum);
-      if (o) return { platform: 'opencode', oturum: o };
+    for (const [ad, idBul] of kaynaklar) {
+      const kayit = await idBul();
+      if (kayit) return { platform: ad, oturum: kayit };
     }
     return null;
   }
   const adaylar = [];
-  if (zcodeAcik) {
-    const z = await sonOturumBul(zcodeDb, dizin, saat, { simdi });
-    if (z) adaylar.push({ platform: 'zcode', oturum: z });
-  }
-  if (opencodeAcik) {
-    const o = await opencodeSonOturumBul(opencodeDb, dizin, saat, { simdi });
-    if (o) adaylar.push({ platform: 'opencode', oturum: o });
+  for (const [ad, , sonBul] of kaynaklar) {
+    const kayit = await sonBul();
+    if (kayit) adaylar.push({ platform: ad, oturum: kayit });
   }
   adaylar.sort((a, b) => sayi(b.oturum.time_updated) - sayi(a.oturum.time_updated));
   return adaylar[0] || null;
+}
+
+function uriDizinleri(workspaceUris) {
+  let liste = [];
+  try { liste = JSON.parse(workspaceUris || '[]'); } catch { liste = []; }
+  if (!Array.isArray(liste)) return [];
+  return liste.map((u) => {
+    const ham = String(u || '');
+    if (!ham.startsWith('file://')) return ham;
+    try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+  });
+}
+
+function antigravityOturumKaydi(r) {
+  const zaman = Date.parse(String(r.last_modified_time || '').replace(' ', 'T'));
+  const dizinler = uriDizinleri(r.workspace_uris);
+  return {
+    id: r.conversation_id,
+    title: r.title || r.conversation_id,
+    directory: dizinler[0] || '',
+    dizinler,
+    step_count: sayi(r.step_count),
+    time_updated: Number.isFinite(zaman) ? zaman : 0
+  };
+}
+
+export async function antigravityOturumBul(ozetDb = ANTIGRAVITY_SUMMARIES_DB, oturumId = '') {
+  if (!oturumId || !fs.existsSync(ozetDb)) return null;
+  let db;
+  try { db = await sqliteAc(ozetDb); } catch { return null; }
+  try {
+    const r = db.prepare('select conversation_id, title, step_count, last_modified_time, workspace_uris from conversation_summaries where conversation_id = ?').get(oturumId);
+    return r ? antigravityOturumKaydi(r) : null;
+  } catch { return null; } finally { db.close(); }
+}
+
+export async function antigravitySonOturumBul(ozetDb = ANTIGRAVITY_SUMMARIES_DB, dizin = process.cwd(), saat = 6, { simdi = Date.now() } = {}) {
+  if (!fs.existsSync(ozetDb)) return null;
+  const kesim = simdi - sayi(saat) * 3600 * 1000;
+  let db;
+  try { db = await sqliteAc(ozetDb); } catch { return null; }
+  try {
+    const hedef = normDizin(dizin);
+    for (const r of db.prepare('select conversation_id, title, step_count, last_modified_time, workspace_uris from conversation_summaries order by last_modified_time desc limit 100').all()) {
+      const kayit = antigravityOturumKaydi(r);
+      if (kayit.time_updated < kesim) continue;
+      if (kayit.dizinler.some((d) => normDizin(d) === hedef)) return kayit;
+    }
+    return null;
+  } catch { return null; } finally { db.close(); }
+}
+
+function antigravityAracCagrisiIsle(tc, araclar, kodDosyalari) {
+  const hamAd = String((tc && tc.name) || '?');
+  const args = tc && tc.args && typeof tc.args === 'object' ? tc.args : {};
+  const ad = hamAd === 'call_mcp_tool' ? antigravityMcpAdiCoz(args, hamAd) : (ANTIGRAVITY_ARAC_ESLEME[hamAd] || hamAd);
+  araclarEkle(araclar, ad, { cagri: 1 });
+  if (ad !== 'Edit' && ad !== 'Write') return;
+  const yol = String(args.Path || args.path || args.file_path || '').replace(/^"|"$/g, '');
+  if (kodDosyasiMi(yol)) kodDosyalari.add(yol.toLowerCase());
+}
+
+function antigravityTranscriptOku(transcriptYolu) {
+  const araclar = {};
+  const kodDosyalari = new Set();
+  const token = { turn: 0, modelIstegi: 0, aracCagrisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, uzunTurn: 0 };
+  let bozuk = 0;
+  for (const satir of fs.readFileSync(transcriptYolu, 'utf8').split(/\r?\n/)) {
+    if (!satir.trim()) continue;
+    let k;
+    try { k = JSON.parse(satir); } catch { bozuk++; continue; }
+    if (k.type === 'USER_INPUT') token.turn++;
+    if (k.type !== 'PLANNER_RESPONSE') continue;
+    token.modelIstegi++;
+    const cache = sayi(k.cache_read_tokens);
+    token.girdi += sayi(k.input_tokens) + cache;
+    token.cacheOkuma += cache;
+    token.cikti += sayi(k.output_tokens);
+    const cagrilar = Array.isArray(k.tool_calls) ? k.tool_calls : [];
+    for (const tc of cagrilar) {
+      antigravityAracCagrisiIsle(tc, araclar, kodDosyalari);
+      token.aracCagrisi++;
+    }
+  }
+  return { durum: 'ok', kaynak: transcriptYolu, araclar, kodDuzenleme: kodDosyalari.size, token, compaction: { toplam: 0 }, bozukKayit: bozuk };
+}
+
+async function antigravityStepsOku(dbYolu) {
+  const araclar = {};
+  const token = { turn: 0, modelIstegi: 0, aracCagrisi: 0, girdi: 0, cikti: 0, reasoning: 0, cacheOkuma: 0, uzunTurn: 0 };
+  let db;
+  try { db = await sqliteAc(dbYolu); } catch (e) { return { durum: 'destek-yok', kaynak: dbYolu, hata: e instanceof Error ? e.message : String(e) }; }
+  try {
+    for (const r of db.prepare('select metadata from steps').all()) {
+      for (const ad of antigravityAracAdlari(r.metadata)) {
+        araclarEkle(araclar, ad, { cagri: 1 });
+        token.aracCagrisi++;
+      }
+    }
+    return { durum: 'ok', kaynak: dbYolu, araclar, token, compaction: { toplam: 0 }, bozukKayit: 0 };
+  } finally { db.close(); }
+}
+
+// Antigravity oturum kapanış ölçümü: transcript.jsonl varsa token + araç + turn sayar; yoksa conversations/<id>.db steps alanından okur.
+export async function antigravityOturumOku({ kok = ANTIGRAVITY_KOK, brainKok = ANTIGRAVITY_BRAIN_KOK, oturumId = '' } = {}) {
+  if (!oturumId) throw new Error('oturum kimliği gerekli');
+  const transcriptYolu = path.join(brainKok, oturumId, '.system_generated', 'logs', 'transcript.jsonl');
+  if (fs.existsSync(transcriptYolu)) return antigravityTranscriptOku(transcriptYolu);
+  const dbYolu = path.join(kok, oturumId + '.db');
+  return fs.existsSync(dbYolu) ? antigravityStepsOku(dbYolu) : kaynakYok(dbYolu, 'Antigravity transcript ve konuşma DB yok');
 }
 
 // Antigravity konuşma dosyaları protobuf benzeri ikili adımlar taşır; araç adları metadata call alanından sayılır, token/status kısmi kalır.
@@ -5988,6 +6265,8 @@ async function ana() {
       'zcode-db': { type: 'string', default: ZCODE_DB },
       'opencode-db': { type: 'string', default: OPENCODE_DB },
       'antigravity-kok': { type: 'string', default: ANTIGRAVITY_KOK },
+      'antigravity-ozet-db': { type: 'string', default: ANTIGRAVITY_SUMMARIES_DB },
+      'antigravity-brain-kok': { type: 'string', default: ANTIGRAVITY_BRAIN_KOK },
       'kopru-log': { type: 'string', default: KOPRU_LOG },
       kapanis: { type: 'boolean', default: false },
       oturum: { type: 'string', default: '' },
@@ -5998,19 +6277,20 @@ async function ana() {
   });
   if (values.yardim) {
     console.log('Kullanım: node araclar/olcum.mjs [--gun 7] [--platform hepsi|zcode|opencode|antigravity|kopru] [--json]');
-    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--platform zcode|opencode] [--json]');
+    console.log('Kapanış: node araclar/olcum.mjs --kapanis [--oturum <id>] [--dizin <yol>] [--saat 6] [--platform zcode|opencode|antigravity] [--json]');
     return;
   }
   if (values.kapanis) {
     const platform = String(values.platform || 'hepsi');
-    if (!['hepsi', 'zcode', 'opencode'].includes(platform)) {
-      console.error('Kapanış: --platform zcode|opencode olmalı: ' + platform);
+    if (!['hepsi', 'zcode', 'opencode', 'antigravity'].includes(platform)) {
+      console.error('Kapanış: --platform zcode|opencode|antigravity olmalı: ' + platform);
       process.exitCode = 1;
       return;
     }
     const bulunan = await kapanisOturumuBul({
       zcodeDb: values['zcode-db'],
       opencodeDb: values['opencode-db'],
+      antigravityOzetDb: values['antigravity-ozet-db'],
       oturum: values.oturum,
       dizin: values.dizin,
       saat: Number(values.saat) || 6,
@@ -6023,7 +6303,9 @@ async function ana() {
     }
     const sonuc = bulunan.platform === 'opencode'
       ? await opencodeOturumOku(values['opencode-db'], bulunan.oturum.id)
-      : await zcodeOturumOku(values['zcode-db'], bulunan.oturum.id);
+      : bulunan.platform === 'antigravity'
+        ? await antigravityOturumOku({ kok: values['antigravity-kok'], brainKok: values['antigravity-brain-kok'], oturumId: bulunan.oturum.id })
+        : await zcodeOturumOku(values['zcode-db'], bulunan.oturum.id);
     if (sonuc.durum !== 'ok') {
       console.error('Kapanış: ' + (sonuc.hata || sonuc.not || sonuc.durum));
       process.exitCode = 1;

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { antigravityOku, editNedeni, kapanisMetni, kapanisOturumuBul, komutSinifi, kopruOku, opencodeOku, opencodeOturumBul, opencodeOturumOku, opencodeSonOturumBul, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
+import { antigravityOku, antigravityOturumBul, antigravityOturumOku, antigravitySonOturumBul, editNedeni, kapanisMetni, kapanisOturumuBul, komutSinifi, kopruOku, opencodeOku, opencodeOturumBul, opencodeOturumOku, opencodeSonOturumBul, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'olcum-test-'));
@@ -243,22 +243,79 @@ test('antigravityOku: metadata protobuf call alanından araç adlarını sayar',
   const dizin = gecici(t);
   const db = new DatabaseSync(path.join(dizin, 'konusma.db'));
   db.exec('create table steps (idx integer, step_type integer, metadata blob, step_payload blob);');
-  const protobuf = (kimlik, ad) => {
+  const protobuf = (kimlik, ad, argsJson = '') => {
     const id = Buffer.from(kimlik, 'latin1');
     const adB = Buffer.from(ad, 'utf8');
-    return Buffer.concat([Buffer.from([0x0a, id.length]), id, Buffer.from([0x12, adB.length]), adB]);
+    const parcalar = [Buffer.from([0x0a, id.length]), id, Buffer.from([0x12, adB.length]), adB];
+    if (argsJson) {
+      const jsonB = Buffer.from(argsJson, 'utf8');
+      parcalar.push(Buffer.from([0x1a, jsonB.length]), jsonB);
+    }
+    return Buffer.concat(parcalar);
   };
   const ekle = db.prepare('insert into steps (idx, step_type, metadata, step_payload) values (?, ?, ?, ?)');
   ekle.run(0, 132, protobuf('call_1', 'read_file'), Buffer.alloc(0));
   ekle.run(1, 132, protobuf('call_2', 'mcp_fastsh_run'), Buffer.alloc(0));
   ekle.run(2, 15, protobuf('call_3', 'edit_file'), Buffer.alloc(0));
+  ekle.run(3, 132, protobuf('call_4', 'call_mcp_tool', JSON.stringify({ ServerName: 'yerel-araclar', ToolName: 'yerel_durum' })), Buffer.alloc(0));
   db.close();
   const sonuc = await antigravityOku(dizin);
   assert.equal(sonuc.durum, 'kismi');
-  assert.equal(sonuc.step, 3);
+  assert.equal(sonuc.step, 4);
   assert.equal(sonuc.araclar.Read.cagri, 1);
   assert.equal(sonuc.araclar['mcp__fastsh__run'].cagri, 1);
   assert.equal(sonuc.araclar.Edit.cagri, 1);
+  assert.equal(sonuc.araclar['mcp__yerel-araclar__yerel_durum'].cagri, 1);
+});
+
+test('antigravity oturum bulma ve kapanış ölçümü: summaries.db ve transcript.jsonl okunur', async (t) => {
+  const dizin = gecici(t);
+  const ozetDb = path.join(dizin, 'conversation_summaries.db');
+  const brainKok = path.join(dizin, 'brain');
+  const konusmaKok = path.join(dizin, 'conversations');
+  const simdi = Date.now();
+  const db = new DatabaseSync(ozetDb);
+  db.exec('create table conversation_summaries (conversation_id text primary key, title text, step_count integer, last_modified_time text, workspace_uris text);');
+  db.prepare('insert into conversation_summaries values (?,?,?,?,?)').run(
+    'ag-1',
+    'AG Test',
+    5,
+    new Date(simdi).toISOString(),
+    JSON.stringify(['file:///c%3A/is/bir'])
+  );
+  db.close();
+
+  const kayit = await antigravityOturumBul(ozetDb, 'ag-1');
+  assert.equal(kayit.title, 'AG Test');
+  assert.equal((await antigravitySonOturumBul(ozetDb, 'C:/is/bir', 6, { simdi })).id, 'ag-1');
+  assert.equal((await kapanisOturumuBul({ zcodeDb: path.join(dizin, 'yok-z.db'), opencodeDb: path.join(dizin, 'yok-o.db'), antigravityOzetDb: ozetDb, dizin: 'C:/is/bir', platform: 'antigravity', simdi })).platform, 'antigravity');
+
+  const logYolu = path.join(brainKok, 'ag-1', '.system_generated', 'logs', 'transcript.jsonl');
+  fs.mkdirSync(path.dirname(logYolu), { recursive: true });
+  fs.writeFileSync(logYolu, [
+    JSON.stringify({ type: 'USER_INPUT', content: 'test' }),
+    JSON.stringify({
+      type: 'PLANNER_RESPONSE',
+      input_tokens: 1000,
+      cache_read_tokens: 9000,
+      output_tokens: 200,
+      tool_calls: [
+        { name: 'call_mcp_tool', args: { ServerName: '"yerel-araclar"', ToolName: '"yerel_durum"' } },
+        { name: 'edit_file', args: { Path: '"C:/is/bir/a.mjs"' } }
+      ]
+    })
+  ].join('\n') + '\n');
+
+  const olcum = await antigravityOturumOku({ kok: konusmaKok, brainKok, oturumId: 'ag-1' });
+  assert.equal(olcum.durum, 'ok');
+  assert.equal(olcum.token.turn, 1);
+  assert.equal(olcum.token.modelIstegi, 1);
+  assert.equal(olcum.token.girdi, 10000);
+  assert.equal(olcum.token.cacheOkuma, 9000);
+  assert.equal(olcum.token.aracCagrisi, 2);
+  assert.equal(olcum.kodDuzenleme, 1);
+  assert.equal(olcum.araclar['mcp__yerel-araclar__yerel_durum'].cagri, 1);
+  assert.equal(olcum.araclar.Edit.cagri, 1);
 });
 
 test('zcodeOturumOku: yalnız verilen oturumun kayıtlarını toplar', async (t) => {

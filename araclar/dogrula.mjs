@@ -12,7 +12,7 @@ import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { TURKIYE_OFSET_MS } from './surum.mjs';
 import { PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
-import { kuralDosyasiAyrist } from './kural-sozlesme.mjs';
+import { ANTIGRAVITY_KURAL_SINIRI_BAYT, antigravityKuralBirlestir, kuralDosyasiAyrist } from './kural-sozlesme.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAMGA_DESENI = /^version:\s*"(.+)"$/m;
@@ -1097,12 +1097,28 @@ async function cevreDenetle() {
     if (!kapanisVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
   }
 
-  // Kural dosyası denetimi: önek eşitliği + yalnız izinli bloklar + agents-tr:tools bloğu kaynağıyla bayt eşitliği.
+  function antigravityKuralMetni(platform, yol, hatalar) {
+    const anaN = readFileSync(yol, 'utf8').replace(/\r\n/g, '\n');
+    const ekGoreli = PLATFORM_YOLLARI[platform] && PLATFORM_YOLLARI[platform].ekKural;
+    if (!ekGoreli) return anaN;
+    const ekYol = join(ev, ...ekGoreli);
+    const ekVar = existsSync(ekYol);
+    const ekN = ekVar ? readFileSync(ekYol, 'utf8').replace(/\r\n/g, '\n') : '';
+    if (Buffer.byteLength(anaN, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) {
+      hatalar.push('Antigravity kural dosyası 24000 bayt sınırını aşıyor (kesilir): ' + yol + ' — ajan-yaz uygula ile bölünmeli');
+    }
+    if (ekVar && Buffer.byteLength(ekN, 'utf8') > ANTIGRAVITY_KURAL_SINIRI_BAYT) {
+      hatalar.push('Antigravity ek kural dosyası 24000 bayt sınırını aşıyor (kesilir): ' + ekYol);
+    }
+    return antigravityKuralBirlestir(anaN, ekN);
+  }
+
+  // Kural dosyası denetimi: önek eşitliği + izinli bloklar + agents-tr:tools bayt eşitliği; ek kuralı olan platformda dosya başına 24 KB sınırı denetlenir.
   function kuralDosyasiDenetle(platform, yol) {
     const sonuc = { hatalar: [], uyarilar: [], bloklar: [], yok: false };
     if (!existsSync(yol)) { sonuc.yok = true; return sonuc; }
     const anayasaN = oku('AGENTS-en.md').replace(/\r\n/g, '\n');
-    const metinN = readFileSync(yol, 'utf8').replace(/\r\n/g, '\n');
+    const metinN = antigravityKuralMetni(platform, yol, sonuc.hatalar);
     if (!metinN.startsWith(anayasaN)) { sonuc.hatalar.push('kural dosyası öneki AGENTS-en.md ile eşit değil: ' + yol); return sonuc; }
     let ayrik;
     try { ayrik = kuralDosyasiAyrist(metinN.slice(anayasaN.length)); }

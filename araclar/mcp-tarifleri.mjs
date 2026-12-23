@@ -28,7 +28,8 @@ export const PLATFORM_YOLLARI = Object.freeze({
   antigravity: Object.freeze({
     yapilandirma: Object.freeze(['.gemini', 'config', 'mcp_config.json']),
     kancalar: Object.freeze(['.gemini', 'config', 'hooks.json']),
-    kural: Object.freeze(['.gemini', 'AGENTS.md'])
+    kural: Object.freeze(['.gemini', 'AGENTS.md']),
+    ekKural: Object.freeze(['.gemini', 'config', 'rules', 'agents-tr-ek.md'])
   }),
   opencode: Object.freeze({ yapilandirma: Object.freeze(['.config', 'opencode', 'opencode.json']), kural: Object.freeze(['.config', 'opencode', 'AGENTS.md']) })
 });

@@ -5,6 +5,14 @@ export const BLOK_ISARETLERI = Object.freeze({
 });
 
 export const YONETILEN_BLOKLAR = Object.freeze(Object.keys(BLOK_ISARETLERI));
+export const ANTIGRAVITY_KURAL_SINIRI_BAYT = 24000;
+export const ANTIGRAVITY_EK_FRONTMATTER = [
+  '---',
+  'trigger: always_on',
+  'description: "SP GROUP agents-tr constitution tail and tool order block (Antigravity 24 KB per-file limit)."',
+  '---',
+  ''
+].join('\n') + '\n';
 
 const ANAYASA_BASLIKLARI = Object.freeze(['## 1. Principles', '## 11. Versioning and Release']);
 
@@ -62,6 +70,37 @@ export function kuralDosyasiAyrist(metin) {
 // Blokları sırayla önekin ardına, aralarında boş satır olacak biçimde birleştirir.
 export function kuralDosyasiKur(onek, bloklar) {
   return onek + '\n' + bloklar.join('\n\n') + '\n';
+}
+
+// Antigravity her kural dosyasını 24.000 baytta kestiği için büyük metni satır sınırından ana + ek always_on dosyasına böler.
+export function antigravityKuralBol(metin, sinirBayt = ANTIGRAVITY_KURAL_SINIRI_BAYT) {
+  const norm = String(metin || '').replace(/\r\n?/g, '\n');
+  if (Buffer.byteLength(norm, 'utf8') <= sinirBayt) return { ana: norm, ek: '' };
+  let bayt = 0;
+  let kesim = 0;
+  const satirlar = norm.match(/[^\n]*\n|[^\n]+/g) || [];
+  for (const satir of satirlar) {
+    const uzunluk = Buffer.byteLength(satir, 'utf8');
+    if (bayt + uzunluk > sinirBayt) break;
+    bayt += uzunluk;
+    kesim += satir.length;
+  }
+  if (kesim === 0) throw new Error('Antigravity kural bölme başarısız: ilk satır ' + sinirBayt + ' bayt sınırını aşıyor');
+  const ana = norm.slice(0, kesim);
+  const ek = ANTIGRAVITY_EK_FRONTMATTER + norm.slice(kesim);
+  if (Buffer.byteLength(ek, 'utf8') > sinirBayt) {
+    throw new Error('Antigravity ek kural dosyası ' + sinirBayt + ' bayt sınırını aşıyor (' + Buffer.byteLength(ek, 'utf8') + ' B)');
+  }
+  return { ana, ek };
+}
+
+// Bölünmüş Antigravity ana ve ek kural dosyalarını tek metinde birleştirir; ek frontmatter soyulur.
+export function antigravityKuralBirlestir(anaMetin, ekMetin = '') {
+  const ana = String(anaMetin || '').replace(/\r\n?/g, '\n');
+  const ek = String(ekMetin || '').replace(/\r\n?/g, '\n');
+  if (!ek) return ana;
+  const govde = ek.startsWith(ANTIGRAVITY_EK_FRONTMATTER) ? ek.slice(ANTIGRAVITY_EK_FRONTMATTER.length) : ek;
+  return ana + govde;
 }
 
 // Metin anayasa imzası taşıyor mu: frontmatter ile iki imza başlığı.
