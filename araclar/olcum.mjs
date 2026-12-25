@@ -602,7 +602,9 @@ function uriDizinleri(workspaceUris) {
   return liste.map((u) => {
     const ham = String(u || '');
     if (!ham.startsWith('file://')) return ham;
-    try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+    try { return fileURLToPath(ham); } catch {
+      try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+    }
   });
 }
 

@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612260213 | AGENTS-en=v202612201147 | README=v202612260226
+Sürümler: KURULUM=v202612260213 | AGENTS-en=v202612201147 | README=v202612260230
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -243,7 +243,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260226"
+version: "v202612260230"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -511,7 +511,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260226 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612260230 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -6102,7 +6102,9 @@ function uriDizinleri(workspaceUris) {
   return liste.map((u) => {
     const ham = String(u || '');
     if (!ham.startsWith('file://')) return ham;
-    try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+    try { return fileURLToPath(ham); } catch {
+      try { return decodeURIComponent(ham.replace(/^file:\/\/\/?/, '')); } catch { return ham.replace(/^file:\/\/\/?/, ''); }
+    }
   });
 }
 
