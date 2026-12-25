@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612260125 | AGENTS-en=v202612201147 | README=v202612260125
+Sürümler: KURULUM=v202612260139 | AGENTS-en=v202612201147 | README=v202612260139
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -22,7 +22,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: repo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve 02-opsiyoneller seçimini platformun global ortamına kuran icra adımları."
-version: "v202612260125"
+version: "v202612260139"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -155,7 +155,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 3. `araclar/olcum.mjs`, `araclar/skills-yukle.mjs`, `araclar/proje-kur.mjs`, `araclar/temizle.mjs`, `araclar/serena-proje.mjs`, `araclar/beceri-uyarla.mjs` ve `araclar/surum.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala (klon Aşama 6'da silinir; `temizle.mjs` kaldırma listesi klon olmadan çalışır). `araclar/proje-kur/` içindeki `PROJE-KURULUM.md`, `katalog.json`, `paketler/` ve `sablonlar/` dizinlerini önce hedefi silip `~/.agents/agents-tr/proje-kur/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz). Aynı aşamada `~/.agents/agents-tr/surum.txt` dosyasına kurulan çözülmüş etiketi (`<damga>`) yaz; ortak altyapı güncelliği bu dosyayla denetlenir ve `dogrula` bu dosyayı kurulan etiketle karşılaştırır, eşleşmezse hata verir.
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 5. Temizlik adaylarını **silme**; Aşama 6'da `dogrula --cevre` listesinden çıkar ve kullanıcı kararına sun. Kullanıcı "yedekleyip kaldır" ya da "tamamen sil" derse seçilen (numarayla seçilen dâhil) adlara §0 silme kuralıyla uygula; "hepsi dursun" derse hiçbirini silme. `03`, `05`–`12` proje dizinleri kendi kendine taranmaz.
-6. Hedef proje dizini (bu repo çalışma kopyası ya da açıkça verilen proje) için Serena proje yapılandırması yazıcısı çalıştırılır: `node araclar/serena-proje.mjs --proje <dizin>`; geçici klon hedef değildir. Çıktı `değişiklik yok` ya da `güncellendi` olmalı; `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` taşır, `.serena/memories/` içinde dosya kalmaz.
+6. Hedef proje dizini (bu repo çalışma kopyası ya da açıkça verilen proje) için Serena proje yapılandırması yazıcısı çalıştırılır: `node araclar/serena-proje.mjs --proje <dizin>`; geçici klon hedef değildir. Çıktı `değişiklik yok` ya da `güncellendi` olmalı; `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` taşır, `.serena/memories/` içinde dosya kalmaz. Aynı aşamada kurulu `~/.agents/skills` köküne `node araclar/beceri-uyarla.mjs --kok <kanonik beceri kökü>` uygulanır ve `--denetle` ile doğrulanır; tarayıcı/ripwire becerileri güncel sürümde de olsa `agents-tr:uyarlama` bloğu yenilenir.
 
 ### Aşama 3c — Kapanış denetimi (Antigravity ve ZCode)
 
@@ -242,7 +242,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260125"
+version: "v202612260139"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -492,11 +492,11 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260125 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612260139 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612260125 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
+| [`KURULUM.md`](KURULUM.md) | v202612260139 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
 | [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612260125 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-13), en iyi sonuç ve sürekli revizyon, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612260125 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-22) ve açık borçlar; kaynak değil açıklamadır |

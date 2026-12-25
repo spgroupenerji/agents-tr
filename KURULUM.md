@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: repo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve 02-opsiyoneller seçimini platformun global ortamına kuran icra adımları."
-version: "v202612260125"
+version: "v202612260139"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -133,7 +133,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 3. `araclar/olcum.mjs`, `araclar/skills-yukle.mjs`, `araclar/proje-kur.mjs`, `araclar/temizle.mjs`, `araclar/serena-proje.mjs`, `araclar/beceri-uyarla.mjs` ve `araclar/surum.mjs` dosyalarını `~/.agents/agents-tr/` içine kopyala (klon Aşama 6'da silinir; `temizle.mjs` kaldırma listesi klon olmadan çalışır). `araclar/proje-kur/` içindeki `PROJE-KURULUM.md`, `katalog.json`, `paketler/` ve `sablonlar/` dizinlerini önce hedefi silip `~/.agents/agents-tr/proje-kur/` altına bayt kopyası olarak al (katalog içeriği okunmaz, araç kurulmaz). Aynı aşamada `~/.agents/agents-tr/surum.txt` dosyasına kurulan çözülmüş etiketi (`<damga>`) yaz; ortak altyapı güncelliği bu dosyayla denetlenir ve `dogrula` bu dosyayı kurulan etiketle karşılaştırır, eşleşmezse hata verir.
 4. Yapılandırmaya yazmadan önce yedek al; yazımı idempotent yap (aynı anahtarın eski girdisini ez); yazdıktan sonra doğrula.
 5. Temizlik adaylarını **silme**; Aşama 6'da `dogrula --cevre` listesinden çıkar ve kullanıcı kararına sun. Kullanıcı "yedekleyip kaldır" ya da "tamamen sil" derse seçilen (numarayla seçilen dâhil) adlara §0 silme kuralıyla uygula; "hepsi dursun" derse hiçbirini silme. `03`, `05`–`12` proje dizinleri kendi kendine taranmaz.
-6. Hedef proje dizini (bu repo çalışma kopyası ya da açıkça verilen proje) için Serena proje yapılandırması yazıcısı çalıştırılır: `node araclar/serena-proje.mjs --proje <dizin>`; geçici klon hedef değildir. Çıktı `değişiklik yok` ya da `güncellendi` olmalı; `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` taşır, `.serena/memories/` içinde dosya kalmaz.
+6. Hedef proje dizini (bu repo çalışma kopyası ya da açıkça verilen proje) için Serena proje yapılandırması yazıcısı çalıştırılır: `node araclar/serena-proje.mjs --proje <dizin>`; geçici klon hedef değildir. Çıktı `değişiklik yok` ya da `güncellendi` olmalı; `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` taşır, `.serena/memories/` içinde dosya kalmaz. Aynı aşamada kurulu `~/.agents/skills` köküne `node araclar/beceri-uyarla.mjs --kok <kanonik beceri kökü>` uygulanır ve `--denetle` ile doğrulanır; tarayıcı/ripwire becerileri güncel sürümde de olsa `agents-tr:uyarlama` bloğu yenilenir.
 
 ### Aşama 3c — Kapanış denetimi (Antigravity ve ZCode)
 
