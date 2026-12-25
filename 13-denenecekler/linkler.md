@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612192243"
+version: "v202612252126"
 ---
 
 # Bağlantılar
@@ -24,6 +24,8 @@ version: "v202612192243"
 - https://github.com/ANetResearch/ANet
 - https://github.com/jkudish/jev-mcp
 - https://github.com/karpathy/autoresearch
+- https://github.com/citrolabs/ego-lite
+- https://github.com/microsoft/playwright-mcp
 - https://prompt-motion.com
 - https://github.com/nidhinjs/prompt-master
 - https://github.com/f/prompts.chat
