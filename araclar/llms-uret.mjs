@@ -41,7 +41,10 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/serena-proje.mjs', aciklama: 'Serena proje yapılandırması yazıcısı: language_servers, sekiz excluded_tools, memories temizliği (idempotent, yedekli)' },
   { yol: 'araclar/beceri-uyarla.mjs', aciklama: 'Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı' },
   { yol: 'araclar/yerel/serena-sabitleri.mjs', aciklama: 'Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı' },
-  { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)' }
+  { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)' },
+  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init, sync, status, doctor (kalıcı etiketli klon + atomik kopya + rollback)' },
+  { yol: 'araclar/cli-kopya.mjs', aciklama: 'CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti' },
+  { yol: 'araclar/cli-depo.mjs', aciklama: 'CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu' }
 ];
 
 // İndekste listelenecek ek repo dosyaları (tam paketi şişirmeden ham erişim için).

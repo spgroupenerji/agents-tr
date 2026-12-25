@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612260139 | AGENTS-en=v202612201147 | README=v202612260139
+Sürümler: KURULUM=v202612260201 | AGENTS-en=v202612201147 | README=v202612260201
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -22,7 +22,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: repo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve 02-opsiyoneller seçimini platformun global ortamına kuran icra adımları."
-version: "v202612260139"
+version: "v202612260201"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -65,6 +65,7 @@ version: "v202612260139"
 - **Plan → onay → uygula:** Kurulum üç adımlıdır. (1) **Plan:** tespit edilen platform, kurulacak/güncellenecek/atlanacak satırlar, yazılacak/yedeklenecek/silinecek her dosya ve çalıştırılacak komutlar listelenir. (2) **Onay:** kullanıcı açıkça "onaysız kur" demedikçe plan görmeden hiçbir dosyaya yazılmaz, hiçbir süreç başlatılmaz. (3) **Uygulama:** plan olduğu gibi uygulanır; sapma gerekiyorsa durulur ve raporlanır. Yalnız şu durumlarda onay beklemeden durulur: aktif platform belirsiz, yedek alınamıyor, Chrome seçimi belirsiz.
 - **Silme ve temizlik kuralı:** Hiçbir kayıt kendiliğinden silinmez. Aşama 6'da `dogrula --cevre --json` çıktısındaki `temizlik.adaylar` listesi platform, ad, durum ve nedenle sunulur ve envanter dışı MCP/beceri adayları ve kırık bağlantılar için tek soru: **yedekleyip kaldır / tamamen sil / hepsi dursun / numarayla seç**; seçim yoksa hiçbirisine dokunulmaz. Şu sınıflar aday listesine yazılmaz ve silinmez: platformun kendi yerleşik araç/eklenti/kancaları, eklenti veya pazar kaynaklı kayıtlar, kullanıcının açıkça eklediği kayıtlar, `.env`, kullanıcı verisi ve çalışma dosyaları. Onaylı silme yalnız `13-denenecekler/` ve `14-alternatifler/` bağlantı listelerindeki araçlar, eski kategori yönetimi kalıntıları ve kullanıcının seçtiği envanter dışı MCP/beceri kayıtları için yapılır; "yedekleyip kaldır" seçildiyse yalnız kullanıcı içeriği taşıyan hedefin en yeni iki yedeği saklanır (Aşama 1 yedekleme kuralı). Eşleşme gerekirse yalnız `linkler.md` ad listeleri okunur; normal kurulum/güncellemede `03`–`15` dizinleri açılmaz.
 - **Repo salt kaynaktır:** kurulum sırasında repo dosyaları değiştirilmez; değişiklik repoda yapılıp kurulum yenilenir.
+- **Kalıcı klon + CLI senkronu:** İlk kurulum (platform/Chrome/opsiyonel kararları ve global araç/skill paketleri) bu protokolün Aşama 3'üyle tamamlandıktan sonra aynı makinedeki tekrarlanan güncellemeler `agents-tr sync` ile deterministik yapılabilir (README §1.1). CLI `init` etiketli kalıcı klon + `agents-tr` komutu + ilk `sync` bootstrap'ini kurar; `sync` temiz ve etiketli kaynaktan runtime dosyalarını atomik kopya+hash ile yeniler, `ajan-yaz.mjs`, `serena-proje.mjs`, `beceri-uyarla.mjs` yazıcılarını çağırır ve `dogrula --cevre` ile doğrular; hata halinde geri yükler. Global araç/skill paketlerinin ilk kurulumu CLI kapsamında değildir.
 - **İdempotent:** protokol kaç kez çalıştırılırsa çalıştırılsın aynı sonuç üretilir; yedekleme Aşama 1 kuralına tabidir: yalnız kurulumdan önce var olan ve kullanıcı içeriği taşıyan dosya yedeklenir (`<ad>.yedek-<damga>-<pid>`) ve "en yeni iki yedek" saklama kuralı yalnız bu kullanıcı içerikli yedekler için geçerlidir.
 - **Varsayım yasağı:** platform, yol, sürüm, komut veya davranış konusunda şüphe varsa ya da bir adım hata verirse, önce aracın kendi kurulum skill'i, yetmezse aracın resmî dokümanının yalnız ilgili bölümü okunur; kurulum için web araması yapılmaz. Doğrulanamıyorsa adım atlanır ve rapora yazılır. Tahminle ilerlenmez.
 - **İşletim sistemi:** Önce host işletim sistemi belirlenir (`$env:OS` ya da GUI uygulamasından); araç kabuğunun (`uname -s`) verdiği OS ile host farklıysa (sandbox terminali) yollar host OS'e çözülür, sandbox `$HOME`'una yazılmaz. [platformlar.md](platformlar.md) yolları bu OS'e göre çözülür; `command -v`/`Get-Command` yoksa çözüm uydurulmaz, durulur. `Kapsam=çekirdek-windows` satırları yalnız Windows 10/11'de kurulur; diğer işletim sistemlerinde `atlandı (işletim sistemi)` olarak raporlanır.
@@ -242,7 +243,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260139"
+version: "v202612260201"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -279,6 +280,24 @@ Raporu Türkçe ver: platform, etiket/commit, kural dosyası, yedek, kurulan/gü
 ```
 
 Bu kurulum `proje-kur` çalışma zamanını ve katalog altyapısını `~/.agents/agents-tr/` altına bırakır; bölüm araçlarını kurmaz. İşletim sistemine özgü `çekirdek-windows` satırları yalnız Windows 10/11'de kurulur; diğer işletim sistemlerinde atlanır.
+
+### 1.1 Kalıcı klon ve `agents-tr` CLI (önerilen güncelleme yolu)
+
+İlk kurulumdaki platform/Chrome/opsiyonel seçimleri ve global araç/skill paketleri KURULUM §Aşama 3 ile bir kez tamamlandıktan sonra, aynı makinedeki tekrarlanan güncellemeler ajan promptu yerine deterministik CLI ile yapılır:
+
+```bash
+# İlk bootstrap: etiketli kalıcı klon (~/.agents/agents-tr-repo), agents-tr komutu ve ilk sync
+npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr init --platform zcode,antigravity,opencode --proje <proje-dizini>
+
+# Sonraki güncellemeler
+git -C ~/.agents/agents-tr-repo fetch --tags --prune origin   # sync bunu kendisi de yapar
+agents-tr sync --check    # yazmadan plan
+agents-tr sync            # etiketli kaynağı çek, runtime/configleri yaz, doğrula
+agents-tr status          # salt okunur sapma raporu
+agents-tr doctor          # dogrula --cevre
+```
+
+`init` kalıcı klonu seçilen etikete açar, `curl`/geçici klon tekrarını kaldırır ve `npm link` ile `agents-tr` komutunu kurar. `sync` kaynak depoyu temizken ve yalnız etiketten çalıştırır; runtime dosyalarını atomik kopya + SHA-256 ile yeniler, `ajan-yaz.mjs`, `serena-proje.mjs` ve `beceri-uyarla.mjs` yazıcılarını çağırır, `surum.txt` ve son olarak `dogrula --cevre` doğrulamasını yapar; hata halinde dokunduğu dosyaları yedekten geri yükler. Global araç/skill paketlerinin ilk kurulumu (npm/uv/ikili/beceriler) bu komutun kapsamı dışındadır; onlar KURULUM Aşama 3'ün işidir.
 
 ### 2. Proje bölümü (03, 05–12)
 
@@ -492,11 +511,11 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260139 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612260201 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612260139 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
+| [`KURULUM.md`](KURULUM.md) | v202612260201 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
 | [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612260125 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-13), en iyi sonuç ve sürekli revizyon, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612260125 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-22) ve açık borçlar; kaynak değil açıklamadır |
@@ -627,6 +646,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `llms.txt` | Arama indeksi olmadan tüm belgeler için ajan dosya dizini (`araclar/llms-uret.mjs` üretir) |
 | `llms-full.txt` | Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleşik ham metni |
 | `araclar/dogrula.mjs` | Damga, katalog, tag, TR/EN paritesi, yapı tablosu, bağlantı, `llms`, anayasa boyutu ve ortam (`--cevre`); canlı MCP el sıkışması (`--canli`), stdio şema ölçümü (`--sema`) ve makine okunur rapor (`--json`) |
+| `araclar/cli.mjs` | `agents-tr` CLI orkestratörü: `init`, `sync`, `status`, `doctor`; kalıcı etiketli klon, atomik runtime kopya+hash, yedek ve hata halinde geri alma |
+| `araclar/cli-kopya.mjs` | CLI runtime kopya katmanı: kaynak→runtime eşlemesi, atomik kopya, SHA-256 karşılaştırma ve yönetilen dosya manifesti |
+| `araclar/cli-depo.mjs` | CLI kaynak katmanı: etiket çözümü, temiz klon, `git fetch --tags`/checkout ve `npm link` şim kurulumu |
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
@@ -6704,4 +6726,654 @@ export function damgaUret(tarih = new Date()) {
 
 if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
   console.log(damgaUret());
+}
+
+================================================================================
+DOSYA: araclar/cli.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli.mjs
+================================================================================
+#!/usr/bin/env node
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { PLATFORM_ADLARI, PLATFORM_YOLLARI } from './mcp-tarifleri.mjs';
+import { UYARLANAN_BECERILER } from './beceri-uyarla.mjs';
+import { damgaUret } from './surum.mjs';
+import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from './cli-kopya.mjs';
+import { VARSAYILAN_KAYNAK, depoBilgisi, kaynakHazirla, klonla, shimKur } from './cli-depo.mjs';
+
+const KULLANIM = [
+  'Kullanım: agents-tr <init|sync|status|doctor> [seçenekler]',
+  '  init   --depo <dizin> --kaynak <url|dizin> --tag <vYYYYMMDDHHMM> --platform a,b --proje <dizin>',
+  '  sync   --depo <dizin> --tag <etiket> --platform a,b --proje <dizin> [--check] [--json]',
+  '  status --depo <dizin> --platform a,b --proje <dizin> [--json]',
+  '  doctor --depo <dizin> --platform a,b [--canli] [--json]',
+  '  ortak: --ev <dizin> --kok <dizin> --maskesiz --shim-yok'
+].join('\n');
+
+function varsayilanlar(ev) {
+  return { ev, kok: path.join(ev, '.agents', 'agents-tr'), depo: path.join(ev, '.agents', 'agents-tr-repo') };
+}
+
+function maskele(metin, ev, maskesiz) {
+  if (maskesiz) return String(metin);
+  const kok = path.resolve(ev);
+  return String(metin).split(kok).join('%USERPROFILE%').split(kok.replace(/\\/g, '/')).join('%USERPROFILE%');
+}
+
+function platformlarCoz({ platform = '', ev, kok }) {
+  const secilen = String(platform || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (secilen.length) {
+    for (const p of secilen) if (!PLATFORM_ADLARI.includes(p)) throw new Error('Bilinmeyen platform: ' + p + ' (beklenen: ' + PLATFORM_ADLARI.join(', ') + ')');
+    return [...new Set(secilen)];
+  }
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(kok, 'kurulum.json'), 'utf8'));
+    const mevcut = Array.isArray(manifest.platformlar) ? manifest.platformlar.filter((p) => PLATFORM_ADLARI.includes(p)) : [];
+    if (mevcut.length) return [...new Set(mevcut)];
+  } catch { /* manifest yoksa dizin algılamasına geçilir */ }
+  const tespit = [];
+  if (fs.existsSync(path.join(ev, '.zcode'))) tespit.push('zcode');
+  if (fs.existsSync(path.join(ev, '.gemini'))) tespit.push('antigravity');
+  if (fs.existsSync(path.join(ev, '.config', 'opencode'))) tespit.push('opencode');
+  if (tespit.length) return tespit;
+  throw new Error('Platform belirlenemedi; --platform zcode,antigravity,opencode verin');
+}
+
+function projeCoz(proje) {
+  if (proje) return path.resolve(proje);
+  const cwd = process.cwd();
+  return fs.existsSync(path.join(cwd, '.serena', 'project.yml')) ? cwd : '';
+}
+
+function calistirNode(betik, args, { env, cwd } = {}) {
+  const sonuc = spawnSync(process.execPath, [betik, ...args], { cwd, encoding: 'utf8', env: env || process.env });
+  return {
+    kod: sonuc.status === null ? 1 : sonuc.status,
+    cikti: (sonuc.stdout || '').trim(),
+    hata: (sonuc.stderr || '').trim()
+  };
+}
+
+function hataOzeti(sonuc) {
+  return (sonuc.hata || sonuc.cikti || '').split(/\r?\n/).slice(-8).join('\n').slice(0, 2000);
+}
+
+function ajanYazCalistir({ depo, kip, platformlar, ev, kok, tag }) {
+  const args = [kip, '--platform', platformlar.join(','), '--ev', ev, '--kok', kok, '--depo', depo, ...(tag ? ['--surum', tag] : [])];
+  const sonuc = calistirNode(path.join(depo, 'araclar', 'ajan-yaz.mjs'), args, { cwd: depo });
+  if (sonuc.kod !== 0) throw new Error('ajan-yaz ' + kip + ' başarısız: ' + hataOzeti(sonuc));
+  return { kod: sonuc.kod, cikti: sonuc.cikti };
+}
+
+function serenaCalistir({ depo, proje, kuruCalisma = false }) {
+  if (!proje) return null;
+  const args = ['--proje', proje, ...(kuruCalisma ? ['--kuru-calisma'] : []), '--json'];
+  const sonuc = calistirNode(path.join(depo, 'araclar', 'serena-proje.mjs'), args, { cwd: depo });
+  if (sonuc.kod !== 0) throw new Error('serena-proje başarısız: ' + hataOzeti(sonuc));
+  try { return JSON.parse(sonuc.cikti); } catch { return { kod: sonuc.kod, cikti: sonuc.cikti }; }
+}
+
+function beceriCalistir({ depo, ev, kip = 'uygula', kuruCalisma = false }) {
+  const args = ['--kok', path.join(ev, '.agents', 'skills'), ...(kip === 'denetle' ? ['--denetle'] : []), ...(kuruCalisma ? ['--kuru-calisma'] : []), '--json'];
+  const sonuc = calistirNode(path.join(depo, 'araclar', 'beceri-uyarla.mjs'), args, { cwd: depo });
+  if (kip !== 'denetle' && sonuc.kod !== 0) throw new Error('beceri-uyarla başarısız: ' + hataOzeti(sonuc));
+  try { return JSON.parse(sonuc.cikti); } catch { return { kod: sonuc.kod, cikti: sonuc.cikti }; }
+}
+
+function dogrulaEnv(ev) {
+  return { ...process.env, HOME: ev, USERPROFILE: ev };
+}
+
+function dogrulaArgs({ platformlar = [], canli = false, json = false } = {}) {
+  return ['--cevre', ...(platformlar.length ? ['--platform', platformlar.join(',')] : []), ...(canli ? ['--canli'] : []), ...(json ? ['--json'] : [])];
+}
+
+function yedekAl({ kok, yollar, damga }) {
+  const dizin = path.join(kok, 'yedek', 'cli-' + damga + '-' + process.pid);
+  const tekil = [...new Set(yollar.filter(Boolean).map((y) => path.resolve(y)))];
+  const kayitlar = [];
+  let yedekli = 0;
+  for (let i = 0; i < tekil.length; i++) {
+    const yol = tekil[i];
+    let dosyaMi = false;
+    try { dosyaMi = fs.lstatSync(yol).isFile(); } catch { /* yok veya dizin */ }
+    if (dosyaMi) {
+      fs.mkdirSync(path.join(dizin, 'dosyalar'), { recursive: true });
+      const yedek = String(i);
+      fs.copyFileSync(yol, path.join(dizin, 'dosyalar', yedek));
+      kayitlar.push({ yol, vardi: true, yedek });
+      yedekli++;
+    } else {
+      kayitlar.push({ yol, vardi: false });
+    }
+  }
+  if (yedekli) fs.writeFileSync(path.join(dizin, 'kayit.json'), JSON.stringify({ damga, kayitlar }, null, 2) + '\n', 'utf8');
+  const geriYukle = () => {
+    const hatalar = [];
+    for (const kayit of kayitlar) {
+      try {
+        if (kayit.vardi) {
+          fs.mkdirSync(path.dirname(kayit.yol), { recursive: true });
+          fs.copyFileSync(path.join(dizin, 'dosyalar', kayit.yedek), kayit.yol);
+        } else if (fs.existsSync(kayit.yol)) {
+          fs.rmSync(kayit.yol, { force: true });
+        }
+      } catch (hata) {
+        hatalar.push(kayit.yol + ': ' + (hata instanceof Error ? hata.message : String(hata)));
+      }
+    }
+    return hatalar;
+  };
+  return { dizin: yedekli ? dizin : '', kayitlar, yedekli, geriYukle };
+}
+
+function hedefYollari({ depo, kok, ev, platformlar, proje }) {
+  const yollar = runtimeDosyalariKok(depo, kok).map((oge) => oge.hedef);
+  const durum = runtimeDurumu({ depo, kok });
+  for (const goreli of durum.silinecek) yollar.push(path.join(kok, ...goreli.split('/')));
+  yollar.push(manifestYolu(kok), path.join(kok, 'kurulum.json'), path.join(kok, 'surum.txt'));
+  for (const platform of platformlar) {
+    const yollarPlatform = PLATFORM_YOLLARI[platform];
+    for (const parca of [yollarPlatform.yapilandirma, yollarPlatform.kural, yollarPlatform.kancalar, yollarPlatform.ekKural].filter(Boolean)) {
+      yollar.push(path.join(ev, ...parca));
+    }
+  }
+  if (proje) yollar.push(path.join(proje, '.serena', 'project.yml'));
+  for (const ad of Object.keys(UYARLANAN_BECERILER)) yollar.push(path.join(ev, '.agents', 'skills', ad, 'SKILL.md'));
+  return yollar;
+}
+
+function runtimeRapor(durum) {
+  return {
+    eklenen: durum.eklenecek.length,
+    guncellenen: durum.guncellenecek.length,
+    ayni: durum.ayni.length,
+    silinecek: durum.silinecek.length
+  };
+}
+
+export function syncCalistir(secenek = {}) {
+  const ev = path.resolve(secenek.ev || os.homedir());
+  const varsayilan = varsayilanlar(ev);
+  const kok = path.resolve(secenek.kok || varsayilan.kok);
+  const depo = path.resolve(secenek.depo || varsayilan.depo);
+  const kuruCalisma = secenek.kuruCalisma === true;
+  const platformlar = platformlarCoz({ platform: secenek.platform, ev, kok });
+  const kaynak = kaynakHazirla({ depo, tag: secenek.tag || '', guncelle: secenek.guncelle !== false });
+  const proje = projeCoz(secenek.proje);
+  const durum = runtimeDurumu({ depo, kok });
+  if (kuruCalisma) {
+    const ajan = ajanYazCalistir({ depo, kip: 'plan', platformlar, ev, kok, tag: kaynak.tag });
+    const serena = serenaCalistir({ depo, proje, kuruCalisma: true });
+    const beceri = beceriCalistir({ depo, ev, kuruCalisma: true });
+    return {
+      kuruCalisma: true, ev, kok, depo, tag: kaynak.tag, commit: kaynak.commit, platformlar, proje,
+      runtime: runtimeRapor(durum), ajanYaz: { kod: ajan.kod, degisiklik: !/değişiklik yok/i.test(ajan.cikti) }, serena, beceri
+    };
+  }
+  const yedek = yedekAl({ kok, yollar: hedefYollari({ depo, kok, ev, platformlar, proje }), damga: damgaUret() });
+  try {
+    const runtime = runtimeUygula({ depo, kok, surum: kaynak.tag });
+    const ajan = ajanYazCalistir({ depo, kip: 'uygula', platformlar, ev, kok, tag: kaynak.tag });
+    const serena = serenaCalistir({ depo, proje });
+    const beceri = beceriCalistir({ depo, ev });
+    fs.mkdirSync(kok, { recursive: true });
+    fs.writeFileSync(path.join(kok, 'surum.txt'), kaynak.tag + '\n', 'utf8');
+    const dogrula = calistirNode(path.join(depo, 'araclar', 'dogrula.mjs'), dogrulaArgs({ platformlar, json: true }), { cwd: depo, env: dogrulaEnv(ev) });
+    if (dogrula.kod !== 0) throw new Error('dogrula başarısız: ' + hataOzeti(dogrula));
+    return {
+      kuruCalisma: false, ev, kok, depo, tag: kaynak.tag, commit: kaynak.commit, platformlar, proje,
+      runtime: { eklenen: runtime.eklenen, guncellenen: runtime.guncellenen, ayni: runtime.ayni, silinen: runtime.silinen },
+      ajanYaz: { kod: ajan.kod }, serena, beceri, dogrulaKod: dogrula.kod, yedek: yedek.dizin
+    };
+  } catch (hata) {
+    const geri = yedek.geriYukle();
+    const ek = geri.length ? '; geri yükleme uyarıları: ' + geri.join('; ') : '';
+    const yedekNotu = yedek.dizin ? '; yedek: ' + yedek.dizin : '';
+    throw new Error((hata instanceof Error ? hata.message : String(hata)) + ek + yedekNotu);
+  }
+}
+
+export function statusCalistir(secenek = {}) {
+  const ev = path.resolve(secenek.ev || os.homedir());
+  const varsayilan = varsayilanlar(ev);
+  const kok = path.resolve(secenek.kok || varsayilan.kok);
+  const depo = path.resolve(secenek.depo || varsayilan.depo);
+  const bilgi = depoBilgisi({ depo });
+  const platformlar = platformlarCoz({ platform: secenek.platform, ev, kok });
+  const proje = projeCoz(secenek.proje);
+  const durum = runtimeDurumu({ depo, kok });
+  let ajanYaz;
+  try {
+    const ajan = ajanYazCalistir({ depo, kip: 'plan', platformlar, ev, kok, tag: bilgi.tag });
+    ajanYaz = { kod: ajan.kod, degisiklik: !/değişiklik yok/i.test(ajan.cikti) };
+  } catch (hata) {
+    ajanYaz = { kod: 1, hata: hata instanceof Error ? hata.message : String(hata) };
+  }
+  let serena = null;
+  try { serena = serenaCalistir({ depo, proje, kuruCalisma: true }); } catch (hata) { serena = { hata: hata instanceof Error ? hata.message : String(hata) }; }
+  let beceri;
+  try { beceri = beceriCalistir({ depo, ev, kip: 'denetle' }); } catch (hata) { beceri = { hata: hata instanceof Error ? hata.message : String(hata) }; }
+  const surumYolu = path.join(kok, 'surum.txt');
+  const surum = fs.existsSync(surumYolu) ? fs.readFileSync(surumYolu, 'utf8').trim() : '';
+  return {
+    ev, kok, depo, ...bilgi, platformlar, proje, surum,
+    runtime: { ...runtimeRapor(durum), eklenecek: durum.eklenecek.length, guncellenecek: durum.guncellenecek.length },
+    ajanYaz, serena, beceri
+  };
+}
+
+export function doctorCalistir(secenek = {}) {
+  const ev = path.resolve(secenek.ev || os.homedir());
+  const varsayilan = varsayilanlar(ev);
+  const kok = path.resolve(secenek.kok || varsayilan.kok);
+  const depo = path.resolve(secenek.depo || varsayilan.depo);
+  const platformlar = secenek.platform ? platformlarCoz({ platform: secenek.platform, ev, kok }) : [];
+  const sonuc = calistirNode(path.join(depo, 'araclar', 'dogrula.mjs'), dogrulaArgs({ platformlar, canli: secenek.canli === true, json: secenek.json === true }), { cwd: depo, env: dogrulaEnv(ev) });
+  return sonuc;
+}
+
+export function initCalistir(secenek = {}) {
+  const ev = path.resolve(secenek.ev || os.homedir());
+  const varsayilan = varsayilanlar(ev);
+  const kok = path.resolve(secenek.kok || varsayilan.kok);
+  const depo = path.resolve(secenek.depo || varsayilan.depo);
+  const klon = klonla({ kaynak: secenek.kaynak || VARSAYILAN_KAYNAK, depo, tag: secenek.tag || '' });
+  const shim = secenek.shimKur === false ? null : shimKur({ depo: klon.depo });
+  const senkron = syncCalistir({ depo: klon.depo, tag: klon.tag, guncelle: false, ev, kok, platform: secenek.platform, proje: secenek.proje });
+  return { ...senkron, depo: klon.depo, tag: klon.tag, commit: klon.commit, shim };
+}
+
+function insanRapor(komut, sonuc) {
+  if (komut === 'doctor') return (sonuc.cikti + (sonuc.hata ? '\n' + sonuc.hata : '')).trim();
+  const satirlar = [];
+  if (komut === 'status') {
+    satirlar.push('agents-tr durum — ' + sonuc.depo + ' — etiket: ' + (sonuc.tag || '(yok)') + ' — ' + (sonuc.temiz ? 'temiz' : 'KİRLİ'));
+  } else {
+    satirlar.push('agents-tr ' + komut + ' — ' + sonuc.tag + ' (' + sonuc.commit.slice(0, 12) + ')');
+  }
+  if (sonuc.runtime) satirlar.push('Runtime: +' + sonuc.runtime.eklenen + ' ~' + sonuc.runtime.guncellenen + ' =' + (sonuc.runtime.silinecek ?? sonuc.runtime.silinen ?? 0) + ' atlandı/işlendi (' + sonuc.runtime.ayni + ' aynı)');
+  if (sonuc.ajanYaz) satirlar.push('ajan-yaz: ' + (sonuc.ajanYaz.kod === 0 ? 'tamam' : 'HATA') + (sonuc.ajanYaz.hata ? ' — ' + sonuc.ajanYaz.hata : ''));
+  if (sonuc.serena) satirlar.push('serena-proje: ' + (sonuc.serena.hata ? 'HATA — ' + sonuc.serena.hata : (sonuc.serena.degisti ? 'güncellendi' : 'değişiklik yok')));
+  if (sonuc.beceri) satirlar.push('beceri-uyarla: ' + (sonuc.beceri.hata ? 'HATA — ' + sonuc.beceri.hata : 'tamam'));
+  if (sonuc.yedek) satirlar.push('Yedek: ' + sonuc.yedek);
+  if (sonuc.shim) satirlar.push('Komut: agents-tr (' + sonuc.shim.depo + ')');
+  return satirlar.join('\n');
+}
+
+function ana() {
+  let degerler;
+  let konumlar;
+  try {
+    const cozum = parseArgs({
+      allowPositionals: true,
+      options: {
+        depo: { type: 'string' },
+        kaynak: { type: 'string' },
+        tag: { type: 'string' },
+        ev: { type: 'string' },
+        kok: { type: 'string' },
+        platform: { type: 'string' },
+        proje: { type: 'string' },
+        check: { type: 'boolean' },
+        'kuru-calisma': { type: 'boolean' },
+        json: { type: 'boolean' },
+        maskesiz: { type: 'boolean' },
+        'shim-yok': { type: 'boolean' },
+        canli: { type: 'boolean' },
+        yardim: { type: 'boolean' },
+        help: { type: 'boolean' }
+      }
+    });
+    degerler = cozum.values;
+    konumlar = cozum.positionals;
+  } catch (hata) {
+    console.error('Kullanım hatası: ' + hata.message + '\n' + KULLANIM);
+    process.exit(2);
+  }
+  const komut = konumlar[0];
+  if (degerler.yardim || degerler.help) {
+    console.log(KULLANIM);
+    return;
+  }
+  if (!komut) {
+    console.log(KULLANIM);
+    process.exitCode = 2;
+    return;
+  }
+  const ev = degerler.ev ? path.resolve(degerler.ev) : os.homedir();
+  const varsayilan = varsayilanlar(ev);
+  const depo = degerler.depo ? path.resolve(degerler.depo) : varsayilan.depo;
+  const kok = degerler.kok ? path.resolve(degerler.kok) : varsayilan.kok;
+  const maskesiz = degerler.maskesiz === true;
+  try {
+    let sonuc;
+    if (komut === 'sync') {
+      sonuc = syncCalistir({ depo, ev, kok, tag: degerler.tag || '', platform: degerler.platform, proje: degerler.proje, kuruCalisma: degerler.check === true || degerler['kuru-calisma'] === true });
+    } else if (komut === 'status') {
+      sonuc = statusCalistir({ depo, ev, kok, platform: degerler.platform, proje: degerler.proje });
+    } else if (komut === 'doctor') {
+      sonuc = doctorCalistir({ depo, ev, platform: degerler.platform, canli: degerler.canli === true, json: degerler.json === true });
+    } else if (komut === 'init') {
+      sonuc = initCalistir({ depo, kaynak: degerler.kaynak, tag: degerler.tag || '', ev, kok, platform: degerler.platform, proje: degerler.proje, shimKur: degerler['shim-yok'] !== true });
+    } else {
+      console.error('Bilinmeyen komut: ' + komut + '\n' + KULLANIM);
+      process.exit(2);
+    }
+    if (degerler.json) process.stdout.write(maskele(JSON.stringify(sonuc, null, 2), ev, maskesiz) + '\n');
+    else process.stdout.write(maskele(insanRapor(komut, sonuc), ev, maskesiz) + '\n');
+    if (komut === 'doctor') process.exitCode = sonuc.kod;
+  } catch (hata) {
+    console.error('Hata: ' + maskele(hata instanceof Error ? hata.message : String(hata), ev, maskesiz));
+    process.exitCode = 1;
+  }
+}
+
+function anaBetikMi() {
+  try {
+    return fs.realpathSync(path.resolve(process.argv[1])).toLowerCase() === fs.realpathSync(fileURLToPath(import.meta.url)).toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+if (process.argv[1] && anaBetikMi()) ana();
+
+================================================================================
+DOSYA: araclar/cli-kopya.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-kopya.mjs
+================================================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+
+export const RUNTIME_MANIFEST_GORELI = 'kayit/araclar-tr-runtime.json';
+
+const TEK_DOSYALAR = Object.freeze([
+  ['araclar/olcum.mjs', 'olcum.mjs'],
+  ['araclar/skills-yukle.mjs', 'skills-yukle.mjs'],
+  ['araclar/proje-kur.mjs', 'proje-kur.mjs'],
+  ['araclar/temizle.mjs', 'temizle.mjs'],
+  ['araclar/kapanis-denetle.mjs', 'kapanis-denetle.mjs'],
+  ['araclar/serena-proje.mjs', 'serena-proje.mjs'],
+  ['araclar/beceri-uyarla.mjs', 'beceri-uyarla.mjs'],
+  ['araclar/surum.mjs', 'surum.mjs'],
+  ['01-yuklenecekler/arac-talimati.md', 'yerel/arac-talimati.md']
+]);
+
+const DIZINLER = Object.freeze([
+  ['araclar/tarayici', 'tarayici'],
+  ['araclar/yerel', 'yerel'],
+  ['araclar/proje-kur', 'proje-kur']
+]);
+
+function yolGuvenliMi(kok, goreli) {
+  if (typeof goreli !== 'string' || !goreli || path.isAbsolute(goreli)) return false;
+  const parcalar = goreli.split(/[\\/]+/);
+  if (parcalar.some((p) => p === '..' || p === '.' || p === '')) return false;
+  const cozum = path.resolve(kok, goreli);
+  const kokCozum = path.resolve(kok);
+  return cozum === kokCozum || cozum.startsWith(kokCozum + path.sep);
+}
+
+function dizinDosyalari(depo, kaynakGoreli, hedefGoreli) {
+  const kaynakDizin = path.join(depo, kaynakGoreli);
+  if (!fs.existsSync(kaynakDizin)) throw new Error('Runtime kaynağı bulunamadı: ' + kaynakDizin);
+  const sonuc = [];
+  const gez = (dizin) => {
+    for (const ad of fs.readdirSync(dizin).sort()) {
+      const tam = path.join(dizin, ad);
+      const bilgi = fs.lstatSync(tam);
+      if (bilgi.isDirectory()) gez(tam);
+      else if (bilgi.isFile()) {
+        const alt = path.relative(kaynakDizin, tam).split(path.sep).join('/');
+        sonuc.push({
+          kaynak: tam,
+          kaynakGoreli: kaynakGoreli + '/' + alt,
+          hedefGoreli: hedefGoreli + '/' + alt
+        });
+      }
+    }
+  };
+  gez(kaynakDizin);
+  return sonuc;
+}
+
+export function runtimeDosyalari(depo) {
+  const kok = path.resolve(depo);
+  if (!fs.existsSync(kok) || !fs.statSync(kok).isDirectory()) throw new Error('Kaynak depo bulunamadı: ' + kok);
+  const liste = [];
+  for (const [kaynakGoreli, hedefGoreli] of TEK_DOSYALAR) {
+    const kaynak = path.join(kok, ...kaynakGoreli.split('/'));
+    if (!fs.existsSync(kaynak)) throw new Error('Runtime kaynağı bulunamadı: ' + kaynak);
+    liste.push({ kaynak, kaynakGoreli, hedefGoreli });
+  }
+  for (const [kaynakGoreli, hedefGoreli] of DIZINLER) {
+    for (const parca of dizinDosyalari(kok, kaynakGoreli, hedefGoreli)) liste.push(parca);
+  }
+  return liste.sort((a, b) => a.hedefGoreli.localeCompare(b.hedefGoreli));
+}
+
+export function runtimeDosyalariKok(depo, kok) {
+  return runtimeDosyalari(depo).map((oge) => ({ ...oge, hedef: path.join(kok, ...oge.hedefGoreli.split('/')) }));
+}
+
+function manifestOku(kok) {
+  const yol = path.join(kok, ...RUNTIME_MANIFEST_GORELI.split('/'));
+  if (!fs.existsSync(yol)) return { dosyalar: [], surum: '' };
+  try {
+    const veri = JSON.parse(fs.readFileSync(yol, 'utf8'));
+    const dosyalar = Array.isArray(veri.dosyalar) ? veri.dosyalar.filter((d) => yolGuvenliMi(kok, d)) : [];
+    return { dosyalar: [...new Set(dosyalar)], surum: typeof veri.surum === 'string' ? veri.surum : '' };
+  } catch {
+    return { dosyalar: [], surum: '' };
+  }
+}
+
+function dosyaHash(yol) {
+  const icerik = fs.readFileSync(yol);
+  const ozet = createHash('sha256');
+  ozet.update(icerik);
+  return ozet.digest('hex');
+}
+
+export function runtimeDurumu({ depo, kok }) {
+  const dosyalar = runtimeDosyalariKok(depo, kok);
+  const mevcut = new Set(dosyalar.map((d) => d.hedefGoreli));
+  const onceki = manifestOku(kok);
+  const eklenecek = [];
+  const guncellenecek = [];
+  const ayni = [];
+  for (const oge of dosyalar) {
+    if (!fs.existsSync(oge.hedef)) eklenecek.push(oge.hedefGoreli);
+    else if (dosyaHash(oge.kaynak) !== dosyaHash(oge.hedef)) guncellenecek.push(oge.hedefGoreli);
+    else ayni.push(oge.hedefGoreli);
+  }
+  const silinecek = onceki.dosyalar.filter((goreli) => !mevcut.has(goreli) && fs.existsSync(path.join(kok, ...goreli.split('/'))));
+  return { eklenecek, guncellenecek, ayni, silinecek, onceki };
+}
+
+function atomikKopyala(kaynak, hedef) {
+  fs.mkdirSync(path.dirname(hedef), { recursive: true });
+  const gecici = hedef + '.tmp-cli-' + process.pid;
+  try {
+    fs.copyFileSync(kaynak, gecici);
+    const bilgi = fs.statSync(kaynak);
+    try { fs.chmodSync(gecici, bilgi.mode & 0o777); } catch { /* Windows izinlerini yok sayar */ }
+    fs.renameSync(gecici, hedef);
+  } catch (hata) {
+    try { fs.rmSync(gecici, { force: true }); } catch { /* geçici dosya kalıksa da asıl hata bildirilir */ }
+    throw new Error('Runtime dosyası yazılamadı: ' + hedef + ' (' + (hata instanceof Error ? hata.message : String(hata)) + ')');
+  }
+}
+
+export function runtimeUygula({ depo, kok, surum = '', kuruCalisma = false }) {
+  const durum = runtimeDurumu({ depo, kok });
+  const sonuc = {
+    eklenen: durum.eklenecek.length,
+    guncellenen: durum.guncellenecek.length,
+    silinen: durum.silinecek.length,
+    ayni: durum.ayni.length,
+    kuruCalisma
+  };
+  if (kuruCalisma) return sonuc;
+  fs.mkdirSync(kok, { recursive: true });
+  const dosyalar = runtimeDosyalariKok(depo, kok);
+  for (const oge of dosyalar) {
+    if (!durum.eklenecek.includes(oge.hedefGoreli) && !durum.guncellenecek.includes(oge.hedefGoreli)) continue;
+    atomikKopyala(oge.kaynak, oge.hedef);
+  }
+  for (const goreli of durum.silinecek) {
+    if (!yolGuvenliMi(kok, goreli)) continue;
+    fs.rmSync(path.join(kok, ...goreli.split('/')), { force: true });
+  }
+  const manifest = { surum, dosyalar: dosyalar.map((d) => d.hedefGoreli).sort() };
+  const manifestYolu = path.join(kok, ...RUNTIME_MANIFEST_GORELI.split('/'));
+  fs.mkdirSync(path.dirname(manifestYolu), { recursive: true });
+  fs.writeFileSync(manifestYolu, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  return sonuc;
+}
+
+export function manifestYolu(kok) {
+  return path.join(kok, ...RUNTIME_MANIFEST_GORELI.split('/'));
+}
+
+================================================================================
+DOSYA: araclar/cli-depo.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-depo.mjs
+================================================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+export const VARSAYILAN_KAYNAK = 'https://github.com/spgroupenerji/agents-tr.git';
+const ETIKET_DESENI = /^v\d{12}$/;
+
+function git(args, { cwd, env } = {}) {
+  const sonuc = spawnSync('git', args, { cwd, encoding: 'utf8', env: env || process.env });
+  return { kod: sonuc.status, cikti: (sonuc.stdout || '').trim(), hata: (sonuc.stderr || '').trim() };
+}
+
+function gitBekle(args, secenek, mesaj) {
+  const sonuc = git(args, secenek);
+  if (sonuc.kod !== 0) throw new Error(mesaj + ': ' + (sonuc.hata || sonuc.cikti || ('git çıkış ' + sonuc.kod)));
+  return sonuc;
+}
+
+export function etiketGecerliMi(tag) {
+  return ETIKET_DESENI.test(String(tag || ''));
+}
+
+export function lsRemoteEtiketleri(kaynak, { env } = {}) {
+  const sonuc = git(['ls-remote', '--tags', kaynak], { env });
+  if (sonuc.kod !== 0) throw new Error('Kaynak etiketleri okunamadı (' + kaynak + '): ' + (sonuc.hata || sonuc.cikti));
+  const etiketler = new Map();
+  for (const satir of sonuc.cikti.split('\n').filter(Boolean)) {
+    const [commit, ref] = satir.split(/\s+/);
+    if (!ref || !ref.startsWith('refs/tags/')) continue;
+    const ad = ref.slice('refs/tags/'.length);
+    const peeled = ad.endsWith('^{}');
+    const taban = peeled ? ad.slice(0, -3) : ad;
+    if (!ETIKET_DESENI.test(taban)) continue;
+    if (peeled || !etiketler.has(taban)) etiketler.set(taban, commit);
+  }
+  return etiketler;
+}
+
+function enYeniEtiket(etiketler) {
+  return [...etiketler.keys()].sort().pop() || '';
+}
+
+function depoEsKit(yol) {
+  if (fs.existsSync(yol) && fs.readdirSync(yol).length > 0) throw new Error('Klon hedefi zaten dolu: ' + yol + ' — güncelleme için `sync` kullanılır');
+}
+
+export function klonla({ kaynak = VARSAYILAN_KAYNAK, depo, tag = '', env } = {}) {
+  if (!depo) throw new Error('depo gerekli');
+  const hedef = path.resolve(depo);
+  depoEsKit(hedef);
+  fs.mkdirSync(path.dirname(hedef), { recursive: true });
+  const etiketler = lsRemoteEtiketleri(kaynak, { env });
+  const secilen = tag || enYeniEtiket(etiketler);
+  if (!etiketGecerliMi(secilen)) throw new Error('Geçerli sürüm etiketi bulunamadı: ' + secilen);
+  if (!etiketler.has(secilen)) throw new Error('Etiket kaynakta yok: ' + secilen + ' (' + kaynak + ')');
+  const beklenen = etiketler.get(secilen);
+  gitBekle(['clone', '--depth', '1', '--branch', secilen, kaynak, hedef], { env }, 'Kaynak klonlanamadı');
+  const durum = git(['status', '--porcelain', '--untracked-files=all'], { cwd: hedef, env });
+  if (durum.kod !== 0 || durum.cikti) throw new Error('Klon temiz değil: ' + (durum.hata || durum.cikti));
+  const head = gitBekle(['rev-parse', 'HEAD'], { cwd: hedef, env }, 'Klon HEAD okunamadı').cikti;
+  if (head !== beklenen) throw new Error('Klon HEAD etiket commit ile eşleşmiyor: ' + head + ' ≠ ' + beklenen);
+  return { depo: hedef, tag: secilen, commit: head };
+}
+
+function yerelEtiketCommit(depo, tag, env) {
+  const dogrudan = git(['rev-parse', '--verify', 'refs/tags/' + tag + '^{commit}'], { cwd: depo, env });
+  if (dogrudan.kod === 0 && dogrudan.cikti) return dogrudan.cikti;
+  const mevcut = git(['describe', '--tags', '--exact-match', 'HEAD'], { cwd: depo, env });
+  if (mevcut.kod === 0 && mevcut.cikti === tag) return gitBekle(['rev-parse', 'HEAD'], { cwd: depo, env }, 'HEAD okunamadı').cikti;
+  return '';
+}
+
+export function depoBilgisi({ depo, env } = {}) {
+  const kok = path.resolve(depo);
+  const ic = git(['rev-parse', '--is-inside-work-tree'], { cwd: kok, env });
+  if (ic.kod !== 0 || ic.cikti !== 'true') throw new Error('Kaynak Git deposu değil: ' + kok);
+  const durum = git(['status', '--porcelain', '--untracked-files=all'], { cwd: kok, env });
+  const etiket = git(['describe', '--tags', '--exact-match', 'HEAD'], { cwd: kok, env });
+  const head = git(['rev-parse', 'HEAD'], { cwd: kok, env });
+  return { depo: kok, temiz: durum.kod === 0 && !durum.cikti, tag: etiket.kod === 0 ? etiket.cikti : '', commit: head.kod === 0 ? head.cikti : '' };
+}
+
+export function kaynakHazirla({ depo, tag = '', guncelle = true, env } = {}) {
+  if (!depo) throw new Error('depo gerekli');
+  const kok = path.resolve(depo);
+  const depoKontrol = git(['rev-parse', '--is-inside-work-tree'], { cwd: kok, env });
+  if (depoKontrol.kod !== 0 || depoKontrol.cikti !== 'true') throw new Error('Kaynak Git deposu değil: ' + kok);
+  const temizMi = () => {
+    const durum = git(['status', '--porcelain', '--untracked-files=all'], { cwd: kok, env });
+    if (durum.kod !== 0) throw new Error('Kaynak depo durumu okunamadı: ' + (durum.hata || durum.cikti));
+    return !durum.cikti;
+  };
+  if (!temizMi()) throw new Error('Kaynak depo temiz değil; sync öncesi değişiklikleri temizleyin');
+  const oncekiHead = gitBekle(['rev-parse', 'HEAD'], { cwd: kok, env }, 'Kaynak HEAD okunamadı').cikti;
+  if (guncelle) {
+    const uzak = git(['remote', 'get-url', 'origin'], { cwd: kok, env });
+    if (uzak.kod === 0 && uzak.cikti) gitBekle(['fetch', '--tags', '--prune', 'origin'], { cwd: kok, env }, 'Kaynak etiketleri güncellenemedi');
+  }
+  let secilen = tag;
+  if (!secilen) {
+    const liste = gitBekle(['tag', '--list'], { cwd: kok, env }, 'Kaynak etiketleri listelenemedi').cikti
+      .split('\n').filter((ad) => ETIKET_DESENI.test(ad)).sort();
+    secilen = liste.pop() || '';
+  }
+  if (!etiketGecerliMi(secilen)) throw new Error('Geçerli etiket yok: ' + secilen + ' — --tag verin');
+  let hedefCommit = yerelEtiketCommit(kok, secilen, env);
+  if (!hedefCommit) throw new Error('Etiket kaynakta bulunamadı: ' + secilen);
+  const oncekiTag = git(['describe', '--tags', '--exact-match', 'HEAD'], { cwd: kok, env });
+  if (oncekiHead !== hedefCommit) {
+    gitBekle(['-c', 'advice.detachedHead=false', 'checkout', '--detach', secilen], { cwd: kok, env }, 'Etikete geçilemedi');
+    hedefCommit = gitBekle(['rev-parse', 'HEAD'], { cwd: kok, env }, 'HEAD okunamadı').cikti;
+  }
+  if (!temizMi()) throw new Error('Kaynak depo etiket sonrası temiz değil: ' + kok);
+  const head = gitBekle(['rev-parse', 'HEAD'], { cwd: kok, env }, 'Kaynak HEAD okunamadı').cikti;
+  if (head !== hedefCommit) throw new Error('Kaynak HEAD etiketle eşleşmiyor: ' + head + ' ≠ ' + hedefCommit);
+  return { depo: kok, tag: secilen, commit: head, oncekiTag: oncekiTag.kod === 0 && oncekiTag.cikti !== secilen ? oncekiTag.cikti : '' };
+}
+
+function npmYolu() {
+  const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (fs.existsSync(cli)) return { komut: process.execPath, onEk: [cli] };
+  return { komut: process.platform === 'win32' ? 'npm.cmd' : 'npm', onEk: [] };
+}
+
+export function shimKur({ depo, env } = {}) {
+  const kok = path.resolve(depo);
+  const npm = npmYolu();
+  const sonuc = spawnSync(npm.komut, [...npm.onEk, 'link'], { cwd: kok, encoding: 'utf8', env: env || process.env });
+  if (sonuc.status !== 0) throw new Error('agents-tr komutu kurulamadı (npm link): ' + ((sonuc.stderr || sonuc.stdout || '').trim() || ('çıkış ' + sonuc.status)));
+  return { komut: 'agents-tr', depo: kok };
 }

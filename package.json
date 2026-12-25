@@ -1,7 +1,11 @@
 {
   "name": "agents-tr",
+  "version": "0.0.0",
   "private": true,
   "description": "SP GROUP ajan anayasası ve kurulum protokolü deposunun sıfır bağımlılıklı araçları",
+  "bin": {
+    "agents-tr": "araclar/cli.mjs"
+  },
   "engines": {
     "node": ">=22.13.0"
   },

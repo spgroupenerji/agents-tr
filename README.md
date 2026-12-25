@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260139"
+version: "v202612260201"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -37,6 +37,24 @@ Raporu Türkçe ver: platform, etiket/commit, kural dosyası, yedek, kurulan/gü
 ```
 
 Bu kurulum `proje-kur` çalışma zamanını ve katalog altyapısını `~/.agents/agents-tr/` altına bırakır; bölüm araçlarını kurmaz. İşletim sistemine özgü `çekirdek-windows` satırları yalnız Windows 10/11'de kurulur; diğer işletim sistemlerinde atlanır.
+
+### 1.1 Kalıcı klon ve `agents-tr` CLI (önerilen güncelleme yolu)
+
+İlk kurulumdaki platform/Chrome/opsiyonel seçimleri ve global araç/skill paketleri KURULUM §Aşama 3 ile bir kez tamamlandıktan sonra, aynı makinedeki tekrarlanan güncellemeler ajan promptu yerine deterministik CLI ile yapılır:
+
+```bash
+# İlk bootstrap: etiketli kalıcı klon (~/.agents/agents-tr-repo), agents-tr komutu ve ilk sync
+npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr init --platform zcode,antigravity,opencode --proje <proje-dizini>
+
+# Sonraki güncellemeler
+git -C ~/.agents/agents-tr-repo fetch --tags --prune origin   # sync bunu kendisi de yapar
+agents-tr sync --check    # yazmadan plan
+agents-tr sync            # etiketli kaynağı çek, runtime/configleri yaz, doğrula
+agents-tr status          # salt okunur sapma raporu
+agents-tr doctor          # dogrula --cevre
+```
+
+`init` kalıcı klonu seçilen etikete açar, `curl`/geçici klon tekrarını kaldırır ve `npm link` ile `agents-tr` komutunu kurar. `sync` kaynak depoyu temizken ve yalnız etiketten çalıştırır; runtime dosyalarını atomik kopya + SHA-256 ile yeniler, `ajan-yaz.mjs`, `serena-proje.mjs` ve `beceri-uyarla.mjs` yazıcılarını çağırır, `surum.txt` ve son olarak `dogrula --cevre` doğrulamasını yapar; hata halinde dokunduğu dosyaları yedekten geri yükler. Global araç/skill paketlerinin ilk kurulumu (npm/uv/ikili/beceriler) bu komutun kapsamı dışındadır; onlar KURULUM Aşama 3'ün işidir.
 
 ### 2. Proje bölümü (03, 05–12)
 
@@ -250,11 +268,11 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260139 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612260201 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612260139 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
+| [`KURULUM.md`](KURULUM.md) | v202612260201 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
 | [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612260125 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-13), en iyi sonuç ve sürekli revizyon, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612260125 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-22) ve açık borçlar; kaynak değil açıklamadır |
@@ -385,6 +403,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `llms.txt` | Arama indeksi olmadan tüm belgeler için ajan dosya dizini (`araclar/llms-uret.mjs` üretir) |
 | `llms-full.txt` | Çekirdek kurulum belgelerinin ve tarayıcı betiklerinin tek dosyada birleşik ham metni |
 | `araclar/dogrula.mjs` | Damga, katalog, tag, TR/EN paritesi, yapı tablosu, bağlantı, `llms`, anayasa boyutu ve ortam (`--cevre`); canlı MCP el sıkışması (`--canli`), stdio şema ölçümü (`--sema`) ve makine okunur rapor (`--json`) |
+| `araclar/cli.mjs` | `agents-tr` CLI orkestratörü: `init`, `sync`, `status`, `doctor`; kalıcı etiketli klon, atomik runtime kopya+hash, yedek ve hata halinde geri alma |
+| `araclar/cli-kopya.mjs` | CLI runtime kopya katmanı: kaynak→runtime eşlemesi, atomik kopya, SHA-256 karşılaştırma ve yönetilen dosya manifesti |
+| `araclar/cli-depo.mjs` | CLI kaynak katmanı: etiket çözümü, temiz klon, `git fetch --tags`/checkout ve `npm link` şim kurulumu |
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
