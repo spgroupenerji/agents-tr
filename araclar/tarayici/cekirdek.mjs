@@ -1,9 +1,10 @@
-import { execFile, spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { disaridaBaslat } from './komut.mjs';
 
 export const KOMUTLAR = Object.freeze(['ac', 'kapat', 'durum', 'kisayol']);
 export const MOD_PAYLASILAN = 'paylasilan';
@@ -11,14 +12,11 @@ export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
 export const EN_BUYUK_PORT = 65535;
 export const VARSAYILAN_CHROME_PORTLARI = Object.freeze({ alt: 9222, ust: 9228 });
-export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244, vscode: 9264, qoder: 9268, codebuddy: 9272, cline: 9276, codex: 9280, gemini: 9284 });
-export const VARSAYILAN_GENEL_KOPRU_PORTLARI = Object.freeze({ alt: 9248, ust: 9260 });
-export const KOPRU_GENISLIGI = 4;
 export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
 export const KILIT_ZAMAN_ASIMI_MS = 40000;
 export const KILIT_BEKLEME_MS = 25000;
 export const KILIT_OKUMA_DENEMESI = 5;
-export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.15.0';
+export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.17.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
 export const ACILIS_ADIM_MS = 500;
@@ -130,32 +128,10 @@ function portAraligiDogrula(ham, varsayilan, ad) {
   return { alt, ust };
 }
 
-// Ajan başına köprü başlangıç portlarını doğrular; verilmeyen ajan varsayılanında kalır, her ajan KOPRU_GENISLIGI ardışık port alır.
-function kopruBaslangiclariDogrula(ham) {
-  if (ham !== undefined && (!ham || typeof ham !== 'object' || Array.isArray(ham))) throw new Error('Config `kopruBaslangiclari` nesne olmalı: { "dsh": 9232 }');
-  const sonuc = { ...VARSAYILAN_KOPRU_BASLANGICLARI };
-  for (const [ajan, deger] of Object.entries(ham || {})) {
-    if (ajan === '__proto__' || !SAHIP_DESENI.test(ajan)) throw new Error('Config `kopruBaslangiclari` anahtarı geçersiz (1–64 karakter: harf, rakam, tire, nokta): ' + ajan);
-    sonuc[ajan] = tamSayi(deger, 'kopruBaslangiclari.' + ajan, 1, EN_BUYUK_PORT - KOPRU_GENISLIGI + 1);
-  }
-  return sonuc;
-}
-
-// Adlandırılmış port aralıklarının birbiriyle çakışmadığını doğrular: Chrome portu ile köprü portu, iki ajanın köprü aralığı aynı olamaz.
-function cakismaDogrula(araliklar) {
-  for (let i = 0; i < araliklar.length; i++) {
-    for (let j = i + 1; j < araliklar.length; j++) {
-      const [adA, a] = araliklar[i];
-      const [adB, b] = araliklar[j];
-      if (a.alt <= b.ust && b.alt <= a.ust) throw new Error('Config `' + adA + '` ile `' + adB + '` çakışıyor: ' + a.alt + '-' + a.ust + ' / ' + b.alt + '-' + b.ust);
-    }
-  }
-}
-
 // ~/.agents/tarayici.json içeriğini doğrular; eksik alanlara varsayılan değer verir.
 export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolute, platform = process.platform } = {}) {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) throw new Error('Tarayıcı config bir nesne olmalı');
-  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için `chromePortlari`, köprüler için `kopruBaslangiclari` ve `genelKopruPortlari` kullanın (KURULUM.md Aşama 3a)');
+  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için yalnız `chromePortlari` kullanın (KURULUM.md Aşama 3a)');
   const uygulama = dize(ham.uygulama);
   if (!uygulama || !mutlak(uygulama)) throw new Error('Config `uygulama` mutlak yol olmalı: ' + String(ham.uygulama));
   const yasakUygulama = dize(ham.yasakUygulama);
@@ -163,29 +139,16 @@ export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolut
   if (yasakUygulama && yolEsit(uygulama, yasakUygulama, platform)) throw new Error('Config `uygulama` ile `yasakUygulama` aynı dosya olamaz: ' + uygulama);
   const hamSurum = dize(ham.chromeDevtoolsSurum) || VARSAYILAN_CHROME_DEVTOOLS_SURUM;
   if (!SURUM_DESENI.test(hamSurum)) throw new Error('Config `chromeDevtoolsSurum` geçersiz: ' + hamSurum);
-  const chromeDevtoolsYolu = dize(ham.chromeDevtoolsYolu);
-  if (chromeDevtoolsYolu && !mutlak(chromeDevtoolsYolu)) throw new Error('Config `chromeDevtoolsYolu` mutlak yol olmalı: ' + chromeDevtoolsYolu);
-  const hamEk = ham.ekArgumanlar === undefined ? [] : ham.ekArgumanlar;
-  if (!Array.isArray(hamEk) || hamEk.some((a) => typeof a !== 'string' || !a.trim())) throw new Error('Config `ekArgumanlar` boş olmayan dizgilerden oluşan dizi olmalı');
   const hamArkaPlan = ham.arkaPlanSekmeleri === undefined ? true : ham.arkaPlanSekmeleri;
   if (typeof hamArkaPlan !== 'boolean') throw new Error('Config `arkaPlanSekmeleri` doğru ya da yanlış olmalı: ' + String(ham.arkaPlanSekmeleri));
   const chromePortlari = portAraligiDogrula(ham.chromePortlari, VARSAYILAN_CHROME_PORTLARI, 'chromePortlari');
-  const genelKopruPortlari = portAraligiDogrula(ham.genelKopruPortlari, VARSAYILAN_GENEL_KOPRU_PORTLARI, 'genelKopruPortlari');
-  const kopruBaslangiclari = kopruBaslangiclariDogrula(ham.kopruBaslangiclari);
-  cakismaDogrula([['chromePortlari', chromePortlari], ['genelKopruPortlari', genelKopruPortlari], ...Object.entries(kopruBaslangiclari).map(([ajan, bas]) => ['kopruBaslangiclari.' + ajan, { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 }])]);
   return {
     uygulama,
     yasakUygulama,
     chromePortlari,
-    kopruBaslangiclari,
-    genelKopruPortlari,
     profilKok: dize(ham.profilKok) || path.join(kok, 'tarayici-profiller'),
     chromeDevtoolsSurum: hamSurum,
-    chromeDevtoolsYolu,
-    slim: ham.slim === true,
-    headless: ham.headless === true,
-    arkaPlanSekmeleri: hamArkaPlan,
-    ekArgumanlar: [...hamEk]
+    arkaPlanSekmeleri: hamArkaPlan
   };
 }
 
@@ -462,18 +425,11 @@ export function gercekOrtam(platform = process.platform) {
   };
 
   const baslat = (uygulama, args) => {
-    const durum = { hata: null };
-    let cocuk;
     try {
-      cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore' });
+      return disaridaBaslat(uygulama, args, { platform });
     } catch (e) {
-      throw new Error('Ayrılan Chrome başlatılamadı: ' + uygulama + ' (' + e.code + ')');
+      throw new Error('Ayrılan Chrome başlatılamadı: ' + uygulama + ' (' + (e.code || e.message) + ')');
     }
-    cocuk.on('error', (e) => {
-      durum.hata = e;
-    });
-    cocuk.unref();
-    return { pid: cocuk.pid, ciktiMi: () => durum.hata !== null || cocuk.exitCode !== null || cocuk.signalCode !== null };
   };
 
   const sinyal = (pid, ad) => {

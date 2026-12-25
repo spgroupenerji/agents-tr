@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { komutYoluBul } from './tarayici/sarmala.mjs';
+import { komutYoluBul } from './tarayici/komut.mjs';
 import { BLOK_ISARETLERI } from './kural-sozlesme.mjs';
 
-export const SUNUCULAR = Object.freeze(['context7', 'serena', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+export const SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+export const KALDIRILAN_SUNUCULAR = Object.freeze(['chrome-devtools']);
 
 export const ZAMAN_ASIMI_SN = Object.freeze({
   context7: 240,
   serena: 300,
-  'chrome-devtools': 60,
   'yerel-araclar': 300,
   'context-mode': 600,
   fastsh: 240,
@@ -120,9 +120,6 @@ function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
       args: ['start-mcp-server', '--context', SERENA_BAGLAMLARI[platform], '--project-from-cwd', '--agent-interface', 'tools', '--enable-web-dashboard', 'false', '--enable-gui-log-window', 'false'],
       env: { SERENA_USAGE_REPORTING: 'false' }
     };
-  }
-  if (ad === 'chrome-devtools') {
-    return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('tarayici', 'sarmala.mjs'))], env: { TARAYICI_AJAN: platform } };
   }
   if (ad === 'yerel-araclar') {
     return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('yerel', 'yerel-araclar.mjs'))], env: {} };

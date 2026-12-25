@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PLATFORM_ADLARI, varsayilanKok } from './mcp-tarifleri.mjs';
-import { komutYoluBul } from './tarayici/sarmala.mjs';
+import { komutYoluBul } from './tarayici/komut.mjs';
 
 const MANIFEST_ADI = 'kurulum.json';
 const FASTSH_BAK_UZANTI = '.fastsh.bak';

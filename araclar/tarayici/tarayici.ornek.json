@@ -5,19 +5,5 @@
     "alt": 9222,
     "ust": 9228
   },
-  "kopruBaslangiclari": {
-    "dsh": 9232,
-    "zcode": 9236,
-    "antigravity": 9240,
-    "opencode": 9244
-  },
-  "genelKopruPortlari": {
-    "alt": 9248,
-    "ust": 9260
-  },
   "arkaPlanSekmeleri": true,
-  "chromeDevtoolsSurum": "1.15.0",
-  "slim": false,
-  "headless": false,
-  "ekArgumanlar": []
-}
+  "chromeDevtoolsSurum": "1.17.0"\n}

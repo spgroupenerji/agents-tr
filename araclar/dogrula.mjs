@@ -31,7 +31,7 @@ const YAPI_BASLIGI = '## Repo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
-const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'chrome-devtools', 'yerel-araclar', 'trail', 'docling', 'officecli', 'fastsh'];
+const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'yerel-araclar', 'trail', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
 // Kanca denetimi ad yasaklaması değil izin tablosudur (design §5.2/§8.3): (olay, araç, eşleşme, argüman) tablosu.
 const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
@@ -39,7 +39,7 @@ const PROCESS_KANCA_ALANLARI = ['type', 'command', 'args', 'timeoutMs', 'statusM
 const COMMAND_KANCA_ALANLARI = ['type', 'command', 'shell', 'timeout', 'timeoutMs', 'statusMessage', 'async'];
 const HOOKS_UST_ALANLARI = ['enabled', 'timeoutMs', 'maxOutputBytes', 'events'];
 const ZCODE_HOOK_OLAYLARI = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'Stop'];
-const YONETILEN_KANCA_ADLARI = ['context-mode', 'serena', 'fastsh', 'yerel-araclar', 'kapanis-denetle', 'trail', 'ripwire', 'docling', 'officecli', 'chrome-devtools', 'context7'];
+const YONETILEN_KANCA_ADLARI = ['context-mode', 'serena', 'fastsh', 'yerel-araclar', 'kapanis-denetle', 'trail', 'ripwire', 'docling', 'officecli', 'context7'];
 const KANCA_IZIN_TABLOLARI = Object.freeze({
   ZCode: Object.freeze({
     'context-mode': Object.freeze({ olaylar: Object.freeze(['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse']) }),
@@ -64,7 +64,7 @@ const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
-const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/sarmala.mjs', 'tarayici/cekirdek.mjs', 'tarayici/kopru.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs'];
+const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs', 'tarayici/cekirdek.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs'];
 const BECERI_KOKLERI = [
   ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity/Qoder)'],
   ['.gemini/config/skills', 'Antigravity eklenti'],
@@ -85,7 +85,7 @@ const SUNUCU_AJAN_KURALLARI = {
 };
 const CANLI_SUNUCULAR = ['yerel-araclar', 'context-mode', 'serena'];
 // Şema maliyeti yüksek sunucular: tam şema her istekte gönderildiğinde bağlamı en çok bunlar şişirir.
-const AGIR_MCP_SUNUCULARI = ['chrome-devtools', 'docling', 'serena'];
+const AGIR_MCP_SUNUCULARI = ['docling', 'serena'];
 const JSON_CIKTISI = process.argv.includes('--json');
 const SIKI = process.argv.includes('--siki');
 const SEMA = process.argv.includes('--sema');
@@ -816,8 +816,6 @@ async function cevreDenetle() {
     return girdiler.filter((g) => g.ad).map((g) => [g.ad, { ...g.tanim, disabled: g.kapali }]);
   }
 
-  // chrome-devtools köprüsünün ajan başına port aralığını seçen kimlik; platform MCP girdisinde `env.TARAYICI_AJAN` olarak yazılır.
-  const AJAN_KIMLIKLERI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode', 'DeepSeek Harness': 'dsh', 'VS Code (Copilot)': 'vscode', Qoder: 'qoder', 'Tencent WorkBuddy': 'codebuddy', Cline: 'cline', 'ChatGPT/Codex': 'codex', 'Gemini CLI': 'gemini' };
   // Her platformun MCP zaman aşımı alanı ve milisaniyeye çevrim katsayısı; köprü ve Serena en az 240 sn olmalı. Alanı olmayan platformlar (VS Code editör yüzeyi, CodeBuddy CLI) listede yoktur: platform varsayılanı geçerlidir (platformlar.md normalizasyon tablosu).
   const ZAMAN_ASIMI_ALANLARI = { ZCode: ['timeoutMs', 1], Antigravity: ['timeoutSeconds', 1000], OpenCode: ['timeout', 1], 'DeepSeek Harness': ['toolCallTimeoutMs', 1], Qoder: ['timeout', 1], Cline: ['timeout', 1000], 'ChatGPT/Codex': ['tool_timeout_sec', 1000], 'Gemini CLI': ['timeout', 1] };
   // Platformun araç şemasını ne zaman gönderdiğini tek sözcükle verir; tanınmayan platform boş kalır.
@@ -831,7 +829,7 @@ async function cevreDenetle() {
     if (platform === 'DeepSeek Harness') return tanim && tanim.toolLoading === 'on-demand' ? 'on-demand' : 'eager';
     return '';
   }
-  let tarayiciKatmaniKurulu = false;
+  const tarayiciKatmaniKurulu = existsSync(join(ev, '.agents', 'tarayici.json'));
 
   function girdileriYaz(platform, girdiler) {
     let yerelAraclarVar = false;
@@ -866,12 +864,6 @@ async function cevreDenetle() {
         // OpenCode 2.x yerel sunucuda protokol modu açık yazılmalı; auto yoklaması klasik el sıkışmayı düşürebilir.
         if (platform === 'OpenCode' && tanim.type === 'local' && !kapali.includes(ad) && !['legacy', '2026-07-28'].includes(tanim.protocol)) {
           hata('OpenCode: ' + ad + ' için protocol açık olmalı (legacy ya da 2026-07-28); auto yoklaması el sıkışmayı düşürebilir');
-        }
-        if (ad === 'chrome-devtools' && !kapali.includes(ad)) {
-          tarayiciKatmaniKurulu = true;
-          const cevre = (tanim.env || tanim.environment) || {};
-          const ajan = cevre.TARAYICI_AJAN || '';
-          if (ajan !== AJAN_KIMLIKLERI[platform]) hata(platform + ': chrome-devtools girdisinde TARAYICI_AJAN=' + (ajan || '(yok)') + '; beklenen: ' + AJAN_KIMLIKLERI[platform]);
         }
         if (ad === 'yerel-araclar' && !kapali.includes(ad)) {
           yerelAraclarVar = true;
@@ -1456,9 +1448,8 @@ async function cevreDenetle() {
       try {
         const config = configDogrula(JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')));
         if (existsSync(config.uygulama)) {
-          const kopru = Object.entries(config.kopruBaslangiclari).map(([ajan, bas]) => ajan + '=' + bas).join(', ');
-          rapor.tarayici = { durum: 'ok', uygulama: config.uygulama, chromePortlari: config.chromePortlari, genelKopruPortlari: config.genelKopruPortlari };
-          yaz('Tarayıcı: ayrılan Chrome ' + config.uygulama + '; Chrome portları ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust + '; köprü başlangıçları ' + kopru + '; genel köprü ' + config.genelKopruPortlari.alt + '-' + config.genelKopruPortlari.ust);
+          rapor.tarayici = { durum: 'ok', uygulama: config.uygulama, chromePortlari: config.chromePortlari };
+          yaz('Tarayıcı: ayrılan Chrome ' + config.uygulama + '; Chrome portları ' + config.chromePortlari.alt + '-' + config.chromePortlari.ust);
         } else hata('Tarayıcı: ayrılan Chrome bulunamadı: ' + config.uygulama);
       } catch (e) {
         hata('Tarayıcı: tarayici.json geçersiz: ' + e.message);

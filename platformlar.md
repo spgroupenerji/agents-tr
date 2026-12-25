@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612231731"
+version: "v202612252236"
 ---
 
 # Platform Matrisi
@@ -79,7 +79,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | Platform | MCP anahtarı / aktiflik alanı | Timeout anahtarı (köprü + Serena) | context-mode `--agent` | Serena `--context` | `TARAYICI_AJAN` |
 | --- | --- | --- | --- | --- | --- |
 | DeepSeek Harness | Cordis YAML satırı; aktiflik alanı yok (yorumsuz yazılır) | `toolCallTimeoutMs: 240000` | `codex` (ödünç; resmî destek yok, cwd çözümü için) | `ide` (Serena terminal-istemci tavsiyesi; DSH özel context'i yok — 2026-12-12 canlı prob: `--context ide` initialize+tools/list ok; eski ölçüm 22 araç, `excluded_tools` sonrası proje içi 20 / dışı 24) | `dsh` |
-| ZCode | `mcp.servers`; `enabled: true` (katı şema: bilinmeyen alan sunucuyu düşürür) | `timeoutMs` tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`: köprü ve Serena 300000, context-mode ve docling 600000, chrome-devtools 60000) | `zcode` | `zcode` | `zcode` |
+| ZCode | `mcp.servers`; `enabled: true` (katı şema: bilinmeyen alan sunucuyu düşürür) | `timeoutMs` tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`: köprü ve Serena 300000, context-mode ve docling 600000) | `zcode` | `zcode` | `zcode` |
 | Antigravity | `mcpServers`; `disabled: false` | `timeoutSeconds: 300` | `gemini` (`antigravity` yasak) | `antigravity` | `antigravity` |
 | OpenCode | kök `mcp`; `enabled: true` (`opencode.json` seçilir; `jsonc` varsa yorumlar korunamaz; `enabled` V1 alanıdır, 2.6'da `disabled`); yerel sunucuda `protocol: legacy` (2.x) | `timeout` nesne biçiminde `{startup, catalog}` (ms; 2.6 şeması; değerler tarif tablosundan), `execution` anahtarı yazılmaz (`doğrulanmalı`: alt anahtar eşlemesi ölçülmedi) | `opencode` | `ide` | `opencode` |
 | VS Code (Copilot) | Editör `mcp.json`: `servers`, aktiflik alanı yok (kayıt yoksa etkin); Copilot native `mcp-config.json`: `mcpServers`, aktiflik alanı yok | Editörde alan yok (varsayılan); native `timeout: 240000` (ms) | `vscode` | `vscode` | `vscode` |
@@ -89,7 +89,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | ChatGPT/Codex | `~/.codex/config.toml` içinde `[mcp_servers.<id>]`; `enabled` yoksa etkin (`enabled = true` açıkça yazılır) | `tool_timeout_sec = 300` (saniye) | `codex` | `codex` | `codex` |
 | Gemini CLI | `settings.json` içinde `mcpServers`; aktiflik girişte alan değil `~/.gemini/mcp-server-enablement.json` kaydında (kayıt yoksa etkin; alan yazılmaz) | `timeout: 240000` (ms; platform varsayılanı 600000) | `gemini` | `ide` (Serena terminal istemci tavsiyesi; özel context yok) | `gemini` |
 
-**MCP araç yükleme modu:** Sunucular pasife alınmaz; **etkin + ertelenmiş** ilkesi geçerlidir. Araç adı görünür kalır, şema platformun yerel keşif mekanizmasıyla yalnız çağrıdan önce yüklenir; ağır şemalar her istekte bağlama girmez. `eager: true`, `codemode: false` ve DSH'de `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; `chrome-devtools`, `serena` ve `docling` gibi ağır sunucularda kullanılmaz.
+**MCP araç yükleme modu:** Sunucular pasife alınmaz; **etkin + ertelenmiş** ilkesi geçerlidir. Araç adı görünür kalır, şema platformun yerel keşif mekanizmasıyla yalnız çağrıdan önce yüklenir; ağır şemalar her istekte bağlama girmez. `eager: true`, `codemode: false` ve DSH'de `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; `serena` ve `docling` gibi ağır sunucularda kullanılmaz.
 
 | Platform | Varsayılan | Şema bağlama girer mi? | Kanıt ve sınır |
 | --- | --- | --- | --- |

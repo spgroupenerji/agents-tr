@@ -90,10 +90,9 @@ function blok({ id, ad, komut, args, argsListesi = [], ekler = [], yorumlu = fal
 }
 
 const TARAYICI_CONFIG = { uygulama: process.execPath, chromePortlari: { alt: 9222, ust: 9228 } };
-const dshBlok = (ekler, yorumlu = false) => blok({ id: 'mcp-chrome-devtools', ad: 'chrome-devtools', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('sarmala.mjs') + "']", ekler, yorumlu });
 const TALIMAT_KANCASI = { enabled: true, events: { SessionStart: [{ matcher: 'startup|resume|fork|clear|compact', hooks: [{ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--talimat'], timeoutMs: 5000 }] }] } };
 const CONTEXT_MODE_KANCASI = { type: 'command', command: '"' + process.execPath + '" "' + kalici('context-mode', 'hook.mjs') + '" --agent zcode', timeoutMs: 5000 };
-const zcodeConfig = (env, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'stdio', command: 'node', args: [kalici('sarmala.mjs')], env }, 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
+const zcodeConfig = (env = {}, hooks = TALIMAT_KANCASI) => JSON.stringify({ mcp: { servers: { 'yerel-araclar': { type: 'stdio', command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutMs: 240000 } } }, hooks });
 const yerelAraclarBlok = () => blok({ id: 'mcp-yerel-araclar', ad: 'yerel-araclar', komut: "'" + NODE_YOLU + "'", args: "['" + kalici('yerel', 'yerel-araclar.mjs') + "']", ekler: [['toolCallTimeoutMs: 240000', 6]] });
 
 test('ortam denetimi canary: çocuk süreç geçici evi kullanır', (t) => {
@@ -124,37 +123,8 @@ test('ortam denetimi: ZCode girdisinde tanınmayan alan sunucuyu düşürür, ha
   assert.match(sonuc.cikti, /ZCode: tanınmayan alan, sunucu yüklenmez \(ornek\): ekle/);
 });
 
-test('ortam denetimi: chrome-devtools girdisinde ajan kimliği platforma göre zorunludur', (t) => {
-  const config = JSON.stringify({ mcp: { servers: { 'chrome-devtools': { type: 'local', command: ['node', kalici('sarmala.mjs')] } } } });
-  const sonuc = cevreDenetimi(t, {
-    '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG),
-    '.zcode/cli/config.json': zcodeConfig({ TARAYICI_AJAN: 'zcode' }),
-    '.gemini/config/mcp_config.json': JSON.stringify({ mcpServers: { 'chrome-devtools': { command: 'node', args: [kalici('sarmala.mjs')], env: { TARAYICI_AJAN: 'dsh' } } } }),
-    '.config/opencode/opencode.json': config
-  });
-  assert.equal(sonuc.kod, 1);
-  assert.doesNotMatch(sonuc.cikti, /ZCode: chrome-devtools girdisinde/);
-  assert.match(sonuc.cikti, /Antigravity: chrome-devtools girdisinde TARAYICI_AJAN=dsh; beklenen: antigravity/);
-  assert.match(sonuc.cikti, /OpenCode: chrome-devtools girdisinde TARAYICI_AJAN=\(yok\); beklenen: opencode/);
-});
-
-test('ortam denetimi: DSH yamasındaki TARAYICI_AJAN okunur, eksikse hata verilir; yorumlu girdi denetlenmez', (t) => {
-  const dosyalar = { '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG) };
-  const tam = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([['env:', 8], ['TARAYICI_AJAN: dsh', 10]]), yerelAraclarBlok()].join('\n') + '\n' });
-  assert.equal(tam.kod, 0, tam.cikti);
-  assert.doesNotMatch(tam.cikti, /DeepSeek Harness: chrome-devtools girdisinde/);
-  const eksik = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([]), yerelAraclarBlok()].join('\n') + '\n' });
-  assert.equal(eksik.kod, 1);
-  assert.match(eksik.cikti, /DeepSeek Harness: chrome-devtools girdisinde TARAYICI_AJAN=\(yok\); beklenen: dsh/);
-  const kapali = cevreDenetimi(t, { ...dosyalar, '.dsh/cordis.patch.yml': ['- insert:', dshBlok([], true), yerelAraclarBlok()].join('\n') + '\n' });
-  assert.equal(kapali.kod, 0, kapali.cikti);
-});
-
-test('ortam denetimi: tarayıcı katmanı kuruluysa tarayici.json ve ayrılan Chrome zorunludur', (t) => {
-  const girdi = { '.zcode/cli/config.json': zcodeConfig({ TARAYICI_AJAN: 'zcode' }) };
-  const eksik = cevreDenetimi(t, girdi);
-  assert.equal(eksik.kod, 1);
-  assert.match(eksik.cikti, /Tarayıcı: tarayici\.json yok/);
+test('ortam denetimi: tarayici.json varsa geçerli olmalı ve ayrılan Chrome bulunmalıdır', (t) => {
+  const girdi = { '.zcode/cli/config.json': zcodeConfig()};
   const bozuk = cevreDenetimi(t, { ...girdi, '.agents/tarayici.json': '{' });
   assert.equal(bozuk.kod, 1);
   assert.match(bozuk.cikti, /Tarayıcı: tarayici\.json geçersiz/);
@@ -163,7 +133,7 @@ test('ortam denetimi: tarayıcı katmanı kuruluysa tarayici.json ve ayrılan Ch
   assert.match(chromeYok.cikti, /Tarayıcı: ayrılan Chrome bulunamadı/);
   const tam = cevreDenetimi(t, { ...girdi, '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG), ...zcodeKurali() });
   assert.equal(tam.kod, 0, tam.cikti);
-  assert.match(tam.cikti, /Tarayıcı: ayrılan Chrome .*; Chrome portları 9222-9228; köprü başlangıçları dsh=9232, zcode=9236, antigravity=9240, opencode=9244, vscode=9264, qoder=9268, codebuddy=9272, cline=9276, codex=9280, gemini=9284; genel köprü 9248-9260/);
+  assert.match(tam.cikti, /Tarayıcı: ayrılan Chrome .*; Chrome portları 9222-9228/);
 });
 
 test('ortam denetimi: yerel-araclar girdisi kalıcı kopyayı göstermeli', (t) => {
@@ -294,12 +264,6 @@ test('ortam denetimi: altı yeni platformda köprü/Serena zaman aşımı kurall
   const qoderEksik = cevreDenetimi(t, { '.qoder/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', undefined) }) });
   assert.equal(qoderEksik.kod, 1);
   assert.match(qoderEksik.cikti, /Qoder: serena timeout en az 240000/);
-  const qoderAjan = cevreDenetimi(t, {
-    '.agents/tarayici.json': JSON.stringify(TARAYICI_CONFIG),
-    '.qoder/settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240000, { 'chrome-devtools': { command: 'node', args: [kalici('sarmala.mjs')], env: { TARAYICI_AJAN: 'dsh' }, timeout: 240000 } }) })
-  });
-  assert.equal(qoderAjan.kod, 1);
-  assert.match(qoderAjan.cikti, /Qoder: chrome-devtools girdisinde TARAYICI_AJAN=dsh; beklenen: qoder/);
   // Cline: timeout saniye
   const clineTam = cevreDenetimi(t, { '.cline/data/settings/cline_mcp_settings.json': JSON.stringify({ mcpServers: sunucular('timeout', 240) }) });
   assert.equal(clineTam.kod, 0, 'Cline: ' + clineTam.cikti);

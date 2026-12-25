@@ -1,6 +1,6 @@
 ---
 description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve her CLI için ayrı adlı ev sahibi alt ajan tanımları (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan; normal ajanın bütün araçlarıyla çalışır, ek görevi ikinci görüş). Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202612201147"
+version: "v202612252236"
 ---
 
 # 04. CLI Alt Ajanları
@@ -35,7 +35,7 @@ Tek dosya: `cli-alt-ajan.mjs` — yalnız Node çekirdek modülleri (bağımlıl
 - **Ağaç denetimi:** koşu öncesi/sonrası `git status --porcelain`, `git diff`, `git diff --cached` ve izlenmeyen dosya stat'ları özetlenir; bilinen yazmalar (agy için `.serena/`) dışındaki değişiklik çıkış 5'tir.
 - **Kayıt:** `~/.agents/agents-tr/kayit/cli-alt-ajan/<YYYYMMDDHHMMSS>-<arac>.json` — istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu (son 4000 karakter). Ev yolları `%USERPROFILE%` biçiminde maskelenir; yaygın sır kalıpları (GitHub/API belirteçleri, `Authorization`, `token=`/`parola=`/`password=` değerleri, URL kimlik bilgileri) kayıtta, sonuçta ve ham çıktı kuyruğunda `[MASKELI]` olur. Yine de kayda sır/kişisel veri yazılmaz; bu tür istemler `sor` ile sürülmez.
 - **Alt ajan tanımı ve manifest:** her CLI için ayrı dosya: `~/.zcode/agents/<ad>.md` (ZCode; kullanıcı düzeyi), `~/.gemini/config/agents/<ad>.md` (Antigravity), `~/.config/opencode/agents/<ad>.md` (OpenCode); `<ad>` = `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`. Manifest `~/.agents/agents-tr/cli-alt-ajan.json` (`dosyalar`: ajan, araç, hedef, sha256). ZCode tanımı ön yüzü: `name`, `description`; gövde sistem istemidir. Eski tek `cli-alt-ajan.md` adlandırılmış küme gelince (manifest hash'i tutuyorsa) `kur` tarafından silinir; kullanıcı değiştirdiyse bırakılır.
-- **Alt ajan yetkileri:** alt ajan normal ajanın bütün araçları ve yetkileriyle çalışır (tanımda `tools` kısıtı yok; kural dosyası enjekte edilir, `injectAgentsMd` varsayılanı). Yapıları normal ajan gibi, kendi rol ve sınırlarında kullanır: doküman gerçeği (context7), kod aracı (Trail-Code), kapsam aracı (ripwire), dil sunucusu (serena), bağlam aracı (context-mode), tarayıcı denetimi (chrome-devtools), sadeleştirme ve güvenlik yapıları (ponytail, simplify-codebase, vibesec), beceri yapıları (superpowers), Windows'ta komut aracı (fastsh); aynı soruya ikinci aracı çağırmaz, listede olmayan ya da çalışmayanı düşüş ilkesiyle bildirir. Salt okunurluk yalnız `sor` ile sürülen CLI koşusuna aittir.
+- **Alt ajan yetkileri:** alt ajan normal ajanın bütün araçları ve yetkileriyle çalışır (tanımda `tools` kısıtı yok; kural dosyası enjekte edilir, `injectAgentsMd` varsayılanı). Yapıları normal ajan gibi, kendi rol ve sınırlarında kullanır: doküman gerçeği (context7), kod aracı (Trail-Code), kapsam aracı (ripwire), dil sunucusu (serena), bağlam aracı (context-mode), tarayıcı CLI'ları (tarayici.mjs ab/cd), sadeleştirme ve güvenlik yapıları (ponytail, simplify-codebase, vibesec), beceri yapıları (superpowers), Windows'ta komut aracı (fastsh); aynı soruya ikinci aracı çağırmaz, listede olmayan ya da çalışmayanı düşüş ilkesiyle bildirir. Salt okunurluk yalnız `sor` ile sürülen CLI koşusuna aittir.
 
 ### Alt ajanlar (her CLI için ayrı ad)
 

@@ -2,15 +2,15 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612231805 | AGENTS-en=v202612201147 | README=v202612252154
+Sürümler: KURULUM=v202612252236 | AGENTS-en=v202612201147 | README=v202612252236
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
-- Chrome DevTools MCP ana tarayıcı yapısıdır ve tüm platformlarda sürekli aktiftir. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; `sarmala.mjs` gecikmeli köprüden `--browserUrl` ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
+- Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
 - `Trail-Code` ana kod aracıdır: resmî `trail mcp` girdisi (6 araç; yalnız Trail indeksli repoda görünür), proje `AGENTS.md` bölümü ve öğrenme köprüsü `trail` (`not`, `kontrol`); tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.
 - Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); araç sırası her platformda kural dosyasındaki ortak blokla taşınır (`agents-tr:tools`; kaynağı `01-yuklenecekler/arac-talimati.md`), ZCode'da ayrıca SessionStart kancası yeniden enjeksiyonu taşır.
 - `ripwire` CLI + 16 kullanıcı becerisi (`~/.agents/skills/ripwire-*`; Windows'ta `--hook` yok); `context-mode` desteklenen platformda resmî hook'larla (ZCode pilotu: `hook.mjs`, dört olay) büyük araç çıktısını yönlendirir, desteklenmeyen platformda yalnız `server` alt komutu (Antigravity'de `--agent gemini`, DSH/Qoder'de `--agent codex`).
 - Her araç kendi upstream'inin önerdiği kurulumla kurulur; otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; MCP girdileri, kancalar ve kural bloku tek tarife kaynağından (`araclar/ajan-yaz.mjs`) yazılır; global kural dosyası `AGENTS-en.md` baytlarıyla başlar, ardından yalnız yönetilen bloklar (`agents-tr:tools`, `fastsh`) bulunur.
-- `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`, `chrome-devtools`; Windows'ta `fastsh`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-opsiyoneller/envanter.md` satırları (OfficeCLI, docling-mcp, spgroupenerji/skills, poline) kurulum planında tek soruda üç seçenekle sunulur: hepsini kur / hiçbirini kurma / seçimli kur; seçilen satır çekirdek gibi global kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), seçilmeyen hiç kurulmaz; seçim yoksa varsayılan hiçbiridir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi içindir.
+- `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`; Windows'ta `fastsh`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-opsiyoneller/envanter.md` satırları (OfficeCLI, docling-mcp, spgroupenerji/skills, poline) kurulum planında tek soruda üç seçenekle sunulur: hepsini kur / hiçbirini kurma / seçimli kur; seçilen satır çekirdek gibi global kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), seçilmeyen hiç kurulmaz; seçim yoksa varsayılan hiçbiridir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi içindir.
 - Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `13-denenecekler/` + `14-alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.
 - Numaralı proje dizinleri (`03`, `05`–`12`), `13-denenecekler/` ve `14-alternatifler/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `15-dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur. `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.
 - Kurulum önkoşulları Aşama −1'de denetlenir: Node.js ≥ 22.13 (context-mode hook'ları için 24.15), Python 3, git, uv ve ayrılmış Chrome; platform komutları `01-yuklenecekler/bagimliliklar.md`.
@@ -22,7 +22,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: repo bağlantısı verildiğinde anayasayı, zorunlu çekirdeği ve 02-opsiyoneller seçimini platformun global ortamına kuran icra adımları."
-version: "v202612231805"
+version: "v202612252236"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -40,16 +40,16 @@ version: "v202612231805"
 - **Platforma göre esnek kurulum:** `platformlar.md` tablosu ve envanterdeki platforma özel komutlar başlangıç referansıdır, donmuş reçete değildir. Kodlama araçları güncellendikçe kural yolu, skill konumu, MCP yapılandırması ve kurulum CLI'ları değişebilir; ajan her aracı önce **kendi platformunun güncel kurulum becerisi (`skill`), o yetersiz kalırsa aracın resmî dokümantasyonu** uyarınca platformuna en uygun yöntemle kurar veya günceller.
 - **Bağlayıcı repo sınırları (atlanamaz):** Kurulum mekaniği platforma göre esnek olsa da aşağıdaki özelleştirmeler ve sınırlar kesinlikle atlanamaz:
   1. **Güncel kararlı sürüm ve sessiz başlangıç:** Her `npm`/`uv`/`pip` kurulumu, kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle yapılır; çözülen sürüm komuta yazılır ve rapora kaydedilir. Yüzen `@latest`, sürümsüz `npx -y <paket>`, sürümsüz `uvx <paket>` ve sürümsüz `git+https://…` kullanılmaz. Envanter satırındaki sürüm son doğrulanan referanstır; satır kurulan sürümle güncellenir. Bilinen sorun notu olan satır, sorundan etkilenmeyen en güncel sürümü alır. Telemetri, kullanım istatistiği ve otomatik güncelleme denetimi her araçta varsayılan olarak kapatılır (aracın kendi bayrağı ya da ortam değişkeniyle; kapatma yolu resmî dokümandan çözülür, bilinmiyorsa kayda `doğrulanmalı` yazılır).
-  2. **Chrome DevTools MCP (ana tarayıcı yapısı):**
+  2. **Tarayıcı katmanı (çift vitesli CLI):**
      - Ajanlar yalnız kullanıcının onlara **ayırdığı Chrome'u** (`uygulama`) kullanır. Kullanıcının kişisel Chrome'u hiçbir zaman başlatılmaz, bağlanılmaz, kapatılmaz.
-     - Denetçi (`araclar/tarayici/tarayici.mjs`) `uygulama`'yı `--remote-debugging-port` ile ve `--user-data-dir` **olmadan** başlatır; böylece ayrılan Chrome kendi profilini kullanır, ek profil açılmaz. `sarmala.mjs` tarayıcı başlatmaz: chrome-devtools-mcp'ye gecikmeli köprü üzerinden `--browserUrl` ile bağlanır (başlatma modu asla kullanılmaz; o mod tarayıcının kendi profilini kullanmaz). Tarayıcı ilk araç çağrısında tembel başlatılır ve tüm platformlarda **sürekli aktif** yazılır.
-     - Koruma: port sahibi `uygulama` değilse bağlanma reddedilir; `kapat` yalnız denetçinin **başlattığı** ve yürütülebilir yolu doğrulanan sürece uygulanır, kullanıcının elle açtığı (benimsenen) örnek hiçbir zaman kapatılmaz; süreç adıyla öldürme, `--autoConnect` ve `--channel` yasaktır. `tarayici.json` içinde `yasakUygulama` (kişisel Chrome yolu) verilmişse o dosyaya eşleşen işleme asla dokunulmaz. Port haritası IPv6 dinleyicileri de görür ve sağlık yoklaması `127.0.0.1` ile `::1` üzerinden yapılır: Chrome, `127.0.0.1` doluyken `[::1]`'e düşer ve yine benimsenir. İki ajan aynı anda ilk örneği açmak isterse kayıt dosyası kilidi tek açılışı garanti eder.
-     - Eşzamanlılık: varsayılan **tek paylaşımlı örnek** — tüm ajanlar kullanıcının ayırdığı Chrome'un **tek örneğini, kendi profiliyle** paylaşır (kullanıcının o Chrome'daki girişleri ajanlar tarafından kullanılır; izole profil açılmaz). Sayfa sahipliği: her ajan ilk tarayıcı çağrısında `new_page` ile kendi sekmesini açar, yalnız dönen `pageId` ile çalışır ve iş bitince yalnız o sayfayı `close_page` ile kapatır; `list_pages`'te görünen başka sayfalara (kullanıcının ya da başka ajanın) dokunulmaz. chrome-devtools-mcp'nin sayfa kimliği yönlendirmesi (`--pageIdRouting`, varsayılan açık) bunu mümkün kılar; `arkaPlanSekmeleri` (varsayılan doğru) ajan sekmelerini arka planda açar, kullanıcının işini bölmez. Ayrı örnek gerektiğinde `tarayici.mjs ac --ayri --sahib <ajan>` (ajan başına sabit profil + kendi portu). `ac --sahib <kimlik>` ile alınan örnek, başka kiracılar varken `kapat --pid <N> --sahib <kimlik>` ile kapatılmaz; yalnız kira bırakılır.
-     - Port şeması: ayrılan Chrome `chromePortlari` (varsayılan **9222–9228**) aralığını kullanır; köprüler bu aralığa asla girmez. Köprü portları ajan başına sabittir (`kopruBaslangiclari`, her ajan 4 ardışık port): **DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247, VS Code 9264–9267, Qoder 9268–9271, CodeBuddy 9272–9275, Cline 9276–9279, Codex 9280–9283, Gemini 9284–9287**; kimliksiz ya da taşan oturumlar `genelKopruPortlari` (varsayılan 9248–9260). Ajan kimliği platform MCP girdisine `env.TARAYICI_AJAN` (`dsh` | `zcode` | `antigravity` | `opencode` | `vscode` | `qoder` | `codebuddy` | `cline` | `codex` | `gemini`) olarak yazılır; değerler [platformlar.md](platformlar.md) normalizasyon tablosundadır. `~/.agents/tarayici.json` içeriği Aşama 3a'da seçilir; betikler `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi hiçbir zaman repo klonunu göstermez. Windows'da `tarayici.ps1`, macOS/Linux'ta `tarayici.sh` ya da doğrudan `node tarayici.mjs` kullanılır.
+     - Denetçi (`araclar/tarayici/tarayici.mjs`) `uygulama`'yı `--remote-debugging-port` ile ve `--user-data-dir` **olmadan** başlatır; böylece ayrılan Chrome kendi profilini kullanır, ek profil açılmaz. Sarmalayıcılar (`tarayici.mjs ab` agent-browser CLI, `tarayici.mjs cd` chrome-devtools CLI) tarayıcı başlatmaz: aynı ayrılmış Chrome'a CDP ile bağlanır; chrome-devtools MCP girdisi yoktur; ham `agent-browser`/`chrome-devtools` çağrılmaz. Tarayıcı ilk araç çağrısında tembel başlatılır; beceriler `~/.agents/skills/` altındadır.
+     - Koruma: port sahibi `uygulama` değilse bağlanma reddedilir; `kapat` yalnız denetçinin **başlattığı** ve yürütülebilir yolu doğrulanan sürece uygulanır, kullanıcının elle açtığı (benimsenen) örnek hiçbir zaman kapatılmaz; süreç adıyla öldürme, `--auto-connect` ve `--channel` yasaktır. `tarayici.json` içinde `yasakUygulama` (kişisel Chrome yolu) verilmişse o dosyaya eşleşen işleme asla dokunulmaz. Port haritası IPv6 dinleyicileri de görür ve sağlık yoklaması `127.0.0.1` ile `::1` üzerinden yapılır: Chrome, `127.0.0.1` doluyken `[::1]`'e düşer ve yine benimsenir. İki ajan aynı anda ilk örneği açmak isterse kayıt dosyası kilidi tek açılışı garanti eder.
+     - Eşzamanlılık: varsayılan **tek paylaşımlı örnek** — tüm ajanlar kullanıcının ayırdığı Chrome'un **tek örneğini, kendi profiliyle** paylaşır (kullanıcının o Chrome'daki girişleri ajanlar tarafından kullanılır; izole profil açılmaz). Sayfa sahipliği: her ajan `tarayici.mjs ab --oturum <ajan> ...` ile agent-browser oturumunda veya `tarayici.mjs cd --oturum <ajan> ...` ile sayfa kimliğiyle çalışır; başka ajanın sekmesine dokunulmaz. Günlük iş `ab`, derin teşhis `cd`; `arkaPlanSekmeleri` (varsayılan doğru) `chrome-devtools` daemon başlangıcında `--backgroundNewPages=true` olur. Ayrı örnek gerektiğinde `tarayici.mjs ac --ayri --sahib <ajan>` (ajan başına sabit profil + kendi portu). `ac --sahib <kimlik>` ile alınan örnek, başka kiracılar varken `kapat --pid <N> --sahib <kimlik>` ile kapatılmaz; yalnız kira bırakılır.
+     - Port şeması: ayrılan Chrome `chromePortlari` (varsayılan **9222–9228**) aralığını kullanır; köprü portu yoktur. Oturum adı `TARAYICI_AJAN` ortam değişkeninden ya da platform ortamından (ZCode) türetilir; değerler [platformlar.md](platformlar.md) normalizasyon tablosundadır. `~/.agents/tarayici.json` içeriği Aşama 3a'da seçilir; betikler `~/.agents/agents-tr/tarayici/` içine kopyalanır; hiçbir MCP girdisi repo klonunu göstermez. Windows'da `tarayici.ps1`, macOS/Linux'ta `tarayici.sh` ya da doğrudan `node tarayici.mjs` kullanılır.
   3. **Trail-Code:** resmî `trail mcp` girdisi her platformda tarife kaynağından mutlak yollarla yazılır ve `env.DO_NOT_TRACK=1` taşır; araçları yalnız Trail indeksli repoda görünür (indeks yoksa 0 araç listelenir; hata değildir; kök MCP çalışma dizinidir, oturum repo kökünde açılmalıdır — 2026-12-19 ölçümü). Tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar. Öğrenme yazma ve kontrol köprü `trail` aracıyla yapılır (`not`, `kontrol`). Proje kurulumu `trail init --agents <kimlikler>` ile upstream varsayılanlarıyla çalışır; açık kimlik verilmelidir (`--yes`/`--agents auto` makinede algılanan her ajanı bağlar). Upstream geçerli kimlikler `agents, adal, cursor, gemini, grok, hermes, pi, antigravity, copilot, kiro, windsurf, claude`; `opencode` ve `codex` `agents` takma adıdır; `zcode` yoktur (`--agents zcode` çıkış 1). `--agents antigravity` proje `AGENTS.md` bölümü + global `~/.gemini/config/mcp_config.json` + `~/.gemini/skills/trail/SKILL.md` yazar (`--no-global` engeller); `agents`/`opencode` yalnız `AGENTS.md` bölümü yazar. ZCode'da `AGENTS.md` bölümü `--agents agents --no-mcp` ile yazılabilir; `trail mcp` girdisi her platformda tarifeden mutlak yolla yazılır. `--team`/`--just-me` yalnız `trail init`in kapsam bayraklarıdır; kişisel öğrenme `trail note --personal` iledir, `trail check` yalnız `--base`/`--json` alır. `trail blast` kullanılmaz (etki alanı ve test seçimi ripwire'ındır). Kök `AGENTS.md` yazımı yasaklanan repoda (ör. bu repo) `trail init` çalıştırılmaz; normal repolarda `AGENTS.md` yoksa `trail init` fenced bölümü kendisi yazar.
   4. **ripwire:** CLI + beceri kurulur: `skills/` altındaki 16 kullanıcı becerisi kanonik `~/.agents/skills/` altına kaynak sürümle (v0.7.2) kurulur; `audience: contributor` işaretli beceri kurulmaz. Windows'ta kanca kurulmaz (ripwire CLI'da `--hook` bayrağı yoktur; upstream kanca yolu `skills/install.sh --hook` ve `ripwire wrap` reçetesi Windows'ta sınanmamıştır). Beceriler iş akışı referansıdır; komut örnekleri köprü eylemine eşlenir, doğrudan CLI çalıştırılmaz. Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı: `kod_ara`, `etki`, `test_sec`, `kapi`, `duzen_kontrol`, `kalite_kapi`, `silme_kontrol`, `oneri`; yeni eylemler bayrak desteğini `ripwire --help` ile denetler, desteklemeyen sürümde net hata verir); ayrı MCP sunucusu kurulmaz. Kurulum doğrulamasında `ripwire . --doctor` çıkış 0 aranır.
   5. **context-mode:** resmî hook'ları desteklenen platformlarda `context-mode setup --agents <etkin ajan>` ile kurulur (ZCode pilotu: `server.mjs`, `features.mcp: true`, mevcut SessionStart köprü kancası korunur, `hooks.events` altında SessionStart/UserPromptSubmit/PreToolUse/PostToolUse; zaman aşımı tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`); `hook.mjs` mutlak Node yoluyla; plugin becerileri `ctx-doctor`, `ctx-stats`, `ctx-upgrade` platform beceri dizinine yazılır; Node ≥24.15). ZCode context-mode kancasının `PreToolUse`/`PostToolUse` eşleşmesine `mcp__fastsh__.*` eklenir; ancak ZCode resmî sözleşmesi `PostToolUse` araç çıktısını değiştirmez ve context-mode 2.2.22/2.2.24 `hook.mjs` `ke()` kümesi `zcode`'u içermez — bu yüzden ZCode'da PostToolUse çıktı indekslemesi çalışmaz (ölçüm 2026-12-23: >8 KB fastsh çıktısı indekslenmedi); büyük çıktı fastsh'ın `max_output_bytes` + taşma dosyası sınırıyla yönetilir, otomatik indeksleme desteklenen platformlarla (ör. OpenCode, Claude Code) sınırlıdır. ZCode dışındaki platformlarda context-mode hook'ları kurulmaz; MCP girdisi `<paket>/server.mjs --agent <değer>` ile çalışır (`context-mode server --agent <değer>` CLI eşdeğeri; `cli.mjs server` değil). Antigravity'de `--agent gemini` kimliğiyle yazılır (`--agent antigravity` desteklenmez); DSH, Qoder, WorkBuddy ve Cline gibi tanınmayan ajanlarda `cwd` üzerinden proje çözümlemesi için `--agent codex` ödünç değeri verilir (aksi hâlde `context-mode@2.2.14` `NO_PROJECT` hatası döndürür; WorkBuddy/Cline ödünç değeri 2026-12-12 canlı probuyla doğrulandı (`--agent codex` ctx_execute ok, `--agent`sız project-source hatası)). Code Mode'da uzun araç çıktıları özetle değiştirilebilir: sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir.
-  6. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`, `chrome-devtools`) kurulu her platformda, Windows'ta ayrıca `fastsh` (MCP girdisi + kural bloğu + PreToolUse zorlayıcı kanca; kurulum komutu ve sırası Aşama 3'te) **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz; hangi alanın hangi platformda geçerli olduğu [platformlar.md](platformlar.md) normalizasyon tablosundadır). Normalizasyon tablosundaki değerler resmî doküman ve 2026-12-12 canlı probuyla doğruludur; WorkBuddy masaüstünde MCP dosyası yazılmaz (yalnız UI bağlayıcısı; vendor dokümanı dosya yolu tanımlamaz). Opsiyonel MCP sunucuları (`docling`, `officecli`) `02-opsiyoneller/envanter.md` satırlarından üç seçenekle seçilirse kurulur ve seçildiklerinde çekirdeklerle aynı kuralla global ve sürekli etkin yazılır; seçilmeyen satır hiç kurulmaz. Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları global kurulur, 0 bağlam taşır. `01-yuklenecekler/` çekirdek becerileri ve `02-opsiyoneller/` satırlarından seçilen beceriler kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç sırası her platformda kural dosyasına yazılan ortak blokla taşınır (`agents-tr:tools`; kaynağı `01-yuklenecekler/arac-talimati.md` İngilizce bölümü — 11. maddedeki kural dosyası sözleşmesi). ZCode'da ayrıca talimat kancası oturum yeniden enjeksiyonu için kurulur (eşleşme `startup|resume|fork|clear|compact` — Aşama 3); Antigravity ve OpenCode'da talimat enjeksiyon kancası kurulmaz (Antigravity'nin kendi zorlayıcı/kapanış kancaları ayrıdır) ve bu durum rapora yazılır.
+  6. **Araç sahipliği ve sürekli aktif küme:** her rolde tek sahip olur ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)). `01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`) kurulu her platformda, Windows'ta ayrıca `fastsh` (MCP girdisi + kural bloğu + PreToolUse zorlayıcı kanca; kurulum komutu ve sırası Aşama 3'te) **sürekli aktif** olarak yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz; hangi alanın hangi platformda geçerli olduğu [platformlar.md](platformlar.md) normalizasyon tablosundadır). Normalizasyon tablosundaki değerler resmî doküman ve 2026-12-12 canlı probuyla doğruludur; WorkBuddy masaüstünde MCP dosyası yazılmaz (yalnız UI bağlayıcısı; vendor dokümanı dosya yolu tanımlamaz). Opsiyonel MCP sunucuları (`docling`, `officecli`) `02-opsiyoneller/envanter.md` satırlarından üç seçenekle seçilirse kurulur ve seçildiklerinde çekirdeklerle aynı kuralla global ve sürekli etkin yazılır; seçilmeyen satır hiç kurulmaz. Yerel araç köprüsü (`yerel-araclar`) üç araçtan oluşur: `yerel_durum`, `ripwire`, `trail`. CLI araçları (ripwire, agent-browser, chrome-devtools) global kurulur, 0 bağlam taşır; chrome-devtools MCP kaydı yoktur; tarayıcı becerileri çekirdek beceriler arasındadır. `01-yuklenecekler/` çekirdek becerileri ve `02-opsiyoneller/` satırlarından seçilen beceriler kanonik `~/.agents/skills/` altına doğrudan kurulur. **Tetikleyici taşıyıcısı:** araç sırası her platformda kural dosyasına yazılan ortak blokla taşınır (`agents-tr:tools`; kaynağı `01-yuklenecekler/arac-talimati.md` İngilizce bölümü — 11. maddedeki kural dosyası sözleşmesi). ZCode'da ayrıca talimat kancası oturum yeniden enjeksiyonu için kurulur (eşleşme `startup|resume|fork|clear|compact` — Aşama 3); Antigravity ve OpenCode'da talimat enjeksiyon kancası kurulmaz (Antigravity'nin kendi zorlayıcı/kapanış kancaları ayrıdır) ve bu durum rapora yazılır.
   7. **Ad normalleştirmeleri:** `godot-export-game` (mevcut Blender `godot-export` ezilmez) ve `vibesec` korunur.
   8. **Otomatik kurucular sınırlı:** bir kurulum komutu algıladığı tüm ajanlara yazıyorsa yalnız tek hedefe yazan bayrakla çalıştırılır: beceri kurucusunda hedef kanonik `~/.agents/skills`, MCP/eklenti kurucusunda etkin platformdur. Böyle bir bayrak yoksa komut çalıştırılmaz, eşdeğer elle adım uygulanır (`ctx7 setup` yerine MCP girdisi `araclar/mcp-tarifleri.mjs`/`ajan-yaz.mjs` ile hedefli, gerekirse elle yazılır); `fastsh install` indirilen ikiliden yalnız `--only <platform>` ile çalıştırılır.
   9. **MCP komut yolu mutlak:** her MCP girdisinin `command` değeri kurulum sırasında `command -v` / `Get-Command` ile çözülüp mutlak yola yazılır; gerekirse girdiye `env.PATH` eklenir. Grafik arayüzden başlayan ajanlar kabuk PATH'ini görmez.
@@ -129,10 +129,10 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 2. Plan'daki sırayla uygula. Envanterdeki platforma özgü komutlar (`Claude Code:`, `Codex:`, `--ai <etkin ajan>` vb.) yalnız o platform Aşama 0'da seçili hedefse çalıştırılır.
 3. Her satırı türüne göre **kur veya güncelle**:
    - `skill`: benzersiz geçici dizine klonla (`git clone --depth 1`), kaynak commit'i not edin, `ripwire` kuruluysa kopya öncesi `ripwire . --scan-skills=<klon>/<beceri>` ile tara (verdict `critical` / çıkış 2 ise kopyalama, kullanıcıya raporla; `warn` / çıkış 1 ise raporlayıp devam et), `SKILL.md` ve eşlik eden dosyaları kanonik `~/.agents/skills/<ad>/` altına **dizini tamamıyla değiştirerek** kopyala (eski dosya kalması yok); geçici dizini hata olsa da sil. WorkBuddy varsa `~/.workbuddy/skills/<ad>` dizin bağlantısını güncelle. Envanter satırı tam klon + dizin bağlantısı gibi özel kurulum tanımlıyorsa satırdaki yöntem uygulanır.
-   - `MCP`: MCP girdileri tek tarife kaynağından yazılır: `node araclar/ajan-yaz.mjs plan --platform <kurulu ajan kimlikleri>` fark listesini gösterir, `uygula` yazar (girdi biçimleri, zaman aşımı değerleri ve platform karşılıkları: `araclar/mcp-tarifleri.mjs`; özet [platformlar.md](platformlar.md) normalizasyon tablosu). Aracın kapsamadığı platformda (ör. DSH) girdi `{command, args}` olarak elle **etkin** yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz); aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümdür; envanter satırındaki sürüm yalnız son doğrulanan kayıttır, pin değildir. Windows'ta fastsh önce `install --with-rules --only <kurulu ajan kimlikleri> --dry-run` ile önizlenir, sonra aynı komut çalıştırılır: MCP girdisi, kural bloğu ve PreToolUse zorlayıcı kanca kurulur. Kurulum sonrasında ZCode kanca girdisindeki `onError` alanı kaldırılır (ZCode `process` şemasında yok) ve fastsh girdisi `hooks.events.PreToolUse` dizisinin ilk sırasına alınır. Yan etkiler raporlanır: Başlat menüsü kısayolu `fastsh.lnk`, kurulumcunun `*.fastsh.bak` yedekleri (atık; Aşama 6). OpenCode'ta `protocol: legacy` yazılır. DSH 0.3.0-rc.2 ve sonrasında ağır sunucu girdilerine (`chrome-devtools`, `serena`, `docling`) `toolLoading: on-demand` yazılır; 0.1.x bu alanı tanımaz. `context-mode` satırında MCP girdisi tariften yazılır; desteklenen platformda (ZCode pilotu) resmî kancalar `context-mode setup --agents <etkin ajan>` ile kurulur; mevcut SessionStart köprü kancası korunur, plugin becerileri platform beceri dizinine yazılır.
+   - `MCP`: MCP girdileri tek tarife kaynağından yazılır: `node araclar/ajan-yaz.mjs plan --platform <kurulu ajan kimlikleri>` fark listesini gösterir, `uygula` yazar (girdi biçimleri, zaman aşımı değerleri ve platform karşılıkları: `araclar/mcp-tarifleri.mjs`; özet [platformlar.md](platformlar.md) normalizasyon tablosu). Aracın kapsamadığı platformda (ör. DSH) girdi `{command, args}` olarak elle **etkin** yazılır (`enabled: true` / `disabled: false` / DSH'de yorumsuz); aynı adlı eski girişi ez. `command` mutlak yoldur; paket sürümü kurulum anında resmî kaynaktan çözülen en güncel kararlı sürümdür; envanter satırındaki sürüm yalnız son doğrulanan kayıttır, pin değildir. Windows'ta fastsh önce `install --with-rules --only <kurulu ajan kimlikleri> --dry-run` ile önizlenir, sonra aynı komut çalıştırılır: MCP girdisi, kural bloğu ve PreToolUse zorlayıcı kanca kurulur. Kurulum sonrasında ZCode kanca girdisindeki `onError` alanı kaldırılır (ZCode `process` şemasında yok) ve fastsh girdisi `hooks.events.PreToolUse` dizisinin ilk sırasına alınır. Yan etkiler raporlanır: Başlat menüsü kısayolu `fastsh.lnk`, kurulumcunun `*.fastsh.bak` yedekleri (atık; Aşama 6). OpenCode'ta `protocol: legacy` yazılır. DSH 0.3.0-rc.2 ve sonrasında ağır sunucu girdilerine (`serena`, `docling`) `toolLoading: on-demand` yazılır; 0.1.x bu alanı tanımaz. `context-mode` satırında MCP girdisi tariften yazılır; desteklenen platformda (ZCode pilotu) resmî kancalar `context-mode setup --agents <etkin ajan>` ile kurulur; mevcut SessionStart köprü kancası korunur, plugin becerileri platform beceri dizinine yazılır.
    - `CLI`: envanterdeki **yöntemi** uygula; sürümü ve tam komutu kurulum anında resmî kaynaktan çöz (satırdaki komut tarihli doğrulanmış örnektir, bağlayıcı değildir), ardından `command -v` (Unix) veya `Get-Command` (Windows) ile doğrula.
    - `kütüphane`: satırın `Yöntem` değeri `npm-global` ise paket adını ve en güncel kararlı sürümü resmî npm kaydından çözerek `npm i -g <paket>@<sürüm>` ile kur, `npm ls -g --depth=0 <paket>` ile doğrula. `site`, `veri` ya da `Yöntem=library` satırları: kurulum yok; Aşama 4'e bırak.
-4. **Chrome DevTools MCP satırı** için önce aşağıdaki **Aşama 3a** uygulanır: Chrome seçimi zorunlu sorudur; seçim yoksa satır kurulmaz ve bu duruma rapora yazılır. Seçim `~/.agents/tarayici.json` içine yazılır (yazım öncesi yedek): (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`), (3) port alanları `chromePortlari`, `kopruBaslangiclari`, `genelKopruPortlari` ve `arkaPlanSekmeleri` (kullanıcı değiştirmek istemedikçe varsayılan), (4) isteğe bağlı `chromeDevtoolsYolu`: verilmezse köprü kurulu komutu kendisi bulur; verilirse `chrome-devtools-mcp` sunucusunun giriş dosyasının **tam yolu** yazılır (`npm root -g` ile paket kökü bulunur, paketin `package.json` `bin` alanındaki dosya seçilir; 2026-12-19 ölçümü: `…\chrome-devtools-mcp\out\Default\gen\src\bin\chrome-devtools-mcp.js`; `chrome-devtools` adlı CLI ikilisi sunucu değildir, seçilmez). Repodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <etkin platformun kimliği>}}` olur (DSH `dsh`, ZCode `zcode`, Antigravity `antigravity`, OpenCode `opencode`). Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
+4. **Tarayıcı katmanı** için önce aşağıdaki **Aşama 3a** uygulanır: Chrome seçimi zorunlu sorudur; seçim yoksa tarayıcı satırları kurulmaz ve bu duruma rapora yazılır. Seçim `~/.agents/tarayici.json` içine yazılır (yazım öncesi yedek): (1) ajan için ayrılan Chrome (`uygulama`, mutlak yol), (2) kişisel Chrome yolu (`yasakUygulama`), (3) port alanı `chromePortlari` ve `arkaPlanSekmeleri` (kullanıcı değiştirmek istemedikçe varsayılan). Repodaki `araclar/tarayici/` dizininin tamamı `~/.agents/agents-tr/tarayici/` içine kopyalanır. `npm i -g chrome-devtools-mcp@<sürüm>` (CLI + beceriler) ve `npm i -g agent-browser@<sürüm>` kurulur; `chrome-devtools-cli`, `memory-leak-debugging`, `debug-optimize-lcp`, `troubleshooting` ve `agent-browser` becerileri `~/.agents/skills/` altına kopyalanır; chrome-devtools MCP girdisi yazılmaz. Örnek: [araclar/tarayici/tarayici.ornek.json](araclar/tarayici/tarayici.ornek.json).
 5. **Trail-Code satırı** için bkz. §0 (3): resmî `trail mcp` girdisi tarife kaynağından mutlak yollarla yazılır ve `env.DO_NOT_TRACK=1` taşır; proje kurulumu `trail init --agents <kimlikler>` upstream varsayılanlarıyladır. **Yerel araç köprüsü:** `araclar/yerel/*.mjs` ve `01-yuklenecekler/arac-talimati.md` → `~/.agents/agents-tr/yerel/`; platformun MCP yapılandırmasına `yerel-araclar` girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}` olarak eklenir. **Serena (tüm platformlar):** ilk komut `serena init`'tir; MCP girdisi, bayraklar ve kancalar §0/15'tedir (`--enable-web-dashboard false --enable-gui-log-window false`, `SERENA_USAGE_REPORTING=false`); dil sunucuları `serena download-ls-dependencies` ile indirilir (süre rapora yazılır); tools modu bağlama göre kendini açıklayan araç verir: ZCode'da projede 20 / proje dışında 23, Antigravity ve OpenCode'da projede 20 / proje dışında 24 (2026-12-20 canlı MCP el sıkışması; `.serena/project.yml` `excluded_tools: [onboarding, search_for_pattern]`; `single_project` `activate_project` ve `get_current_config` araçlarını dışlar; bellek araçları korunur; `find_symbol`, `find_referencing_symbols`, `rename_symbol`). OpenCode'ta yerel girdilere ayrıca `protocol: legacy` yazılır (2.x auto yoklaması klasik el sıkışmayı düşürebilir; 2026-12-12 canlı kanıt; 1.x alanı yok sayar). Zaman aşımı: değerler tarif tablosundadır (`araclar/mcp-tarifleri.mjs` → `ZAMAN_ASIMI_SN`; ZCode'da `timeoutMs`, Antigravity'de `timeoutSeconds`, OpenCode'da `timeout.startup` ve `timeout.catalog`, ms — [platformlar.md](platformlar.md) normalizasyon tablosu); elle yazımda da bu tablodaki değerler kullanılır (ZCode varsayılanı 30.000 ms, ripwire taraması ve trail build sınırı aşabilir); DSH'de `toolCallTimeoutMs` aynı tablodan türetilir. **PATH adımı açıktır:** kurulumun eklediği PATH girdileri (`%USERPROFILE%\.local\bin`, `%APPDATA%\npm` vb.) planın ayrı maddesidir; doğrulama `Get-Command` / `command -v` ile yapılır. **ZCode talimat kancası ve düzen kapısı:** ZCode MCP araç şemalarını oturumda erteler (2026-12-20 canlı oturumda doğrulandı; şema çağrıdan önce araç aramasıyla yüklenir). `~/.zcode/cli/config.json` içine (yazan `araclar/ajan-yaz.mjs uygula`; elle yazımda yazım öncesi yedek alınır) `hooks.enabled: true`; `hooks.events.SessionStart` altına `{matcher: "startup|resume|fork|clear|compact", hooks: [{type: "process", command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs, "--talimat"], timeoutMs: 5000}]}` ve `hooks.events.PreToolUse` altına `{matcher: "^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$", hooks: [{type: "process", command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs, "--duzen-kapisi"], timeoutMs: 5000}]}` yazılır; aynı betiği gösteren eski kanca ezilir, eklenti kancalarına dokunulmaz. Talimatın tek kaynağı `01-yuklenecekler/arac-talimati.md`'dir (Türkçe bölüm); metin kopyalanmaz.
 6. Envanterde kurulum alanı `doğrulanmalı` olan satırı **kurma**; rapora "atlandı" olarak yaz.
 7. Yalnızca resmî dağıtım yöntemini kullan (`npm`, `uv`, `pipx`, `cargo`, `go install`, `git clone`, platformun paket yöneticisi, release ikilisi + sağlama toplamı). İndirilmiş betiği icra etme; istisna yalnız §1'in 3. maddesidir.
@@ -146,7 +146,7 @@ Kural dosyası yolu platforma göre değişir; [platformlar.md](platformlar.md) 
 3. Seçilen test Chrome'u doğrula: dosya var; ürün adı **"for Testing"** içermiyorsa uyar ve onay al: "Chrome 136 ve üzeri, kendi varsayılan veri dizininde `--remote-debugging-port`'u yok sayar (developer.chrome.com, 17 Mart 2025); bu yüzden profil paylaşımı yalnız Chrome for Testing ile çalışır. Yine de devam edilsin mi?" Onay yoksa dur.
 4. Seçim belirsizse ya da kullanıcı yanıtlamıyorsa **dur** ve raporla (§0 onaysız durma kuralı); varsayılan ya da tahmini yol yazma.
 5. Seçimi plana ve Aşama 5 raporuna yaz: test Chrome yolu, kişisel Chrome yolu, ürün adı ve sürümü.
-6. **Kısayol sorusu** (soru turu, 5. soru): test Chrome kısayolu **Başlat menüsüne** / **masaüstüne** yazılır ya da kullanıcı **istemiyorum** der. İsteniyorsa `tarayici.mjs kisayol` kısayolu köprünün kullandığı bayraklarla birebir aynı bayraklarla (`--remote-debugging-port=<ilk boş port>`) yazar; "istemiyorum" seçilirse kısayol yazılmaz ve bu durum rapora yazılır.
+6. **Kısayol sorusu** (soru turu, 5. soru): test Chrome kısayolu **Başlat menüsüne** / **masaüstüne** yazılır ya da kullanıcı **istemiyorum** der. İsteniyorsa `tarayici.mjs kisayol` kısayolu tarayıcının kullandığı bayraklarla birebir aynı bayraklarla (`--remote-debugging-port=<ilk boş port>`) yazar; "istemiyorum" seçilirse kısayol yazılmaz ve bu durum rapora yazılır.
 
 ### Aşama 3b — Araç sahipliği ve kalıntı temizliği
 
@@ -200,7 +200,7 @@ Aşağıdaki ölçütleri ölç ve sonucu kullanıcıya düz metin olarak ver:
 | Temizlik kararı | kullanıcıya "yedekleyip kaldır / tamamen sil / hepsi dursun / numarayla seç" sunuldu; seçim yoksa hiçbiri silinmedi |
 | Yedek dosyası | var ve yolu raporlandı ya da "yedek gerekmedi" |
 | Araç sahipliği | her rolde tek sahip; kancalar Kanca karar matrisine uyar ([arac-rolleri.md](01-yuklenecekler/arac-rolleri.md)); matris dışı kanca yok |
-| Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; her platformun `chrome-devtools` girdisinde doğru `TARAYICI_AJAN`; köprü portu ajanın aralığında (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247, VS Code 9264–9267, Qoder 9268–9271, CodeBuddy 9272–9275, Cline 9276–9279, Codex 9280–9283, Gemini 9284–9287) |
+| Tarayıcı | `tarayici.mjs durum` çalışır; port sahibi ayrılan Chrome; kişisel Chrome'a ait kayıt yok; `~/.agents/tarayici.json` yeni alanlarla geçerli; chrome-devtools MCP girdisi hiçbir platformda yok; `agent-browser` ve `chrome-devtools` komutları PATH'te; tarayıcı becerileri `~/.agents/skills` altında |
 | Trail-Code | `trail status` çalışır; `trail check` çıkış 0; resmî `trail mcp` girdisi etkin ve `env.DO_NOT_TRACK=1` taşır; Trail'e ait kanca yok (kancalar Kanca karar matrisinde) |
 | Yerel araç köprüsü | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` çıkış 0 ve `araclar` üç aracı (`yerel_durum`, `ripwire`, `trail` — `trail` yalnız `kontrol`/`not`) listeler; MCP listesinde `yerel-araclar` etkin; resmî `trail` girdisi ayrıca etkin; ZCode/Antigravity/OpenCode/DSH MCP zaman aşımı değerleri tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`) ve [platformlar.md](platformlar.md) normalizasyon tablosundan türer; yerel girdilerde `protocol: legacy`, tüm platformlarda `serena --agent-interface tools`; `node araclar/dogrula.mjs --cevre` girdi yoksa hata verir; ZCode'da aynı komut talimat kancasını bildirir |
 | Hazırlık kanıtı | `yerel_durum.hazirlik` dokunulan araçlar için `var/yok/kismi/proje-yok/canli-dogrulanmadi` ve `canliDogrulanmadi` listesi verir; canlı MCP/LSP el sıkışması ayrıca `dogrula --canli` ile doğrulanır; `yok` satırında 4.8 uygulanır |
@@ -240,7 +240,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612252154"
+version: "v202612252236"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -459,7 +459,8 @@ Repo, ajanı her platformda en yüksek verimle çalıştıracak **sürekli aktif
 | [mksglu/context-mode](https://github.com/mksglu/context-mode) | Evet | MCP | Global | `npm i -g context-mode@<sürüm>` + MCP girdisi `<paket>/server.mjs --agent <ajan>` (`--agent` değeri platformlar.md normalizasyon tablosundan; `cli.mjs server` değil); desteklenen platformda `context-mode setup --agents <etkin ajan>` resmî hook'ları (ZCode pilotu) kurar, desteklenmeyende hook kurulmaz; yalnız `server.mjs --agent <değer>` çalışır | Büyük çıktıyı bağlam dışına taşır |
 | [oraios/serena](https://github.com/oraios/serena) | Evet | MCP | Global | `uv tool install -p 3.13 serena-agent==<sürüm>`; ilk komut `serena init` (upstream global `~/.serena/serena_config.yml` dosyasını şablondan oluşturur; araçlarımız bu dosyayı okumaz/yazmaz/yedeklemez); MCP girdisi `start-mcp-server --context <ajan> --project-from-cwd --agent-interface tools --enable-web-dashboard false --enable-gui-log-window false` + `SERENA_USAGE_REPORTING=false` | LSP referansı, sembol bulma ve güvenli düzenleme |
 | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) | Evet | CLI + beceri | Global CLI | Sürümlü release ikilisi (Windows/macOS/Linux); release zip'inin `skills/` klasöründeki 16 kullanıcı becerisi (`ripwire-*`) → `~/.agents/skills`; kanca yok (ripwire CLI'da `--hook` bayrağı yoktur; upstream kanca yolu `skills/install.sh --hook` Windows'ta sınanmamıştır); ayrı MCP girdisi yok | Doğru dosyalar, etki alanı, test seçimi, kalite kapıları |
-| [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Evet | MCP | Global | `npm i -g chrome-devtools-mcp@<sürüm>` + `araclar/tarayici/` → `~/.agents/agents-tr/tarayici/`; MCP girdisi `sarmala.mjs`; ayrılan Chrome `~/.agents/tarayici.json` | Yalnız kullanıcının ayırdığı Chrome'da tarayıcı denetimi; kişisel Chrome'a dokunulmaz |
+| [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Evet | CLI + beceri | Global | `npm i -g chrome-devtools-mcp@<sürüm>` (CLI + beceriler); `araclar/tarayici/` → `~/.agents/agents-tr/tarayici/`; `chrome-devtools-cli`, `memory-leak-debugging`, `debug-optimize-lcp`, `troubleshooting` → `~/.agents/skills/`; MCP girdisi yok | Derin teşhis: heap, performans/LCP, source-map'li hata ayıklama; yalnız ayrılan Chrome |
+| [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | Evet | CLI + beceri | Global | `npm i -g agent-browser@<sürüm>`; `skills/agent-browser/SKILL.md` → `~/.agents/skills/agent-browser/`; günlük iş `tarayici.mjs ab`; MCP girdisi yok | Günlük tarayıcı: snapshot/tıklama/form/console/network/screenshot; yalnız ayrılan Chrome |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Evet | skill | Global | ZCode/OpenCode eklentisi + `skills/ponytail*` → `~/.agents/skills/` | En küçük yeterli çözüm (minimalizm) |
 | [tt-a1i/simplify-codebase](https://github.com/tt-a1i/simplify-codebase) | Evet | skill | Global | `SKILL.md`, `visualization/`, `references/` → `~/.agents/skills/simplify-codebase/` | Davranışı bozmadan sadeleştirme |
 | [BehiSecc/VibeSec-Skill](https://github.com/BehiSecc/VibeSec-Skill) | Evet | skill | Global | `SKILL.md`, `references/` → `~/.agents/skills/vibesec/` | Web kodu güvenlik denetimi |
@@ -489,28 +490,28 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612252154 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612252236 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612231805 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
-| [`platformlar.md`](platformlar.md) | v202612231731 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612252154 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-12), en iyi sonuç ve sürekli revizyon ilkesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612252154 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-21) ve açık borçlar; kaynak değil açıklamadır |
+| [`KURULUM.md`](KURULUM.md) | v202612252236 | Ajan gömme ve kurulum protokolü: önkoşul, platform tespiti, plan ve onay, üç seçenekli opsiyonel paket seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama; hazır prompt README'dedir |
+| [`platformlar.md`](platformlar.md) | v202612252236 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612252236 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-12), en iyi sonuç ve sürekli revizyon ilkesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612252236 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; hazır kurulum promptu verildiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-21) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612252154 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
-| [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612231805 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
-| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612201739 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
-| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612171748 | Çekirdek araçların sade bağlantı listesi |
-| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612231731 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
-| [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612202034 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612231805 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
-| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612231731 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı), Code Mode notları (ZCode köprüsü, OpenCode) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
-| [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612201147 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
+| [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612252236 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
+| [`01-yuklenecekler/`](01-yuklenecekler/) | v202612252236 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
+| [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612252236 | Çekirdek araçların sade bağlantı listesi |
+| [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612252236 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
+| [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612252236 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612252236 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı), Code Mode notları (ZCode köprüsü, OpenCode) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
+| [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612202034 | Hafıza politikası: Trail learnings karar katmanı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612201147 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612171721 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612202034 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
-| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612201147 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`; normal ajanın bütün araçlarıyla çalışır) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur); opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612252236 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`; normal ajanın bütün araçlarıyla çalışır) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur); opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |
 | [`03-obsidian/`](03-obsidian/) | v202612210356 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
@@ -536,8 +537,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612252126 | Aynı havuzun bağlantı listesi |
 | [`14-alternatifler/`](14-alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612210309 | Aynı havuzun bağlantı listesi |
-| [`15-dokumantasyon/`](15-dokumantasyon/) | v202612201147 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
-| [`15-dokumantasyon/linkler.md`](15-dokumantasyon/linkler.md) | v202612201147 | Resmî dokümantasyon bağlantı listesi |
+| [`15-dokumantasyon/`](15-dokumantasyon/) | v202612252236 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
+| [`15-dokumantasyon/linkler.md`](15-dokumantasyon/linkler.md) | v202612252236 | Resmî dokümantasyon bağlantı listesi |
 
 Katalog tablosu, repodaki her sürümlü belgenin yayın sürümünü listeler; damga belgenin frontmatter'ı, katalog satırı ve aynı adlı release tag'inde birebir aynıdır. Belge, beceri, platform ve bağlantı sayıları sabit değildir; kurulum ve doğrulama sayıları repodaki dosya ve dizinlerden çalışma anında türetir.
 
@@ -632,9 +633,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/olcum.mjs` | Platform oturum kayıtlarından araç, hata, bağlam ve token özeti (salt okunur) |
 | `araclar/eval/` | Davranışsal eval: beş küçük kod görevi, gizli doğrulama testleri ve ajan komutunu ölçen betik (`olc.mjs`, `gorevler.json`) |
 | `araclar/kapanis-denetle.mjs` | Kapanış raporu denetçisi: dört bölüm, tablo/toplam, 12 satır; Antigravity ve ZCode Stop kancası girdisinden son model raporunu okur |
-| `araclar/tarayici/` | Tarayıcı denetçisi: `cekirdek.mjs`, `kopru.mjs`, `tarayici.mjs`, `sarmala.mjs`, platform girişleri ve örnek config |
+| `araclar/tarayici/` | Tarayıcı katmanı: `cekirdek.mjs`, `komut.mjs`, `disarida.mjs`, `tarayici.mjs` (`ac/kapat/durum/kisayol`, `ab`/`cd` CLI sarmalayıcıları), platform girişleri ve örnek config |
 | `araclar/yerel/` | Yerel araç köprüsü: MCP sunucusu (`yerel-araclar.mjs`; `--talimat` ile SessionStart talimat kancası), çekirdek (`yerel-cekirdek.mjs`) ve code-mode modülü (`araclar.mjs`) |
-| `araclar/test/` | `node --test` sınları: denetçi, köprü, yerel araç köprüsü, gerçek ortam, sarmalayıcı, llms, ölçüm ve ortam denetimi |
+| `araclar/test/` | `node --test` sınları: denetçi, CLI sarmalayıcıları, yerel araç köprüsü, gerçek ortam, llms, ölçüm ve ortam denetimi |
 | `docs/` | Repo sahibinin bakış belgeleri (`repo-ilkeleri.md`, `repo-hedefi-ve-ajan-davranisi.md`, `arac-yapilari-kullanim-tablosu.md`, `zcode-antigravity-dogrulama.md`); sürümlü belgeler damga/katalog/tag denetiminde, `docs/README.md` sürümsüz kapsam dışı. Süreç malzemesi (`md/` altında `superpowers/`, kurulum bulgu ve denetim dosyaları) ile araç artefaktları (`.serena/`, `.trail/` (harita `.trail/cache/`, eski `graft/`), `.ripwire_quality_acks`) yerel kalır, repona girmez |
 | `md/` | İzlenmeyen kullanıcı araştırma defteri; kural ve denetim kapsamı dışında |
 | `.gitattributes` | LF satır sonu politikası |
@@ -753,7 +754,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612231731"
+version: "v202612252236"
 ---
 
 # Platform Matrisi
@@ -832,7 +833,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | Platform | MCP anahtarı / aktiflik alanı | Timeout anahtarı (köprü + Serena) | context-mode `--agent` | Serena `--context` | `TARAYICI_AJAN` |
 | --- | --- | --- | --- | --- | --- |
 | DeepSeek Harness | Cordis YAML satırı; aktiflik alanı yok (yorumsuz yazılır) | `toolCallTimeoutMs: 240000` | `codex` (ödünç; resmî destek yok, cwd çözümü için) | `ide` (Serena terminal-istemci tavsiyesi; DSH özel context'i yok — 2026-12-12 canlı prob: `--context ide` initialize+tools/list ok; eski ölçüm 22 araç, `excluded_tools` sonrası proje içi 20 / dışı 24) | `dsh` |
-| ZCode | `mcp.servers`; `enabled: true` (katı şema: bilinmeyen alan sunucuyu düşürür) | `timeoutMs` tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`: köprü ve Serena 300000, context-mode ve docling 600000, chrome-devtools 60000) | `zcode` | `zcode` | `zcode` |
+| ZCode | `mcp.servers`; `enabled: true` (katı şema: bilinmeyen alan sunucuyu düşürür) | `timeoutMs` tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`: köprü ve Serena 300000, context-mode ve docling 600000) | `zcode` | `zcode` | `zcode` |
 | Antigravity | `mcpServers`; `disabled: false` | `timeoutSeconds: 300` | `gemini` (`antigravity` yasak) | `antigravity` | `antigravity` |
 | OpenCode | kök `mcp`; `enabled: true` (`opencode.json` seçilir; `jsonc` varsa yorumlar korunamaz; `enabled` V1 alanıdır, 2.6'da `disabled`); yerel sunucuda `protocol: legacy` (2.x) | `timeout` nesne biçiminde `{startup, catalog}` (ms; 2.6 şeması; değerler tarif tablosundan), `execution` anahtarı yazılmaz (`doğrulanmalı`: alt anahtar eşlemesi ölçülmedi) | `opencode` | `ide` | `opencode` |
 | VS Code (Copilot) | Editör `mcp.json`: `servers`, aktiflik alanı yok (kayıt yoksa etkin); Copilot native `mcp-config.json`: `mcpServers`, aktiflik alanı yok | Editörde alan yok (varsayılan); native `timeout: 240000` (ms) | `vscode` | `vscode` | `vscode` |
@@ -842,7 +843,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 | ChatGPT/Codex | `~/.codex/config.toml` içinde `[mcp_servers.<id>]`; `enabled` yoksa etkin (`enabled = true` açıkça yazılır) | `tool_timeout_sec = 300` (saniye) | `codex` | `codex` | `codex` |
 | Gemini CLI | `settings.json` içinde `mcpServers`; aktiflik girişte alan değil `~/.gemini/mcp-server-enablement.json` kaydında (kayıt yoksa etkin; alan yazılmaz) | `timeout: 240000` (ms; platform varsayılanı 600000) | `gemini` | `ide` (Serena terminal istemci tavsiyesi; özel context yok) | `gemini` |
 
-**MCP araç yükleme modu:** Sunucular pasife alınmaz; **etkin + ertelenmiş** ilkesi geçerlidir. Araç adı görünür kalır, şema platformun yerel keşif mekanizmasıyla yalnız çağrıdan önce yüklenir; ağır şemalar her istekte bağlama girmez. `eager: true`, `codemode: false` ve DSH'de `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; `chrome-devtools`, `serena` ve `docling` gibi ağır sunucularda kullanılmaz.
+**MCP araç yükleme modu:** Sunucular pasife alınmaz; **etkin + ertelenmiş** ilkesi geçerlidir. Araç adı görünür kalır, şema platformun yerel keşif mekanizmasıyla yalnız çağrıdan önce yüklenir; ağır şemalar her istekte bağlama girmez. `eager: true`, `codemode: false` ve DSH'de `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; `serena` ve `docling` gibi ağır sunucularda kullanılmaz.
 
 | Platform | Varsayılan | Şema bağlama girer mi? | Kanıt ve sınır |
 | --- | --- | --- | --- |
@@ -982,7 +983,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows), tür, kurulum yöntemi ve doğrulama."
-version: "v202612231731"
+version: "v202612252236"
 ---
 
 # Kurulum Envanteri
@@ -997,16 +998,16 @@ Kurulum yöntemi seçilirken önce aracın resmî reposundaki önerilen yöntem 
 
 | Sınıf | Kaynak repolar | Yükleme | Kural |
 | --- | --- | --- | --- |
-| Global CLI (0 bağlam) | redhat-et/ripwire, trailhq/Trail-Code | npm / uv / release | Her repoda çağrılabilir; repoya kopyalanmaz |
+| Global CLI (0 bağlam) | redhat-et/ripwire, trailhq/Trail-Code, ChromeDevTools/chrome-devtools-mcp, vercel-labs/agent-browser | npm / uv / release | Her repoda çağrılabilir; repoya kopyalanmaz |
 | Windows'a özgü çekirdek | QwinkleTee/fastsh | release + MCP | Yalnız Windows 10/11 x64/ARM64; diğer işletim sistemlerinde atlanır |
-| Sürekli Aktif MCP (çekirdek) | upstash/context7, bu repo (yerel-araclar), ChromeDevTools/chrome-devtools-mcp, mksglu/context-mode, oraios/serena, trailhq/Trail-Code (resmî `trail mcp`) | platform yapılandırması | Tüm kurulu ajanlarda her oturumda açık (`enabled: true` / `disabled: false`) |
-| Global Aktif Beceriler (çekirdek) | DietrichGebert/ponytail, tt-a1i/simplify-codebase, BehiSecc/VibeSec-Skill, obra/superpowers, redhat-et/ripwire | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
+| Sürekli Aktif MCP (çekirdek) | upstash/context7, bu repo (yerel-araclar), mksglu/context-mode, oraios/serena, trailhq/Trail-Code (resmî `trail mcp`) | platform yapılandırması | Tüm kurulu ajanlarda her oturumda açık (`enabled: true` / `disabled: false`) |
+| Global Aktif Beceriler (çekirdek) | DietrichGebert/ponytail, tt-a1i/simplify-codebase, BehiSecc/VibeSec-Skill, obra/superpowers, redhat-et/ripwire, ChromeDevTools/chrome-devtools-mcp (seçili CLI becerileri), vercel-labs/agent-browser (keşif becerisi) | `~/.agents/skills` | Tüm ajanlarda sürekli aktif; WorkBuddy kanonik köke bağlanır |
 
 ### Yedek Yöntemler
 
 | Araç | Birincil (resmî öneri) | Yedek | Kanal |
 | --- | --- | --- | --- |
-| Chrome DevTools | `npm i -g chrome-devtools-mcp@<sürüm>` | sürümlü npx | npm |
+| Chrome DevTools CLI + becerileri | `npm i -g chrome-devtools-mcp@<sürüm>` | `chrome-devtools` paket içi CLI | npm |
 | ripwire | release binary | resmî sürümlü yükleyici | GitHub release |
 | Trail-Code | `npm i -g @trailhq/trail-code@<sürüm>` | — | npm |
 | serena | `uv tool install -p 3.13 serena-agent==<sürüm>` | — | PyPI |
@@ -1021,6 +1022,8 @@ Opsiyonel paketlerin (Docling, OfficeCLI ve diğerleri) yedek yöntemleri [02-op
 | 10 | simplify-codebase | https://github.com/tt-a1i/simplify-codebase | skill | skill-git | paylaşımlı | `git clone --depth 1 https://github.com/tt-a1i/simplify-codebase` + repo klasörünü (`SKILL.md`, `visualization/`, `references/`) `~/.agents/skills/simplify-codebase/` altına kopyala | `~/.agents/skills/simplify-codebase/SKILL.md` | çekirdek |
 | 18 | VibeSec-Skill | https://github.com/BehiSecc/VibeSec-Skill | skill | skill-git | paylaşımlı | `git clone --depth 1 https://github.com/BehiSecc/VibeSec-Skill` + `SKILL.md`, `references/`, `LICENSE` dosyalarını `~/.agents/skills/vibesec/` altına kopyala (frontmatter `name` alanı kaynakta zaten `vibesec`'tir; normalleştirme gerekmez) | `~/.agents/skills/vibesec/SKILL.md` · ajan beceri listesinde `vibesec` | çekirdek |
 | 7 | superpowers | https://github.com/obra/superpowers | skill | skill-git,plugin-market | paylaşımlı | Sürümlü: `git clone --depth 1 --branch <sürüm> https://github.com/obra/superpowers` + `skills/` altındaki 15 beceri klasörünü `~/.agents/skills/` altına kopyala. Resmî eklenti yolları: Claude Code/ZCode `/plugin install superpowers@claude-plugins-official`; Antigravity `agy plugin install https://github.com/obra/superpowers`; OpenCode `.opencode/INSTALL.md`. | `~/.agents/skills/` altında 15 `SKILL.md` (`using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `diagnosing-superpowers`) · MIT · v7.1.0 | çekirdek |
+| 71 | chrome-devtools-becerileri | https://github.com/ChromeDevTools/chrome-devtools-mcp | skill | npm-global,kopya | paylaşımlı | `npm i -g chrome-devtools-mcp@<sürüm>` sonrası paketteki `skills/chrome-devtools-cli`, `skills/memory-leak-debugging`, `skills/debug-optimize-lcp`, `skills/troubleshooting` klasörlerini `~/.agents/skills/` altına kopyala; paket güncellenince beceriler de güncellenir | dört `SKILL.md` dosyası `~/.agents/skills` altında · `chrome-devtools-cli` becerisi CLI sürümüyle uyumlu | çekirdek |
+| 72 | agent-browser becerisi | https://github.com/vercel-labs/agent-browser | skill | npm-global,kopya | paylaşımlı | `npm i -g agent-browser@<sürüm>` sonrası paketteki `skills/agent-browser/SKILL.md` dosyasını `~/.agents/skills/agent-browser/` altına kopyala; sürüme eşli kılavuz `agent-browser skills get core` ile yüklenir | `~/.agents/skills/agent-browser/SKILL.md` | çekirdek |
 
 ## Araçlar
 
@@ -1031,7 +1034,8 @@ Opsiyonel paketlerin (Docling, OfficeCLI ve diğerleri) yedek yöntemleri [02-op
 | 20 | context-mode | https://github.com/mksglu/context-mode | MCP | npm-global,mcp-local | paylaşımlı | Sürümlü: `npm i -g context-mode@<sürüm>` + MCP girdisi `{command: <node mutlak yolu>, args: [<paket>/server.mjs, --agent, <etkin ajan>]}` (CLI eşdeğeri `context-mode server --agent <etkin ajan>`; `cli.mjs server` değil) · `--agent` değeri [platformlar.md](../platformlar.md) normalizasyon tablosundaki etkin ajan sütunundan alınır (`zcode`, `opencode`, `gemini` Antigravity için, `vscode`, `codex` Codex için); doğrudan listede olmayan ajanlarda (DSH, Qoder, WorkBuddy, Cline) `cwd` çözümü için `--agent codex` ödünç değeri verilir · **Desteklenen platformda hook'lar:** `context-mode setup --agents <etkin ajan>` (ZCode pilotu; `server.mjs`, `features.mcp: true`, mevcut SessionStart köprü kancası korunur, `hooks.events` altında SessionStart/UserPromptSubmit/PreToolUse/PostToolUse; zaman aşımı tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`); plugin becerileri `ctx-doctor`, `ctx-stats`, `ctx-upgrade` platform beceri dizinine yazılır; Node ≥24.15) · **ZCode dışındaki platformlarda hook kurulmaz**, MCP girdisi `server.mjs --agent <değer>` ile çalışır (upstream `setup` 11 ajan tanır; bizim kancalı kurulumumuz ZCode pilotudur) · **Kurulu tüm platformlarda aktif** (değerler platformlar.md normalizasyon tablosunda). Sayı, hash ve tam liste gerektiren kanıt Bash ile teyit edilir | `context-mode --version` (2.2.22) · MCP listesinde `context-mode` açık · `ctx_execute`/`ctx_search` canlı el sıkışmada yanıt verir · ZCode'da `context-mode doctor --agents zcode` PASS ve `PreToolUse` hook'u etkin; desteklenmeyen platformlarda kanca yok | çekirdek |
 | 2 | Serena | https://github.com/oraios/serena | MCP | uv-tool,mcp-local | paylaşımlı | Sürümlü: `uv tool install -p 3.13 serena-agent==2.1.0` · ilk Serena komutu `serena init`'tir (upstream global `~/.serena/serena_config.yml` dosyasını şablondan oluşturur) · MCP girdisi `{command: <serena mutlak yolu>, args: [start-mcp-server, --context, <etkin ajan>, --project-from-cwd, --agent-interface, tools, --enable-web-dashboard, false, --enable-gui-log-window, false]}` ve ortam değişkeni `SERENA_USAGE_REPORTING=false`; OpenCode'ta girdiye `protocol: legacy` eklenir (2.x auto yoklaması klasik el sıkışmayı düşürebilir; 1.x alanı yok sayar); tools modu bağlama göre araç verir: ZCode'da projede 20 / proje dışında 23, Antigravity ve OpenCode'da projede 20 / proje dışında 24 (2026-12-20 canlı MCP el sıkışması; `.serena/project.yml` `excluded_tools: [onboarding, search_for_pattern]`; `single_project` `activate_project` ve `get_current_config` araçlarını dışlar; bellek araçları kalıcı bellek için korunur; `find_symbol`, `find_referencing_symbols`, `rename_symbol`) — yalnız #2285 kapandıktan sonra 2.1.1'e geçilir. `--context` değeri [platformlar.md](../platformlar.md) normalizasyon tablosundan alınır (ZCode `zcode`, Antigravity `antigravity`, VS Code `vscode`, Codex `codex`, CodeBuddy `codebuddy`; özel context'i olmayanlarda `ide`). global `~/.serena/serena_config.yml` dosyasını yalnız `serena init` (ve eksikse ilk `start-mcp-server`) upstream şablondan oluşturur; bu oluşturma dışında araçlarımız dosyayı okumaz, elle yazmaz, yedeklemez (`auth_secret` içerir); dashboard ve günlük penceresi MCP girdisi bayraklarıyla kapatılır. Dil sunucuları ilk kullanımda `~/.solidlsp` altına Serena tarafından indirilir; `serena download-ls-dependencies <LS>` ile önceden indirilebilir. **Yerel araç köprüsüne alınmaz:** Serena kendi sürekli LSP sürecini korur ve doğrudan MCP olarak kalır; tek atımlık CLI köprüsüne sarmak her çağrıda LSP soğuk başlatma cezası üretir. **Arayüz kararı:** v2 REPL arayüzü (`SerenaReplTool` + `InitialInstructionsTool`; `single_project` dışında ayrıca `ActivateProjectTool`) token kazancı sağlar ancak upstream güvenlik belgesine göre kısıtlama REPL'de güvenlik sınırı değildir; kurulu ajanlar `tools` yüzeyini beklediği için `tools` korunur. | `serena --version` (2.1.0) · MCP listesinde `serena` açık · stdio `initialize` ≈1,3 s · projede `find_symbol` ve `find_referencing_symbols` çağrıları yanıt verir | çekirdek |
 | 3 | ripwire | https://github.com/redhat-et/ripwire | CLI | release-binary,skill-git | paylaşımlı | Sürümlü: `RIPWIRE_VERSION=v0.7.2` ile resmî release ikilisi (macOS Intel için 0.6.1); ikili `~/.local/bin` altına iner. Beceri: doğrulanmış release zip'inin `skills/` klasöründeki 16 kullanıcı becerisi (`ripwire-*`; katkıcı `ripwire-opt-remarks` kurulmaz) ikiliyle aynı sürümle kanonik `~/.agents/skills/` altına kopyalanır; beceriler iş akışı referansıdır, komut örnekleri köprü eylemine eşlenir (doğrudan CLI çalıştırılmaz). **kanca kurulmaz** (ripwire CLI'da `--hook` bayrağı yoktur; upstream kanca yolu `skills/install.sh --hook` Windows'ta sınanmamıştır; `ripwire wrap` yalnız reçete basar). Ajan yüzeyi yerel araç köprüsü (`ripwire` aracı: `kod_ara`, `etki`, `test_sec`, `kapi`, `duzen_kontrol`, `kalite_kapi`, `silme_kontrol`, `oneri`; yeni eylemler bayrak desteğini `ripwire --help` ile denetler, desteklemeyen sürümde net hata verir); ayrı MCP girdisi kurulmaz | `ripwire --version` (0.7.2) · `ripwire . --doctor` çıkış 0 · `ripwire . --for="örnek görev"` sıralı dosya listesi döndürür · `~/.agents/skills/` altında 16 `ripwire-*` becerisi · ayar dosyasında ripwire kancası yok | çekirdek |
-| 19 | Chrome DevTools MCP | https://github.com/ChromeDevTools/chrome-devtools-mcp | MCP | npm-global,mcp-local | paylaşımlı | `npm i -g chrome-devtools-mcp@<sürüm>` · MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/sarmala.mjs], env: {TARAYICI_AJAN: <dsh / zcode / antigravity / opencode / vscode / qoder / codebuddy / cline / codex / gemini>}}` — `araclar/tarayici/` dizini `~/.agents/agents-tr/tarayici/` içine kopyalanır. **Kurulu tüm platformlarda aktif** (değerler platformlar.md normalizasyon tablosunda). Yalnız ayrılan test Chrome (`~/.agents/tarayici.json` Aşama 3a) kullanılır, kişisel Chrome'a hiç dokunulmaz. Kullanım istatistiği köprüde varsayılan `--no-usage-statistics` ile kapalıdır. Eşzamanlı ajanlar `new_page` → `pageId` → `close_page` ile paylaşır | `chrome-devtools-mcp --version` (1.17.0) · MCP listesinde `chrome-devtools` açık (38 araç) · `tarayici.mjs durum` çalışır · `TARAYICI_AJAN` doğru · `list_pages` yanıt verir | çekirdek |
+| 19 | Chrome DevTools CLI | https://github.com/ChromeDevTools/chrome-devtools-mcp | CLI | npm-global | paylaşımlı | Sürümlü: `npm i -g chrome-devtools-mcp@<sürüm>` (paket içinden `chrome-devtools` CLI ve 8 beceri çıkar); `araclar/tarayici/` dizini `~/.agents/agents-tr/tarayici/` içine kopyalanır; derin teşhis `tarayici.mjs cd` ile ayrılmış Chrome'a `--browserUrl` ile bağlanır; `--performanceCrux=false --usageStatistics=false` ve `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` kapalı telemetri sağlar; MCP girdisi yoktur | `chrome-devtools --version` (1.17.0) · `tarayici.mjs cd --oturum <ad> list_pages` yanıt verir · MCP listesinde `chrome-devtools` yok | çekirdek |
+| 68 | agent-browser | https://github.com/vercel-labs/agent-browser | CLI | npm-global | paylaşımlı | Sürümlü: `npm i -g agent-browser@<sürüm>`; günlük tarayıcı işi `tarayici.mjs ab` ile ayrılmış Chrome'a `--cdp` ile bağlanır; MCP girdisi yoktur; keşif becerisi paket içindeki `skills/agent-browser/SKILL.md` dosyasından kanonik beceri köküne kopyalanır | `agent-browser --version` (0.45.1) · `tarayici.mjs ab --oturum <ad> snapshot` yanıt verir | çekirdek |
 | 67 | Yerel araç köprüsü | (bu repo) | MCP | kopya,mcp-local | paylaşımlı | **Kurulu tüm platformlarda aktif** (değerler platformlar.md normalizasyon tablosunda). Sıfır bağımlılık: `araclar/yerel/` dizininin tamamı `~/.agents/agents-tr/yerel/` içine kopyalanır; MCP girdisi `{command: <node mutlak yolu>, args: [<kalıcı yol>/yerel-araclar.mjs]}`; zaman aşımı tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`), DSH `toolCallTimeoutMs` değeri de aynı tablodan türetilir (varsayılan 30 sn ripwire/trail build için yetersiz). Üç kaba araç (`yerel_durum`, `ripwire`, `trail` — `trail` yalnız öğrenme: `not`, `kontrol`) ripwire'ın tek ajan yüzeyi ve Trail'in öğrenme yüzeyidir; Trail'in ana sorgu yüzeyi resmî `trail mcp` girdisidir. Talimatın tek kaynağı `01-yuklenecekler/arac-talimati.md`'dir (`araclar/yerel/yerel-araclar.mjs` Türkçe bölümü okur; metin kopyalanmaz); tetikleyici şemayı tam gönderen platformda MCP `instructions`, ZCode'da `SessionStart` kancası (`--talimat`; eşleşme `startup/resume/fork/clear/compact`) ve `PreToolUse` düzen kapısı (`--duzen-kapisi`) ile taşınır; anayasa araç adı taşımaz. `araclar.mjs` code-mode modülü aynı işlevleri betik içinde verir. Her çağrı `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına üst veri yazar | `node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene` üç aracı ve ikili durumunu yazar · MCP listesinde `yerel-araclar` (3 araç) açık · `dogrula.mjs --cevre --canli --json` temiz | çekirdek |
 ### Windows'a özgü
 
@@ -1107,7 +1111,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612202034"
+version: "v202612252236"
 ---
 
 # Kurulum Bağımlılıkları
@@ -1122,7 +1126,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
-| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP |
+| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Tarayıcı katmanı (ayrılmış Chrome) |
 
 Windows notları (2026-12-19 ölçümü): `%USERPROFILE%\.local\bin` (uv ve ripwire ikilileri) ve `%APPDATA%\npm` (genel npm paketleri) kullanıcı PATH'inde olmak zorundadır; eksikse kurulum planına ayrı bir PATH adımı yazılır ve kullanıcı onayından sonra eklenir. `python`/`python3` çağrısı `WindowsApps` saplamasına (Mağaza yürütme diğer adı) çözülüyorsa önkoşul denetimi Python'u yok sayar ve kullanıcıdan "Uygulama yürütme diğer adları"nı kapatması istenir. Aşama 3a'da ayrılan test Chrome (Chrome for Testing) yoksa kurulum planına kullanıcı onaylı CfT indirme adımı yazılır; kişisel Chrome'a dokunulmaz.
 
@@ -1214,7 +1218,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612231805"
+version: "v202612252236"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -1232,7 +1236,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Bağlam sıkıştırma | context-mode | Büyük çıktıyı bağlam dışına taşır; `ctx_resume` sıkıştırma/oturum devamı durumunu, `ctx_index`+`ctx_search` büyük dosya/rapor/URL'yi, `ctx_execute` komut çıktısını işler; ZCode'da resmî hook'lar büyük Read/Bash çıktısını `ctx_execute`'a, WebFetch'i `ctx_index`+`ctx_search`'e yönlendirir; kancasız platformlarda MCP araçları elle çağrılır (otomatik yönlendirme yok) | Yalnız büyük dış çıktı/log/doküman için; `ctx_batch` Windows dışında (fastsh yok) çoklu komut yüzeyidir; Code Mode çıktısı özet olabilir — sayı, hash ve tam liste Bash ile teyit edilir; hook'lar yalnız ZCode pilotunda kurulur, diğer platformlarda yalnız MCP |
 | Windows komut yürütme ve web özeti | fastsh | Kalıcı süreçte komut yürütme, `run_batch` ile paralel toplu komut ve `run` içinde yerleşik `fetch` ile web içeriğini yapısal haritaya indirme (MCP yüzeyi 3 araç: `run`, `run_batch`, `session`) | Yalnız Windows 10/11; MCP + kural bloğu + PreToolUse zorlayıcı kanca (`install --with-rules`); `fetch` ayrı MCP aracı değildir; komut çıktısı fastsh'ın çıktı bütçesiyle sınırlanır; büyük çıktı fastsh kanalından gelse de context-mode ile işlenir; doküman gerçeği context7'de, WebFetch yönlendirmesi context-mode'dadır |
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
-| Tarayıcı denetim | chrome-devtools (`sarmala.mjs`) | DOM/CSS/ağ/konsol/performans denetimi ve görsel doğrulama; tüm platformlarda sürekli aktif; ilk araç çağrısında tembel başlatılır | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi `ajan-pid`, çıkışta kira bırakılır, başka kiracı varken sahipsiz kapatma reddedilir |
+| Tarayıcı (günlük iş + derin teşhis) | Çift vitesli CLI: `agent-browser` (`tarayici.mjs ab`) ve `chrome-devtools` CLI + beceriler (`tarayici.mjs cd`) | Günlük iş: snapshot `@e1`, tıklama/form/gezinme, `console`/`network`/`vitals`/`trace`; derin teşhis: heap snapshot karşılaştırma, dominator/retainer, performans/LCP içgörüsü, source-map'li hata ayıklama; ikisi de aynı ayrılmış Chrome'a CDP ile bağlanır; tüm platformlarda sürekli etkin CLI sarmalayıcıları, ilk araç çağrısında tembel başlatılır; ham `agent-browser`/`chrome-devtools` çağrılmaz | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi daemon PID'si (`ab-<pid>` / `cd-<pid>`), kapanınca kira budanır; başka kiracı varken sahipsiz kapatma reddedilir; chrome-devtools MCP girdisi yoktur |
 | Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | `08-arayuz-tasarimi/` kataloğunda dışlanan veri satırıdır; elle kopyalanırsa geçerli; öncelik bu satırdadır |
 | Web platformu doğruluğu | modern-web-guidance | HTML/CSS/JS API kılavuzları, güncel platform davranışı | Tasarım kararı değil; API/seçici kullanımı öncesi; `09-web-kodlama-ve-hareket/` proje grubunda, projeye kurulunca geçerli |
 | Hareket ve mikro etkileşim kararı | emilkowalski becerileri (`animate`, `apple-design`, `mobile-native`) | Easing/süre, jest/sayfa geçişleri | `impeccable` denetimi bu kararları üretmez, denetler; `09-web-kodlama-ve-hareket/` proje grubunda, projeye kurulunca geçerli |
@@ -1290,7 +1294,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 - Sürekli daemon yok: çekirdek araçların hiçbiri arka plan süreci çalıştırmaz.
 - MCP sunucuları ajan oturumuyla başlar, oturumla biter (stdio).
-- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır. Ayrılan Chrome 9222–9228 aralığını kullanır, köprüler ajan başına sabit aralıktadır (DSH 9232–9235, ZCode 9236–9239, Antigravity 9240–9243, OpenCode 9244–9247, VS Code 9264–9267, Qoder 9268–9271, CodeBuddy 9272–9275, Cline 9276–9279, Codex 9280–9283, Gemini 9284–9287; MCP girdisinde `env.TARAYICI_AJAN`, değerler platformlar.md normalizasyon tablosunda). Eşzamanlı ajanlar aynı profili paylaşır; her ajan yalnız kendi `new_page` ile açtığı sayfada (`pageId`) çalışır, başka sayfaya dokunmaz; kullanıcının elle açtığı örnek kapatılmaz.
+- Tarayıcı tek paylaşımlı örnek olarak çalışır ve denetçi tarafından yönetilir; ayrı örnek yalnız `--ayri` ile açılır. Ayrılan Chrome 9222–9228 aralığını kullanır; köprü portu yoktur. Oturum adı `TARAYICI_AJAN` ya da platform ortamından türetilir (platformlar.md). Eşzamanlı ajanlar aynı profili paylaşır; her ajan kendi oturumu/sekmesiyle çalışır, başka sayfaya dokunmaz; kullanıcının elle açtığı örnek kapatılmaz.
 
 ## Ölçüm
 
@@ -1328,7 +1332,7 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 
 ## Araç yüzeyi ve taşıyıcı
 
-- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`, `chrome-devtools`) tüm kurulu ajanlarda, Windows'ta ayrıca `fastsh` **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. `02-opsiyoneller/` kataloğundaki MCP'ler (`docling`, `officecli`) kurulum planında üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulur; seçilenler çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur, seçilmeyen hiç kurulmaz.
+- `01-yuklenecekler/` kataloğundaki çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`, `trail`) tüm kurulu ajanlarda, Windows'ta ayrıca `fastsh` **sürekli aktiftir**; görev bazlı MCP açma/kapama yoktur. Tarayıcı katmanı CLI sarmalayıcıları (`tarayici.mjs ab` / `cd`) global CLI olarak 0 bağlam taşır ve MCP girdisi yoktur. `02-opsiyoneller/` kataloğundaki MCP'ler (`docling`, `officecli`) kurulum planında üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulur; seçilenler çekirdek sunucularla aynı kuralla **global ve sürekli etkin** olur, seçilmeyen hiç kurulmaz.
 - **MCP araç yükleme modu:** sürekli aktif, sunucunun bağlı ve etkin olmasıdır; araçlar pasife alınmaz. Platform yerel ertelemeyi destekliyorsa (Antigravity lazy, OpenCode Code Mode, DSH `toolLoading: on-demand`; ZCode `ToolSearch` — 2026-12-20 canlı oturumda MCP araç şemaları ertelenmiş listelendi, çağrıdan önce araç aramasıyla yüklendi) şema her istekte gönderilmez; ertelenen şema çağrıdan önce araç aramasıyla yüklenir. `eager: true`, `codemode: false` ve `toolLoading: eager` yalnız küçük/sık araçta bilinçli istisnadır; ağır sunucularda kullanılmaz. Doğrulanmış matris: [platformlar.md](../platformlar.md).
 - `03`, `05`–`12` proje dizinleri kurulum/güncelleme kapsamı dışındadır ve global ajan yapılandırmasına yazılmaz; yalnızca kullanıcı bir bölümün linkini yapıştırıp ayrıca komut verdiğinde yalnız o bölümün araçları ilgili projede kurulur.
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu, sunucu başına izinli `--agent` değeri ve ağır sunucularda `eager`/`codemode: false`/`toolLoading` yükleme modu denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--sema` etkin stdio sunucularının araç sayısını ve şema baytını ölçer; `--json` makine okunur rapor verir.
@@ -1392,34 +1396,21 @@ Learning, kodun yanında ve git geçmişinde yaşar: `.trail/learnings/<tarih>-<
 - **Repo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.
 
 ================================================================================
-DOSYA: araclar/tarayici/sarmala.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/sarmala.mjs
+DOSYA: araclar/tarayici/komut.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/komut.mjs
 ================================================================================
-import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KOPRU_GENISLIGI, configDosyadanOku, gercekOrtam, tarayiciOlustur } from './cekirdek.mjs';
-import { gecikmeliKopru } from './kopru.mjs';
 
-export const SAHIP_CHROME_DEVTOOLS = 'chrome-devtools';
 export const AJAN_ENV = 'TARAYICI_AJAN';
-export const GUNCELLEME_KAPATMA_ENV = 'CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS';
+export const VARSAYILAN_OTURUM = 'varsayilan';
+const YASAK_AB_BAYRAKLARI = Object.freeze(['--cdp', '--auto-connect', '--provider', '--session', '--session-name', '--profile', '--executable-path', '--engine']);
 
-// Kira sahibi ajan + süreç kimliğidir: iki ajan aynı sabit adı paylaşmaz, ölen oturumun kirası PID'den budanabilir.
-// Ad yalnız harf, rakam, tire ve nokta taşır; `:` Windows profil yolunu kırar.
-export function sahipAdi(ajan = process.env[AJAN_ENV], pid = process.pid) {
-  const temel = (typeof ajan === 'string' && ajan.trim() ? ajan.trim() : 'mcp').replace(/[^\w.-]/g, '-').slice(0, 48) || 'mcp';
-  return temel + '-' + pid;
-}
-
-function hata(mesaj) {
-  console.error('Sarmalayıcı: ' + mesaj);
-  process.exit(1);
-}
-
-// Komutu önce PATH'te, Node dizininde, Windows npm genel dizininde, kullanıcı .local/bin (uv ikilileri) ve uv araç dizininde, en son bilinen yönetim dizinlerinde arar; GUI'den başlayan ajanlar kabuk PATH'ini görmez.
+// Komutu PATH'te, Node dizininde, Windows npm genel dizininde, kullanıcı .local/bin ve uv araç dizininde, en son bilinen yönetim dizinlerinde arar; GUI'den başlayan ajanlar kabuk PATH'ini görmez.
 export function komutYoluBul(ad, { env = process.env, kok = os.homedir(), platform = process.platform, varMi = fs.existsSync } = {}) {
   const uvDizini = typeof env.UV_TOOL_BIN_DIR === 'string' && env.UV_TOOL_BIN_DIR.trim() ? env.UV_TOOL_BIN_DIR : '';
   const dizinler = [...(env.PATH || '').split(path.delimiter), path.dirname(process.execPath), platform === 'win32' && env.APPDATA ? path.join(env.APPDATA, 'npm') : '', path.join(kok, '.local', 'bin'), uvDizini, '/opt/homebrew/bin', '/usr/local/bin'];
@@ -1438,150 +1429,196 @@ export function komutYoluBul(ad, { env = process.env, kok = os.homedir(), platfo
   return '';
 }
 
-// npm'in ürettiği .cmd kısayolunun işaret ettiği JavaScript dosyasını çıkarır; cmd.exe katmanı olmadan doğrudan Node ile çalıştırılır.
-export function shimIcinScript(yol) {
-  const eslesme = fs.readFileSync(yol, 'utf8').match(/node_modules[\\/][\w@./\\-]+?\.js/);
+// npm'in ürettiği .cmd kısayolunun işaret ettiği exe ya da JavaScript hedefini çıkarır.
+export function shimHedefi(yol) {
+  const metin = fs.readFileSync(yol, 'utf8');
+  const eslesme = metin.match(/node_modules[\\/][^"\r\n]+?\.(?:exe|js)/i);
   return eslesme ? path.join(path.dirname(yol), ...eslesme[0].split(/[\\/]/)) : '';
 }
 
-// chrome-devtools-mcp'yi sabit sürümle başlatacak komutu belirler: config'deki yol, kurulu komut, en son sürümlü npx.
+export function shimIcinScript(yol) {
+  const hedef = shimHedefi(yol);
+  return /\.js$/i.test(hedef) ? hedef : '';
+}
+
+export function agentBrowserKomutu(secenekler = {}) {
+  const platform = secenekler.platform || process.platform;
+  const yol = komutYoluBul('agent-browser', secenekler);
+  if (!yol) throw new Error('agent-browser komutu bulunamadı; npm i -g agent-browser@<sürüm> ile kurun');
+  if (platform === 'win32' && /\.cmd$/i.test(yol)) {
+    const hedef = shimHedefi(yol);
+    if (!hedef) throw new Error('agent-browser kısayolundan ikili çözülemedi: ' + yol);
+    return { komut: hedef, args: [] };
+  }
+  return { komut: yol, args: [] };
+}
+
 export function chromeDevtoolsKomutu(config, secenekler = {}) {
   const platform = secenekler.platform || process.platform;
-  if (config.chromeDevtoolsYolu) return { komut: process.execPath, args: [config.chromeDevtoolsYolu] };
-  const kurulu = komutYoluBul('chrome-devtools-mcp', secenekler);
-  if (kurulu) {
-    const script = platform === 'win32' ? shimIcinScript(kurulu) : kurulu;
-    return script ? { komut: process.execPath, args: [script] } : { komut: 'cmd', args: ['/c', kurulu] };
+  const yol = komutYoluBul('chrome-devtools', secenekler);
+  if (!yol) throw new Error('chrome-devtools komutu bulunamadı; npm i -g chrome-devtools-mcp@<sürüm> ile kurun');
+  if (platform === 'win32' && /\.cmd$/i.test(yol)) {
+    const script = shimIcinScript(yol);
+    if (script) return { komut: process.execPath, args: [script] };
+    return { komut: secenekler.env && secenekler.env.ComSpec ? secenekler.env.ComSpec : 'cmd.exe', args: ['/d', '/s', '/c', yol] };
   }
-  const npx = komutYoluBul('npx', secenekler) || 'npx';
-  const sabitli = ['-y', 'chrome-devtools-mcp@' + config.chromeDevtoolsSurum];
-  return platform === 'win32' ? { komut: 'cmd', args: ['/c', npx, ...sabitli] } : { komut: npx, args: sabitli };
+  return { komut: yol, args: [] };
 }
 
-// Ajanın köprü aralığı: bilinen kimlik kendi ardışık KOPRU_GENISLIGI portunu, bilinmeyen ya da boş kimlik genel aralığı alır.
-export function kopruAraligi(config, ajan) {
-  const bas = Object.hasOwn(config.kopruBaslangiclari, ajan) ? config.kopruBaslangiclari[ajan] : 0;
-  return bas ? { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 } : config.genelKopruPortlari;
+export function oturumAdi(env = process.env, istek = '') {
+  const acik = typeof istek === 'string' ? istek.trim() : '';
+  const ortam = typeof env[AJAN_ENV] === 'string' ? env[AJAN_ENV].trim() : '';
+  const zcode = env.ZCODE_APP_VERSION ? 'zcode' : '';
+  const ham = acik || ortam || zcode || VARSAYILAN_OTURUM;
+  return ham.replace(/[^\w-]/g, '-').slice(0, 48) || VARSAYILAN_OTURUM;
 }
 
-// Taşan oturumlar kendi ajan aralığı dolunca KURULUM §0/2'deki genel köprü aralığına düşer.
-export function kopruAranacakAraliklar(config, ajan) {
-  const kendi = kopruAraligi(config, ajan);
-  const genel = config.genelKopruPortlari;
-  return kendi.alt === genel.alt && kendi.ust === genel.ust ? [kendi] : [kendi, genel];
+export function cdpAdresi(host, port) {
+  const h = host && host !== '127.0.0.1' ? (String(host).includes(':') ? '[' + host + ']' : String(host)) : '127.0.0.1';
+  return 'http://' + h + ':' + port;
 }
 
-// chrome-devtools-mcp bayrakları: yalnız köprüye bağlanma, kullanım istatistiği ve CrUX veri paylaşımı kapalı, arka plan sekmeleri, isteğe bağlı slim/headless ve config ekleri.
-export function mcpArgumanlari(config, kopruPort, ekler = []) {
-  const args = ['--browserUrl', 'http://127.0.0.1:' + kopruPort, '--no-usage-statistics'];
-  if (!ekler.includes('--performance-crux')) args.push('--no-performance-crux');
-  // Sayfa kimliği yönlendirmesi eşzamanlı ajanların ayrışmasını taşır; MCP'nin varsayılanına güvenmek yerine açıkça verilir.
-  if (!args.includes('--pageIdRouting') && !ekler.includes('--pageIdRouting') && !config.ekArgumanlar.includes('--no-page-id-routing')) args.push('--pageIdRouting');
-  if (config.arkaPlanSekmeleri && !args.includes('--backgroundNewPages') && !ekler.includes('--backgroundNewPages')) args.push('--backgroundNewPages');
-  if (config.slim && !args.includes('--slim') && !ekler.includes('--slim')) args.push('--slim');
-  if (config.headless && !args.includes('--headless') && !ekler.includes('--headless')) args.push('--headless');
-  for (const arguman of config.ekArgumanlar) {
-    if (!args.includes(arguman) && !ekler.includes(arguman)) args.push(arguman);
+export function abKomutArgumanlari(oturum, cdpUrl, kullaniciArgs = []) {
+  const yasak = kullaniciArgs.find((a) => typeof a === 'string' && YASAK_AB_BAYRAKLARI.some((f) => a === f || a.startsWith(f + '=')));
+  if (yasak) throw new Error('agent-browser sarmalayıcısı bu bayrağı kabul etmez: ' + yasak);
+  return ['--session', oturum, '--cdp', cdpUrl, ...kullaniciArgs];
+}
+
+export function cdOturumKimligi(oturum) {
+  return createHash('sha256').update('agents-tr:' + oturum).digest('hex').slice(0, 32);
+}
+
+export function cdKomutArgumanlari(sessionId, kullaniciArgs = []) {
+  const yasak = kullaniciArgs.find((a) => typeof a === 'string' && (a === '--sessionId' || a.startsWith('--sessionId=')));
+  if (yasak) throw new Error('chrome-devtools sarmalayıcısı bu bayrağı kabul etmez: ' + yasak);
+  return [...kullaniciArgs, '--sessionId', sessionId];
+}
+
+export function cdBaslatArgumanlari({ sessionId, cdpUrl, arkaPlanSekmeleri = true }) {
+  const args = ['start', '--sessionId', sessionId, '--browserUrl', cdpUrl, '--performanceCrux=false', '--usageStatistics=false'];
+  if (arkaPlanSekmeleri) args.push('--backgroundNewPages=true');
+  return args;
+}
+
+// Windows komut satırı kuralı: boşluk ya da tırnak içeren argümanı kaçışlı tırnak içine alır.
+export function winArgumanKacis(arg) {
+  const s = String(arg);
+  if (!/[\s"]/.test(s)) return s;
+  let sonuc = '"';
+  let ters = 0;
+  for (const ch of s) {
+    if (ch === '\\') { ters++; continue; }
+    if (ch === '"') { sonuc += '\\'.repeat(ters * 2) + '\\"'; ters = 0; continue; }
+    sonuc += '\\'.repeat(ters) + ch;
+    ters = 0;
   }
-  return [...args, ...ekler];
+  return sonuc + '\\'.repeat(ters * 2) + '"';
 }
 
-// Köprüyü verilen aralıklardaki ilk gerçekten boş porta oturtur; ajan aralığı doluysa genel aralığa taşar.
-export async function kopruDinle(sunucu, araliklar, dinleyici) {
-  const liste = Array.isArray(araliklar) ? araliklar : [araliklar];
-  for (const aralik of liste) {
-    for (let port = aralik.alt; port <= aralik.ust; port++) {
-      if (dinleyici.has(port)) continue;
-      const sonuc = await new Promise((cozum) => {
-        const dinlendi = () => {
-          sunucu.removeListener('error', dinlemedi);
-          cozum(null);
-        };
-        const dinlemedi = (e) => {
-          sunucu.removeListener('listening', dinlendi);
-          cozum(e);
-        };
-        sunucu.once('error', dinlemedi);
-        sunucu.once('listening', dinlendi);
-        sunucu.listen(port, '127.0.0.1');
-      });
-      if (!sonuc) return port;
-      if (sonuc.code !== 'EADDRINUSE') throw new Error('Köprü dinleyemedi (' + port + '): ' + sonuc.message);
-    }
+function psKacis(metin) {
+  return String(metin).replace(/'/g, "''");
+}
+
+function wmiKomutSatiri(uygulama, args) {
+  return [uygulama, ...args].map(winArgumanKacis).join(' ');
+}
+
+function wmiCalistir(komutSatiri) {
+  const ps = "$ProgressPreference='SilentlyContinue'; $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='" + psKacis(komutSatiri) + "'}; if ($r.ReturnValue -ne 0) { throw 'WMI süreç oluşturamadı: ' + $r.ReturnValue }; Write-Output $r.ProcessId";
+  const kod = Buffer.from(ps, 'utf16le').toString('base64');
+  try {
+    const cikti = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', kod], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 15000 });
+    return String(cikti).trim();
+  } catch (e) {
+    throw new Error('WMI başlatma başarısız: ' + (e.stderr ? String(e.stderr).trim() : e.message));
   }
-  throw new Error('Köprü için boş port kalmadı: ' + liste.map((a) => a.alt + '-' + a.ust).join(', '));
 }
 
-async function ana() {
-  const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
-  const config = configDosyadanOku(kok);
-  const ortam = gercekOrtam();
-  const sahip = sahipAdi();
-  let kira = null;
-  const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam });
-  const sunucu = gecikmeliKopru({ gercekPortAl: async () => (kira = await denetci.ac({ sahip })) });
-  const kopruPort = await kopruDinle(sunucu, kopruAranacakAraliklar(config, (process.env[AJAN_ENV] || '').trim()), await ortam.dinleyiciler());
-  const komut = chromeDevtoolsKomutu(config);
-  const cocuk = spawn(komut.komut, [...komut.args, ...mcpArgumanlari(config, kopruPort, process.argv.slice(2))], {
-    stdio: 'inherit',
-    env: { ...process.env, [GUNCELLEME_KAPATMA_ENV]: '1' }
-  });
-  let kapaniyor = false;
-  // MCP kapanınca tarayıcı açık kalır; yalnız bu oturumun kirasi bırakılır, başka ajanın örneği kapatılmaz.
-  const bitir = async (kod) => {
-    if (kapaniyor) return;
-    kapaniyor = true;
-    if (kira) {
-      try {
-        await denetci.kiraBirak({ pid: kira.pid, sahip });
-      } catch (e) {
-        console.error('Sarmalayıcı: kira bırakılamadı: ' + (e instanceof Error ? e.message : String(e)));
-      }
-    }
-    process.exit(kod);
-  };
-  let sinyalSayaci = 0;
-  for (const sinyal of ['SIGINT', 'SIGTERM']) {
-    process.on(sinyal, () => {
-      sinyalSayaci++;
-      if (sinyalSayaci === 1 && !cocuk.killed) {
-        cocuk.kill(sinyal);
-        // Yükseltme: kısa sürede kapanmazsa zorla bitir; Windows'ta süreç ağacı (cmd/npx torunları).
-        setTimeout(() => {
-          if (cocuk.exitCode === null && !cocuk.killed) {
-            if (process.platform === 'win32' && cocuk.pid) {
-              try { spawn('taskkill', ['/PID', String(cocuk.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch { /* yoksay */ }
-            }
-            cocuk.kill('SIGKILL');
-          }
-          bitir(1);
-        }, 3000).unref?.();
-      } else if (sinyalSayaci >= 2) {
-        bitir(1);
-      }
-    });
+function wmiBaslat(uygulama, args, { env = null } = {}) {
+  let komutSatiri;
+  if (env && Object.keys(env).length) {
+    const disarida = path.join(path.dirname(fileURLToPath(import.meta.url)), 'disarida.mjs');
+    const envArgs = [];
+    for (const [k, v] of Object.entries(env)) envArgs.push('--env', k + '=' + v);
+    komutSatiri = wmiKomutSatiri(process.execPath, [disarida, ...envArgs, '--', uygulama, ...args]);
+  } else {
+    komutSatiri = wmiKomutSatiri(uygulama, args);
   }
-  sunucu.on('error', (e) => console.error('Sarmalayıcı: köprü sunucu hatası: ' + e.message));
-  cocuk.on('error', async (e) => { console.error('Sarmalayıcı: MCP başlatılamadı: ' + e.message); await bitir(1); });
-  cocuk.on('exit', (kod) => { bitir(kod === null ? 1 : kod); });
+  const cikti = wmiCalistir(komutSatiri);
+  const pid = Number(cikti.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).pop());
+  return Number.isInteger(pid) && pid > 0 ? pid : 0;
 }
 
-import { realpathSync } from 'node:fs';
-function ayniDosyaMi(a, b) { const norm = (x) => { try { return realpathSync(x); } catch { return path.resolve(x); } }; const ka = norm(a), kb = norm(b); return process.platform === 'win32' || process.platform === 'darwin' ? ka.toLowerCase() === kb.toLowerCase() : ka === kb; }
-if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.url))) {
-  ana().catch((e) => hata(e instanceof Error ? e.message : String(e)));
+function canliMi(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
 }
+
+// Chrome gibi uzun ömürlü bir süreci başlatır: Windows'ta fastsh iş ağacının dışına WMI ile çıkar, POSIX'te detached bırakır.
+export function disaridaBaslat(uygulama, args, { platform = process.platform, env = null } = {}) {
+  if (platform === 'win32') {
+    const pid = wmiBaslat(uygulama, args, { env });
+    if (!pid) throw new Error('WMI başlatma PID döndürmedi: ' + uygulama);
+    return { pid, ciktiMi: () => !canliMi(pid) };
+  }
+  const cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore', env: env ? { ...process.env, ...env } : process.env });
+  cocuk.unref();
+  return { pid: cocuk.pid, ciktiMi: () => cocuk.exitCode !== null || cocuk.signalCode !== null };
+}
+
+// CLI arka plan sunucusunu (agent-browser/chrome-devtools daemon) başlatır; dönüşte süreç çalışmaya devam eder.
+export function disaridaKomutBaslat(uygulama, args, { platform = process.platform, env = {} } = {}) {
+  if (platform === 'win32') {
+    wmiBaslat(uygulama, args, { env });
+    return;
+  }
+  const cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore', env: { ...process.env, ...env } });
+  cocuk.unref();
+}
+
+================================================================================
+DOSYA: araclar/tarayici/disarida.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/disarida.mjs
+================================================================================
+#!/usr/bin/env node
+// WMI ile başlatılan komutun ortam değişkenlerini kurup hedefi çalıştırır; daemon başlatıcıların fastsh iş ağacından çıkmasını sağlar.
+import { spawnSync } from 'node:child_process';
+
+const ham = process.argv.slice(2);
+const ortam = { ...process.env };
+while (ham[0] === '--env') {
+  if (!ham[1] || !ham[1].includes('=')) {
+    console.error('Geçersiz --env değeri');
+    process.exit(2);
+  }
+  const ayir = ham[1].indexOf('=');
+  ortam[ham[1].slice(0, ayir)] = ham[1].slice(ayir + 1);
+  ham.splice(0, 2);
+}
+if (ham[0] === '--') ham.shift();
+if (!ham.length) {
+  console.error('Hedef komut gerekli');
+  process.exit(2);
+}
+const [hedef, ...argumanlar] = ham;
+const sonuc = spawnSync(hedef, argumanlar, { stdio: 'ignore', env: ortam, windowsHide: true });
+process.exit(sonuc.error ? 1 : (sonuc.status === null ? 1 : sonuc.status));
 
 ================================================================================
 DOSYA: araclar/tarayici/cekirdek.mjs
 RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/cekirdek.mjs
 ================================================================================
-import { execFile, spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { disaridaBaslat } from './komut.mjs';
 
 export const KOMUTLAR = Object.freeze(['ac', 'kapat', 'durum', 'kisayol']);
 export const MOD_PAYLASILAN = 'paylasilan';
@@ -1589,14 +1626,11 @@ export const MOD_AYRI = 'ayri';
 export const MOD_ELLE = 'elle';
 export const EN_BUYUK_PORT = 65535;
 export const VARSAYILAN_CHROME_PORTLARI = Object.freeze({ alt: 9222, ust: 9228 });
-export const VARSAYILAN_KOPRU_BASLANGICLARI = Object.freeze({ dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244, vscode: 9264, qoder: 9268, codebuddy: 9272, cline: 9276, codex: 9280, gemini: 9284 });
-export const VARSAYILAN_GENEL_KOPRU_PORTLARI = Object.freeze({ alt: 9248, ust: 9260 });
-export const KOPRU_GENISLIGI = 4;
 export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
 export const KILIT_ZAMAN_ASIMI_MS = 40000;
 export const KILIT_BEKLEME_MS = 25000;
 export const KILIT_OKUMA_DENEMESI = 5;
-export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.15.0';
+export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.17.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
 export const ACILIS_ADIM_MS = 500;
@@ -1708,32 +1742,10 @@ function portAraligiDogrula(ham, varsayilan, ad) {
   return { alt, ust };
 }
 
-// Ajan başına köprü başlangıç portlarını doğrular; verilmeyen ajan varsayılanında kalır, her ajan KOPRU_GENISLIGI ardışık port alır.
-function kopruBaslangiclariDogrula(ham) {
-  if (ham !== undefined && (!ham || typeof ham !== 'object' || Array.isArray(ham))) throw new Error('Config `kopruBaslangiclari` nesne olmalı: { "dsh": 9232 }');
-  const sonuc = { ...VARSAYILAN_KOPRU_BASLANGICLARI };
-  for (const [ajan, deger] of Object.entries(ham || {})) {
-    if (ajan === '__proto__' || !SAHIP_DESENI.test(ajan)) throw new Error('Config `kopruBaslangiclari` anahtarı geçersiz (1–64 karakter: harf, rakam, tire, nokta): ' + ajan);
-    sonuc[ajan] = tamSayi(deger, 'kopruBaslangiclari.' + ajan, 1, EN_BUYUK_PORT - KOPRU_GENISLIGI + 1);
-  }
-  return sonuc;
-}
-
-// Adlandırılmış port aralıklarının birbiriyle çakışmadığını doğrular: Chrome portu ile köprü portu, iki ajanın köprü aralığı aynı olamaz.
-function cakismaDogrula(araliklar) {
-  for (let i = 0; i < araliklar.length; i++) {
-    for (let j = i + 1; j < araliklar.length; j++) {
-      const [adA, a] = araliklar[i];
-      const [adB, b] = araliklar[j];
-      if (a.alt <= b.ust && b.alt <= a.ust) throw new Error('Config `' + adA + '` ile `' + adB + '` çakışıyor: ' + a.alt + '-' + a.ust + ' / ' + b.alt + '-' + b.ust);
-    }
-  }
-}
-
 // ~/.agents/tarayici.json içeriğini doğrular; eksik alanlara varsayılan değer verir.
 export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolute, platform = process.platform } = {}) {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) throw new Error('Tarayıcı config bir nesne olmalı');
-  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için `chromePortlari`, köprüler için `kopruBaslangiclari` ve `genelKopruPortlari` kullanın (KURULUM.md Aşama 3a)');
+  if (ham.portAraligi !== undefined) throw new Error('Config `portAraligi` kaldırıldı: Chrome için yalnız `chromePortlari` kullanın (KURULUM.md Aşama 3a)');
   const uygulama = dize(ham.uygulama);
   if (!uygulama || !mutlak(uygulama)) throw new Error('Config `uygulama` mutlak yol olmalı: ' + String(ham.uygulama));
   const yasakUygulama = dize(ham.yasakUygulama);
@@ -1741,29 +1753,16 @@ export function configDogrula(ham, { kok = os.homedir(), mutlak = path.isAbsolut
   if (yasakUygulama && yolEsit(uygulama, yasakUygulama, platform)) throw new Error('Config `uygulama` ile `yasakUygulama` aynı dosya olamaz: ' + uygulama);
   const hamSurum = dize(ham.chromeDevtoolsSurum) || VARSAYILAN_CHROME_DEVTOOLS_SURUM;
   if (!SURUM_DESENI.test(hamSurum)) throw new Error('Config `chromeDevtoolsSurum` geçersiz: ' + hamSurum);
-  const chromeDevtoolsYolu = dize(ham.chromeDevtoolsYolu);
-  if (chromeDevtoolsYolu && !mutlak(chromeDevtoolsYolu)) throw new Error('Config `chromeDevtoolsYolu` mutlak yol olmalı: ' + chromeDevtoolsYolu);
-  const hamEk = ham.ekArgumanlar === undefined ? [] : ham.ekArgumanlar;
-  if (!Array.isArray(hamEk) || hamEk.some((a) => typeof a !== 'string' || !a.trim())) throw new Error('Config `ekArgumanlar` boş olmayan dizgilerden oluşan dizi olmalı');
   const hamArkaPlan = ham.arkaPlanSekmeleri === undefined ? true : ham.arkaPlanSekmeleri;
   if (typeof hamArkaPlan !== 'boolean') throw new Error('Config `arkaPlanSekmeleri` doğru ya da yanlış olmalı: ' + String(ham.arkaPlanSekmeleri));
   const chromePortlari = portAraligiDogrula(ham.chromePortlari, VARSAYILAN_CHROME_PORTLARI, 'chromePortlari');
-  const genelKopruPortlari = portAraligiDogrula(ham.genelKopruPortlari, VARSAYILAN_GENEL_KOPRU_PORTLARI, 'genelKopruPortlari');
-  const kopruBaslangiclari = kopruBaslangiclariDogrula(ham.kopruBaslangiclari);
-  cakismaDogrula([['chromePortlari', chromePortlari], ['genelKopruPortlari', genelKopruPortlari], ...Object.entries(kopruBaslangiclari).map(([ajan, bas]) => ['kopruBaslangiclari.' + ajan, { alt: bas, ust: bas + KOPRU_GENISLIGI - 1 }])]);
   return {
     uygulama,
     yasakUygulama,
     chromePortlari,
-    kopruBaslangiclari,
-    genelKopruPortlari,
     profilKok: dize(ham.profilKok) || path.join(kok, 'tarayici-profiller'),
     chromeDevtoolsSurum: hamSurum,
-    chromeDevtoolsYolu,
-    slim: ham.slim === true,
-    headless: ham.headless === true,
-    arkaPlanSekmeleri: hamArkaPlan,
-    ekArgumanlar: [...hamEk]
+    arkaPlanSekmeleri: hamArkaPlan
   };
 }
 
@@ -2040,18 +2039,11 @@ export function gercekOrtam(platform = process.platform) {
   };
 
   const baslat = (uygulama, args) => {
-    const durum = { hata: null };
-    let cocuk;
     try {
-      cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore' });
+      return disaridaBaslat(uygulama, args, { platform });
     } catch (e) {
-      throw new Error('Ayrılan Chrome başlatılamadı: ' + uygulama + ' (' + e.code + ')');
+      throw new Error('Ayrılan Chrome başlatılamadı: ' + uygulama + ' (' + (e.code || e.message) + ')');
     }
-    cocuk.on('error', (e) => {
-      durum.hata = e;
-    });
-    cocuk.unref();
-    return { pid: cocuk.pid, ciktiMi: () => durum.hata !== null || cocuk.exitCode !== null || cocuk.signalCode !== null };
   };
 
   const sinyal = (pid, ad) => {
@@ -2356,148 +2348,143 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
 }
 
 ================================================================================
-DOSYA: araclar/tarayici/kopru.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/kopru.mjs
-================================================================================
-import net from 'node:net';
-
-export const BASLIK_SINIRI_BAYT = 16384;
-export const TEMBEL_BASLATMA_ZAMAN_ASIMI_MS = 30000;
-export const BEKLETME_TAMAMLAMA_MS = 50;
-export const YUKARI_BAGLANTI_ZAMAN_ASIMI_MS = 5000;
-export const HTTP_BOS_ZAMAN_ASIMI_MS = 120000;
-
-// Arabelleğin sonu, yeniden yazılacak dizginin başlangıcı olabiliyorsa o kadar bayt tutulur; tutulan kısım sonraki parçayla birleşir.
-function bekletmeUzunlugu(metin, eski) {
-  for (let n = Math.min(eski.length - 1, metin.length); n > 0; n--) {
-    if (eski.startsWith(metin.slice(metin.length - n))) return n;
-  }
-  return 0;
-}
-
-// Bayt akışında eşit uzunluklu bir dizgiyi yenisiyle değiştirir; bağlantı canlı tutulduğunda (veri kesilirse) tutulan kısım kısa süre sonra gönderilir.
-function akisYenidenYaz(kaynak, hedef, eski, yeni) {
-  let beklet = Buffer.alloc(0);
-  let zamanlayici = null;
-  const temizle = (tum) => tum.toString('latin1').split(eski).join(yeni);
-  const tamamla = () => {
-    zamanlayici = null;
-    if (!beklet.length) return;
-    const tutulan = beklet;
-    beklet = Buffer.alloc(0);
-    hedef.write(temizle(tutulan), 'latin1');
-  };
-  kaynak.on('data', (parca) => {
-    if (zamanlayici) clearTimeout(zamanlayici);
-    const tum = Buffer.concat([beklet, parca]);
-    beklet = tum.subarray(tum.length - bekletmeUzunlugu(tum.toString('latin1'), eski));
-    // Geri basınç: hedef tamponu doluysa kaynağı durdur, boşalınca sürdür.
-    if (!hedef.write(temizle(tum.subarray(0, tum.length - beklet.length)), 'latin1')) {
-      kaynak.pause();
-      hedef.once('drain', () => kaynak.resume());
-    }
-    if (beklet.length) zamanlayici = setTimeout(tamamla, BEKLETME_TAMAMLAMA_MS);
-  });
-  kaynak.on('end', tamamla);
-  kaynak.on('close', tamamla);
-  kaynak.on('error', tamamla);
-}
-
-// İstemci başlığını gerçek porta çevirir ve gerçek örneğin sağlıklı olduğu çevrim adresine bağlanır: Host satırı gerçek portu gösterir, HTTP yanıtları köprü portunu geri yazar.
-async function baglantiKur(istemci, baslik, kalan, gercekPortAl) {
-  // DNS yeniden bağlama koruması: gelen Host, köprünün kendi döngü adresi olmalı; yabancı Host tarayıcıya hiç ulaşmadan reddedilir.
-  const gelenHost = (/^host:\s*(.+)$/im.exec(baslik.toString('latin1')) || [])[1];
-  const beklenenHostlar = new Set(['127.0.0.1:' + istemci.localPort, 'localhost:' + istemci.localPort, '[::1]:' + istemci.localPort]);
-  if (!gelenHost || !beklenenHostlar.has(gelenHost.trim().toLowerCase())) {
-    const govde = JSON.stringify({ hata: 'Köprü yalnız kendi döngü adresinden gelen isteği kabul eder' });
-    istemci.end('HTTP/1.1 403 Forbidden\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
-    return;
-  }
-  let yukari = null;
-  let istemciKapandi = false;
-  // Erken kapatma: gerçek port beklenirken istemci kapanırsa upstream denemesi sahipsiz kalmaz.
-  const erkenKapanis = () => { istemciKapandi = true; if (yukari) yukari.destroy(); };
-  istemci.once('close', erkenKapanis);
-  let gercek;
-  try {
-    gercek = await gercekPortAl();
-  } catch (e) {
-    // İç hata ayrıntısı istemciye sızdırılmaz; günlük sunucu tarafında kalır.
-    console.error('Köprü: gerçek port alınamadı: ' + (e instanceof Error ? e.message : String(e)));
-    const govde = JSON.stringify({ hata: 'Köprü yukarı akışa bağlanamadı' });
-    if (!istemciKapandi) istemci.end('HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(govde) + '\r\nConnection: close\r\n\r\n' + govde);
-    return;
-  }
-  if (istemciKapandi) return;
-  const satirlar = baslik.toString('latin1').replace(/\r\n/g, '\n').split('\n');
-  const yukseltme = satirlar.some((s) => /^connection:/i.test(s) && /upgrade/i.test(s));
-  const yeniden = [satirlar[0], ...satirlar.slice(1).map((s) => (/^host:/i.test(s) ? 'Host: 127.0.0.1:' + gercek.port : s))].join('\r\n');
-  yukari = net.connect({ host: gercek.host, port: gercek.port });
-  const baglantiZamanlayici = setTimeout(() => yukari.destroy(new Error('upstream bağlantı zaman aşımı')), YUKARI_BAGLANTI_ZAMAN_ASIMI_MS);
-  yukari.once('connect', () => {
-    clearTimeout(baglantiZamanlayici);
-    const bosSure = yukseltme ? 0 : HTTP_BOS_ZAMAN_ASIMI_MS;
-    istemci.setTimeout(bosSure);
-    yukari.setTimeout(bosSure);
-    yukari.write(Buffer.concat([Buffer.from(yeniden, 'latin1'), kalan]));
-    if (yukseltme) yukari.pipe(istemci);
-    else akisYenidenYaz(yukari, istemci, '127.0.0.1:' + gercek.port + '/', '127.0.0.1:' + istemci.localPort + '/');
-    istemci.pipe(yukari);
-    istemci.resume();
-  });
-  const bosKapat = () => { istemci.destroy(); if (yukari) yukari.destroy(); };
-  istemci.on('timeout', bosKapat);
-  yukari.on('timeout', bosKapat);
-  yukari.on('error', () => { clearTimeout(baglantiZamanlayici); istemci.destroy(); });
-  yukari.on('close', () => { clearTimeout(baglantiZamanlayici); istemci.end(); });
-  istemci.on('close', () => { if (yukari) yukari.destroy(); });
-}
-
-// Gecikmeli köprü: ilk bağlantı gelene kadar tarayıcıya dokunmaz; her bağlantıda güncel gerçek portu ve adresini sorar, baytları iki yönde aktarır.
-export function gecikmeliKopru({ gercekPortAl }) {
-  return net.createServer((istemci) => {
-    istemci.setTimeout(TEMBEL_BASLATMA_ZAMAN_ASIMI_MS);
-    let tampon = Buffer.alloc(0);
-    let baglandi = false;
-    const ilerle = (parca) => {
-      if (baglandi) return;
-      tampon = Buffer.concat([tampon, parca]);
-      const sonCrLf = tampon.indexOf('\r\n\r\n');
-      const sonLf = sonCrLf < 0 ? tampon.indexOf('\n\n') : -1;
-      const son = sonCrLf >= 0 ? sonCrLf : sonLf;
-      const sonUzunluk = sonCrLf >= 0 ? 4 : 2;
-      if (son < 0) {
-        if (tampon.length > BASLIK_SINIRI_BAYT) istemci.destroy();
-        return;
-      }
-      baglandi = true;
-      istemci.pause();
-      istemci.removeListener('data', ilerle);
-      const baslik = tampon.subarray(0, son + sonUzunluk);
-      const kalan = tampon.subarray(son + sonUzunluk);
-      tampon = null;
-      baglantiKur(istemci, baslik, kalan, gercekPortAl);
-    };
-    istemci.on('data', ilerle);
-    istemci.on('timeout', () => istemci.destroy());
-    istemci.on('error', () => istemci.destroy());
-  });
-}
-
-================================================================================
 DOSYA: araclar/tarayici/tarayici.mjs
 RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tarayici/tarayici.mjs
 ================================================================================
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSON_GIRINTI, argumanlariCoz, configDosyadanOku, gercekOrtam, kisayolSil, kisayolTanimi, kisayolYaz, tarayiciOlustur } from './cekirdek.mjs';
+import { agentBrowserKomutu, chromeDevtoolsKomutu, cdpAdresi, oturumAdi, abKomutArgumanlari, cdKomutArgumanlari, cdOturumKimligi, cdBaslatArgumanlari, disaridaKomutBaslat } from './komut.mjs';
+
+const OTURUM_BEKLEME_MS = 100;
+const OTURUM_BEKLEME_SINIRI_MS = 12000;
+const AB_YASAK_KOMUTLAR = Object.freeze(['connect']);
+const CD_YASAK_KOMUTLAR = Object.freeze(['start']);
+
+function sonSatirJson(metin) {
+  const satirlar = String(metin || '').trim().split(/\r?\n/).filter(Boolean);
+  for (let i = satirlar.length - 1; i >= 0; i--) {
+    try {
+      return JSON.parse(satirlar[i]);
+    } catch {
+      // önceki satır denenir
+    }
+  }
+  return null;
+}
+
+function bekle(ms) {
+  return new Promise((cozum) => setTimeout(cozum, ms));
+}
+
+function cikisKodu(sonuc, ad) {
+  if (sonuc.error) throw new Error(ad + ' çalıştırılamadı: ' + sonuc.error.message);
+  process.exitCode = sonuc.status === null ? 1 : sonuc.status;
+}
+
+async function abKomutu(ham) {
+  const args = [...ham];
+  let oturum = '';
+  if (args[0] === '--oturum') {
+    oturum = args[1] || '';
+    args.splice(0, 2);
+  }
+  if (!args.length) throw new Error('Kullanım: tarayici.mjs ab [--oturum ad] <agent-browser komutu>');
+  const ab = agentBrowserKomutu({ platform: process.platform });
+  if (['--help', '-h', '--version', '-V'].includes(args[0])) {
+    cikisKodu(spawnSync(ab.komut, [...ab.args, ...args], { stdio: 'inherit', windowsHide: true }), 'agent-browser');
+    return;
+  }
+  if (AB_YASAK_KOMUTLAR.includes(args[0])) throw new Error('agent-browser sarmalayıcısı bu komutu kabul etmez: ' + args[0]);
+  const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
+  const denetci = tarayiciOlustur({ config: configDosyadanOku(kok), kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam: gercekOrtam() });
+  const hedef = await denetci.ac({});
+  const cdp = cdpAdresi(hedef.host, hedef.port);
+  const ad = oturumAdi(process.env, oturum);
+  let bilgi = spawnSync(ab.komut, [...ab.args, '--session', ad, 'session', 'info', '--json'], { encoding: 'utf8', windowsHide: true });
+  let veri = sonSatirJson(bilgi.stdout);
+  let aktif = Boolean(veri && veri.data && veri.data.active === true);
+  let daemonPid = Number((veri && veri.data && veri.data.pid) || 0);
+  if (!aktif) {
+    disaridaKomutBaslat(ab.komut, [...ab.args, '--session', ad, '--cdp', cdp, 'tab'], { platform: process.platform });
+    const bitis = Date.now() + OTURUM_BEKLEME_SINIRI_MS;
+    while (Date.now() < bitis) {
+      await bekle(OTURUM_BEKLEME_MS);
+      bilgi = spawnSync(ab.komut, [...ab.args, '--session', ad, 'session', 'info', '--json'], { encoding: 'utf8', windowsHide: true });
+      veri = sonSatirJson(bilgi.stdout);
+      aktif = Boolean(veri && veri.data && veri.data.active === true);
+      if (aktif) {
+        daemonPid = Number(veri.data.pid || 0);
+        break;
+      }
+    }
+    if (!aktif) throw new Error('agent-browser oturumu başlatılamadı: ' + ad);
+  }
+  if (daemonPid) await denetci.ac({ sahip: 'ab-' + daemonPid });
+  const sonuc = spawnSync(ab.komut, [...ab.args, ...abKomutArgumanlari(ad, cdp, args)], { stdio: 'inherit', windowsHide: true });
+  cikisKodu(sonuc, 'agent-browser');
+}
+
+async function cdKomutu(ham) {
+  const args = [...ham];
+  let oturum = '';
+  if (args[0] === '--oturum') {
+    oturum = args[1] || '';
+    args.splice(0, 2);
+  }
+  if (!args.length) throw new Error('Kullanım: tarayici.mjs cd [--oturum ad] <chrome-devtools komutu>');
+  const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
+  const config = configDosyadanOku(kok);
+  const cd = chromeDevtoolsKomutu(config, { platform: process.platform });
+  if (['--help', '-h', '--version', '-V'].includes(args[0])) {
+    cikisKodu(spawnSync(cd.komut, [...cd.args, ...args], { stdio: 'inherit', windowsHide: true }), 'chrome-devtools');
+    return;
+  }
+  if (CD_YASAK_KOMUTLAR.includes(args[0])) throw new Error('chrome-devtools sarmalayıcısı bu komutu kabul etmez: ' + args[0]);
+  const kimlik = cdOturumKimligi(oturumAdi(process.env, oturum));
+  if (args[0] === 'stop' || args[0] === 'status') {
+    cikisKodu(spawnSync(cd.komut, [...cd.args, ...cdKomutArgumanlari(kimlik, args)], { stdio: 'inherit', windowsHide: true }), 'chrome-devtools');
+    return;
+  }
+  const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam: gercekOrtam() });
+  const hedef = await denetci.ac({});
+  const cdp = cdpAdresi(hedef.host, hedef.port);
+  const beklenen = '--browser-url=' + cdp + '/';
+  const durumOku = () => {
+    const sonuc = spawnSync(cd.komut, [...cd.args, 'status', '--sessionId', kimlik], { encoding: 'utf8', windowsHide: true });
+    const metin = String(sonuc.stdout || '') + String(sonuc.stderr || '');
+    const pid = Number((/pid=(\d+)/.exec(metin) || [])[1] || 0);
+    const uygun = metin.includes('daemon is running') && metin.includes(beklenen) && metin.includes('--no-performance-crux') && metin.includes('--no-usage-statistics');
+    return { metin, pid, uygun };
+  };
+  let durum = durumOku();
+  if (!durum.uygun) {
+    if (durum.metin.includes('daemon is running')) spawnSync(cd.komut, [...cd.args, 'stop', '--sessionId', kimlik], { stdio: 'ignore', windowsHide: true });
+    const baslat = cdBaslatArgumanlari({ sessionId: kimlik, cdpUrl: cdp, arkaPlanSekmeleri: config.arkaPlanSekmeleri });
+    disaridaKomutBaslat(cd.komut, [...cd.args, ...baslat], { platform: process.platform, env: { CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1', CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: '1' } });
+    const bitis = Date.now() + OTURUM_BEKLEME_SINIRI_MS;
+    while (Date.now() < bitis) {
+      await bekle(OTURUM_BEKLEME_MS);
+      durum = durumOku();
+      if (durum.uygun) break;
+    }
+    if (!durum.uygun) throw new Error('chrome-devtools daemon başlatılamadı: ' + kimlik);
+  }
+  if (durum.pid) await denetci.ac({ sahip: 'cd-' + durum.pid });
+  const sonuc = spawnSync(cd.komut, [...cd.args, ...cdKomutArgumanlari(kimlik, args)], { stdio: 'inherit', windowsHide: true });
+  cikisKodu(sonuc, 'chrome-devtools');
+}
 
 // Komut satırı girişi: TARAYICI_KOK ortam değişkeni config ve kayıt dosyalarının kökünü değiştirir (test için); `kisayol` tanımı basar, yazar ya da siler.
 async function ana() {
+  const ham = process.argv.slice(2);
+  if (ham[0] === 'ab') return abKomutu(ham.slice(1));
+  if (ham[0] === 'cd') return cdKomutu(ham.slice(1));
   const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
-  const ayar = argumanlariCoz(process.argv.slice(2));
+  const ayar = argumanlariCoz(ham);
   let sonuc;
   if (ayar.komut === 'kisayol') {
     const tanim = kisayolTanimi(configDosyadanOku(kok), { yer: ayar.yer, port: ayar.port });
@@ -2555,22 +2542,8 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/tara
     "alt": 9222,
     "ust": 9228
   },
-  "kopruBaslangiclari": {
-    "dsh": 9232,
-    "zcode": 9236,
-    "antigravity": 9240,
-    "opencode": 9244
-  },
-  "genelKopruPortlari": {
-    "alt": 9248,
-    "ust": 9260
-  },
   "arkaPlanSekmeleri": true,
-  "chromeDevtoolsSurum": "1.15.0",
-  "slim": false,
-  "headless": false,
-  "ekArgumanlar": []
-}
+  "chromeDevtoolsSurum": "1.17.0"\n}
 
 ================================================================================
 DOSYA: araclar/yerel/yerel-araclar.mjs
@@ -3071,7 +3044,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { komutYoluBul, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;
@@ -3476,7 +3449,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: ortak çekirdek iki dilde aynı; Türkçe bölüm köprü talimatı ve Code Mode notları (ZCode köprüsü, OpenCode); İngilizce bölüm kural dosyalarına yazılan yönetilen blok."
-version: "v202612231731"
+version: "v202612252236"
 ---
 
 # Araç Talimatı
@@ -3506,7 +3479,7 @@ Bu sunucu repo araçlarının yerel yüzeyidir: `yerel_durum`, `ripwire` ve Trai
 2. Değişiklik kapsamı: köprü `ripwire` — değişiklik öncesi `kod_ara`, etki alanı `etki`, test seçimi `test_sec` (20+ dosyada dosyasız `kapi`), commit/PR öncesi test kapısı `kapi` + kalite farkı `kalite_kapi`, düzenleme sonrası sözleşme denetimi `duzen_kontrol`, silmeden önce güvenlik kontrolü `silme_kontrol`; hangi eylemin uygun olduğundan emin değilsen `oneri`. `kapi` çıkış 4 ve `kalite_kapi` çıkış 2 işlevsel kapı sinyalidir; araç arızası değildir, düşüş ilkesini tetiklemez. Hangi komutun ne zaman koşacağını `ripwire-*` becerileri söyler — komut örneklerini doğrudan çalıştırma, köprü eylemine eşle; karşılığı olmayan bayrak kullanılmaz. Bu kapılar çalışan basamaktan bağımsızdır: kod değişikliğinde atlanmaz; köprü araç şemaları ertelenmişse önce araç aramasıyla yükle.
 3. Kesin sembol ve düzenleme: Serena — proje etkinleştirilir (basamak 2'deki iki çağrı), sonra `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` ve sembolik düzenleme araçları; her sembolik düzenlemeden hemen sonra `get_diagnostics_for_file` ile anlık LSP tanılarını denetle; mantıksal değişiklik birimi bitince test/commit öncesi ripwire `duzen_kontrol` sözleşme denetimini çalıştır (ikisi farklı sıklıkta ve sıradadır). Silme kararı önce `ripwire` `silme_kontrol`, uygulama Serena `safe_delete_symbol`. Bu repoda `replace_content` dosyayı CRLF ile yazabilir; düzenlemeden sonra LF'i doğrula (`git diff --check` / `git ls-files --eol`). Şemalar ertelenmişse araç aramasıyla yükle. `Active language servers` boşsa düşüş ilkesi uygulanır (`serena_repl` yoktur; araçlar tools modundadır).
 4. Karar ve hata kaydı: öğrenme köprü `trail` aracıyla yazılır (`not`; **Decided / Tried and ruled out / Watch out** bölümleriyle; dosya bağlantısı `touches`, eski kaydı devralma `replaces`), commit öncesi `kontrol` (`trail check --json`) koşar; `--base` yalnız diff tabanı içindir, `--team`/`--just-me` `trail init` kapsam bayraklarıdır. Karar kanıtı ve git-izli kural yalnız Trail learnings'tir; `.serena/memories/` yalnız makine-yerel proje bağlamı/özeti tutar, karar kanıtı sayılmaz. Trail MCP indeksi yoksa Trail'in bu repodaki yüzeyi budur; şema ertelenmişse araç aramasıyla yükle.
-5. Komut: Windows'ta fastsh — `run`, `run_batch`, `session`; `run_batch` içinde `cmds` paralel koşar, bağımlı adımlar `jobs` + `after` ile verilir; `# allow-shell` yalnız kabuk döngüsü, PowerShell cmdlet'i ve uzun iş (>30 sn) için; şema ertelenmişse araç aramasıyla yükle. Windows dışında (fastsh yok) çoklu komut için context-mode `ctx_batch`.
+5. Komut: Windows'ta fastsh — `run`, `run_batch`, `session`; `run_batch` içinde `cmds` paralel koşar, bağımlı adımlar `jobs` + `after` ile verilir; `# allow-shell` yalnız kabuk döngüsü, PowerShell cmdlet'i ve uzun iş (>30 sn) için; şema ertelenmişse araç aramasıyla yükle. Windows dışında (fastsh yok) çoklu komut için context-mode `ctx_batch`. Tarayıcı: günlük iş `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab <agent-browser komutu>` (snapshot `@e1`, fill/click, console, network, screenshot), derin teşhis `... tarayici.mjs cd <chrome-devtools komutu>` (heap, performans, source-map; becerilerdeki CLI örnekleri bu sarmalayıcıya eşlenir); ham `agent-browser`/`chrome-devtools` çağrılmaz, chrome-devtools MCP yoktur; `tarayici.mjs ac/durum/kapat` yaşam döngüsü ve ayrılmış Chrome kuralı geçerlidir.
 6. Büyük çıktı: context-mode — `ctx_execute`, `ctx_search`; büyük dosya/rapor/URL'yi tekrar okumak yerine `ctx_index` + `ctx_search`; bağlam sıkıştırıldıysa ya da oturum devam ettiyse ilk çağrı `ctx_resume`; sayı, hash ve tam liste komutla doğrulanır. Şemalar ertelenmişse araç aramasıyla yükle; büyük çıktı fastsh kanalından gelse de önce bağlam aracıyla işlenir.
 7. Doküman gerçeği: context7 — kullanılan sürümle; yalnız gerekli bölümü oku, öğrendiğini özetle ve kaydet, aynı konuyu yeniden sorgulama. Kod yazımından önce gerekli API ve parametre doğrulanır. Şema ertelenmişse araç aramasıyla yükle.
 
@@ -3542,7 +3515,7 @@ This server is the local surface of the repo tools: `yerel_durum`, `ripwire`, an
 2. Change scoping: ripwire — `kod_ara` (`--for`) before a change, `etki` for blast radius, `test_sec` to choose tests (use file-less `kapi` for 20+ files), `kapi` test gate and `kalite_kapi` quality delta before a commit or PR, `duzen_kontrol` contract check after an edit, `silme_kontrol` before deleting; when unsure which action fits, call `oneri`. `kapi` exit 4 and `kalite_kapi` exit 2 are functional gate signals, not tool failures; they do not trigger the drop principle. The `ripwire-*` skills say when — do not run their command examples directly, map them to the bridge action; flags without a bridge action are not used. These gates are independent of the working rung and are not skipped on code changes; if the bridge tool schemas are deferred, load them via tool search first.
 3. Exact symbols and edits: Serena — activate the project (the two calls in ladder step 2), then `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol` and the symbolic edit tools; immediately after every symbolic edit call `get_diagnostics_for_file` for instant LSP diagnostics; once a logical change unit is finished run ripwire `duzen_kontrol` before tests/commit (the two checks differ in frequency and order). For deletion first call `ripwire` `silme_kontrol`, then apply Serena `safe_delete_symbol`. In this repo `replace_content` may write CRLF; verify LF after editing (`git diff --check` / `git ls-files --eol`). Load schemas via tool search if deferred. If `Active language servers` is empty, the drop principle applies (no `serena_repl`; tools mode only).
 4. Decisions and errors: record a learning through the bridge `trail` tool (`not` — Decided / Tried and ruled out / Watch out; `touches` file links, `replaces` superseded learning) and run `kontrol` (`trail check --json`) before a commit; `--base` is only the diff base and `--team`/`--just-me` are `trail init` scope flags. Decision evidence and git-tracked rules live only in Trail learnings; `.serena/memories/` holds only machine-local project context/summary and is not decision evidence. Where no Trail MCP index exists, this bridge is Trail's surface in the repo; load its schema via tool search if deferred.
-5. Commands: on Windows use fastsh `run`, `run_batch`, `session`; in `run_batch`, `cmds` run concurrently and dependent steps use `jobs` + `after`; `# allow-shell` only for shell loops, PowerShell cmdlets and long-running tasks (>30 s); load its schema via tool search if deferred. Off Windows (no fastsh), use context-mode `ctx_batch` for several commands.
+5. Commands: on Windows use fastsh `run`, `run_batch`, `session`; in `run_batch`, `cmds` run concurrently and dependent steps use `jobs` + `after`; `# allow-shell` only for shell loops, PowerShell cmdlets and long-running tasks (>30 s); load its schema via tool search if deferred. Off Windows (no fastsh), use context-mode `ctx_batch` for several commands. Browser: routine work `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab <agent-browser command>` (snapshot `@e1`, fill/click, console, network, screenshot), deep diagnosis `... tarayici.mjs cd <chrome-devtools command>` (heap, performance, source-map; CLI examples in skills map to this wrapper); never call raw `agent-browser`/`chrome-devtools`, there is no chrome-devtools MCP; `tarayici.mjs ac/durum/kapat` lifecycle and dedicated Chrome rules apply.
 6. Bulky output: context-mode (`ctx_execute`, `ctx_search`); use `ctx_index` + `ctx_search` for a large document/report/URL instead of re-reading it; after compaction or resume call `ctx_resume` first; confirm numbers, hashes and full lists with a command. Load schemas via tool search if deferred; bulky output is processed with context-mode even when it arrives via the `fastsh` channel.
 7. Documentation truth: context7, with the version in use. Read only the needed section, summarize and record what you learn, and do not re-query the same topic. Verify the needed API and parameters before writing code. Load its schema via tool search if deferred.
 
@@ -3559,15 +3532,15 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/mcp-
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { komutYoluBul } from './tarayici/sarmala.mjs';
+import { komutYoluBul } from './tarayici/komut.mjs';
 import { BLOK_ISARETLERI } from './kural-sozlesme.mjs';
 
-export const SUNUCULAR = Object.freeze(['context7', 'serena', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+export const SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+export const KALDIRILAN_SUNUCULAR = Object.freeze(['chrome-devtools']);
 
 export const ZAMAN_ASIMI_SN = Object.freeze({
   context7: 240,
   serena: 300,
-  'chrome-devtools': 60,
   'yerel-araclar': 300,
   'context-mode': 600,
   fastsh: 240,
@@ -3678,9 +3651,6 @@ function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
       args: ['start-mcp-server', '--context', SERENA_BAGLAMLARI[platform], '--project-from-cwd', '--agent-interface', 'tools', '--enable-web-dashboard', 'false', '--enable-gui-log-window', 'false'],
       env: { SERENA_USAGE_REPORTING: 'false' }
     };
-  }
-  if (ad === 'chrome-devtools') {
-    return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('tarayici', 'sarmala.mjs'))], env: { TARAYICI_AJAN: platform } };
   }
   if (ad === 'yerel-araclar') {
     return { ...temel, komut: process.execPath, args: [kokBetigi(kok, path.join('yerel', 'yerel-araclar.mjs'))], env: {} };
@@ -3904,6 +3874,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import {
+  KALDIRILAN_SUNUCULAR,
   KURUCU_SUNUCULARI,
   PLATFORM_ADLARI,
   PLATFORM_YOLLARI,
@@ -3987,13 +3958,18 @@ export function mcpGirdisiKoru(mevcut, hedef) {
   return sonuc;
 }
 
-export function mcpBirlestir(mevcut, hedefler) {
+export function mcpBirlestir(mevcut, hedefler, kaldirilacaklar = []) {
   const kaynak = nesneMi(mevcut, 'mcp sunucuları', '(birleştirme)');
   const sunucular = {};
   const eklenen = [];
   const guncellenen = [];
   const ayni = [];
+  const kaldirilan = [];
   for (const ad of Object.keys(kaynak)) {
+    if (kaldirilacaklar.includes(ad)) {
+      kaldirilan.push(ad);
+      continue;
+    }
     if (!Object.hasOwn(hedefler, ad)) sunucular[ad] = kaynak[ad];
   }
   for (const ad of Object.keys(hedefler)) {
@@ -4010,7 +3986,7 @@ export function mcpBirlestir(mevcut, hedefler) {
       guncellenen.push(ad);
     }
   }
-  return { sunucular, eklenen, guncellenen, ayni };
+  return { sunucular, eklenen, guncellenen, ayni, kaldirilan };
 }
 
 // Yönetilen grupları kendi türlerinin yerinde değiştirir, yenilerini sona ekler; yukarı akış gruplarına dokunmaz.
@@ -4289,14 +4265,14 @@ export function planOlustur(baglam, secenek = {}) {
       hedefSunucular[ad] = mcpGirdisiKoru(mevcutSunucular[ad], GIRDICI[platform](tarifler[ad]));
     }
     if (!mevcutSunucular.fastsh) uyarilar.push(platform + ': fastsh MCP girdisi yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
-    const sunucuSonuc = mcpBirlestir(mevcutSunucular, hedefSunucular);
+    const sunucuSonuc = mcpBirlestir(mevcutSunucular, hedefSunucular, KALDIRILAN_SUNUCULAR);
     const oge = {
       platform,
       tur: 'yapilandirma',
       yol: yapYolu,
       mevcutVar: fs.existsSync(yapYolu),
       hedefSunucular,
-      sunucuDegisikligi: { eklenen: sunucuSonuc.eklenen, guncellenen: sunucuSonuc.guncellenen, ayni: sunucuSonuc.ayni }
+      sunucuDegisikligi: { eklenen: sunucuSonuc.eklenen, guncellenen: sunucuSonuc.guncellenen, ayni: sunucuSonuc.ayni, kaldirilan: sunucuSonuc.kaldirilan }
     };
     if (platform === 'zcode') {
       const hedefKancalar = zcodeKancalari({ env, kok, platform });
@@ -4328,7 +4304,7 @@ export function planOlustur(baglam, secenek = {}) {
   }
   for (const oge of ogeler) {
     if (oge.tur === 'kural') continue;
-    const sunucuDegisir = oge.sunucuDegisikligi ? oge.sunucuDegisikligi.eklenen.length + oge.sunucuDegisikligi.guncellenen.length > 0 : false;
+    const sunucuDegisir = oge.sunucuDegisikligi ? oge.sunucuDegisikligi.eklenen.length + oge.sunucuDegisikligi.guncellenen.length + (oge.sunucuDegisikligi.kaldirilan || []).length > 0 : false;
     const kancaDegisir = oge.kancaDegisikligi
       ? oge.kancaDegisikligi.eklenen.length + oge.kancaDegisikligi.guncellenen.length + (oge.kancaDegisikligi.kaldirilan || []).length > 0
       : false;
@@ -4341,7 +4317,7 @@ export function planOlustur(baglam, secenek = {}) {
 function zcodeHedefNesnesi(mevcut, oge) {
   const hedef = JSON.parse(JSON.stringify(mevcut));
   const mcp = nesneMi(hedef.mcp, 'mcp', oge.yol);
-  const sunucuSonuc = mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular);
+  const sunucuSonuc = mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR);
   hedef.mcp = { ...mcp, servers: sunucuSonuc.sunucular };
   const hooks = nesneMi(hedef.hooks, 'hooks', oge.yol);
   const kancaSonuc = zcodeKancalariBirlestir(hooks.events, oge.hedefKancaGruplari);
@@ -4352,11 +4328,11 @@ function zcodeHedefNesnesi(mevcut, oge) {
 function mcpHedefNesnesi(mevcut, oge) {
   const hedef = JSON.parse(JSON.stringify(mevcut));
   if (oge.platform === 'antigravity') {
-    hedef.mcpServers = mcpBirlestir(nesneMi(hedef.mcpServers, 'mcpServers', oge.yol), oge.hedefSunucular).sunucular;
+    hedef.mcpServers = mcpBirlestir(nesneMi(hedef.mcpServers, 'mcpServers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR).sunucular;
     return hedef;
   }
   const mcp = nesneMi(hedef.mcp, 'mcp', oge.yol);
-  hedef.mcp = { ...mcp, servers: mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular).sunucular };
+  hedef.mcp = { ...mcp, servers: mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR).sunucular };
   return hedef;
 }
 
@@ -4370,6 +4346,9 @@ function ogeyiDogrula(oge) {
       : nesneMi(nesneMi(yeniden.mcp, 'mcp', oge.yol).servers, 'mcp.servers', oge.yol);
     for (const [ad, hedefGirdi] of Object.entries(oge.hedefSunucular)) {
       if (!isDeepStrictEqual(sunucular[ad], hedefGirdi)) return 'MCP girdisi doğrulanamadı: ' + ad + ' — ' + oge.yol;
+    }
+    for (const ad of KALDIRILAN_SUNUCULAR) {
+      if (Object.hasOwn(sunucular, ad)) return 'Kaldırılan MCP girdisi hâlâ var: ' + ad + ' — ' + oge.yol;
     }
     if (oge.platform === 'zcode') {
       const hooks = nesneMi(yeniden.hooks, 'hooks', oge.yol);
@@ -4417,7 +4396,7 @@ export function uygula(plan, baglam = {}) {
   const env = baglam.env || process.env;
   // Yazma kapısı: tüm platformların tarifleri ve kok betikleri denetlenir; biri eksikse hiçbir şeye yazılmaz.
   for (const platform of plan.platformlar) tarifleriCoz({ env, kok, platform });
-  const betikler = ['yerel/yerel-araclar.mjs', 'tarayici/sarmala.mjs'];
+  const betikler = ['yerel/yerel-araclar.mjs', 'tarayici/tarayici.mjs', 'tarayici/cekirdek.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs'];
   if (plan.platformlar.includes('antigravity') || plan.platformlar.includes('zcode')) betikler.push('kapanis-denetle.mjs');
   for (const parca of betikler) {
     const yol = path.join(kok, ...parca.split('/'));
@@ -4482,7 +4461,7 @@ export function uygula(plan, baglam = {}) {
     const dosyalar = [...manifest.dosyalar];
     const kancalar = [...manifest.kancalar];
     for (const oge of yazilanOgeler) manifestOgeleriniEkle(sunucular, dosyalar, kancalar, oge);
-    manifest.sunucular = sunucular;
+    manifest.sunucular = sunucular.filter((kayit) => !KALDIRILAN_SUNUCULAR.includes(kayit.ad));
     manifest.dosyalar = dosyalar;
     manifest.kancalar = kancalar;
     for (const yedek of yedekler) {
@@ -4739,7 +4718,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PLATFORM_ADLARI, varsayilanKok } from './mcp-tarifleri.mjs';
-import { komutYoluBul } from './tarayici/sarmala.mjs';
+import { komutYoluBul } from './tarayici/komut.mjs';
 
 const MANIFEST_ADI = 'kurulum.json';
 const FASTSH_BAK_UZANTI = '.fastsh.bak';

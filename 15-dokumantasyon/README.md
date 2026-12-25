@@ -1,6 +1,6 @@
 ---
 description: "Ajan platformları ve araçlar için resmî dokümantasyon bağlantıları (insan referansı)."
-version: "v202612201147"
+version: "v202612252236"
 ---
 
 # Dokümantasyon
@@ -35,7 +35,8 @@ Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; o yetm
 
 ## 2. Çekirdek Araçların Resmî Dokümanı
 
-- https://github.com/ChromeDevTools/chrome-devtools-mcp - Chrome DevTools MCP: bayraklar (`--browserUrl`, `--slim`, `--no-usage-statistics`), araç listesi, istemci yapılandırmaları.
+- https://github.com/ChromeDevTools/chrome-devtools-mcp - Chrome DevTools CLI + beceriler: `chrome-devtools start` bayrakları (`--browserUrl`, `--performanceCrux=false`, `--usageStatistics=false`), araç/komut listesi, bellek ve performans becerileri.
+- https://github.com/vercel-labs/agent-browser - agent-browser CLI: `--cdp`, oturum, `snapshot`/`@e` referansları, `vitals`, `trace`/`profiler`, `console`/`errors`, güncelleme ve yapılandırma.
 - https://developer.chrome.com/blog/remote-debugging-port - Chrome'un uzaktan hata ayıklama kuralları: kişisel Chrome'un varsayılan profilinde port yoluyla hata ayıklama Chrome 136'dan itibaren kapalı, Chrome for Testing eski davranışı korur.
 - https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging - MCP hata ayıklama kılavuzu: stdio sunucuları ortam değişkenlerinin yalnız sınırlı bir alt kümesini alır, `command` için mutlak yol önerilir.
 - https://github.com/trailhq/Trail-Code - Trail-Code: kurulum bayrakları, MCP sunucusu, CLI komutları, learning biçimi.

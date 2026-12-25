@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612252154"
+version: "v202612252236"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -110,6 +110,8 @@ Bu satırlar canlı MCP el sıkışması, CLI yardımı ya da kaynak koduyla do�
 | fastsh yüzeyi | `fastsh --version` 1.6.0; `fastsh --help` alt komutları; `fastsh run "fetch --help"` (2026-12-20) | MCP yüzeyi 3 araçtır (`run`, `run_batch`, `session`); `fetch` ayrı MCP aracı değil `run` içinde yerleşik komuttur (1 saat önbellek, `--raw/--fresh/--query/--section`). `arac-rolleri.md` ve `envanter.md` bu ayrımı yazar; WebFetch yönlendirmesi context-mode'da, resmî doküman gerçeği context7'dedir. |
 | ZCode kancaları ve düzen kapısı | ZCode 4.2.1 `zcode.cjs` kanca şeması (2026-12-20): Stop girdisi `hook_event_name`, `last_assistant_message`, `tool_call_count` (`toolCallCount`), `stop_hook_active` taşır; Stop çıktısı `{decision:"block", reason}` veya `{continue:true, additionalContext}` ile devam ister; `hooks.events` yedi olay, process alanları `type/command/args/timeoutMs/statusMessage`, command alanları `shell/timeout/async` ile sınırlıdır | `kapanis-denetle.mjs` ZCode Stop girdisini (eşik `toolCallCount` ≥ 10, `block` çıktısı) ve Antigravity biçimini birlikte destekler; `zcodeKancalari` Stop grubunu ekler; `ajan-yaz` `kapanis-denetle.mjs` kopyasını ZCode için de ister. `--duzen-kapisi` Serena sembolik düzenleme araçlarını ve fastsh yazma komutlarını da denetler; context-mode kancasının ZCode eşleşmesi `mcp__fastsh__.*` ile genişletilir. `dogrula --cevre` kanca alan/olay/matcher şemasını doğrular. |
 | Repo kalite ve damga denetimi | `ripwire . --quality-delta --json` (2026-12-20, 66df77a): `gating=0`, `regressions=0`, `minor=0`, `value-ref-excluded=15`; `.github/workflows/dogrula.yml` `pull_request` ve `workflow_dispatch` taşır; `dogrula.mjs` `docs/` dizinini damga denetiminden atlıyordu | Önceki 15 kapsanmamış etki ve karmaşıklık bulgusu mevcut HEAD'de kapanmıştır; `.ripwire_quality_acks` gerekçeli istisna kaydı belgelenir. `docs/` sürümlü üç belge artık damga/katalog/tag denetimine dahildir. CI `pull_request` zaten vardır; yalnız doğrudan dal `push`'u tetiklenmez (gerekirse `workflow_dispatch`). |
+
+| Tarayıcı geçişi (2026-12-25) | `chrome-devtools-mcp` 1.17.0 canlı `tools/list`: **38** araç; `--memoryDebugging` ile **51**; CLI 69 komut; `chrome-devtools start --performanceCrux=false --usageStatistics=false` daemon args'ında `--no-performance-crux --no-usage-statistics`; fastsh `run` başlattığı detached Chrome/daemon çocuklarını kapatır, WMI (`Invoke-CimMethod Win32_Process Create`) ile başlatılan Chrome/daemon sonraki çağrılarda yaşar; `agent-browser --cdp` daemon `tab` ile uyandırıldığında `console` geçmişi korunur | `tarayici.mjs ab/cd` sarmalayıcıları aynı ayrılmış Chrome'a CDP ile bağlanır; başlatma Windows'ta WMI, POSIX'te detached; telemetri bayrakları zorunlu; `chrome-devtools` MCP girdisi yoktur. |
 
 ## 4. Bilinen tuzaklar
 

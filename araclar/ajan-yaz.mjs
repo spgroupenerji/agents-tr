@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import {
+  KALDIRILAN_SUNUCULAR,
   KURUCU_SUNUCULARI,
   PLATFORM_ADLARI,
   PLATFORM_YOLLARI,
@@ -88,13 +89,18 @@ export function mcpGirdisiKoru(mevcut, hedef) {
   return sonuc;
 }
 
-export function mcpBirlestir(mevcut, hedefler) {
+export function mcpBirlestir(mevcut, hedefler, kaldirilacaklar = []) {
   const kaynak = nesneMi(mevcut, 'mcp sunucuları', '(birleştirme)');
   const sunucular = {};
   const eklenen = [];
   const guncellenen = [];
   const ayni = [];
+  const kaldirilan = [];
   for (const ad of Object.keys(kaynak)) {
+    if (kaldirilacaklar.includes(ad)) {
+      kaldirilan.push(ad);
+      continue;
+    }
     if (!Object.hasOwn(hedefler, ad)) sunucular[ad] = kaynak[ad];
   }
   for (const ad of Object.keys(hedefler)) {
@@ -111,7 +117,7 @@ export function mcpBirlestir(mevcut, hedefler) {
       guncellenen.push(ad);
     }
   }
-  return { sunucular, eklenen, guncellenen, ayni };
+  return { sunucular, eklenen, guncellenen, ayni, kaldirilan };
 }
 
 // Yönetilen grupları kendi türlerinin yerinde değiştirir, yenilerini sona ekler; yukarı akış gruplarına dokunmaz.
@@ -390,14 +396,14 @@ export function planOlustur(baglam, secenek = {}) {
       hedefSunucular[ad] = mcpGirdisiKoru(mevcutSunucular[ad], GIRDICI[platform](tarifler[ad]));
     }
     if (!mevcutSunucular.fastsh) uyarilar.push(platform + ': fastsh MCP girdisi yok — kurucunun (fastsh install --with-rules) mülküdür, ajan-yaz yazmaz');
-    const sunucuSonuc = mcpBirlestir(mevcutSunucular, hedefSunucular);
+    const sunucuSonuc = mcpBirlestir(mevcutSunucular, hedefSunucular, KALDIRILAN_SUNUCULAR);
     const oge = {
       platform,
       tur: 'yapilandirma',
       yol: yapYolu,
       mevcutVar: fs.existsSync(yapYolu),
       hedefSunucular,
-      sunucuDegisikligi: { eklenen: sunucuSonuc.eklenen, guncellenen: sunucuSonuc.guncellenen, ayni: sunucuSonuc.ayni }
+      sunucuDegisikligi: { eklenen: sunucuSonuc.eklenen, guncellenen: sunucuSonuc.guncellenen, ayni: sunucuSonuc.ayni, kaldirilan: sunucuSonuc.kaldirilan }
     };
     if (platform === 'zcode') {
       const hedefKancalar = zcodeKancalari({ env, kok, platform });
@@ -429,7 +435,7 @@ export function planOlustur(baglam, secenek = {}) {
   }
   for (const oge of ogeler) {
     if (oge.tur === 'kural') continue;
-    const sunucuDegisir = oge.sunucuDegisikligi ? oge.sunucuDegisikligi.eklenen.length + oge.sunucuDegisikligi.guncellenen.length > 0 : false;
+    const sunucuDegisir = oge.sunucuDegisikligi ? oge.sunucuDegisikligi.eklenen.length + oge.sunucuDegisikligi.guncellenen.length + (oge.sunucuDegisikligi.kaldirilan || []).length > 0 : false;
     const kancaDegisir = oge.kancaDegisikligi
       ? oge.kancaDegisikligi.eklenen.length + oge.kancaDegisikligi.guncellenen.length + (oge.kancaDegisikligi.kaldirilan || []).length > 0
       : false;
@@ -442,7 +448,7 @@ export function planOlustur(baglam, secenek = {}) {
 function zcodeHedefNesnesi(mevcut, oge) {
   const hedef = JSON.parse(JSON.stringify(mevcut));
   const mcp = nesneMi(hedef.mcp, 'mcp', oge.yol);
-  const sunucuSonuc = mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular);
+  const sunucuSonuc = mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR);
   hedef.mcp = { ...mcp, servers: sunucuSonuc.sunucular };
   const hooks = nesneMi(hedef.hooks, 'hooks', oge.yol);
   const kancaSonuc = zcodeKancalariBirlestir(hooks.events, oge.hedefKancaGruplari);
@@ -453,11 +459,11 @@ function zcodeHedefNesnesi(mevcut, oge) {
 function mcpHedefNesnesi(mevcut, oge) {
   const hedef = JSON.parse(JSON.stringify(mevcut));
   if (oge.platform === 'antigravity') {
-    hedef.mcpServers = mcpBirlestir(nesneMi(hedef.mcpServers, 'mcpServers', oge.yol), oge.hedefSunucular).sunucular;
+    hedef.mcpServers = mcpBirlestir(nesneMi(hedef.mcpServers, 'mcpServers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR).sunucular;
     return hedef;
   }
   const mcp = nesneMi(hedef.mcp, 'mcp', oge.yol);
-  hedef.mcp = { ...mcp, servers: mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular).sunucular };
+  hedef.mcp = { ...mcp, servers: mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular, KALDIRILAN_SUNUCULAR).sunucular };
   return hedef;
 }
 
@@ -471,6 +477,9 @@ function ogeyiDogrula(oge) {
       : nesneMi(nesneMi(yeniden.mcp, 'mcp', oge.yol).servers, 'mcp.servers', oge.yol);
     for (const [ad, hedefGirdi] of Object.entries(oge.hedefSunucular)) {
       if (!isDeepStrictEqual(sunucular[ad], hedefGirdi)) return 'MCP girdisi doğrulanamadı: ' + ad + ' — ' + oge.yol;
+    }
+    for (const ad of KALDIRILAN_SUNUCULAR) {
+      if (Object.hasOwn(sunucular, ad)) return 'Kaldırılan MCP girdisi hâlâ var: ' + ad + ' — ' + oge.yol;
     }
     if (oge.platform === 'zcode') {
       const hooks = nesneMi(yeniden.hooks, 'hooks', oge.yol);
@@ -518,7 +527,7 @@ export function uygula(plan, baglam = {}) {
   const env = baglam.env || process.env;
   // Yazma kapısı: tüm platformların tarifleri ve kok betikleri denetlenir; biri eksikse hiçbir şeye yazılmaz.
   for (const platform of plan.platformlar) tarifleriCoz({ env, kok, platform });
-  const betikler = ['yerel/yerel-araclar.mjs', 'tarayici/sarmala.mjs'];
+  const betikler = ['yerel/yerel-araclar.mjs', 'tarayici/tarayici.mjs', 'tarayici/cekirdek.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs'];
   if (plan.platformlar.includes('antigravity') || plan.platformlar.includes('zcode')) betikler.push('kapanis-denetle.mjs');
   for (const parca of betikler) {
     const yol = path.join(kok, ...parca.split('/'));
@@ -583,7 +592,7 @@ export function uygula(plan, baglam = {}) {
     const dosyalar = [...manifest.dosyalar];
     const kancalar = [...manifest.kancalar];
     for (const oge of yazilanOgeler) manifestOgeleriniEkle(sunucular, dosyalar, kancalar, oge);
-    manifest.sunucular = sunucular;
+    manifest.sunucular = sunucular.filter((kayit) => !KALDIRILAN_SUNUCULAR.includes(kayit.ad));
     manifest.dosyalar = dosyalar;
     manifest.kancalar = kancalar;
     for (const yedek of yedekler) {

@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612202034"
+version: "v202612252236"
 ---
 
 # Kurulum Bağımlılıkları
@@ -15,7 +15,7 @@ Bu dosya, `01-yuklenecekler/` envanterindeki araçların kurulabilmesi için ger
 | Python 3 | 3.10 | `python3 --version`; Windows `py --version` | uv tool, pipx ve Python bağımlı araçlar |
 | git | güncel kararlı | `git --version` | etiketli klon ve kaynak edinme |
 | uv | güncel kararlı | `uv --version` | envanterdeki `uv tool install` ve `uvx` satırları |
-| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Chrome DevTools MCP |
+| Google Chrome | güncel kararlı | Aşama 3a'da seçilen `uygulama` yolu | Tarayıcı katmanı (ayrılmış Chrome) |
 
 Windows notları (2026-12-19 ölçümü): `%USERPROFILE%\.local\bin` (uv ve ripwire ikilileri) ve `%APPDATA%\npm` (genel npm paketleri) kullanıcı PATH'inde olmak zorundadır; eksikse kurulum planına ayrı bir PATH adımı yazılır ve kullanıcı onayından sonra eklenir. `python`/`python3` çağrısı `WindowsApps` saplamasına (Mağaza yürütme diğer adı) çözülüyorsa önkoşul denetimi Python'u yok sayar ve kullanıcıdan "Uygulama yürütme diğer adları"nı kapatması istenir. Aşama 3a'da ayrılan test Chrome (Chrome for Testing) yoksa kurulum planına kullanıcı onaylı CfT indirme adımı yazılır; kişisel Chrome'a dokunulmaz.
 

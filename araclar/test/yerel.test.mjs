@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
 import { ARACLAR, duzenKapisi, kancaCiktisi, talimatMetni } from '../yerel/yerel-araclar.mjs';
-import { komutYoluBul } from '../tarayici/sarmala.mjs';
+import { komutYoluBul } from '../tarayici/komut.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));

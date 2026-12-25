@@ -45,7 +45,6 @@ function baglamKur(t) {
   fs.mkdirSync(path.join(kok, 'yerel'), { recursive: true });
   fs.mkdirSync(path.join(kok, 'tarayici'), { recursive: true });
   fs.writeFileSync(path.join(kok, 'yerel', 'yerel-araclar.mjs'), '// fixture');
-  fs.writeFileSync(path.join(kok, 'tarayici', 'sarmala.mjs'), '// fixture');
   fs.writeFileSync(path.join(kok, 'kapanis-denetle.mjs'), '// fixture');
   const appdata = geciciDizin(t, 'tarif-npm');
   for (const [paket, girdi] of NPM_PAKETLERI) {
@@ -59,7 +58,7 @@ function baglamKur(t) {
 }
 
 test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları, kanca sabitleri', () => {
-  assert.deepEqual([...SUNUCULAR], ['context7', 'serena', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+  assert.deepEqual([...SUNUCULAR], ['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
   for (const ad of SUNUCULAR) {
     assert.equal(Number.isInteger(ZAMAN_ASIMI_SN[ad]), true, ad);
     assert.ok(ZAMAN_ASIMI_SN[ad] >= 60, ad);
@@ -92,7 +91,7 @@ test('tarifleriCoz: her komut mutlak ve var olan; node tarifleri process.execPat
     assert.equal(typeof tarif.args, 'object', ad);
     assert.equal(typeof tarif.env, 'object', ad);
   }
-  for (const ad of ['context7', 'chrome-devtools', 'yerel-araclar', 'context-mode', 'officecli', 'trail']) {
+  for (const ad of ['context7', 'yerel-araclar', 'context-mode', 'officecli', 'trail']) {
     assert.equal(tarifler[ad].komut, process.execPath, ad);
   }
   assert.equal(tarifler.serena.komut, path.join(b.bin, 'serena' + BIN_SONEKI));
@@ -100,14 +99,13 @@ test('tarifleriCoz: her komut mutlak ve var olan; node tarifleri process.execPat
   assert.equal(tarifler.fastsh.komut, path.join(b.bin, 'fastsh' + BIN_SONEKI));
   assert.deepEqual(tarifler.serena.args.slice(0, 3), ['start-mcp-server', '--context', 'zcode']);
   assert.equal(tarifler['yerel-araclar'].args[0], path.join(b.kok, 'yerel', 'yerel-araclar.mjs'));
-  assert.equal(tarifler['chrome-devtools'].args[0], path.join(b.kok, 'tarayici', 'sarmala.mjs'));
   assert.equal(tarifler.context7.args[0], path.join(b.appdata, 'npm', 'node_modules', '@upstash', 'context7-mcp', 'dist', 'index.js'));
   assert.deepEqual(tarifler.officecli.args, [path.join(b.appdata, 'npm', 'node_modules', '@officecli', 'officecli', 'officecli.js'), 'mcp']);
   assert.deepEqual(tarifler.trail.args, [path.join(b.appdata, 'npm', 'node_modules', '@trailhq', 'trail-code', 'dist', 'bin', 'trail.js'), 'mcp']);
   assert.deepEqual(tarifler.fastsh.args, ['mcp']);
 });
 
-test('tarifleriCoz: platforma göre serena bağlamı, context-mode ajanı, TARAYICI_AJAN, ortam bayrakları', (t) => {
+test('tarifleriCoz: platforma göre serena bağlamı, context-mode ajanı ve ortam bayrakları', (t) => {
   const b = baglamKur(t);
   const serenaBaglami = { zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' };
   const cmAjanlari = { zcode: 'zcode', antigravity: 'gemini', opencode: 'opencode' };
@@ -120,7 +118,6 @@ test('tarifleriCoz: platforma göre serena bağlamı, context-mode ajanı, TARAY
     assert.equal(serena.args[serena.args.indexOf('--enable-gui-log-window') + 1], 'false', platform);
     const cm = tarifler['context-mode'];
     assert.equal(cm.args[cm.args.indexOf('--agent') + 1], cmAjanlari[platform], platform);
-    assert.equal(tarifler['chrome-devtools'].env.TARAYICI_AJAN, platform, platform);
     assert.equal(tarifler.trail.env.DO_NOT_TRACK, '1', platform);
     assert.equal(Object.keys(tarifler.docling.env).length, 6, platform);
     assert.deepEqual(tarifler.docling.args, ['--transport', 'stdio'], platform);

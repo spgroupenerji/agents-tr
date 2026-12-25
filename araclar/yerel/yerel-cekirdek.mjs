@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { komutYoluBul, shimIcinScript } from '../tarayici/sarmala.mjs';
+import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;

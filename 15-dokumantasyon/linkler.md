@@ -1,6 +1,6 @@
 ---
 description: "Resmî dokümantasyon bağlantı listesi; README ile aynı dış bağlantı dizisi."
-version: "v202612201147"
+version: "v202612252236"
 ---
 
 # Dokümantasyon Bağlantıları
@@ -29,6 +29,7 @@ version: "v202612201147"
 - https://opencode.ai/docs/config/
 - https://opencode.ai/docs/tr/
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
+- https://github.com/vercel-labs/agent-browser
 - https://developer.chrome.com/blog/remote-debugging-port
 - https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging
 - https://github.com/trailhq/Trail-Code

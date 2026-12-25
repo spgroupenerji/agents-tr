@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun sade bağlantı listesi."
-version: "v202612171748"
+version: "v202612252236"
 ---
 
 # Bağlantılar
@@ -13,6 +13,7 @@ version: "v202612171748"
 - https://github.com/oraios/serena
 - https://github.com/redhat-et/ripwire
 - https://github.com/ChromeDevTools/chrome-devtools-mcp
+- https://github.com/vercel-labs/agent-browser
 - https://github.com/DietrichGebert/ponytail
 - https://github.com/tt-a1i/simplify-codebase
 - https://github.com/BehiSecc/VibeSec-Skill

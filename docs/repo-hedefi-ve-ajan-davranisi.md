@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı README'deki hazır kurulum promptunu verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612252154"
+version: "v202612252236"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -20,7 +20,7 @@ Bu repo, ZCode, Antigravity ve OpenCode'da çalışan ajanların (1) uymak zorun
 
 **Kapsam gerçeği:** Ürün matrisi ([platformlar.md](../platformlar.md)) 10 platformu belgeler; otomatik yapılandırma yazıcıları (`araclar/mcp-tarifleri.mjs`, `araclar/ajan-yaz.mjs`) ZCode, Antigravity ve OpenCode'u doğrudan yazar, `araclar/proje-kur.mjs` proje katalogları bağlamında DSH'yi kapsar; DSH global MCP girdisi protokolle elle yazılır. Diğer platform satırları `doğrulanmalı`/elle kurulum referansıdır; `araclar/dogrula.mjs --cevre` tüm 10 platformu okur. Bu açıklamanın canlı doğrulanmış odağı üç platformdur; matristeki diğer satırlar ve VS Code (Copilot) referans olarak durur, otomatik yazıcı kapsamı dışındadır.
 
-Sürekli aktif çekirdek: `context7`, Trail-Code (`trail mcp`), context-mode, Serena, ripwire; Windows'ta ayrıca fastsh; tüm platformlarda sürekli etkin tarayıcı denetimi (`chrome-devtools` + `tarayıcı/`). Yerel araç köprüsü ripwire'ın tek ajan yüzeyini ve Trail'in öğrenme yüzeyini taşır. Ayrıntı: [README — Hedef ve Birleşim](../README.md#hedef-ve-birleşim), [araç rolleri](../01-yuklenecekler/arac-rolleri.md).
+Sürekli aktif çekirdek: `context7`, Trail-Code (`trail mcp`), context-mode, Serena, ripwire; Windows'ta ayrıca fastsh; tüm platformlarda sürekli etkin tarayıcı katmanı: günlük `agent-browser` CLI (`tarayici.mjs ab`), derin teşhis `chrome-devtools` CLI + becerileri (`tarayici.mjs cd`); chrome-devtools MCP girdisi yoktur. Yerel araç köprüsü ripwire'ın tek ajan yüzeyini ve Trail'in öğrenme yüzeyini taşır. Ayrıntı: [README — Hedef ve Birleşim](../README.md#hedef-ve-birleşim), [araç rolleri](../01-yuklenecekler/arac-rolleri.md).
 
 Dayanak: sahip tanımı (2026-12-19) "ajanlarda kullanılan ana kural dosyası ve ajanların kullanacağı araçların nasıl olacağını şekillendiriyoruz"; çözdüğü sorun: ajan başına ve makine başına farklı, eksik ya da çakışan kurulum; aynı kuralın farklı yerlerde farklı yazılması; "kuruldu" raporuna rağmen çalışmayan araç.
 

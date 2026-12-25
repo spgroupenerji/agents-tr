@@ -81,10 +81,8 @@ test('argumanlariCoz: kisayol geçersiz seçenekleri reddedilir', () => {
 test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   const config = configDogrula({ uygulama: path.join(os.tmpdir(), 'chrome.exe') }, { kok: path.join(os.tmpdir(), 'kok') });
   assert.deepEqual(config.chromePortlari, { alt: 9222, ust: 9228 });
-  assert.deepEqual(config.kopruBaslangiclari, { dsh: 9232, zcode: 9236, antigravity: 9240, opencode: 9244, vscode: 9264, qoder: 9268, codebuddy: 9272, cline: 9276, codex: 9280, gemini: 9284 });
-  assert.deepEqual(config.genelKopruPortlari, { alt: 9248, ust: 9260 });
   assert.equal(config.arkaPlanSekmeleri, true);
-  assert.equal(config.chromeDevtoolsSurum, '1.15.0');
+  assert.equal(config.chromeDevtoolsSurum, '1.17.0');
   assert.equal(config.profilKok, path.join(os.tmpdir(), 'kok', 'tarayici-profiller'));
   assert.equal(config.yasakUygulama, '');
 });
@@ -97,22 +95,9 @@ test('configDogrula: bozuk alanlar açıklayıcı hatayla reddedilir', () => {
   assert.throws(() => configDogrula({ uygulama: gecerli, chromePortlari: { alt: 9300, ust: 9222 } }, { kok }), /geçersiz/);
   assert.throws(() => configDogrula({ uygulama: gecerli, chromePortlari: { alt: 9222.5, ust: 9228 } }, { kok }), /geçersiz/);
   assert.throws(() => configDogrula({ uygulama: gecerli, chromeDevtoolsSurum: 'latest' }, { kok }), /geçersiz/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, ekArgumanlar: [' '] }, { kok }), /ekArgumanlar/);
   assert.throws(() => configDogrula({ uygulama: gecerli, yasakUygulama: gecerli }, { kok }), /aynı dosya olamaz/);
   assert.throws(() => configDogrula({ uygulama: gecerli, arkaPlanSekmeleri: 'evet' }, { kok }), /arkaPlanSekmeleri/);
   assert.throws(() => configDogrula({ uygulama: gecerli, portAraligi: { alt: 9300, ust: 9310 } }, { kok }), /`portAraligi` kaldırıldı/);
-});
-
-test('configDogrula: köprü aralıkları Chrome aralığıyla ve birbiriyle çakışamaz', () => {
-  const kok = path.join(os.tmpdir(), 'kok');
-  const gecerli = path.join(os.tmpdir(), 'ajan.exe');
-  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 9225 } }, { kok }), /çakışıyor/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 9233, zcode: 9235 } }, { kok }), /çakışıyor/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, genelKopruPortlari: { alt: 9242, ust: 9244 } }, { kok }), /çakışıyor/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, genelKopruPortlari: { alt: 9222, ust: 9223 } }, { kok }), /çakışıyor/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { 'boş luk': 9232 } }, { kok }), /kopruBaslangiclari/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: { dsh: 65534 } }, { kok }), /geçersiz/);
-  assert.throws(() => configDogrula({ uygulama: gecerli, kopruBaslangiclari: JSON.parse('{"__proto__": 9232}') }, { kok }), /kopruBaslangiclari/);
 });
 
 test('dinleyiciAyristir: netstat, ss ve lsof çıktısı aynı eşlemeyi verir', () => {
