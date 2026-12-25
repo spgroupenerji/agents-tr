@@ -1,6 +1,6 @@
 ---
 description: "Kontrol noktası — context7, Trail-Code, context-mode, Serena ve ripwire araçlarının upstream yapılarından hangilerinin kullanıldığı, hangilerinin kullanılmadığı ve nedeni; geliştirme adayları."
-version: "v202612231805"
+version: "v202612252154"
 ---
 
 # Beş Çekirdek Aracın Yapı-Kullanım Tablosu — Kontrol Noktası
@@ -116,6 +116,8 @@ version: "v202612231805"
 | Çok köklü repo ve uzak git URL (`ripwire <git-url>`, çoklu kök) | Uzak repoyu geçici klonlayıp haritalar; çok köklü çalışma | ❌ | Köprü tek çalışma dizini/yerel repo varsayar; günlük akışta uzak klon/ağ yok; çok köklü kullanım ihtiyaç değil. |
 
 ## Bilinçli boşluklar — geliştirme adayları (karar bekler)
+
+Bu adaylar açık borç değil, bilinçli kapsam dışıdır; ölçümle üstünlük kanıtlanırsa İ-12 uyarınca aynı yayında tabloya alınır.
 
 1. **Trail `trail_check_freshness`:** MCP şemasında açık; MCP sorguları grafiği zaten otomatik tazeler (`dist/graph/refresh.js`), bu yüzden rutin zorunlu çağrı değildir; yalnız sapma/CI teşhisi için elle çağrılır. `trail_find_all` ve `trail_file_api` talimata eklendi (2026-12-20).
 2. **context7 deneysel araçları / uzak HTTP ucu:** `diff-code`/`code-tools` harici kütüphane kaynak kodu ve sürüm farkı içindir; deney statüsünden çıkar ve ölçülebilir üstünlük kanıtlanırsa yalnız izole sürüm yükseltme profilinde değerlendirilir; `get-upgrade-guide` deneysel kalır ve ikinci doküman yüzeyi açılmaz (Tablo 1 kararı). Uzak uç yalnız hesap/anahtar kararı verilirse değerlendirilir.

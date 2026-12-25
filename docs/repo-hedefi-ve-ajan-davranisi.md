@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı README'deki hazır kurulum promptunu verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612231731"
+version: "v202612252154"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -8,13 +8,15 @@ version: "v202612231731"
 > **Bu dosya neyi ifade eder:** kullanıcı `README.md`'deki hazır kurulum promptunu ("Aşağıdaki repoyu KURULUM.md protokolüne göre global kur: …") bir ajana verdiğinde o ajan neye kavuşur (kurulum varsayılan olarak yalnız o ajanın platformuna yapılır; `KURULUM.md` §0); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
 > **Kaynak değil, açıklamadır.** Bunları repo yapar ya da yapması hedeflenir (bkz. Bölüm 3, Durum sütunu): ajanın kuralları ana kural dosyasında, araç sırası blokunda, kancalarda ve kurulum protokolünde yaşar. Görev başındaki ajan bu dosyayı okumaz; buradaki hiçbir cümle kural dosyasına yazılmaz.
 > **Terim:** "repo" denir, "depo" denmez; tanımı [ilkeler belgesinin](repo-ilkeleri.md) Terim satırı verir.
-> **Durum:** yürürlükte — son gözden geçirme 2026-12-20. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
+> **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
 
 ## 1. Reponun hedefi
 
 Bu repo, ZCode, Antigravity ve OpenCode'da çalışan ajanların (1) uymak zorunda olduğu **ana kural dosyasını** ve (2) **kullanacağı araçları** — hangi soruda hangi araç, hangi sırada, makinede nasıl kurulmuş — tek kaynaktan sağlar; böylece ajan her makinede ve her projede **aynı şekilde, en yüksek verimle ve en yüksek kararlılıkla** çalışır.
 
-**En iyi sonucu alacağımız yapıya ulaşmak:** Bu reponun nihai hedefi özelliklerin çokluğu değil; her aracın rol başına tek sahip olduğu, sık ve alternatifsiz yolların araca kodlandığı, bağlamı şişiren ikinci yüzeylerin açılmadığı, eksiklerin ölçüm ve kanıtla kapatıldığı, ajanın hedef–kritik sınır–doğrulama ölçütüyle kendi en iyi aracını ve kombinasyonunu seçtiği yapıdır. Her değişiklik bu yapıya yaklaştırıp yaklaştırmadığıyla değerlendirilir.
+**En iyi sonucu alacağımız yapıya ulaşmak:** Bu reponun nihai hedefi özelliklerin çokluğu değil; her aracın rol başına tek sahip olduğu, sık ve alternatifsiz yolların araca kodlandığı, bağlamı şişiren ikinci yüzeylerin açılmadığı, eksiklerin ölçüm ve kanıtla kapatıldığı, ajanın hedef–kritik sınır–doğrulama ölçütüyle kendi en iyi aracını ve kombinasyonunu seçtiği yapıdır. Her değişiklik bu yapıya yaklaştırıp yaklaştırmadığıyla değerlendirilir; yapı dondurulmaz.
+
+**En iyi sonuç sürekli revize edilir:** Daha iyi bir yöntem, araç, kanıt ya da ölçüm çıktığında hedef, belge, envanter, kural ve testler aynı yayında bu sonuca revize edilir (İ-12). Açık borçlar kapatılmadan ve yayın uzak repoya push edilmeden iş tamamlanmış sayılmaz.
 
 **Kapsam gerçeği:** Ürün matrisi ([platformlar.md](../platformlar.md)) 10 platformu belgeler; otomatik yapılandırma yazıcıları (`araclar/mcp-tarifleri.mjs`, `araclar/ajan-yaz.mjs`) ZCode, Antigravity ve OpenCode'u doğrudan yazar, `araclar/proje-kur.mjs` proje katalogları bağlamında DSH'yi kapsar; DSH global MCP girdisi protokolle elle yazılır. Diğer platform satırları `doğrulanmalı`/elle kurulum referansıdır; `araclar/dogrula.mjs --cevre` tüm 10 platformu okur. Bu açıklamanın canlı doğrulanmış odağı üç platformdur; matristeki diğer satırlar ve VS Code (Copilot) referans olarak durur, otomatik yazıcı kapsamı dışındadır.
 
@@ -108,5 +110,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-21 | 2026-12-20 üçüncü geçiş: `arac-talimati.md` TR/EN çekirdeği hizalandı (canlı doğrulama kuralı, `>30 sn`, `oneri`, çıkış 4/2 kapı sinyali, iki aşamalı Serena doğrulaması, sembolik düzenleme/CRLF, bellek sınırı); `envanter.md` tablo/çelişkileri ve zaman aşımı tek kaynağı düzeltildi; `.serena/memories/` sınırı hafıza politikası/araç rollerine yazıldı; `fastsh fetch` run yerleşiği olarak netleştirildi; ZCode Stop kapanış denetçisi, düzen kapısının Serena/fastsh kapsamı ve context-mode `mcp__fastsh__.*` eşleşmesi eklendi; `dogrula --cevre` kanca şemasını, `dogrula` sürümlü `docs/` belgelerini denetler; `olcum` Edit hata oranı eşiği eklendi. CI `pull_request`'in zaten var olduğu, kalite kapısının `gating=0` olduğu ve Antigravity DB'sinin protobuf olduğu kanıtla doğrulandı. |
 
 ## 7. Açık borçlar
+
+Bu bölüm İ-12 uyarınca izlenen açık borçları özetler; borç kapatılmadan veya gerekçeli karar kaydına bağlanmadan hedef tamamlanmış sayılmaz.
 
 Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.462/24.000 (538 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı ve H-09 yeni oturum kanca uyumu açık canlı doğrulamalardır. Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).

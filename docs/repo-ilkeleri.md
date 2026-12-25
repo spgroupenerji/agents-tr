@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612231805"
+version: "v202612252154"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -8,7 +8,7 @@ version: "v202612231805"
 > **Bu dosya neyi ifade eder:** ajanı hedefe ulaştırmaya çalışırken ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), H-01…H-12) **dikkat ettiğimiz noktalar ve çıkardığımız dersler** — kısaca, ki repoyu geliştirirken aynı karmaşa bir daha olmasın.
 > **Kim okur:** repoyu revize eden insan ve ajan. **Kim okumaz:** görev başındaki çalışan ajan ve kurulumu yapan ajan — bu dosya hiçbir kural dosyasına yazılmaz ve `llms-full.txt` içeriğine katılmaz.
 > **Terim:** *repo* = Git reposu: projenin dosyaları ve değişiklik geçmişi; yerel kopya ve uzak kopya. Belgelerde "repo" denir, "depo" denmez; kod tanımlayıcıları ve test değişken adları bu terim kuralının dışındadır.
-> **Durum:** yürürlükte — son gözden geçirme 2026-12-20. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir; yalnız sürümsüz `docs/README.md` kapsam dışıdır.
+> **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir; yalnız sürümsüz `docs/README.md` kapsam dışıdır.
 
 ## 1. Katman ayrımı — hangi belge neyi ifade eder
 
@@ -28,7 +28,7 @@ version: "v202612231805"
 
 ## 2. Sahibin ilkeleri
 
-Kaynak: sahibin 2026-12-19 ve 2026-12-20 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09 ve 2026-12-20 ekleri özet). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
+Kaynak: sahibin 2026-12-19, 2026-12-20 ve 2026-12-25 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09, 2026-12-20 ekleri ve A13 özet). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
 
 **İ-01 — Her araç, upstream'inin önerdiği kurulumla ve en güncel kararlı sürümüyle entegre edilir.** (A1; hedef: H-02…H-09)
 - *Neden:* "yalnız MCP" resmî parçaları (kural, beceri, kanca) söktü: fastsh kancasız iki oturumda hiç kullanılmadı, Serena'nın kancaları hiç kurulmadı, Trail'in ana sorgusu ajan yüzeyinde yoktu.
@@ -71,6 +71,10 @@ Kaynak: sahibin 2026-12-19 ve 2026-12-20 anlatımları; özgün metin bu dosyan�
 **İ-11 — Kontrolümüz sürekli yüklenen çekirdek araçlardadır; proje bazlı araçlar kullanıcınındır; çakışan yapılar önceden çözülür.** (A12; hedef: H-03, H-09, H-12)
 - *Neden:* proje bazlı kurulan araçları ve kullanıcının kendi proje kurallarını biz kontrol edemeyiz; yapımız onlarla çakışmamalı ve birbirinin işini yapan ikinci yüzey açmamalıdır.
 - *Nasıl:* rol başına tek sahip; aynı soruya ikinci araç çağrılmaz; yerel köprü ripwire ve Trail öğrenmesi için tek yüzey; proje katalogları global kuruluma girmez, yalnız açık proje isteğiyle kurulur; kurulum bilgi yolu ajanın kendi güncel becerisi → resmî doküman → 15-dokumantasyon bağlantısıdır.
+
+**İ-12 — En iyi sonuç her zaman hedeftir; daha iyi kanıtlanan sonuç neyse yapı, belge, kural ve araçlar ona revize edilir; ödün verilmez, borç bırakılmaz ve her kapanan yayın push edilir.** (A13; hedef: H-01, H-10, H-11)
+- *Neden:* "şimdilik yeterli" diye donan yapı sessiz borç biriktirir; daha iyi bir yol kanıtlandığında onu ertelemek veya dokunmamak işi eksik bırakır; kabul edilen sonucun kalıcı olması için yayınlanmış olması gerekir.
+- *Nasıl:* her değişiklik "en iyi sonuca yaklaştırıyor mu, borç bırakıyor mu?" sorusuyla değerlendirilir; her açık borç ya aynı işte kapatılır ya da gerekçeli karar kaydına bağlanır; daha iyi yöntem, araç, kanıt veya ölçüm çıkınca ilgili belge, envanter, kural bloku ve testler aynı yayında revize edilir; yayın damga + katalog satırı + release tag ile uzak repoya push edilir; kapanışta kanıt (komut, çıktı, tarih) ve varsa kalan karar açıkça yazılır.
 
 ## 3. Hedef başına dikkat noktası ve ders
 
@@ -139,6 +143,8 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 
 ## 6. Açık borçlar ve kararlar
 
+İ-12 uyarınca açık borç kalıcı değildir: her madde ya kapatılır ya gerekçeli karar kaydına bağlanır; yeni borç yalnız bu listede izlenir.
+
 1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 368 test yeşil, CI `push`/`pull_request` main ve `workflow_dispatch` ile izlenir.
 2. **Anayasa boyutu:** `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
 3. **Alt ajan kayıt gizliliği:** Koşu kaydına giren istek/yanıt ve ham çıktı `[MASKELI]` sır kalıpları (GitHub/API belirteçleri, `Authorization`, token/parola/api-key değerleri, URL kimlik bilgileri) ve `%USERPROFILE%`/`%LOCALAPPDATA%`/`%APPDATA%` ev yolu maskesiyle yazılır; ham çıktı kuyruğu 4000 karakterle sınırlıdır; sır/kişisel veri içeren istemler `sor` ile sürülmez (README).
@@ -146,9 +152,9 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 5. **Antigravity ölçümü:** Konuşma DB'leri protobuf adım/payload taşır; `olcum.mjs` metadata `call` alanından araç adlarını sayar, token ve durum ayrıştırma `doğrulanmalı`dır. ZCode/OpenCode ve köprü JSONL kayıtları tam ölçülür; Antigravity için token/durum okuması şema doğrulanınca ayrı iş olarak açılır.
 6. **Canlı doğrulama açığı:** `context7` canlı kullanım ölçümü (H-02) ve yeni oturumda kanca uyumu/`--duzen-kapisi` davranışı (H-09) yeni oturumda kapatılacak; `ctx_purge` yalnız kullanıcı onaylı hassas veri temizliğinde elle çağrılır (günlük akışta kapalı).
 
-## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 özetleri)
+## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 ve 2026-12-25 özetleri)
 
-Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12) sahibin o günkü anlatımının özetidir.
+Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12) ve 2026-12-25 eki (A13) sahibin o günkü anlatımının özetidir.
 
 - **A1** (İ-01) Her repoyu kendi önerilen kurulum türüne göre en doğru şekilde kuralım; "yalnızca MCP" gibi yaklaşımlarımız eskide kalmış ve hatalı olduğu durumlar var ve kurduğumuz reponun en güncel halinden faydalanalım.
 - **A2** (İ-02) Her ajana tek tek kurulum yapmak yerine desteklenen ortak noktaları (örneğin skill dizini) seçelim.
@@ -162,3 +168,4 @@ Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler ko
 - **A10** (İ-07; yeniden yazım — sahibin onayladığı kısa ifade, özgün sözcele değil) Her zaman aynı geçen ve alternatifsiz yol araç olarak tek kez kodlanır ve ajana hazır verilir; sabit işlem kural metnine yazılmaz.
 - **A11** (İ-10; 2026-12-20 anlatımından özet) Ajanı adım adım yönetmeyiz; hedefi, kritik sınırları ve doğrulama ölçütünü veririz. Çok fazla yol gösterirsek ajanın performansı düşer, odak kaybı olur; ajan doğru kombinasyonlarla kendini en üst seviyeye taşımayı hedeflemelidir.
 - **A12** (İ-11; 2026-12-20 anlatımından özet) Proje bazlı kurulan araçları biz kontrol edemeyiz; bizim kontrolümüz sürekli yüklenecek çekirdek araçlardır. Çakışan yapılar önceden çözülür; kurulumda bilgi yolu ajanın kendi güncel kurulum becerisi → resmî doküman (bağlantılar 15-dokumantasyon'dadır).
+- **A13** (İ-12; 2026-12-25 anlatımından özet) Her zaman push edilecek en mükemmel sonu nasıl alırız? Daha iyi sonuç ne ise her zaman ona revize oluruz; bundan asla ödün vermeyiz, asla kaçmayız, borç bırakmayız.
