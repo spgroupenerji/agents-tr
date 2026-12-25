@@ -329,7 +329,7 @@ test('hazirlikOlc: dil sunucusu durumu proje yapılandırmasını ölçer (proje
   assert.match(satirIci.kanit, /^ikili: \/sahte\/serena; dil sunucuları: typescript; /);
   const tirnakli = olc('language_servers:\n  - "typescript" # not\n\n# açıklama\nencoding: utf-8\n');
   assert.equal(tirnakli.durum, 'yapilandirilmis');
-  assert.match(tirnakli.not, /dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi$/);
+  assert.match(tirnakli.not, /dil sunucuları: typescript; oturumda `initial_instructions` yeterli \(proje etkin\); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi$/);
   assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding, search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories]\n').kanit, /excluded_tools: onboarding, search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories$/);
   assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding]\n').kanit, /excluded_tools: onboarding; eksik: search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories$/);
   assert.match(olc('language_servers: [typescript]\n').kanit, /excluded_tools yok; proje yüzeyi daraltılmamış/);
@@ -350,7 +350,7 @@ test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; ç
   fs.writeFileSync(projeYml, 'language_servers:\n- typescript\n');
   const yon = (yok) => hazirlikOlc({ home, dizin, bul: sahteAracBul(yok), env: {}, platform: 'win32' }).yonlendirme;
   assert.match(yon([]), /^1\. basamak: kod aracı .*`trail_repo_map`/);
-  assert.equal(yon(['trail']), '2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`');
+  assert.equal(yon(['trail']), '2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır');
   assert.match(yon(['trail', 'serena']), /^3\. basamak: kapsam aracı `kod_ara`\/`etki`/);
   assert.equal(yon(['ripwire', 'trail', 'serena']), '4. basamak: metin arama ve okuma; düşüşü bildir');
   // İndekssiz kod aracı birinci basamak sayılmaz.
@@ -717,9 +717,9 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
   const canli = cikti.additionalContext.split('\n\n')[0].split('\n');
   assert.deepEqual(canli, [
     '## Bu oturum için hazırlık',
-    '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
+    '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
-    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.',
+    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.',
     '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
     '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__trail__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
   ]);
@@ -769,8 +769,8 @@ test('--talimat canlı bloğu: çalışma dizini repo değilse alttaki git repos
   const cikti = kancaCiktisi({ session_id: 'dene-7', cwd: ev, hook_event_name: 'SessionStart', source: 'startup' }, { home: ev, bul: sahteAracBul(['trail', 'ripwire']), simdi: new Date('2026-12-19T20:00:00.000Z') });
   const canli = cikti.additionalContext.split('\n\n')[0].split('\n');
   assert.ok(canli.some((s) => s.startsWith('- Çalışma dizini `' + ev + '` bir repo değil; alttaki repo `' + alt + '` için ölçüldü')), canli.join('\n'));
-  assert.ok(canli.includes('- Hazır olanlar (' + alt + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `yok` — ikili bulunamadı.'), canli.join('\n'));
-  assert.ok(canli.includes('- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.'), canli.join('\n'));
+  assert.ok(canli.includes('- Hazır olanlar (' + alt + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `yok` — ikili bulunamadı.'), canli.join('\n'));
+  assert.ok(canli.includes('- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.'), canli.join('\n'));
   assert.ok(canli.some((s) => s.includes('ertelenmişse')), canli.join('\n'));
 });
 

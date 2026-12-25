@@ -30,7 +30,7 @@ const KANCA_TALIMAT_TURU = 'talimat';
 const KANCA_DUZEN_TURU = 'duzen-kapisi';
 const KANCA_KAPANIS_TURU = 'kapanis';
 const SERENA_KANCA_EYLEMLERI = Object.freeze({ activate: 'serena-activate', remind: 'serena-remind', reset: 'serena-reset', cleanup: 'serena-cleanup' });
-const CM_ESLESME_GENIS = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
+export const ZCODE_KAPALI_EKLENTILER = Object.freeze(['browser-use@zcode-plugins-official']);
 const GIRDICI = Object.freeze({ zcode: zcodeGirdisi, antigravity: antigravityGirdisi, opencode: opencodeGirdisi });
 const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'yedekler', 'temizlenenler']);
 const KIPLER = Object.freeze(['plan', 'uygula', 'kayit']);
@@ -403,6 +403,15 @@ export function planOlustur(baglam, secenek = {}) {
       const kancaSonuc = zcodeKancalariBirlestir(hooks.events, hedefKancalar);
       oge.hedefKancaGruplari = hedefKancalar;
       oge.kancaDegisikligi = { eklenen: kancaSonuc.eklenen, guncellenen: kancaSonuc.guncellenen, kaldirilan: kancaSonuc.kaldirilan };
+      const plugins = nesneMi(mevcutYap.plugins, 'plugins', yapYolu);
+      const eklentiler = nesneMi(plugins.enabledPlugins, 'plugins.enabledPlugins', yapYolu);
+      const eklentiDegisikligi = { eklenen: [], guncellenen: [], ayni: [] };
+      for (const ad of ZCODE_KAPALI_EKLENTILER) {
+        if (!Object.hasOwn(eklentiler, ad)) eklentiDegisikligi.eklenen.push(ad);
+        else if (eklentiler[ad] !== false) eklentiDegisikligi.guncellenen.push(ad);
+        else eklentiDegisikligi.ayni.push(ad);
+      }
+      oge.eklentiDegisikligi = eklentiDegisikligi;
     }
     ogeler.push(oge);
     if (platform === 'antigravity') {
@@ -428,7 +437,10 @@ export function planOlustur(baglam, secenek = {}) {
     const kancaDegisir = oge.kancaDegisikligi
       ? oge.kancaDegisikligi.eklenen.length + oge.kancaDegisikligi.guncellenen.length + (oge.kancaDegisikligi.kaldirilan || []).length > 0
       : false;
-    oge.durum = !oge.mevcutVar ? 'ekleme' : (sunucuDegisir || kancaDegisir ? 'guncelleme' : 'ayni');
+    const eklentiDegisir = oge.eklentiDegisikligi
+      ? oge.eklentiDegisikligi.eklenen.length + oge.eklentiDegisikligi.guncellenen.length > 0
+      : false;
+    oge.durum = !oge.mevcutVar ? 'ekleme' : (sunucuDegisir || kancaDegisir || eklentiDegisir ? 'guncelleme' : 'ayni');
   }
   const degisiklik = ogeler.filter((oge) => oge.durum === 'ekleme' || oge.durum === 'guncelleme' || oge.durum === 'yazilacak').length;
   return { olusturma: new Date().toISOString(), surum: secenek.surum || '', kok, ev, depo, platformlar, ogeler, uyarilar, degisiklik };
@@ -442,6 +454,10 @@ function zcodeHedefNesnesi(mevcut, oge) {
   const hooks = nesneMi(hedef.hooks, 'hooks', oge.yol);
   const kancaSonuc = zcodeKancalariBirlestir(hooks.events, oge.hedefKancaGruplari);
   hedef.hooks = { ...hooks, enabled: true, events: kancaSonuc.events };
+  const plugins = nesneMi(hedef.plugins, 'plugins', oge.yol);
+  const enabledPlugins = { ...nesneMi(plugins.enabledPlugins, 'plugins.enabledPlugins', oge.yol) };
+  for (const ad of ZCODE_KAPALI_EKLENTILER) enabledPlugins[ad] = false;
+  hedef.plugins = { ...plugins, enabledPlugins };
   return hedef;
 }
 

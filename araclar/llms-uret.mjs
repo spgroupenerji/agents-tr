@@ -37,7 +37,11 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/ajan-yaz.mjs', aciklama: 'Ajan yapılandırması yazıcı: plan | uygula | kayit (MCP girdileri, kancalar, kural bloku, kurulum manifesti)' },
   { yol: 'araclar/temizle.mjs', aciklama: 'Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir' },
   { yol: 'araclar/kapanis-denetle.mjs', aciklama: 'Antigravity ve ZCode Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi' },
-  { yol: 'araclar/olcum.mjs', aciklama: 'Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti' }
+  { yol: 'araclar/olcum.mjs', aciklama: 'Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti' },
+  { yol: 'araclar/serena-proje.mjs', aciklama: 'Serena proje yapılandırması yazıcısı: language_servers, sekiz excluded_tools, memories temizliği (idempotent, yedekli)' },
+  { yol: 'araclar/beceri-uyarla.mjs', aciklama: 'Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı' },
+  { yol: 'araclar/yerel/serena-sabitleri.mjs', aciklama: 'Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı' },
+  { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)' }
 ];
 
 // İndekste listelenecek ek repo dosyaları (tam paketi şişirmeden ham erişim için).

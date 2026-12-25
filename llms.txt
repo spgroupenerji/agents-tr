@@ -56,6 +56,10 @@
 - [araclar/temizle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/temizle.mjs): Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir
 - [araclar/kapanis-denetle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kapanis-denetle.mjs): Antigravity ve ZCode Stop kancası: son model raporunu §2.8 biçimine göre denetleyen kapanış denetçisi
 - [araclar/olcum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/olcum.mjs): Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti
+- [araclar/serena-proje.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/serena-proje.mjs): Serena proje yapılandırması yazıcısı: language_servers, sekiz excluded_tools, memories temizliği (idempotent, yedekli)
+- [araclar/beceri-uyarla.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/beceri-uyarla.mjs): Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı
+- [araclar/yerel/serena-sabitleri.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/serena-sabitleri.mjs): Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı
+- [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)
 
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
 

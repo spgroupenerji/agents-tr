@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
+import { SERENA_ZORUNLU_HARICLER } from './serena-sabitleri.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;
@@ -84,10 +85,9 @@ const TRAIL_INDEKSIZ_NOTU = 'proje var ama indeks yok; MCP 0 araç listeler, hat
 const TRAIL_INDEKSLI_NOTU = 'proje var, indeks (.trail/cache/.graph/wiring.json ya da eski graft/.graph/wiring.json) var';
 const SERENA_PROJE_YOK_NOTU = 'project.yml yok; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_DIL_YOK_NOTU = 'language_servers boş; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
-const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
-const SERENA_ZORUNLU_HARICLER = Object.freeze(['onboarding', 'search_for_pattern', 'read_memory', 'write_memory', 'edit_memory', 'delete_memory', 'rename_memory', 'list_memories']);
+const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
 const YONLENDIRME_KOD_ARACI = '1. basamak: kod aracı (harita/kod arama) — ilk çağrı `trail_repo_map` (repoya yabancıysan), yoksa `trail_find_code`';
-const YONLENDIRME_DIL_SUNUCUSU = '2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`';
+const YONLENDIRME_DIL_SUNUCUSU = '2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır';
 const YONLENDIRME_KAPSAM_ARACI = '3. basamak: kapsam aracı `kod_ara`/`etki` (köprü) — ilk çağrı `kod_ara` (görev metniyle)';
 const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir';
 

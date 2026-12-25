@@ -728,3 +728,32 @@ test('CLI çıktısı ev ve npm yollarını maskeler; --maskesiz kapatır', (t) 
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.includes(ev), true);
 });
+
+test('CLI uygula: ZCode browser-use eklentisi devre dışı bırakılır, diğer eklentiler korunur', (t) => {
+  const ortam = kokOrtami(t);
+  const ev = geciciDizin(t, 'yaz-ev');
+  const depo = depoOrtami(t);
+  const configYolu = path.join(ev, '.zcode', 'cli', 'config.json');
+  fs.mkdirSync(path.dirname(configYolu), { recursive: true });
+  fs.writeFileSync(configYolu, JSON.stringify({
+    plugins: {
+      enabledPlugins: {
+        'computer-use@zcode-plugins-official': true,
+        'browser-use@zcode-plugins-official': true,
+        'baska@market': false
+      }
+    }
+  }));
+  const argular = ['--platform', 'zcode', ...ortamArgulari(ev, ortam.kok, depo)];
+
+  let r = cli(['uygula', ...argular], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  const zc = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  assert.equal(zc.plugins.enabledPlugins['browser-use@zcode-plugins-official'], false);
+  assert.equal(zc.plugins.enabledPlugins['computer-use@zcode-plugins-official'], true);
+  assert.equal(zc.plugins.enabledPlugins['baska@market'], false);
+
+  r = cli(['plan', ...argular], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /değişiklik yok/);
+});

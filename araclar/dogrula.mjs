@@ -64,7 +64,7 @@ const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
-const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs', 'tarayici/cekirdek.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs'];
+const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs', 'tarayici/cekirdek.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs', 'serena-proje.mjs', 'beceri-uyarla.mjs', 'yerel/serena-sabitleri.mjs', 'surum.mjs'];
 const BECERI_KOKLERI = [
   ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity/Qoder)'],
   ['.gemini/config/skills', 'Antigravity eklenti'],

@@ -1,6 +1,6 @@
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612260054"
+version: "v202612260125"
 ---
 
 # Hafıza Politikası
@@ -16,7 +16,7 @@ Kalıcı bilgi tek doğru değildir: her kayıt tarih, yazar ve varsa kod bağı
 | Kişisel öğrenme | `~/.trail/` (`trail note --personal`) | Kullanıcının kendi kurulumu ve alışkanlıkları | Yalnız o makinede |
 | Serbest not | `docs/` | Kullanıcının not defteri | Kural ve denetim yok |
 
-Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `14-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir. Serena'nın altı bellek aracı kapatılmıştır (`read_memory`, `write_memory`, `edit_memory`, `delete_memory`, `rename_memory`, `list_memories` `excluded_tools` kapsamındadır) ve `.serena/memories/` kaldırılmıştır; ikinci hafıza katmanı yoktur. Karar kanıtı ve git-izli kural yalnız Trail learnings'tedir (`trail note` / köprü `trail` `not`; `trail check` / köprü `kontrol`). **Bu repoya özel:** `.trail/` git dışıdır (`.gitignore:21`); öğrenmeler yerel kalır; `trail init --team` ve CI `trail build --check` bu repoda kullanılmaz, harita `trail build` ile `.trail/cache` altında kurulur. Kurulum ve güncellemede her makinede `.serena/project.yml` `excluded_tools` listesi sekiz aracı içerir ve `.serena/memories/` kaldırılır.
+Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan her oturuma learnings ile başlar ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `14-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir. Serena'nın altı bellek aracı kapatılmıştır (`read_memory`, `write_memory`, `edit_memory`, `delete_memory`, `rename_memory`, `list_memories` `excluded_tools` kapsamındadır) ve `.serena/memories/` kaldırılmıştır; ikinci hafıza katmanı yoktur. Karar kanıtı ve git-izli kural yalnız Trail learnings'tedir (`trail note` / köprü `trail` `not`; `trail check` / köprü `kontrol`). **Bu repoya özel:** `.trail/` git dışıdır (`.gitignore:21`); öğrenmeler yerel kalır; `trail init --team` ve CI `trail build --check` bu repoda kullanılmaz, harita `trail build` ile `.trail/cache` altında kurulur. Kurulum ve güncellemede her makinede `node araclar/serena-proje.mjs --proje <dizin>` çalıştırılır: `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` içerir, `.serena/memories/` kaldırılır.
 
 ## Learning kaydı
 

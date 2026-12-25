@@ -237,7 +237,7 @@ export function duzenKapisi(girdi, { home = os.homedir(), env = process.env, pla
   const mevcutHedefler = uygunHedefler.filter((hedef) => fs.existsSync(hedef));
   const eksikler = [];
   if (mevcutHedefler.length && serenaProjeDurumu(kokDizin).durum === 'yapilandirilmis' && durum.serena !== true) {
-    eksikler.push('Serena: `initial_instructions` → `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`; `get_symbols_overview`/`find_symbol` ile incele; sembolik araçları (`replace_symbol_body`, `insert_after_symbol`, `insert_before_symbol`, `safe_delete_symbol`) tercih et, dosya düzeyi için `replace_content` kullan; düzenleme sonrası LF doğrula (`git diff --check`)');
+    eksikler.push('Serena: proje etkinse `initial_instructions` yeterli; proje etkin değilse ve araç yüzeyinde varsa `activate_project(project=' + kokDizin + ', session=<oturum kimliği>)`; `get_symbols_overview`/`find_symbol` ile incele; sembolik araçları (`replace_symbol_body`, `insert_after_symbol`, `insert_before_symbol`, `safe_delete_symbol`) tercih et, dosya düzeyi için `replace_content` kullan; düzenleme sonrası LF doğrula (`git diff --check`)');
   }
   let ripwireVar = false;
   try {

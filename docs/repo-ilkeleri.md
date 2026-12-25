@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612260054"
+version: "v202612260125"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -103,7 +103,7 @@ Bu satırlar canlı MCP el sıkışması, CLI yardımı ya da kaynak koduyla do�
 
 | Tespit | Kanıt | Sonuç / ders |
 | --- | --- | --- |
-| Serena proje araç dışlaması | `.serena/project.yml` `excluded_tools: [onboarding, search_for_pattern]`; canlı MCP `tools/list` (2026-12-20): proje içi ZCode 20, Antigravity 20; proje dışı 23/24 | Yalnız kullanılmayan iki araç dışlanır. Altı bellek aracı `.serena/memories/` ile kalıcı bellek için kullanılıyor; dışlanmaz. Araç sayısını varsayma, el sıkışmayla doğrula. |
+| Serena proje araç dışlaması | `.serena/project.yml` `excluded_tools: [onboarding, search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories]`; canlı MCP `tools/list` (2026-12-26): proje içi ZCode 14, Antigravity/OpenCode 14; proje dışı 23/24 | Sekiz araç dışlanır (onboarding, search_for_pattern, altı bellek aracı); `.serena/memories/` kaldırılmıştır; karar kanıtı Trail learnings'tedir. Yazıcı `araclar/serena-proje.mjs`; araç sayısını varsayma, el sıkışmayla doğrula. |
 | Trail MCP tazeliği | `dist/graph/refresh.js` `ensureFreshGraph` ve `dist/mcp/tools.js`: her sorgudan önce grafik otomatik tazelenir; `trail_check_freshness` `NO_REFRESH_TOOLS` içindedir | `trail_check_freshness` rutin zorunlu adım değil, yalnız sapma/CI teşhisidir; her oturumda çağırmak gereksiz maliyettir. |
 | Trail arama araçları | MCP şeması (2026-12-20): `trail_find_all` indeksli dosyalarda regex aramasıdır (tüm eşleşmeler; çoklu sorgu değil); `trail_file_api` dosya imza/aralık görünümüdür | `trail_find_code` top-N kaçırabilir → tüm eşleşmede `trail_find_all`; tam dosya okumadan önce `trail_file_api`; `trail_find_all` "çoklu sorgu" sanılmaz. |
 | ripwire köprü kapıları | `ripwire --help` 0.7.2: `--edit-check`, `--quality-delta`, `--safe-delete`; köprü eylemleri `duzen_kontrol`, `kalite_kapi`, `silme_kontrol`; `--quality-delta` çıkış 2 | Çıkış 2 engelleyen kalite bulgusudur, hata değil; bayrak desteği `--help` ile önbellekli denetlenir, eski sürümde net hata verilir. `ripwire --doctor` kurulum kanıtı; `--scan-skills` beceri kopya öncesi taramasıdır. |
