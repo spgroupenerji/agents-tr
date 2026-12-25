@@ -39,7 +39,7 @@ export const KANCA_ZAMAN_ASIMI_MS = 5000;
 // Resmî ZCode kanca sözleşmesi (zcode-guide 0.3.0): SessionStart eşleşme değerleri startup|resume|fork|clear|compact; hepsi kapsanır.
 export const TALIMAT_ESLESME = 'startup|resume|fork|clear|compact';
 // Düzen kapısı eşleyicisi: Serena/ripwire/trail/context-mode/fastsh çağrıları oturum işareti koyar; kapı Edit/Write, Serena sembolik düzenlemesi ve fastsh yazma komutunu denetler.
-export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$';
+export const DUZEN_ESLESME = '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__ripwire)$';
 
 // Platforma özel tarif değerleri: serena --context ve context-mode --agent ölçülen kurulumlardan.
 const SERENA_BAGLAMLARI = Object.freeze({ zcode: 'zcode', antigravity: 'antigravity', opencode: 'ide' });
@@ -151,7 +151,9 @@ export function tarifleriCoz(baglam) {
 }
 
 export function zcodeGirdisi(tarif) {
-  return { type: 'stdio', command: tarif.komut, args: tarif.args, env: tarif.env, enabled: true, timeoutMs: tarif.zamanAsimiSn * 1000 };
+  const girdi = { type: 'stdio', command: tarif.komut, args: tarif.args };
+  if (tarif.env && Object.keys(tarif.env).length) girdi.env = tarif.env;
+  return { ...girdi, enabled: true, timeoutMs: tarif.zamanAsimiSn * 1000 };
 }
 
 export function antigravityGirdisi(tarif) {

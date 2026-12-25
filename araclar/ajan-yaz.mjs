@@ -59,20 +59,10 @@ function kancaGrupTuru(grup) {
   return '';
 }
 
-// context-mode kancasının eşleşmesini fastsh MCP çıktısını da kapsayacak biçimde genişletir; upstream grupları korunur.
-export function contextModeEslesmeleriniGenislet(events) {
-  const sonuc = {};
-  for (const [olay, liste] of Object.entries(nesneMi(events, 'hooks.events', '(genişletme)'))) {
-    if (!Array.isArray(liste)) { sonuc[olay] = liste; continue; }
-    sonuc[olay] = liste.map((grup) => {
-      const hooks = Array.isArray(grup && grup.hooks) ? grup.hooks : [];
-      const cmVar = hooks.some((kanca) => [kanca && kanca.args && kanca.args[0], kanca && kanca.command].some((deger) => typeof deger === 'string' && deger.includes('context-mode')));
-      if (!cmVar || typeof grup.matcher !== 'string' || grup.matcher.includes('mcp__fastsh__')) return grup;
-      if (!grup.matcher.includes('mcp__context-mode__ctx_')) return grup;
-      return { ...grup, matcher: grup.matcher.replace('mcp__context-mode__ctx_', 'mcp__fastsh__.*|mcp__context-mode__ctx_') };
-    });
-  }
-  return sonuc;
+// context-mode kendi hook gruplarını kanonik matcher ve sonda taşır; yönetilen gruplar onların önüne eklenir.
+function contextModeGrubuMu(grup) {
+  const hooks = Array.isArray(grup && grup.hooks) ? grup.hooks : [];
+  return hooks.some((kanca) => [kanca && kanca.args && kanca.args[0], kanca && kanca.command].some((deger) => typeof deger === 'string' && deger.includes('context-mode')));
 }
 
 // Kullanıcı eklediği ortam anahtarlarını (ör. CONTEXT7_API_KEY) tarife güncellemesinde korur; hedef anahtarlar kazanır.
@@ -142,7 +132,8 @@ export function zcodeKancalariBirlestir(events, yonetilen) {
       const tur = kancaGrupTuru(hedefGrup);
       const sira = turSira.get(tur);
       if (sira === undefined) {
-        liste.push(hedefGrup);
+        const cmSira = liste.findIndex((grup) => contextModeGrubuMu(grup));
+        if (cmSira === -1) liste.push(hedefGrup); else liste.splice(cmSira, 0, hedefGrup);
         eklenen.push(olay + ':' + tur);
         continue;
       }
@@ -410,10 +401,8 @@ export function planOlustur(baglam, secenek = {}) {
       const hooks = nesneMi(mevcutYap.hooks, 'hooks', yapYolu);
       if (!contextModeKancasiVar(hooks.events)) uyarilar.push(platform + ': context-mode kancaları yok — kurucunun (context-mode setup) mülküdür, ajan-yaz yazmaz');
       const kancaSonuc = zcodeKancalariBirlestir(hooks.events, hedefKancalar);
-      const genis = contextModeEslesmeleriniGenislet(kancaSonuc.events);
       oge.hedefKancaGruplari = hedefKancalar;
       oge.kancaDegisikligi = { eklenen: kancaSonuc.eklenen, guncellenen: kancaSonuc.guncellenen, kaldirilan: kancaSonuc.kaldirilan };
-      oge.contextModeDegisir = !isDeepStrictEqual(genis, kancaSonuc.events);
     }
     ogeler.push(oge);
     if (platform === 'antigravity') {
@@ -439,7 +428,7 @@ export function planOlustur(baglam, secenek = {}) {
     const kancaDegisir = oge.kancaDegisikligi
       ? oge.kancaDegisikligi.eklenen.length + oge.kancaDegisikligi.guncellenen.length + (oge.kancaDegisikligi.kaldirilan || []).length > 0
       : false;
-    oge.durum = !oge.mevcutVar ? 'ekleme' : (sunucuDegisir || kancaDegisir || oge.contextModeDegisir ? 'guncelleme' : 'ayni');
+    oge.durum = !oge.mevcutVar ? 'ekleme' : (sunucuDegisir || kancaDegisir ? 'guncelleme' : 'ayni');
   }
   const degisiklik = ogeler.filter((oge) => oge.durum === 'ekleme' || oge.durum === 'guncelleme' || oge.durum === 'yazilacak').length;
   return { olusturma: new Date().toISOString(), surum: secenek.surum || '', kok, ev, depo, platformlar, ogeler, uyarilar, degisiklik };
@@ -452,7 +441,7 @@ function zcodeHedefNesnesi(mevcut, oge) {
   hedef.mcp = { ...mcp, servers: sunucuSonuc.sunucular };
   const hooks = nesneMi(hedef.hooks, 'hooks', oge.yol);
   const kancaSonuc = zcodeKancalariBirlestir(hooks.events, oge.hedefKancaGruplari);
-  hedef.hooks = { ...hooks, enabled: true, events: contextModeEslesmeleriniGenislet(kancaSonuc.events) };
+  hedef.hooks = { ...hooks, enabled: true, events: kancaSonuc.events };
   return hedef;
 }
 
@@ -486,7 +475,6 @@ function ogeyiDogrula(oge) {
       if (hooks.enabled !== true) return 'hooks.enabled true değil: ' + oge.yol;
       const tekrar = zcodeKancalariBirlestir(hooks.events, oge.hedefKancaGruplari);
       if (tekrar.eklenen.length + tekrar.guncellenen.length + tekrar.kaldirilan.length > 0) return 'Kanca grupları doğrulanamadı: ' + oge.yol;
-      if (!isDeepStrictEqual(contextModeEslesmeleriniGenislet(hooks.events), hooks.events)) return 'context-mode kanca eşleşmesi fastsh ile genişletilemedi: ' + oge.yol;
     }
     return '';
   }

@@ -272,7 +272,7 @@ test('hazirlikOlc: kod aracı durumu indeksi ölçer; .trail dizini tek başına
   fs.mkdirSync(path.join(sadeceTrail, '.trail'), { recursive: true });
   const indeksiz = olc(sadeceTrail);
   assert.equal(indeksiz.durum, 'indeksiz');
-  assert.match(indeksiz.not, /indeks yok; MCP 0 araç listeler, hata değildir; init proje yazımıdır$/);
+  assert.match(indeksiz.not, /proje var ama indeks yok; MCP 0 araç listeler, hata değildir; harita için `trail build` çalıştırılır$/);
   assert.match(indeksiz.kanit, /^ikili: \/sahte\/trail; /);
   const bosCache = path.join(kok, 'bos-cache');
   fs.mkdirSync(path.join(bosCache, '.trail', 'cache', '.graph'), { recursive: true });
@@ -287,6 +287,10 @@ test('hazirlikOlc: kod aracı durumu indeksi ölçer; .trail dizini tek başına
   fs.mkdirSync(path.join(eski, 'graft', '.graph'), { recursive: true });
   fs.writeFileSync(path.join(eski, 'graft', '.graph', 'wiring.json'), '{}');
   assert.equal(olc(eski).durum, 'indeksli');
+  const yalnizGraft = path.join(kok, 'yalniz-graft');
+  fs.mkdirSync(path.join(yalnizGraft, 'graft', '.graph'), { recursive: true });
+  fs.writeFileSync(path.join(yalnizGraft, 'graft', '.graph', 'wiring.json'), '{}');
+  assert.equal(olc(yalnizGraft).durum, 'indeksli');
   const projesiz = path.join(kok, 'projesiz');
   fs.mkdirSync(projesiz);
   assert.equal(olc(projesiz).durum, 'proje-yok');
@@ -294,7 +298,7 @@ test('hazirlikOlc: kod aracı durumu indeksi ölçer; .trail dizini tek başına
   fs.mkdirSync(path.join(home, '.trail'), { recursive: true });
   const projesizNot = olc(projesiz);
   assert.equal(projesizNot.durum, 'proje-yok');
-  assert.match(projesizNot.kanit, /^ikili: \/sahte\/trail; proje \.trail yok; init proje yazımıdır$/);
+  assert.match(projesizNot.kanit, /^ikili: \/sahte\/trail; proje \.trail\/graft yok; harita için `trail build` çalıştırılır$/);
   assert.equal(hazirlikOlc({ home, dizin: indeksli, bul: sahteAracBul(['trail']), env: {}, platform: 'win32' }).kanit.find((k) => k.ad === 'trail').durum, 'yok');
 });
 
@@ -716,8 +720,8 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
     '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`.',
-    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `kod_ara` → `etki` → `test_sec` → commit/PR öncesi `kapi`; karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
-    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
+    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
+    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__trail__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
   for (const girdi of [null, 'dizgi', 42, []]) {
@@ -770,7 +774,7 @@ test('--talimat canlı bloğu: çalışma dizini repo değilse alttaki git repos
   assert.ok(canli.some((s) => s.includes('ertelenmişse')), canli.join('\n'));
 });
 
-test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir kez reddeder; Serena çağrısı ve istisnalarda serbest bırakır', (t) => {
+test('duzenKapisi: mevcut kod dosyasında Serena incelemesi ve ripwire hazırlığı yoksa her denemede reddeder; hazırlık sonrası geçirir', (t) => {
   const ev = geciciDizin(t);
   const repo = path.join(ev, 'repo');
   fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
@@ -779,32 +783,46 @@ test('duzenKapisi: kod dosyasında Serena kullanılmadan ilk düzenlemeyi bir ke
   const dosya = path.join(repo, 'araclar', 'ornek.mjs');
   fs.mkdirSync(path.dirname(dosya), { recursive: true });
   fs.writeFileSync(dosya, 'export const x = 1;\n');
-  const serenaOrtami = { home: ev, bul: () => null };
+  const serenaOrtami = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
   const duzen = (oturum, d = dosya, arac = 'Edit') => duzenKapisi({ session_id: oturum, tool_name: arac, tool_input: { file_path: d } }, serenaOrtami);
   const ilk = duzen('o-1');
   assert.ok(ilk, 'ilk düzenleme reddedilmeli');
   const cozulen = JSON.parse(ilk);
   assert.equal(cozulen.hookSpecificOutput.hookEventName, 'PreToolUse');
   assert.equal(cozulen.hookSpecificOutput.permissionDecision, 'deny');
-  assert.match(cozulen.hookSpecificOutput.permissionDecisionReason, /replace_content/);
-  assert.ok(cozulen.hookSpecificOutput.permissionDecisionReason.includes(repo), cozulen.hookSpecificOutput.permissionDecisionReason);
-  assert.ok(cozulen.hookSpecificOutput.additionalContext.includes('replace_content'));
-  assert.equal(duzen('o-1'), null, 'ikinci deneme serbest');
-  assert.equal(duzenKapisi({ session_id: 'o-2', tool_name: 'mcp__serena__get_symbols_overview', tool_input: {} }, { home: ev }), null);
-  assert.equal(duzen('o-2'), null);
+  assert.match(cozulen.hookSpecificOutput.permissionDecisionReason, /Serena/);
+  assert.match(cozulen.hookSpecificOutput.permissionDecisionReason, /ripwire/);
+  assert.ok(duzen('o-1'), 'ikinci deneme de reddedilmeli');
+  assert.equal(duzenKapisi({ session_id: 'o-1', tool_name: 'mcp__serena__initial_instructions', tool_input: {} }, { home: ev }), null);
+  assert.ok(duzen('o-1'), 'initial_instructions Serena incelemesi sayılmamalı');
+  assert.equal(duzenKapisi({ session_id: 'o-1', tool_name: 'mcp__serena__get_symbols_overview', tool_input: { relative_path: 'araclar/ornek.mjs' } }, { home: ev, cwd: repo }), null);
+  assert.ok(duzen('o-1'), 'ripwire hazırlığı yokken reddedilmeli');
+  assert.equal(duzenKapisi({ session_id: 'o-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'oneri', gorev: 'x' } }, { home: ev }), null);
+  assert.ok(duzen('o-1'), 'oneri ripwire hazırlığı sayılmamalı');
+  assert.equal(duzenKapisi({ session_id: 'o-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'etki', sembol: 'x' } }, { home: ev }), null);
+  assert.equal(duzen('o-1'), null, 'Serena incelemesi ve ripwire hazırlığı sonrası serbest');
   const belge = path.join(repo, 'README.md');
   fs.writeFileSync(belge, 'x');
   assert.equal(duzen('o-3', belge), null);
-  assert.equal(duzen('o-3', path.join(repo, 'yeni.mjs')), null);
+  const yeni = path.join(repo, 'yeni.mjs');
+  const yeniIlk = duzen('o-4', yeni);
+  assert.ok(yeniIlk, 'yeni kod dosyası ripwire hazırlığı istemeli');
+  const yeniNeden = JSON.parse(yeniIlk).hookSpecificOutput.permissionDecisionReason;
+  assert.match(yeniNeden, /ripwire/);
+  assert.doesNotMatch(yeniNeden, /Serena/);
+  assert.equal(duzenKapisi({ session_id: 'o-4', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'kod_ara', gorev: 'yeni dosya' } }, { home: ev }), null);
+  assert.equal(duzen('o-4', yeni), null);
   const dues = path.join(ev, 'basit');
   fs.mkdirSync(path.join(dues, '.git'), { recursive: true });
-  fs.writeFileSync(path.join(dues, 'a.mjs'), 'x');
-  assert.equal(duzen('o-4', path.join(dues, 'a.mjs')), null);
+  const basitDosya = path.join(dues, 'a.mjs');
+  fs.writeFileSync(basitDosya, 'x');
+  const basitOrtami = { home: ev, bul: () => null };
+  assert.equal(duzenKapisi({ session_id: 'o-5', tool_name: 'Edit', tool_input: { file_path: basitDosya } }, basitOrtami), null);
   assert.equal(duzenKapisi({ tool_name: 'Edit', tool_input: { file_path: dosya } }, { home: ev }), null);
   assert.equal(duzenKapisi(null, { home: ev }), null);
 });
 
-test('duzenKapisi: ripwire kuruluysa kod düzenlemesi öncesi bir kez kod_ara ister; ripwire çağrısı işaretler', (t) => {
+test('duzenKapisi: ripwire eylem bazlı işaretler; fastsh run_batch cmds/jobs yazımları kapıya girer', (t) => {
   const ev = geciciDizin(t);
   const repo = path.join(ev, 'repo');
   fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
@@ -812,12 +830,18 @@ test('duzenKapisi: ripwire kuruluysa kod düzenlemesi öncesi bir kez kod_ara is
   fs.writeFileSync(dosya, 'x');
   const ortam = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
   const duzen = (oturum) => duzenKapisi({ session_id: oturum, tool_name: 'Edit', tool_input: { file_path: dosya } }, ortam);
-  const ilk = duzen('r-1');
-  assert.ok(ilk, 'ripwire çağrılmadan ilk düzenleme reddedilmeli');
-  assert.match(JSON.parse(ilk).hookSpecificOutput.permissionDecisionReason, /ripwire.*kod_ara/);
-  assert.equal(duzen('r-1'), null, 'ikinci deneme serbest');
-  assert.equal(duzenKapisi({ session_id: 'r-2', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: {} }, ortam), null);
-  assert.equal(duzen('r-2'), null, 'ripwire çağrısı sonrası serbest');
+  assert.ok(duzen('r-1'));
+  assert.ok(duzen('r-1'), 'onay bayrağı olmadan ikinci deneme de reddedilmeli');
+  assert.equal(duzenKapisi({ session_id: 'r-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'oneri' } }, ortam), null);
+  assert.ok(duzen('r-1'), 'oneri ripwire hazırlığı sayılmamalı');
+  assert.equal(duzenKapisi({ session_id: 'r-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'etki', sembol: 'x' } }, ortam), null);
+  assert.equal(duzen('r-1'), null);
+  const jobs = duzenKapisi({ session_id: 'r-2', tool_name: 'mcp__fastsh__run_batch', tool_input: { cmds: ['npm test'], jobs: [{ cmd: 'printf x > a.mjs' }], cwd: repo } }, ortam);
+  assert.ok(jobs, 'run_batch jobs yazımı kapıya girmeli');
+  assert.match(JSON.parse(jobs).hookSpecificOutput.permissionDecisionReason, /fastsh yazma komutu.*ripwire/);
+  const cmds = duzenKapisi({ session_id: 'r-3', tool_name: 'mcp__fastsh__run_batch', tool_input: { cmds: ['printf x > yeni.mjs'], cwd: repo } }, ortam);
+  assert.ok(cmds, 'run_batch cmds yazımı kapıya girmeli');
+  assert.equal(duzenKapisi({ session_id: 'r-3', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > log.txt', cwd: repo } }, ortam), null);
 });
 
 test('duzenKapisi: Serena sembolik düzenlemesi ve fastsh yazma komutu ripwire hazırlığı olmadan reddedilir', (t) => {
@@ -828,16 +852,16 @@ test('duzenKapisi: Serena sembolik düzenlemesi ve fastsh yazma komutu ripwire h
   fs.writeFileSync(dosya, 'x');
   const ortam = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
   const serena = duzenKapisi({ session_id: 's-1', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam);
-  assert.ok(serena, 'Serena düzenlemesi ripwire tamamlanmadan reddedilmeli');
+  assert.ok(serena, 'Serena düzenlemesi ripwire hazırlığı olmadan reddedilmeli');
   assert.match(JSON.parse(serena).hookSpecificOutput.permissionDecisionReason, /Serena düzenlemesi.*ripwire.*kod_ara/);
+  assert.ok(duzenKapisi({ session_id: 's-1', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam), 'onay bayrağı olmadan ikinci deneme de reddedilmeli');
+  assert.equal(duzenKapisi({ session_id: 's-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'etki', sembol: 'x' } }, ortam), null);
   assert.equal(duzenKapisi({ session_id: 's-1', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam), null);
-  assert.equal(duzenKapisi({ session_id: 's-2', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: {} }, ortam), null);
-  assert.equal(duzenKapisi({ session_id: 's-2', tool_name: 'mcp__serena__replace_symbol_body', tool_input: { relative_path: 'a.mjs' }, cwd: repo }, ortam), null);
 
   const fastsh = duzenKapisi({ session_id: 'f-1', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > a.mjs', cwd: repo } }, ortam);
-  assert.ok(fastsh, 'fastsh yazma komutu ripwire tamamlanmadan reddedilmeli');
+  assert.ok(fastsh, 'fastsh yazma komutu ripwire hazırlığı olmadan reddedilmeli');
   assert.match(JSON.parse(fastsh).hookSpecificOutput.permissionDecisionReason, /fastsh yazma komutu.*ripwire.*kod_ara/);
-  assert.equal(duzenKapisi({ session_id: 'f-1', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > a.mjs', cwd: repo } }, ortam), null);
+  assert.ok(duzenKapisi({ session_id: 'f-1', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > a.mjs', cwd: repo } }, ortam), 'onay bayrağı olmadan ikinci deneme de reddedilmeli');
   assert.equal(duzenKapisi({ session_id: 'f-2', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'npm test', cwd: repo } }, ortam), null);
   assert.equal(duzenKapisi({ session_id: 'f-2', tool_name: 'mcp__fastsh__run', tool_input: { cmd: 'printf x > log.txt', cwd: repo } }, ortam), null);
 });
@@ -860,7 +884,7 @@ test('--duzen-kapisi: stdin girdisiyle red/geç JSON çıktısı verir, bozuk gi
   assert.equal(JSON.parse(s1.cikti).hookSpecificOutput.permissionDecision, 'deny');
   const s2 = await surecCalistir(betik, ['--duzen-kapisi'], girdi, ortam);
   assert.equal(s2.kod, 0);
-  assert.equal(s2.cikti.trim(), '');
+  assert.equal(JSON.parse(s2.cikti).hookSpecificOutput.permissionDecision, 'deny');
   const s3 = await surecCalistir(betik, ['--duzen-kapisi'], '{bozuk', ortam);
   assert.equal(s3.kod, 0);
   assert.equal(s3.cikti.trim(), '');

@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import {
   antigravityKancalariBirlestir,
   atomicYaz,
-  contextModeEslesmeleriniGenislet,
   kuralDosyasiHesapla,
   mcpBirlestir,
   mcpGirdisiKoru,
@@ -288,12 +287,12 @@ test('zcodeKancalariBirlestir: eski talimat matcherı yerinde yenilenir; bozuk s
   assert.equal(events.SessionStart[1].hooks[0].command, 'serena-hooks');
 });
 
-test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve sıralı kalır, serena sona eklenir', (t) => {
+test('zcodeKancalariBirlestir: context-mode grupları kanonik matcherıyla kalır, yönetilen gruplar ondan önce eklenir', (t) => {
   const ortam = kokOrtami(t);
   const yonetilen = zcodeKancalari({ env: ortam.env, kok: ortam.kok, platform: 'zcode' });
   const fastshGrup = { hooks: [{ type: 'process', command: path.join(ortam.bin, 'fastsh' + BIN_SONEKI), args: ['hook', 'zcode'], timeoutMs: 9000 }] };
   const cmBetigi = path.join(ortam.appdata, 'npm', 'node_modules', 'context-mode', 'server.mjs');
-  const cmGrup = (olay) => ({ hooks: [{ type: 'process', command: process.execPath, args: [cmBetigi, '--agent', 'zcode', '--olay', olay], timeoutMs: 12000 }] });
+  const cmGrup = (olay) => ({ matcher: '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$', hooks: [{ type: 'process', command: process.execPath, args: [cmBetigi, '--agent', 'zcode', '--olay', olay], timeoutMs: 12000 }] });
   const events = {
     SessionStart: [cmGrup('SessionStart')],
     PreToolUse: [fastshGrup, cmGrup('PreToolUse')],
@@ -303,34 +302,22 @@ test('zcodeKancalariBirlestir: fastsh ve context-mode grupları bayt eşit ve s�
   const sonuc = zcodeKancalariBirlestir(events, yonetilen);
 
   assert.deepEqual(sonuc.events.PreToolUse[0], fastshGrup);
-  assert.deepEqual(sonuc.events.PreToolUse[1], cmGrup('PreToolUse'));
-  assert.deepEqual(sonuc.events.PreToolUse[2], yonetilen.PreToolUse[0]);
-  assert.deepEqual(sonuc.events.PreToolUse[3], yonetilen.PreToolUse[1]);
-  assert.deepEqual(sonuc.events.SessionStart[0], cmGrup('SessionStart'));
-  assert.deepEqual(sonuc.events.SessionStart[1], yonetilen.SessionStart[0]);
-  assert.deepEqual(sonuc.events.SessionStart[2], yonetilen.SessionStart[1]);
-  assert.deepEqual(sonuc.events.PostToolUse[0], cmGrup('PostToolUse'));
-  assert.deepEqual(sonuc.events.Stop[0], cmGrup('Stop'));
+  assert.deepEqual(sonuc.events.PreToolUse[1], yonetilen.PreToolUse[0]);
+  assert.deepEqual(sonuc.events.PreToolUse[2], yonetilen.PreToolUse[1]);
+  assert.deepEqual(sonuc.events.PreToolUse[3], cmGrup('PreToolUse'));
+  assert.deepEqual(sonuc.events.SessionStart[0], yonetilen.SessionStart[0]);
+  assert.deepEqual(sonuc.events.SessionStart[1], yonetilen.SessionStart[1]);
+  assert.deepEqual(sonuc.events.SessionStart[2], cmGrup('SessionStart'));
+  assert.deepEqual(sonuc.events.PostToolUse[0], yonetilen.PostToolUse[0]);
+  assert.deepEqual(sonuc.events.PostToolUse[1], cmGrup('PostToolUse'));
+  assert.deepEqual(sonuc.events.Stop[0], yonetilen.Stop[0]);
+  assert.deepEqual(sonuc.events.Stop[1], yonetilen.Stop[1]);
+  assert.deepEqual(sonuc.events.Stop[2], cmGrup('Stop'));
+  assert.equal(sonuc.events.PreToolUse[3].matcher, events.PreToolUse[1].matcher);
+  assert.equal(sonuc.events.PreToolUse[3].matcher.includes('mcp__fastsh__'), false);
   assert.equal(sonuc.guncellenen.length, 0);
   assert.equal(sonuc.kaldirilan.length, 0);
   assert.equal(sonuc.eklenen.length, 7);
-});
-
-test('contextModeEslesmeleriniGenislet: context-mode kancasının eşleşmesine fastsh ekler, diğer grupları korur', () => {
-  const cm = { type: 'command', command: '"node" "context-mode/hook.mjs" --agent zcode' };
-  const events = {
-    PreToolUse: [
-      { matcher: '^(Bash|Read|mcp__context-mode__ctx_.*)$', hooks: [cm] },
-      { matcher: 'Bash', hooks: [{ type: 'process', command: 'fastsh.exe', args: ['hook', 'zcode'] }] }
-    ],
-    PostToolUse: [{ hooks: [cm] }]
-  };
-  const sonuc = contextModeEslesmeleriniGenislet(events);
-  assert.match(sonuc.PreToolUse[0].matcher, /mcp__fastsh__\.\*/);
-  assert.ok(sonuc.PreToolUse[0].matcher.includes('mcp__context-mode__ctx_.*'));
-  assert.equal(sonuc.PreToolUse[1].matcher, 'Bash');
-  assert.deepEqual(sonuc.PostToolUse, events.PostToolUse);
-  assert.deepEqual(contextModeEslesmeleriniGenislet(sonuc), sonuc);
 });
 
 test('antigravityKancalariBirlestir: fastsh-enforce aynen kalır; agents-tr-kapanis eklenir ve güncellenir', (t) => {

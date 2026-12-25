@@ -79,9 +79,9 @@ const TRAIL_INDEKS_DOSYALARI = Object.freeze([
   Object.freeze(['.trail', 'cache', '.graph', 'wiring.json']),
   Object.freeze(['graft', '.graph', 'wiring.json'])
 ]);
-const TRAIL_PROJE_YOK_NOTU = 'proje .trail yok; init proje yazımıdır';
-const TRAIL_INDEKSIZ_NOTU = 'proje .trail var ama indeks yok; MCP 0 araç listeler, hata değildir; init proje yazımıdır';
-const TRAIL_INDEKSLI_NOTU = 'proje .trail var, indeks (.trail/cache/.graph/wiring.json ya da eski graft/.graph/wiring.json) var';
+const TRAIL_PROJE_YOK_NOTU = 'proje .trail/graft yok; harita için `trail build` çalıştırılır';
+const TRAIL_INDEKSIZ_NOTU = 'proje var ama indeks yok; MCP 0 araç listeler, hata değildir; harita için `trail build` çalıştırılır';
+const TRAIL_INDEKSLI_NOTU = 'proje var, indeks (.trail/cache/.graph/wiring.json ya da eski graft/.graph/wiring.json) var';
 const SERENA_PROJE_YOK_NOTU = 'project.yml yok; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_DIL_YOK_NOTU = 'language_servers boş; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
@@ -144,10 +144,10 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   ekle('ripwire', ripwire.var ? 'var' : 'yok', ripwire.var ? 'ikili: ' + ripwire.yol : (ripwire.hata || 'ikili bulunamadı'), '', 'bayrak desteği çağrı anında `ripwire --help` ile denetlenir');
   const trail = aracDurum('trail');
   if (!trail.var) ekle('trail', 'yok', trail.hata || 'ikili bulunamadı');
-  else if (!fs.existsSync(path.join(dizin, '.trail'))) ekle('trail', 'proje-yok', TRAIL_PROJE_YOK_NOTU, 'ikili: ' + trail.yol);
   else {
     const indeksli = TRAIL_INDEKS_DOSYALARI.some((parca) => fs.existsSync(path.join(dizin, ...parca)));
-    ekle('trail', indeksli ? 'indeksli' : 'indeksiz', indeksli ? TRAIL_INDEKSLI_NOTU : TRAIL_INDEKSIZ_NOTU, 'ikili: ' + trail.yol);
+    const projeVar = fs.existsSync(path.join(dizin, '.trail')) || fs.existsSync(path.join(dizin, 'graft'));
+    ekle('trail', indeksli ? 'indeksli' : (projeVar ? 'indeksiz' : 'proje-yok'), indeksli ? TRAIL_INDEKSLI_NOTU : (projeVar ? TRAIL_INDEKSIZ_NOTU : TRAIL_PROJE_YOK_NOTU), 'ikili: ' + trail.yol);
   }
   const serena = aracDurum('serena');
   if (!serena.var) ekle('serena', 'yok', serena.hata || 'serena ikilisi bulunamadı');

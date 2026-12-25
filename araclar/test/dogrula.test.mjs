@@ -170,6 +170,12 @@ test('ortam denetimi: ZCode talimat kancası zorunludur; betik MCP girdisiyle ay
   assert.match(kabuklu.cikti, /ZCode: yerel araç köprüsü talimat kancası yok/);
 });
 
+test('ortam denetimi: runtime arac-talimati.md kopyası repo kaynağıyla aynı olmalı', (t) => {
+  const yanlis = cevreDenetimi(t, { '.agents/agents-tr/yerel/arac-talimati.md': '# eski talimat\n' });
+  assert.equal(yanlis.kod, 1);
+  assert.match(yanlis.cikti, /Köprü talimatı kopyası repoyla aynı değil/);
+});
+
 test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena tools zorunlu', (t) => {
   const serenaBayraklari = (arayuz, baglam = 'ide') => ['start-mcp-server', '--context', baglam, '--project-from-cwd', ...(arayuz ? ['--agent-interface', 'tools'] : [])];
   const kopruYolu = kalici('yerel', 'yerel-araclar.mjs');
@@ -479,7 +485,7 @@ test('ortam denetimi: --sema stdio MCP araç şemalarını ölçer', (t) => {
 });
 
 // C1 yardımcıları: kanca izin tablosu girdileri ve kural dosyası sözleşme içerikleri.
-const CM_ESLESME_DESENI = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
+const CM_ESLESME_DESENI = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
 const FASTSH_ZCODE_KANCASI = { type: 'process', command: kalici('fastsh.exe'), args: ['hook', 'zcode'], timeoutMs: 5000 };
 const serenaZcodeKancasi = (eylem) => ({ type: 'process', command: kalici('serena-hooks.exe'), args: [eylem, '--client', 'zcode'], timeoutMs: 5000 });
 const kapanisZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('kapanis-denetle.mjs')], timeoutMs: 5000 });
@@ -496,7 +502,7 @@ const tamZcodeOlaylari = () => ({
   PreToolUse: [
     { matcher: 'Bash', hooks: [FASTSH_ZCODE_KANCASI] },
     { matcher: CM_ESLESME_DESENI, hooks: [CONTEXT_MODE_KANCASI] },
-    { matcher: '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$', hooks: [duzenZcodeKancasi()] },
+    { matcher: '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__ripwire)$', hooks: [duzenZcodeKancasi()] },
     { matcher: 'Read|Bash', hooks: [serenaZcodeKancasi('remind')] }
   ],
   PostToolUse: [

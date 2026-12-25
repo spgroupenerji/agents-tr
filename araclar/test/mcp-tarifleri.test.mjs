@@ -73,7 +73,7 @@ test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları
   });
   assert.equal(KANCA_ZAMAN_ASIMI_MS, 5000);
   assert.equal(TALIMAT_ESLESME, 'startup|resume|fork|clear|compact');
-  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__(ripwire|trail)|mcp__context-mode__.*)$');
+  assert.equal(DUZEN_ESLESME, '^(Edit|Write|mcp__serena__.*|mcp__fastsh__.*|mcp__yerel-araclar__ripwire)$');
   assert.equal(varsayilanKok(), path.join(os.homedir(), '.agents', 'agents-tr'));
 });
 
@@ -159,6 +159,14 @@ test('biçimleyiciler: üç platform girdisi alan kümesi ve değerleriyle bireb
     protocol: 'legacy',
     timeout: { startup: tarif.zamanAsimiSn * 1000, catalog: tarif.zamanAsimiSn * 1000 }
   });
+});
+
+test('biçimleyiciler: boş env alanı ZCode girdisine yazılmaz (context-mode kanonik biçim)', (t) => {
+  const b = baglamKur(t);
+  const tarif = tarifleriCoz({ env: b.env, kok: b.kok, platform: 'zcode' })['context-mode'];
+  const girdi = zcodeGirdisi(tarif);
+  assert.equal(Object.hasOwn(girdi, 'env'), false);
+  assert.equal(girdi.type, 'stdio');
 });
 
 test('zcodeKancalari: yedi grup, matcher/tür/args/timeout birebir, kapanış denetçisi ekli, ek alan yok', (t) => {

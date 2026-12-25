@@ -34,7 +34,7 @@ const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph
 const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'yerel-araclar', 'trail', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
 // Kanca denetimi ad yasaklaması değil izin tablosudur (design §5.2/§8.3): (olay, araç, eşleşme, argüman) tablosu.
-const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__fastsh__.*|mcp__context-mode__ctx_.*)$';
+const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
 const PROCESS_KANCA_ALANLARI = ['type', 'command', 'args', 'timeoutMs', 'statusMessage'];
 const COMMAND_KANCA_ALANLARI = ['type', 'command', 'shell', 'timeout', 'timeoutMs', 'statusMessage', 'async'];
 const HOOKS_UST_ALANLARI = ['enabled', 'timeoutMs', 'maxOutputBytes', 'events'];
@@ -1009,7 +1009,7 @@ async function cevreDenetle() {
           processAlanDenetle('ZCode', kanca);
           if (sinif === 'kopru') {
             const kopruArg = Array.isArray(kanca && kanca.args) ? String(kanca.args[1] || '') : '';
-            const beklenenDegerler = olay === 'SessionStart' ? ['startup', 'resume', 'fork', 'clear', 'compact'] : olay === 'PreToolUse' ? ['Edit', 'Write', 'mcp__serena__get_symbols_overview', 'mcp__yerel-araclar__ripwire', 'mcp__context-mode__ctx_execute'] : null;
+            const beklenenDegerler = olay === 'SessionStart' ? ['startup', 'resume', 'fork', 'clear', 'compact'] : olay === 'PreToolUse' ? ['Edit', 'Write', 'mcp__serena__get_symbols_overview', 'mcp__yerel-araclar__ripwire'] : null;
             const beklenenArg = olay === 'SessionStart' ? '--talimat' : olay === 'PreToolUse' ? '--duzen-kapisi' : '';
             let eslesiyor = false;
             try {
@@ -1030,7 +1030,7 @@ async function cevreDenetle() {
             const parcalar = komutParcalari(komut);
             const gecerli = kanca.type === 'command' && parcalar.length === 4 && parcalar[2] === '--agent' && parcalar[3] === 'zcode' && parcalar[0] && parcalar[1] && isAbsolute(parcalar[0]) && isAbsolute(parcalar[1]) && komutTabani(parcalar[1]) === 'hook.mjs' && /(?:^|[\\/])context-mode[\\/]hook\.mjs$/i.test(parcalar[1]);
             if (!gecerli) hata('ZCode: context-mode kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
-            if (eslesme && !eslesme.includes('mcp__fastsh__')) uyar('ZCode: context-mode kancası eşleşmesi mcp__fastsh__ kapsamıyor (' + yol + '): ' + eslesme);
+            if (eslesme && eslesme !== CM_ESLESME) uyar('ZCode: context-mode kancası eşleşmesi kanonik değil (' + yol + '): ' + eslesme);
           } else if (sinif === 'fastsh') {
             const gecerli = kanca.type === 'process' && isAbsolute(komut) && /^fastsh(\.exe)?$/i.test(komutTabani(komut)) && JSON.stringify(args) === JSON.stringify(kural.args) && eslesme === kural.eslesme[olay];
             if (!gecerli) hata('ZCode: fastsh kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)') + ' ' + args.join(' '));
@@ -1217,24 +1217,26 @@ async function cevreDenetle() {
     }
   }
 
-  // Dağıtılan köprü kopyası repoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
+  // Dağıtılan köprü ve talimat kopyası repoyla aynı mı; kopya yoksa uyarı, farklıysa hata.
   function kopruHashDenetle() {
     const kok = join(ev, '.agents', 'agents-tr');
-    for (const goreli of KOPRU_DOSYALARI) {
-      const depoYolu = join(KOK, 'araclar', goreli);
-      const canliYolu = join(kok, goreli);
+    const ciftler = [...KOPRU_DOSYALARI.map((goreli) => [join('araclar', goreli), goreli]), ['01-yuklenecekler/arac-talimati.md', 'yerel/arac-talimati.md']];
+    for (const [depoGoreli, canliGoreli] of ciftler) {
+      const depoYolu = join(KOK, depoGoreli);
+      const canliYolu = join(kok, canliGoreli);
+      const etiket = canliGoreli === 'yerel/arac-talimati.md' ? 'Köprü talimatı kopyası' : 'Köprü kopyası';
       if (!existsSync(canliYolu)) {
-        rapor.kopru.push({ dosya: goreli, durum: 'yok' });
-        if (SIKI) hata('Köprü kopyası bulunamadı: ' + canliYolu); else uyar('Köprü kopyası bulunamadı: ' + canliYolu);
+        rapor.kopru.push({ dosya: canliGoreli, durum: 'yok' });
+        if (SIKI) hata(etiket + ' bulunamadı: ' + canliYolu); else uyar(etiket + ' bulunamadı: ' + canliYolu);
         continue;
       }
       const depoHash = createHash('sha256').update(readFileSync(depoYolu)).digest('hex');
       const canliHash = createHash('sha256').update(readFileSync(canliYolu)).digest('hex');
       if (depoHash !== canliHash) {
-        rapor.kopru.push({ dosya: goreli, durum: 'farkli', depo: depoHash.slice(0, 12), canli: canliHash.slice(0, 12) });
-        hata('Köprü kopyası repoyla aynı değil: ' + goreli);
+        rapor.kopru.push({ dosya: canliGoreli, durum: 'farkli', depo: depoHash.slice(0, 12), canli: canliHash.slice(0, 12) });
+        hata(etiket + ' repoyla aynı değil: ' + canliGoreli);
       } else {
-        rapor.kopru.push({ dosya: goreli, durum: 'ayni' });
+        rapor.kopru.push({ dosya: canliGoreli, durum: 'ayni' });
       }
     }
   }
