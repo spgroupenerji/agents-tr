@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows), tür, kurulum yöntemi ve doğrulama."
-version: "v202612252236"
+version: "v202612252254"
 ---
 
 # Kurulum Envanteri
@@ -72,6 +72,7 @@ npm 11.19 ve üzeri, paketlerin `postinstall` betiklerini varsayılan çalışt�
 | `serena-agent` | Yok (uv tool kurulumu) | Dil sunucuları ilk kullanımda `~/.solidlsp` altına iner; boyut ölçülmedi (2026-12-19) | `serena download-ls-dependencies <LS>` ile önceden indirilebilir |
 | fastsh | Yok (tek ikili) | `%LOCALAPPDATA%\fastsh`; kurulum atığı: `*.fastsh.bak` yedekleri ve Başlat menüsü kısayolu `fastsh.lnk` | Atıklar Aşama 6'da silinir |
 | `context-mode`, `@upstash/context7-mcp`, `chrome-devtools-mcp` | Kurulum betiği bildirmedi (2026-12-19) | Ölçülmedi (2026-12-19) | — |
+| `agent-browser` | Kurulum betiği var (postinstall); npm 11.19+ betik iznini varsayılan açmaz; yerel ikili optional dependency ile gelir ve çalışır | `%APPDATA%\npm\node_modules\agent-browser` (paket + yerel ikili) | Kurulumda `--allow-scripts` açılmaz; `agent-browser --version` doğrulaması yeterlidir |
 
 Opsiyonel paketlerin (`@officecli/officecli`, `docling-mcp`) postinstall, ayak izi ve soğuk başlangıç notları [02-opsiyoneller/envanter.md](../02-opsiyoneller/envanter.md) dosyasındadır.
 

@@ -27,7 +27,7 @@ export const SAGLIK_ZAMAN_ASIMI_MS = 2000;
 export const JSON_GIRINTI = 2;
 export const KOMUT_CIKTI_SINIRI_BAYT = 16777216;
 export const SS_YOLLARI = Object.freeze(['ss', '/usr/sbin/ss', '/sbin/ss']);
-export const SAHIP_DESENI = /^[\w.-]{1,64}$/;
+export const SAHIP_DESENI = /^(?!\.\.?$)[\w.-]{1,64}$/;
 export const SURUM_DESENI = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
 export const KISAYOL_YERLERI = Object.freeze(['baslat', 'masaustu']);
 export const KISAYOL_DOSYA_ADI = 'Test Chrome (ajanlar için).lnk';
@@ -39,9 +39,10 @@ const KISAYOL_BETIK_ONEKI = 'agents-tr-kisayol-';
 const KOMUT_DEGERLI_SECENEKLERI = Object.freeze({ ac: ['sahib', 'port'], kapat: ['sahib', 'pid'], durum: [], kisayol: ['yer', 'port'] });
 const KOMUT_BAYRAK_SECENEKLERI = Object.freeze({ ac: ['ayri'], kapat: [], durum: [], kisayol: ['plan', 'sil'] });
 
-// Programatik çağrıda da sahip adı dosya sistemi ve kira sözlüğü için güvenli kalır; `:` Windows profil yolunu kırar.
+// Programatik çağrıda da sahip adı dosya sistemi ve kira sözlüğü için güvenli kalır; `:` Windows profil yolunu kırar; `.`/`..` profil kökünden kaçamaz.
 export function sahipTemizle(sahip) {
-  return (typeof sahip === 'string' ? sahip : '').replace(/[^\w.-]/g, '-').slice(0, 64);
+  const temiz = (typeof sahip === 'string' ? sahip : '').replace(/[^\w.-]/g, '-').slice(0, 64);
+  return temiz === '.' || temiz === '..' ? '' : temiz;
 }
 
 // Chrome'un uzaktan hata ayıklama bayrakları: denetçinin başlatma kodu ile kısayol bu tek işlevden beslenir.
@@ -626,7 +627,9 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
     async ac({ ayri = false, sahip = '', port = 0 } = {}) {
       const kiraSahibi = sahipTemizle(sahip);
       const profilAdi = kiraSahibi || VARSAYILAN_PROFIL_ADI;
-      const profil = ayri ? path.join(config.profilKok, profilAdi) : '';
+      const profilKok = path.resolve(config.profilKok);
+      const profil = ayri ? path.resolve(profilKok, profilAdi) : '';
+      if (ayri && !profil.startsWith(profilKok + path.sep)) throw new Error('Geçersiz profil adı (profil kökünden kaçamaz): ' + profilAdi);
       // Açıkça port istendiğinde kayıtlı örnek devralınmaz: istek o port için yerine getirilir ya da reddedilir.
       const kayittanAl = async () => {
         for (const kayit of port ? [] : kayitlariOku()) {

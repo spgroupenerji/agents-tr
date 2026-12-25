@@ -56,7 +56,7 @@ async function abKomutu(ham) {
   let aktif = Boolean(veri && veri.data && veri.data.active === true);
   let daemonPid = Number((veri && veri.data && veri.data.pid) || 0);
   if (!aktif) {
-    disaridaKomutBaslat(ab.komut, [...ab.args, '--session', ad, '--cdp', cdp, 'tab'], { platform: process.platform });
+    disaridaKomutBaslat(ab.komut, [...ab.args, ...abKomutArgumanlari(ad, cdp, ['tab'])], { platform: process.platform });
     const bitis = Date.now() + OTURUM_BEKLEME_SINIRI_MS;
     while (Date.now() < bitis) {
       await bekle(OTURUM_BEKLEME_MS);
@@ -83,9 +83,7 @@ async function cdKomutu(ham) {
     args.splice(0, 2);
   }
   if (!args.length) throw new Error('Kullanım: tarayici.mjs cd [--oturum ad] <chrome-devtools komutu>');
-  const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
-  const config = configDosyadanOku(kok);
-  const cd = chromeDevtoolsKomutu(config, { platform: process.platform });
+  const cd = chromeDevtoolsKomutu({}, { platform: process.platform });
   if (['--help', '-h', '--version', '-V'].includes(args[0])) {
     cikisKodu(spawnSync(cd.komut, [...cd.args, ...args], { stdio: 'inherit', windowsHide: true }), 'chrome-devtools');
     return;
@@ -96,6 +94,8 @@ async function cdKomutu(ham) {
     cikisKodu(spawnSync(cd.komut, [...cd.args, ...cdKomutArgumanlari(kimlik, args)], { stdio: 'inherit', windowsHide: true }), 'chrome-devtools');
     return;
   }
+  const kok = process.env.TARAYICI_KOK || path.join(os.homedir(), '.agents');
+  const config = configDosyadanOku(kok);
   const denetci = tarayiciOlustur({ config, kayitYolu: path.join(kok, 'tarayici-surec.json'), ortam: gercekOrtam() });
   const hedef = await denetci.ac({});
   const cdp = cdpAdresi(hedef.host, hedef.port);

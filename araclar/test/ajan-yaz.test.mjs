@@ -230,6 +230,15 @@ test('mcpBirlestir: boş mevcuda 7 hedef eklenir; aynı girdi ayni; zaman aşım
   assert.ok(!karisik.guncellenen.includes('fastsh') && !karisik.guncellenen.includes('baska-arac'));
 });
 
+test('mcpBirlestir: kaldirilacaklar listesindeki eski MCP girdisini siler ve raporlar', () => {
+  const context7 = { type: 'stdio', command: 'node', args: [] };
+  const mevcut = { 'chrome-devtools': { type: 'stdio', command: 'node', args: ['eski.mjs'] }, context7 };
+  const sonuc = mcpBirlestir(mevcut, { context7 }, ['chrome-devtools']);
+  assert.deepEqual(sonuc.kaldirilan, ['chrome-devtools']);
+  assert.equal(Object.hasOwn(sonuc.sunucular, 'chrome-devtools'), false);
+  assert.deepEqual(sonuc.sunucular.context7, context7);
+});
+
 test('zcodeKancalariBirlestir: boş events altı yedi grupla kurulur; hedefe eşitken hiçbir değişiklik yok', (t) => {
   const ortam = kokOrtami(t);
   const yonetilen = zcodeKancalari({ env: ortam.env, kok: ortam.kok, platform: 'zcode' });

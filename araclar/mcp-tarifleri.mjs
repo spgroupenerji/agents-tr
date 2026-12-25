@@ -137,7 +137,7 @@ function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
   return { ...temel, komut: process.execPath, args: [betik, ...ekler], env: ad === 'trail' ? { DO_NOT_TRACK: '1' } : {} };
 }
 
-// { env, kok, platform } bağlamından dokuz sunucunun mutlak komutlu tariflerini çözer; çözülemeyen komut Türkçe Error.
+// { env, kok, platform } bağlamından SUNUCULAR listesindeki sunucuların mutlak komutlu tariflerini çözer; çözülemeyen komut Türkçe Error.
 export function tarifleriCoz(baglam) {
   const { env, kok, platform } = baglam;
   if (!PLATFORM_ADLARI.includes(platform)) throw new Error('Bilinmeyen platform: ' + platform + ' (beklenen: ' + PLATFORM_ADLARI.join(', ') + ')');

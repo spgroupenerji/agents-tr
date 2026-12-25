@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { KILIT_OKUMA_DENEMESI, MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, devtoolsSaglikli, dinleyiciAyristir, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
+import { KILIT_OKUMA_DENEMESI, MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, devtoolsSaglikli, dinleyiciAyristir, sahipTemizle, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
 
 function kurulum(t, secenek = {}) {
   const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'tarayici-test-'));
@@ -85,6 +85,14 @@ test('configDogrula: eksik alanlar varsayılanlarla tamamlanır', () => {
   assert.equal(config.chromeDevtoolsSurum, '1.17.0');
   assert.equal(config.profilKok, path.join(os.tmpdir(), 'kok', 'tarayici-profiller'));
   assert.equal(config.yasakUygulama, '');
+});
+
+test('sahipTemizle ve --sahib: . ve .. reddedilir; profil kökü dışına çıkılamaz', () => {
+  assert.equal(sahipTemizle('..'), '');
+  assert.equal(sahipTemizle('.'), '');
+  assert.equal(sahipTemizle('ajan-42'), 'ajan-42');
+  assert.throws(() => argumanlariCoz(['ac', '--sahib', '..']), /Geçersiz --sahib/);
+  assert.throws(() => argumanlariCoz(['ac', '--sahib', '.']), /Geçersiz --sahib/);
 });
 
 test('configDogrula: bozuk alanlar açıklayıcı hatayla reddedilir', () => {

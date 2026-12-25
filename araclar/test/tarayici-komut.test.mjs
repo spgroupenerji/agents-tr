@@ -12,6 +12,7 @@ import {
   cdpAdresi,
   chromeDevtoolsKomutu,
   disaridaBaslat,
+  disaridaKomutBaslat,
   komutYoluBul,
   oturumAdi,
   shimHedefi,
@@ -77,10 +78,12 @@ test('oturumAdi ve cdpAdresi: platform ortamı, açık istek ve güvenli ad', ()
   assert.equal(cdpAdresi('::1', 9222), 'http://[::1]:9222');
 });
 
-test('abKomutArgumanlari: oturum ve CDP başta; bağlantı bayrakları reddedilir', () => {
-  assert.deepEqual(abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['snapshot', '-i']), ['--session', 'zcode', '--cdp', 'http://127.0.0.1:9222', 'snapshot', '-i']);
+test('abKomutArgumanlari: oturum, CDP ve varsayılan pin önde; bağlantı bayrakları reddedilir', () => {
+  assert.deepEqual(abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['snapshot', '-i']), ['--session', 'zcode', '--cdp', 'http://127.0.0.1:9222', '--pin-tab', 'snapshot', '-i']);
+  assert.deepEqual(abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['--no-pin-tab', 'snapshot']), ['--session', 'zcode', '--cdp', 'http://127.0.0.1:9222', '--no-pin-tab', 'snapshot']);
   assert.throws(() => abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['--cdp', '9222', 'snapshot']), /kabul etmez/);
   assert.throws(() => abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['--auto-connect', 'snapshot']), /kabul etmez/);
+  assert.throws(() => abKomutArgumanlari('zcode', 'http://127.0.0.1:9222', ['--namespace', 'baska', 'snapshot']), /kabul etmez/);
 });
 
 test('cdKomutArgumanlari, cdOturumKimligi ve cdBaslatArgumanlari: oturum ve kapalı telemetri bayrakları', () => {
@@ -88,8 +91,9 @@ test('cdKomutArgumanlari, cdOturumKimligi ve cdBaslatArgumanlari: oturum ve kapa
   assert.match(kimlik, /^[0-9a-f]{32}$/);
   assert.equal(cdOturumKimligi('zcode'), kimlik);
   assert.notEqual(cdOturumKimligi('antigravity'), kimlik);
-  assert.deepEqual(cdKomutArgumanlari(kimlik, ['list_pages', '--output-format=json']), ['list_pages', '--output-format=json', '--sessionId', kimlik]);
+  assert.deepEqual(cdKomutArgumanlari(kimlik, ['list_pages', '--output-format=json']), ['--sessionId', kimlik, 'list_pages', '--output-format=json']);
   assert.throws(() => cdKomutArgumanlari(kimlik, ['list_pages', '--sessionId', 'baska']), /kabul etmez/);
+  assert.throws(() => cdKomutArgumanlari(kimlik, ['list_pages', '--session-id', 'baska']), /kabul etmez/);
   assert.deepEqual(cdBaslatArgumanlari({ sessionId: kimlik, cdpUrl: 'http://127.0.0.1:9222' }), [
     'start', '--sessionId', kimlik, '--browserUrl', 'http://127.0.0.1:9222',
     '--performanceCrux=false', '--usageStatistics=false', '--backgroundNewPages=true'
@@ -104,9 +108,21 @@ test('winArgumanKacis: boşluk ve tırnak kaçışı Windows komut satırına uy
   assert.equal(winArgumanKacis('a\\'), 'a\\');
 });
 
-test('disaridaBaslat: POSIX dalında detached süreç nesnesi döner', () => {
+test('disaridaBaslat: POSIX dalında detached süreç nesnesi döner, eksik uygulama Türkçe hata verir', () => {
   const sonuc = disaridaBaslat(process.execPath, ['-e', 'setTimeout(()=>{},500)'], { platform: 'linux' });
   assert.equal(Number.isInteger(sonuc.pid), true);
   assert.equal(typeof sonuc.ciktiMi, 'function');
   try { process.kill(sonuc.pid); } catch { /* zaten kapanmış olabilir */ }
+  const yok = path.join(os.tmpdir(), 'olmayan-uygulama-' + process.pid);
+  assert.throws(() => disaridaBaslat(yok, [], { platform: 'linux' }), /bulunamadı ya da çalıştırılamıyor/);
+  assert.throws(() => disaridaKomutBaslat(yok, [], { platform: 'linux' }), /bulunamadı ya da çalıştırılamıyor/);
+});
+
+test('tarayici.ornek.json geçerli JSON ve configDogrula ile uyumlu alanlar taşır', () => {
+  const ham = fs.readFileSync(new URL('../tarayici/tarayici.ornek.json', import.meta.url), 'utf8');
+  const config = JSON.parse(ham);
+  assert.equal(typeof config.uygulama, 'string');
+  assert.deepEqual(config.chromePortlari, { alt: 9222, ust: 9228 });
+  assert.equal(config.arkaPlanSekmeleri, true);
+  assert.equal(Object.hasOwn(config, 'kopruBaslangiclari'), false);
 });

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const AJAN_ENV = 'TARAYICI_AJAN';
 export const VARSAYILAN_OTURUM = 'varsayilan';
-const YASAK_AB_BAYRAKLARI = Object.freeze(['--cdp', '--auto-connect', '--provider', '--session', '--session-name', '--profile', '--executable-path', '--engine']);
+const YASAK_AB_BAYRAKLARI = Object.freeze(['--cdp', '--auto-connect', '--provider', '--session', '--session-name', '--namespace', '--profile', '--executable-path', '--engine']);
 
 // Komutu PATH'te, Node dizininde, Windows npm genel dizininde, kullanıcı .local/bin ve uv araç dizininde, en son bilinen yönetim dizinlerinde arar; GUI'den başlayan ajanlar kabuk PATH'ini görmez.
 export function komutYoluBul(ad, { env = process.env, kok = os.homedir(), platform = process.platform, varMi = fs.existsSync } = {}) {
@@ -80,7 +80,8 @@ export function cdpAdresi(host, port) {
 export function abKomutArgumanlari(oturum, cdpUrl, kullaniciArgs = []) {
   const yasak = kullaniciArgs.find((a) => typeof a === 'string' && YASAK_AB_BAYRAKLARI.some((f) => a === f || a.startsWith(f + '=')));
   if (yasak) throw new Error('agent-browser sarmalayıcısı bu bayrağı kabul etmez: ' + yasak);
-  return ['--session', oturum, '--cdp', cdpUrl, ...kullaniciArgs];
+  const pin = kullaniciArgs.includes('--pin-tab') || kullaniciArgs.includes('--no-pin-tab') ? [] : ['--pin-tab'];
+  return ['--session', oturum, '--cdp', cdpUrl, ...pin, ...kullaniciArgs];
 }
 
 export function cdOturumKimligi(oturum) {
@@ -88,9 +89,9 @@ export function cdOturumKimligi(oturum) {
 }
 
 export function cdKomutArgumanlari(sessionId, kullaniciArgs = []) {
-  const yasak = kullaniciArgs.find((a) => typeof a === 'string' && (a === '--sessionId' || a.startsWith('--sessionId=')));
+  const yasak = kullaniciArgs.find((a) => typeof a === 'string' && (a === '--sessionId' || a.startsWith('--sessionId=') || a === '--session-id' || a.startsWith('--session-id=')));
   if (yasak) throw new Error('chrome-devtools sarmalayıcısı bu bayrağı kabul etmez: ' + yasak);
-  return [...kullaniciArgs, '--sessionId', sessionId];
+  return ['--sessionId', sessionId, ...kullaniciArgs];
 }
 
 export function cdBaslatArgumanlari({ sessionId, cdpUrl, arkaPlanSekmeleri = true }) {
@@ -122,11 +123,19 @@ function wmiKomutSatiri(uygulama, args) {
   return [uygulama, ...args].map(winArgumanKacis).join(' ');
 }
 
+function powershellYolu(env = process.env) {
+  const bulunan = komutYoluBul('powershell', { env, platform: 'win32' });
+  if (bulunan) return bulunan;
+  const kok = typeof env.SystemRoot === 'string' && env.SystemRoot.trim() ? env.SystemRoot.trim() : 'C:\\Windows';
+  const yedek = path.join(kok, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  return fs.existsSync(yedek) ? yedek : 'powershell';
+}
+
 function wmiCalistir(komutSatiri) {
   const ps = "$ProgressPreference='SilentlyContinue'; $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='" + psKacis(komutSatiri) + "'}; if ($r.ReturnValue -ne 0) { throw 'WMI süreç oluşturamadı: ' + $r.ReturnValue }; Write-Output $r.ProcessId";
   const kod = Buffer.from(ps, 'utf16le').toString('base64');
   try {
-    const cikti = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', kod], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 15000 });
+    const cikti = execFileSync(powershellYolu(), ['-NoProfile', '-NonInteractive', '-EncodedCommand', kod], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 15000 });
     return String(cikti).trim();
   } catch (e) {
     throw new Error('WMI başlatma başarısız: ' + (e.stderr ? String(e.stderr).trim() : e.message));
@@ -158,15 +167,26 @@ function canliMi(pid) {
 }
 
 // Chrome gibi uzun ömürlü bir süreci başlatır: Windows'ta fastsh iş ağacının dışına WMI ile çıkar, POSIX'te detached bırakır.
+function posixCalistirilabilirMi(uygulama) {
+  try {
+    fs.accessSync(uygulama, fs.constants.X_OK);
+  } catch (e) {
+    throw new Error('Başlatılacak uygulama bulunamadı ya da çalıştırılamıyor: ' + uygulama + ' (' + (e.code || e.message) + ')');
+  }
+}
+
 export function disaridaBaslat(uygulama, args, { platform = process.platform, env = null } = {}) {
   if (platform === 'win32') {
     const pid = wmiBaslat(uygulama, args, { env });
     if (!pid) throw new Error('WMI başlatma PID döndürmedi: ' + uygulama);
     return { pid, ciktiMi: () => !canliMi(pid) };
   }
+  posixCalistirilabilirMi(uygulama);
+  const durum = { hata: null };
   const cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore', env: env ? { ...process.env, ...env } : process.env });
+  cocuk.on('error', (e) => { durum.hata = e; });
   cocuk.unref();
-  return { pid: cocuk.pid, ciktiMi: () => cocuk.exitCode !== null || cocuk.signalCode !== null };
+  return { pid: cocuk.pid, ciktiMi: () => durum.hata !== null || cocuk.exitCode !== null || cocuk.signalCode !== null };
 }
 
 // CLI arka plan sunucusunu (agent-browser/chrome-devtools daemon) başlatır; dönüşte süreç çalışmaya devam eder.
@@ -175,6 +195,8 @@ export function disaridaKomutBaslat(uygulama, args, { platform = process.platfor
     wmiBaslat(uygulama, args, { env });
     return;
   }
+  posixCalistirilabilirMi(uygulama);
   const cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore', env: { ...process.env, ...env } });
+  cocuk.on('error', () => { /* hata cagiran tarafta zaman asimiyla raporlanir; surec cokertilmez */ });
   cocuk.unref();
 }
