@@ -718,7 +718,7 @@ test('obsidian kancası: --ayarla kasa yolunu ve proje eşlemesini doğrularak y
   assert.ok(ayar.stdout.includes('yerel.json'));
   assert.ok(ayar.stdout.includes('proje.json'));
   const yerel = JSON.parse(fs.readFileSync(path.join(ortam.proje, '.agents', 'obsidian', 'yerel.json'), 'utf8'));
-  assert.equal(yerel.kasa, path.resolve(ortam.kasa));
+  assert.equal(yerel.kasa, fs.realpathSync(path.resolve(ortam.kasa)));
   const projeAyar = JSON.parse(fs.readFileSync(path.join(ortam.proje, '.agents', 'obsidian', 'proje.json'), 'utf8'));
   assert.equal(projeAyar.proje, 'innopark');
   const durum = ortam.calistir(['--durum']);

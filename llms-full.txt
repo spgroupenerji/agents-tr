@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612260213 | AGENTS-en=v202612201147 | README=v202612260213
+Sürümler: KURULUM=v202612260213 | AGENTS-en=v202612201147 | README=v202612260226
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -243,7 +243,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260213"
+version: "v202612260226"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -511,7 +511,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260213 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612260226 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -670,6 +670,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `.github/workflows/dogrula.yml` | Her push ve PR'da üç işletim sisteminde belge, `llms`, araç sınları ve betik sözdizimi |
 | `.github/workflows/link-saglik.yml` | Haftalık katalog bağlantı sağlığı denetimi |
 | `.github/workflows/pages.yml` | `main` dalından GitHub Pages (`llms.txt`, `llms-full.txt`, statik indeks) yayını |
+| `.github/workflows/release.yml` | Her `vYYYYMMDDHHMM` etiketinde GitHub Release oluşturur (`gh release create --verify-tag --generate-notes`); mevcut release'i atlar |
 
 ## Güvenlik
 
@@ -752,6 +753,7 @@ Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Sto
 - `AGENTS-tr.md` Türkçe kaynaktır; her değişiklik aynı yayında birebir İngilizceye çevrilip `AGENTS-en.md` dosyasına doğru biçimde yazılır. İki dosya aynı damgayı ve aynı bölüm/kural numaralarını taşır; global kural dosyasına İngilizce içerik yapıştırılır.
 - Her belge tek sürüm damgasıyla yönetilir: `vYYYYMMDDHHMM` (yıl-ay-gün-saat-dakika, Türkiye saati UTC+3); belge her değiştiğinde damgası `node araclar/surum.mjs` ile üretilip yükseltilir ve katalog satırı aynı yayında güncellenir.
 - Damga; belgenin frontmatter'ı, README katalog satırı ve aynı adlı release tag'inde birebir aynı olur; her yayında tag oluşturulup uzak repoya gönderilir.
+- Tag itildiğinde `.github/workflows/release.yml` GitHub Release'i otomatik oluşturur; yayınlar [Releases](https://github.com/spgroupenerji/agents-tr/releases) sayfasında listelenir, eski etiketler `Tags` altında korunur.
 - Belgeler konu adlı dizinlerde `README.md` olarak tutulur; kök `README.md` konu belgelerinin içeriğini kopyalamaz, onlara bağlantı verir; kurulum komutları bu belgenin "Kurulum komutları" bölümünde tek yerde durur.
 - Her dizindeki `linkler.md`, README ile birebir aynı bağlantı dizisini taşır; bağlantı başına açıklama içermez (bölüm başlıkları korunabilir), yalnız frontmatter'da belge kimliği taşır.
 - Bağlayıcı repo sınırlarının özeti tek kaynaktadır (`araclar/llms-uret.mjs` içindeki `SINIRLAR`); ayrıntılı biçimi `KURULUM.md` §0 taşır.

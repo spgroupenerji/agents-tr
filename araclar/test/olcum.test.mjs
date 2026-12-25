@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { antigravityOku, antigravityOturumBul, antigravityOturumOku, antigravitySonOturumBul, editNedeni, kapanisMetni, kapanisOturumuBul, komutSinifi, kopruOku, opencodeOku, opencodeOturumBul, opencodeOturumOku, opencodeSonOturumBul, raporMetni, sonOturumBul, zcodeOku, zcodeOturumOku } from '../olcum.mjs';
 
@@ -273,6 +274,7 @@ test('antigravity oturum bulma ve kapanış ölçümü: summaries.db ve transcri
   const ozetDb = path.join(dizin, 'conversation_summaries.db');
   const brainKok = path.join(dizin, 'brain');
   const konusmaKok = path.join(dizin, 'conversations');
+  const isDizini = path.join(dizin, 'is', 'bir');
   const simdi = Date.now();
   const db = new DatabaseSync(ozetDb);
   db.exec('create table conversation_summaries (conversation_id text primary key, title text, step_count integer, last_modified_time text, workspace_uris text);');
@@ -281,14 +283,14 @@ test('antigravity oturum bulma ve kapanış ölçümü: summaries.db ve transcri
     'AG Test',
     5,
     new Date(simdi).toISOString(),
-    JSON.stringify(['file:///c%3A/is/bir'])
+    JSON.stringify([pathToFileURL(isDizini).href])
   );
   db.close();
 
   const kayit = await antigravityOturumBul(ozetDb, 'ag-1');
   assert.equal(kayit.title, 'AG Test');
-  assert.equal((await antigravitySonOturumBul(ozetDb, 'C:/is/bir', 6, { simdi })).id, 'ag-1');
-  assert.equal((await kapanisOturumuBul({ zcodeDb: path.join(dizin, 'yok-z.db'), opencodeDb: path.join(dizin, 'yok-o.db'), antigravityOzetDb: ozetDb, dizin: 'C:/is/bir', platform: 'antigravity', simdi })).platform, 'antigravity');
+  assert.equal((await antigravitySonOturumBul(ozetDb, isDizini, 6, { simdi })).id, 'ag-1');
+  assert.equal((await kapanisOturumuBul({ zcodeDb: path.join(dizin, 'yok-z.db'), opencodeDb: path.join(dizin, 'yok-o.db'), antigravityOzetDb: ozetDb, dizin: isDizini, platform: 'antigravity', simdi })).platform, 'antigravity');
 
   const logYolu = path.join(brainKok, 'ag-1', '.system_generated', 'logs', 'transcript.jsonl');
   fs.mkdirSync(path.dirname(logYolu), { recursive: true });
