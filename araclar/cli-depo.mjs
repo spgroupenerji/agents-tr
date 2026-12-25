@@ -119,7 +119,8 @@ export function kaynakHazirla({ depo, tag = '', guncelle = true, env } = {}) {
 function npmYolu() {
   const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
   if (fs.existsSync(cli)) return { komut: process.execPath, onEk: [cli] };
-  return { komut: process.platform === 'win32' ? 'npm.cmd' : 'npm', onEk: [] };
+  if (process.platform === 'win32') return { komut: process.env.ComSpec || 'cmd.exe', onEk: ['/d', '/s', '/c', 'npm link'] };
+  return { komut: 'npm', onEk: [] };
 }
 
 export function shimKur({ depo, env } = {}) {
