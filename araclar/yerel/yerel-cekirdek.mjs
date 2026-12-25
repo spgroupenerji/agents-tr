@@ -85,6 +85,7 @@ const TRAIL_INDEKSLI_NOTU = 'proje var, indeks (.trail/cache/.graph/wiring.json 
 const SERENA_PROJE_YOK_NOTU = 'project.yml yok; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_DIL_YOK_NOTU = 'language_servers boş; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
+const SERENA_ZORUNLU_HARICLER = Object.freeze(['onboarding', 'search_for_pattern', 'read_memory', 'write_memory', 'edit_memory', 'delete_memory', 'rename_memory', 'list_memories']);
 const YONLENDIRME_KOD_ARACI = '1. basamak: kod aracı (harita/kod arama) — ilk çağrı `trail_repo_map` (repoya yabancıysan), yoksa `trail_find_code`';
 const YONLENDIRME_DIL_SUNUCUSU = '2. basamak: dil sunucusu sembol araçları — önce `initial_instructions`, sonra `activate_project(project=<repo kökü>, session=<oturum kimliği>)`';
 const YONLENDIRME_KAPSAM_ARACI = '3. basamak: kapsam aracı `kod_ara`/`etki` (köprü) — ilk çağrı `kod_ara` (görev metniyle)';
@@ -106,10 +107,9 @@ export function serenaProjeDurumu(dizin) {
   }
   if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '' };
   const harici = hariciAraclar(metin);
-  const beklenen = ['onboarding', 'search_for_pattern'];
-  const eksik = beklenen.filter((ad) => !harici.includes(ad));
+  const eksik = SERENA_ZORUNLU_HARICLER.filter((ad) => !harici.includes(ad));
   const excludedNotu = !harici.length
-    ? 'excluded_tools yok; proje yüzeyi daraltılmamış (`onboarding`, `search_for_pattern` eklenmeli)'
+    ? 'excluded_tools yok; proje yüzeyi daraltılmamış (`onboarding`, `search_for_pattern` ve altı bellek aracı eklenmeli)'
     : eksik.length
       ? 'excluded_tools: ' + harici.join(', ') + '; eksik: ' + eksik.join(', ')
       : 'excluded_tools: ' + harici.join(', ');

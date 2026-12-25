@@ -330,8 +330,8 @@ test('hazirlikOlc: dil sunucusu durumu proje yapılandırmasını ölçer (proje
   const tirnakli = olc('language_servers:\n  - "typescript" # not\n\n# açıklama\nencoding: utf-8\n');
   assert.equal(tirnakli.durum, 'yapilandirilmis');
   assert.match(tirnakli.not, /dil sunucuları: typescript; oturumda `initial_instructions` → `activate_project` gerekir; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi$/);
-  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding, search_for_pattern]\n').kanit, /excluded_tools: onboarding, search_for_pattern$/);
-  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding]\n').kanit, /excluded_tools: onboarding; eksik: search_for_pattern$/);
+  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding, search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories]\n').kanit, /excluded_tools: onboarding, search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories$/);
+  assert.match(olc('language_servers: [typescript]\nexcluded_tools: [onboarding]\n').kanit, /excluded_tools: onboarding; eksik: search_for_pattern, read_memory, write_memory, edit_memory, delete_memory, rename_memory, list_memories$/);
   assert.match(olc('language_servers: [typescript]\n').kanit, /excluded_tools yok; proje yüzeyi daraltılmamış/);
   const okunamayan = olc('dizin');
   assert.equal(okunamayan.durum, 'yapilandirilmamis');

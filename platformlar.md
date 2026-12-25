@@ -1,6 +1,6 @@
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
-version: "v202612252236"
+version: "v202612260054"
 ---
 
 # Platform Matrisi
@@ -78,7 +78,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 
 | Platform | MCP anahtarı / aktiflik alanı | Timeout anahtarı (köprü + Serena) | context-mode `--agent` | Serena `--context` | `TARAYICI_AJAN` |
 | --- | --- | --- | --- | --- | --- |
-| DeepSeek Harness | Cordis YAML satırı; aktiflik alanı yok (yorumsuz yazılır) | `toolCallTimeoutMs: 240000` | `codex` (ödünç; resmî destek yok, cwd çözümü için) | `ide` (Serena terminal-istemci tavsiyesi; DSH özel context'i yok — 2026-12-12 canlı prob: `--context ide` initialize+tools/list ok; eski ölçüm 22 araç, `excluded_tools` sonrası proje içi 20 / dışı 24) | `dsh` |
+| DeepSeek Harness | Cordis YAML satırı; aktiflik alanı yok (yorumsuz yazılır) | `toolCallTimeoutMs: 240000` | `codex` (ödünç; resmî destek yok, cwd çözümü için) | `ide` (Serena terminal-istemci tavsiyesi; DSH özel context'i yok — 2026-12-12 canlı prob: `--context ide` initialize+tools/list ok; eski ölçüm 22 araç, `excluded_tools` sonrası proje içi 14 / dışı 24) | `dsh` |
 | ZCode | `mcp.servers`; `enabled: true` (katı şema: bilinmeyen alan sunucuyu düşürür) | `timeoutMs` tarif tablosundan (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`: köprü ve Serena 300000, context-mode ve docling 600000) | `zcode` | `zcode` | `zcode` |
 | Antigravity | `mcpServers`; `disabled: false` | `timeoutSeconds: 300` | `gemini` (`antigravity` yasak) | `antigravity` | `antigravity` |
 | OpenCode | kök `mcp`; `enabled: true` (`opencode.json` seçilir; `jsonc` varsa yorumlar korunamaz; `enabled` V1 alanıdır, 2.6'da `disabled`); yerel sunucuda `protocol: legacy` (2.x) | `timeout` nesne biçiminde `{startup, catalog}` (ms; 2.6 şeması; değerler tarif tablosundan), `execution` anahtarı yazılmaz (`doğrulanmalı`: alt anahtar eşlemesi ölçülmedi) | `opencode` | `ide` | `opencode` |
