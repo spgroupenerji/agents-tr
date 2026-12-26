@@ -10,6 +10,7 @@ import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 import { talimatMetni } from './yerel/yerel-araclar.mjs';
 import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
+import { manifestDogrula } from './kurulum.mjs';
 import { TURKIYE_OFSET_MS } from './surum.mjs';
 import { PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
 import { ANTIGRAVITY_KURAL_SINIRI_BAYT, antigravityKuralBirlestir, kuralDosyasiAyrist } from './kural-sozlesme.mjs';
@@ -418,10 +419,14 @@ const BOLUM_CAPALARI = {
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('README.md kurulum komutları proje/global varsayılanını yazmıyor');
-  const globalBlok = (komutlar.match(/### 1\. Global kurulum[\s\S]*?```text\n([\s\S]*?)```/) || [])[1] || '';
-  if (!globalBlok || !globalBlok.includes('Sürüm:') || !globalBlok.includes('Erişim:') || !globalBlok.includes('mevcut kurulumu')) {
-    hata('README.md global istem etiket/sürüm/mevcut kurulum denetimini taşımıyor');
+  const kurulumBlok = (komutlar.match(/### 1\. Kurulum ve güncelleme[\s\S]*?```bash\n([\s\S]*?)```/) || [])[1] || '';
+  if (!kurulumBlok || !kurulumBlok.includes('agents-tr init') || !kurulumBlok.includes('--platform') || !kurulumBlok.includes('--opsiyoneller')) {
+    hata('README.md CLI ilk kurulum komut bloğunu (agents-tr init, platform, opsiyoneller) taşımıyor');
   }
+  if (!komutlar.includes('agents-tr sync') || !komutlar.includes('agents-tr runtime --tag')) {
+    hata('README.md CLI güncelleme ve runtime komutlarını taşımıyor');
+  }
+  if (/önerilen güncelleme yolu|KURULUM\.md protokolüne göre global kur/i.test(komutlar)) hata('README.md eski global kurulum promptu veya önerilen yol kalıntısı taşıyor');
   const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
   // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
   const repoKoku = (u) => {
@@ -468,7 +473,7 @@ function kurulumKomutDenetle() {
     if (!blok) hata('README.md hazır istem bloğu eksik: ' + d);
     else if (!blok.includes('global kurma') || !blok.includes('durup bildir') || !blok.includes('paket-only satır') || !blok.includes('onay')) {
       hata('README.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
-    } else if (!blok.includes('--platform <etkin platform>') || !blok.includes('durum --proje .') || !blok.includes('KURULUM.md')) {
+    } else if (!blok.includes('--platform <etkin platform>') || !blok.includes('durum --proje .') || !blok.includes('agents-tr runtime')) {
       hata('README.md blok ortak kuralları eksik (platform/altyapı/güncelleme): ' + d);
     }
     const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
@@ -540,6 +545,30 @@ function projeKurKatalogDenetle() {
   }
 }
 projeKurKatalogDenetle();
+
+// Global kurulum manifesti çalıştırılabilir kaynaktır: şema, kapsam ve yüzen sürüm yasağı denetlenir.
+function kurulumManifestiDenetle() {
+  const yol = join(KOK, 'araclar', 'kurulum-manifesti.json');
+  if (!existsSync(yol)) { hata('Kurulum manifesti eksik: araclar/kurulum-manifesti.json'); return; }
+  let veri;
+  try { veri = JSON.parse(readFileSync(yol, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { hata('Kurulum manifesti çözülemedi: ' + (e instanceof Error ? e.message : String(e))); return; }
+  for (const h of manifestDogrula(veri)) hata('Kurulum manifesti: ' + h);
+  const idler = new Set((veri.bilesenler || []).map((b) => b && b.id));
+  for (const zorunlu of ['context7', 'trail', 'context-mode', 'chrome-devtools', 'agent-browser', 'serena', 'ripwire', 'fastsh', 'beceri-ponytail', 'beceri-simplify-codebase', 'beceri-vibesec', 'beceri-superpowers', 'sp-skills', 'officecli', 'docling', 'poline']) {
+    if (!idler.has(zorunlu)) hata('Kurulum manifesti bileşeni eksik: ' + zorunlu);
+  }
+  if (!Array.isArray(veri.tarayici && veri.tarayici.bilesenler) || !veri.tarayici.bilesenler.length) hata('Kurulum manifesti tarayıcı bileşenleri eksik');
+  const envanter = oku('01-yuklenecekler/envanter.md');
+  const opsiyonel = oku('02-opsiyoneller/envanter.md');
+  for (const paket of ['@upstash/context7-mcp', '@trailhq/trail-code', 'context-mode', 'chrome-devtools-mcp', 'agent-browser', 'serena-agent']) {
+    if (!envanter.includes(paket)) hata('Kurulum manifesti paketi envanterde yok: ' + paket);
+  }
+  for (const paket of ['@officecli/officecli', 'docling-mcp', 'poline']) {
+    if (!opsiyonel.includes(paket)) hata('Kurulum manifesti opsiyonel paketi envanterde yok: ' + paket);
+  }
+  if (!/araclar\/kurulum-manifesti\.json/.test(readme)) hata('README.md kurulum manifesti satırını/bağlantısını taşımıyor');
+}
+kurulumManifestiDenetle();
 
 const tr = oku('AGENTS-tr.md');
 const en = oku('AGENTS-en.md');

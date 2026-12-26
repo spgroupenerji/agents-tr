@@ -30,8 +30,8 @@
 
 ## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
-- [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü
-- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Repo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket
+- [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü: agents-tr CLI manifest sözleşmesinin referansı
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Repo girişi ve CLI kurulum/güncelleme komutları: init, sync, runtime, 02 opsiyoneller, proje bölümü, tek araç/paket
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek araç envanteri ve doğrulama ölçütleri
@@ -60,9 +60,12 @@
 - [araclar/beceri-uyarla.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/beceri-uyarla.mjs): Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı
 - [araclar/yerel/serena-sabitleri.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/serena-sabitleri.mjs): Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)
-- [araclar/cli.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli.mjs): agents-tr CLI orkestratörü: init, sync, status, doctor (kalıcı etiketli klon + atomik kopya + rollback)
+- [araclar/cli.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli.mjs): agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor
 - [araclar/cli-kopya.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-kopya.mjs): CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti
 - [araclar/cli-depo.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-depo.mjs): CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu
+- [araclar/kurulum-manifesti.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum-manifesti.json): Global kurulum manifesti: npm, uv, release, beceri, tarayıcı ve opsiyonel satırların sürüm kaynağı
+- [araclar/kurulum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum.mjs): Global kurulum adaptörü: plan, uygulama, sürüm çözümü, beceri kopyalama, tarayıcı ayarı ve kurulum-durum.json
+- [araclar/kurulum-arac.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum-arac.mjs): Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama
 
 ## Türkçe Kaynak ve Yardımcı Araçlar (Ham Metin)
 

@@ -1,0 +1,234 @@
+{
+  "surum": 1,
+  "ad": "agents-tr global kurulum manifesti",
+  "aciklama": "01-yuklenecekler ve 02-opsiyoneller envanterlerindeki global araç, beceri ve yapılandırma satırlarının çalıştırılabilir kaynağı; sürümler kurulum anında resmî kaynaktan en güncel kararlı çözülür, kilit dosyası tutulmaz.",
+  "gereksinimler": {
+    "node": "22.13.0",
+    "nodeZcodeKanca": "24.15.0",
+    "git": true,
+    "uv": true
+  },
+  "opsiyoneller": [
+    { "id": "sp-skills", "ad": "SP GROUP skills", "bilesenler": ["sp-skills"] },
+    { "id": "officecli", "ad": "OfficeCLI", "bilesenler": ["officecli"] },
+    { "id": "docling", "ad": "Docling MCP", "bilesenler": ["docling"] },
+    { "id": "poline", "ad": "poline", "bilesenler": ["poline"] }
+  ],
+  "tarayici": {
+    "ayarYolu": [".agents", "tarayici.json"],
+    "varsayilanPortlar": { "alt": 9222, "ust": 9228 },
+    "arkaPlanSekmeleri": true,
+    "bilesenler": ["chrome-devtools", "agent-browser"]
+  },
+  "bilesenler": [
+    {
+      "id": "context7",
+      "ad": "Context7 MCP",
+      "tur": "npm",
+      "paket": "@upstash/context7-mcp",
+      "kapsam": "cekirdek",
+      "telemetri": "anahtarsız yerel MCP; ek telemetri yok",
+      "mcpAd": "context7"
+    },
+    {
+      "id": "trail",
+      "ad": "Trail-Code",
+      "tur": "npm",
+      "paket": "@trailhq/trail-code",
+      "kapsam": "cekirdek",
+      "ortam": { "DO_NOT_TRACK": "1" },
+      "telemetri": "DO_NOT_TRACK=1 ve trail telemetry disable",
+      "mcpAd": "trail",
+      "kurulumSonrasi": [
+        { "tip": "npm-komut", "paket": "@trailhq/trail-code", "girdi": "dist/bin/trail.js", "args": ["telemetry", "disable"], "ortam": { "DO_NOT_TRACK": "1" } }
+      ]
+    },
+    {
+      "id": "context-mode",
+      "ad": "context-mode",
+      "tur": "npm",
+      "paket": "context-mode",
+      "kapsam": "cekirdek",
+      "telemetri": "yerel MCP; hook kurulumu ZCode pilotu",
+      "mcpAd": "context-mode",
+      "kurulumSonrasi": [
+        { "tip": "context-mode-setup", "platformlar": ["zcode"] }
+      ]
+    },
+    {
+      "id": "chrome-devtools",
+      "ad": "Chrome DevTools CLI",
+      "tur": "npm",
+      "paket": "chrome-devtools-mcp",
+      "kapsam": "cekirdek",
+      "telemetri": "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1; tarayici.mjs bayrakları kapalı",
+      "beceriler": [
+        { "tip": "secili-dizinler", "dizin": "skills", "adlar": ["chrome-devtools-cli", "memory-leak-debugging", "debug-optimize-lcp", "troubleshooting"] }
+      ]
+    },
+    {
+      "id": "agent-browser",
+      "ad": "agent-browser",
+      "tur": "npm",
+      "paket": "agent-browser",
+      "kapsam": "cekirdek",
+      "telemetri": "yerel CLI; güncelleme denetimi kapalı bayraklarla",
+      "beceriler": [
+        { "tip": "dizin", "kaynak": "skills/agent-browser", "hedef": "agent-browser" }
+      ]
+    },
+    {
+      "id": "officecli",
+      "ad": "OfficeCLI",
+      "tur": "npm",
+      "paket": "@officecli/officecli",
+      "kapsam": "opsiyonel",
+      "opsiyonel": "officecli",
+      "telemetri": "resmî paket; postinstall betik izni açılmaz",
+      "mcpAd": "officecli"
+    },
+    {
+      "id": "poline",
+      "ad": "poline",
+      "tur": "npm",
+      "paket": "poline",
+      "kapsam": "opsiyonel",
+      "opsiyonel": "poline",
+      "telemetri": "genel npm kütüphanesi; CLI içermez",
+      "kutuphane": true
+    },
+    {
+      "id": "serena",
+      "ad": "Serena",
+      "tur": "uv",
+      "paket": "serena-agent",
+      "spec": "serena-agent",
+      "python": "3.13",
+      "bin": "serena",
+      "kapsam": "cekirdek",
+      "ortam": { "SERENA_USAGE_REPORTING": "false", "DO_NOT_TRACK": "1" },
+      "telemetri": "SERENA_USAGE_REPORTING=false",
+      "mcpAd": "serena",
+      "kurulumSonrasi": [
+        { "tip": "serena-init", "ortam": { "SERENA_USAGE_REPORTING": "false", "DO_NOT_TRACK": "1" } }
+      ]
+    },
+    {
+      "id": "docling",
+      "ad": "Docling MCP",
+      "tur": "uv",
+      "paket": "docling-mcp",
+      "spec": "docling-mcp[local]",
+      "ekArgumanlar": ["--with", "onnxruntime"],
+      "bin": "docling-mcp-server",
+      "kapsam": "opsiyonel",
+      "opsiyonel": "docling",
+      "ortam": { "HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1" },
+      "telemetri": "HF_HUB_DISABLE_TELEMETRY=1; MCP girdisi ortam değişkenleriyle kapalı",
+      "mcpAd": "docling"
+    },
+    {
+      "id": "ripwire",
+      "ad": "ripwire",
+      "tur": "release",
+      "repo": "redhat-et/ripwire",
+      "kapsam": "cekirdek",
+      "varliklar": {
+        "win32-x64": "ripwire-{surum}-windows-x64.zip",
+        "linux-x64": "ripwire-{surum}-linux-x64.tar.gz",
+        "linux-arm64": "ripwire-{surum}-linux-arm64.tar.gz",
+        "darwin-arm64": "ripwire-{surum}-macos-arm64.tar.gz",
+        "darwin-x64": "ripwire-{surum}-macos-x64.tar.gz"
+      },
+      "sha256": "{varlik}.sha256",
+      "ikili": "ripwire{exe}",
+      "hedefDizin": [".local", "bin"],
+      "arsiv": true,
+      "beceriler": [
+        { "tip": "dizinler", "dizin": "skills", "dislaAdlar": ["ripwire-opt-remarks"] }
+      ],
+      "telemetri": "yerel CLI; ağ telemetrisi yok"
+    },
+    {
+      "id": "fastsh",
+      "ad": "fastsh",
+      "tur": "release",
+      "repo": "QwinkleTee/fastsh",
+      "os": ["win32"],
+      "kapsam": "cekirdek-windows",
+      "varliklar": {
+        "win32-x64": "fastsh-windows-x86_64.exe",
+        "win32-arm64": "fastsh-windows-arm64.exe"
+      },
+      "sha256": "SHA256SUMS.txt",
+      "hedef": ["localappdata", "fastsh", "fastsh{exe}"],
+      "arsiv": false,
+      "kurulumSonrasi": [
+        { "tip": "fastsh-install" }
+      ],
+      "telemetri": "yerel MCP + CLI; telemetri yok"
+    },
+    {
+      "id": "beceri-ponytail",
+      "ad": "ponytail",
+      "tur": "skill-git",
+      "kapsam": "cekirdek",
+      "repo": "https://github.com/DietrichGebert/ponytail",
+      "ref": "son-surum",
+      "beceriler": [
+        { "tip": "dizinler", "dizin": "skills", "onEk": "ponytail" }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    },
+    {
+      "id": "beceri-simplify-codebase",
+      "ad": "simplify-codebase",
+      "tur": "skill-git",
+      "kapsam": "cekirdek",
+      "repo": "https://github.com/tt-a1i/simplify-codebase",
+      "ref": "varsayilan",
+      "beceriler": [
+        { "tip": "dizin", "kaynak": ".", "hedef": "simplify-codebase", "disla": [".git"] }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    },
+    {
+      "id": "beceri-vibesec",
+      "ad": "vibesec",
+      "tur": "skill-git",
+      "kapsam": "cekirdek",
+      "repo": "https://github.com/BehiSecc/VibeSec-Skill",
+      "ref": "varsayilan",
+      "beceriler": [
+        { "tip": "icerik", "hedef": "vibesec", "ogeler": ["SKILL.md", "references", "LICENSE"] }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    },
+    {
+      "id": "beceri-superpowers",
+      "ad": "superpowers",
+      "tur": "skill-git",
+      "kapsam": "cekirdek",
+      "repo": "https://github.com/obra/superpowers",
+      "ref": "son-surum",
+      "beceriler": [
+        { "tip": "dizinler", "dizin": "skills" }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    },
+    {
+      "id": "sp-skills",
+      "ad": "SP GROUP skills",
+      "tur": "skill-git",
+      "kapsam": "opsiyonel",
+      "opsiyonel": "sp-skills",
+      "repo": "https://github.com/spgroupenerji/skills",
+      "ref": "son-etiket",
+      "tespitBeceri": ["sp-zen-dizayn"],
+      "beceriler": [
+        { "tip": "dizinler", "dizin": "." }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 ---
-description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı README'deki hazır kurulum promptunu verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612260125"
+description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı agents-tr CLI ile kurulumu başlattığında ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
+version: "v202612260322"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
 
-> **Bu dosya neyi ifade eder:** kullanıcı `README.md`'deki hazır kurulum promptunu ("Aşağıdaki repoyu KURULUM.md protokolüne göre global kur: …") bir ajana verdiğinde o ajan neye kavuşur (kurulum varsayılan olarak yalnız o ajanın platformuna yapılır; `KURULUM.md` §0); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
+> **Bu dosya neyi ifade eder:** kullanıcı `agents-tr init` ile kurulumu başlattığında (veya kurulumu bir ajana yaptırdığında) ajan neye kavuşur (CLI manifesti `araclar/kurulum-manifesti.json` kurulumu tek yoldan uygular; `KURULUM.md` §0 sözleşme referansıdır); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
 > **Kaynak değil, açıklamadır.** Bunları repo yapar ya da yapması hedeflenir (bkz. Bölüm 3, Durum sütunu): ajanın kuralları ana kural dosyasında, araç sırası blokunda, kancalarda ve kurulum protokolünde yaşar. Görev başındaki ajan bu dosyayı okumaz; buradaki hiçbir cümle kural dosyasına yazılmaz.
 > **Terim:** "repo" denir, "depo" denmez; tanımı [ilkeler belgesinin](repo-ilkeleri.md) Terim satırı verir.
 > **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
@@ -26,7 +26,7 @@ Dayanak: sahip tanımı (2026-12-19) "ajanlarda kullanılan ana kural dosyası v
 
 ## 2. Prompt verildiğinde ajan neye kavuşur
 
-Kurulumu yapan ajan `KURULUM.md` protokolünü uygular. İş bitince çalışan ajan şunları kullanır hâle gelir:
+Kurulumu `agents-tr init` CLI manifesti (`araclar/kurulum-manifesti.json`, adaptör `araclar/kurulum.mjs`) uygular; CLI çalıştırılamıyorsa ajan `KURULUM.md` sözleşme referansını izler. İş bitince çalışan ajan şunları kullanır hâle gelir:
 
 | Kazanım | Ne sağlar | Hangi hedefte | Reponun neresinde yaşar |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | H-07 | Kararları, elenen yolları ve tuzakları zaman etiketli kaydeder; aynı hatayı ikinci kez araştırmaz | hafıza politikası + kod aracının öğrenme kaydı (Trail learnings; köprü `trail` aracı `not`/`kontrol`) | kayıt koda bağlı ve zaman damgalıysa yeniden bulunur | birim bitince kısa kayıt (`trail note`; `touches` dosya bağlantıları, `replaces` eski kayıt; kişisel için `--personal`); commit öncesi `trail check --json` (`--base` yalnız taban); `--team`/`--just-me` yalnız `trail init` kapsam bayraklarıdır; karar kanıtı ve git-izli kural yalnız Trail learnings'tedir, `.serena/memories/` makine-yerel proje bağlamıdır | köprü kopyası makinede; yazma/kontrol 2026-12-20'de kullanıldı |
 | H-08 | Aracı yoksa durur ve onay ister; kendiliğinden zayıf araca düşmez; "araç yok" bahanesi komutla kanıtlıdır | yerel araç köprüsü (`yerel_durum`) + anayasa 4.8 | sessiz düşüş en pahalı hatadır | görev başında yalnız dokunacağı araçları doğrular; `yok` ise durur; düşüşü bildirir, bir sonraki çalışan basamağa iner, öğrenme kaydına yazar | hazırlık işlevi ve yönlendirme tamam; düşüş ilkesi talimatta ve canlı blokta; hazırlık `excluded_tools` ve Node ≥24.15 önkoşulunu da raporlar |
 | H-09 | Araçlar birlikte çalışır; hiçbiri diğerini engellemez; yönlendiren kancalar ajanı durdurmaz | kanca karar matrisi (`arac-rolleri.md`) | aynı olayda birden çok kanca farklı koşullara karar verebilir | her ret mesajı çalışan bir yönlendirme taşır; uyum yeni oturumda ölçülür; kabul edilmiş sürtünme: fastsh üzerinden `rg`/`cat` Serena `remind`'ine görünmez | matris ve düzen kapısı tamam; düzen kapısı canlı ilk Edit'i reddetti (2026-12-20); ZCode Stop kapanış denetçisi ve kanca şema denetimi eklendi; yeni oturumda ölçüm sürer |
-| H-10 | Ajan her makinede aynı yapıyla çalışır; "kuruldu" raporu işlevin kanıtıdır | yazıcılar, doğrulayıcı, kurulum manifesti, ölçüm | elle kurulum makine başına farklı sonuç verir | kural `KURULUM.md`'dedir; "kuruldu" liste değil işlev çağrısı/günlük kanıtıyla doğrulanır; `olcum --kapanis` kapanış ölçümü verir | yazıcılar/doğrulayıcı tamam; bu makinede testler yeşil (2026-12-20); Linux/macOS CI kırılmasının test altyapısı kök nedeni düzeltildi (42/45 makineye bağımlı varsayım) |
+| H-10 | Ajan her makinede aynı yapıyla çalışır; "kuruldu" raporu işlevin kanıtıdır | yazıcılar, doğrulayıcı, `agents-tr` CLI manifesti, ölçüm | elle kurulum makine başına farklı sonuç verir | kurulum ve güncelleme `agents-tr init`/`sync` ile tek yoldan yapılır; manifest `araclar/kurulum-manifesti.json`, sözleşme referansı `KURULUM.md`; "kuruldu" liste değil işlev çağrısı/günlük kanıtıyla doğrulanır; `olcum --kapanis` kapanış ölçümü verir | CLI ilk kurulum, araç/beceri manifesti, atomik senkron ve geri alma tamam (2026-12-26); testler yeşil; Linux/macOS CI kırılmasının test altyapısı kök nedeni düzeltildi (42/45 makineye bağımlı varsayım) |
 | H-11 | *(isteğe bağlı)* İkinci görüş ve paralel iş için makinede kurulu başka kodlama ajanı CLI'lerini kullanır | CLI alt ajanları (`04-cli-alt-ajanlar/`) | bağımsız bir modelin bakışı kör noktaları gösterir | yalnız kurulu ve seçilen CLI için ayrı adlı tanım yazılır; `sor` başsız ve salt okunur çalışır; sonuç ikinci görüş olarak sunulur | uygulandı; bu makinede `agy-alt-ajan` kurulu; `sor agy` 2026-12-20'de çıkış 0 ve ağaç değişmedi (106,8 sn özet; 19,7 sn dosya okuma). Başsız `agy` çalışma dizini dışındaki okumayı otomatik reddeder (`status: SUCCESS`, boş yanıt, `denied_actions: read_file`); `sor` bunu Türkçe hata ve çıkış 4 ile raporlar. |
 | H-12 | *(isteğe bağlı)* Proje bazlı araçları yalnız çalıştığı projeye kurar | proje katalogları + `araclar/proje-kur/` + `skills-yukle.mjs` | global kurulmaması gereken araçlar vardır | bölüm linki + açık istek → katalog kaydı/paket; `--kuru-calisma` önizleme; onay; global yapılandırmaya yazılmaz | tamam |
 
@@ -81,7 +81,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 - **Kontrol sınırı:** Bizim tasarım alanımız sürekli yüklenen çekirdek araçlar (`01-yuklenecekler/`, köprü, kancalar, tarayıcı) ve kurulum/doğrulama araçlarıdır. Kullanıcının proje bazlı araçları ve proje kuralları bizim kapsamımız dışındadır; yapımız onlarla çakışmaz, global kurulum onlara yazmaz.
 - **Aşırı yönlendirme sınırı:** Hedef, kritik sınır ve doğrulama ölçütü verilir; adımlar metne doldurulmaz. Sık ve alternatifsiz yollar araca kodlanır (İ-07); karar gereken yer hafif kural metniyle kalır (İ-10).
 
-## 6. Kapanan karışıklıklar — E-01…E-21 kaydı
+## 6. Kapanan karışıklıklar — E-01…E-23 kaydı
 
 2026-12-19/20 çalışmalarında saptanan eski yapıların son durumu; açık karar değildir, karar kaydıdır.
 
@@ -94,7 +94,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-05 | ZCode MCP araç şemalarını oturumda erteler (2026-12-20 canlı); şema çağrıdan önce araç aramasıyla yüklenir; `--duzen-kapisi` ripwire/trail/context-mode MCP çağrılarını da sayar. |
 | E-06 | Zaman aşımı değerleri tek kaynaktan gelir (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`); belgelerde tekrar edilmez. |
 | E-07 | Yapılandırma yazımı birincil yol `araclar/ajan-yaz.mjs plan|uygula`; elle adım yalnız aracın kapsamadığı platformda ya da araç çalışmadığında yedektir. |
-| E-08 | Kurulum promptunun tek kaynağı `README.md` "Kurulum komutları"dır; `KURULUM.md` §11 yalnız ona bağlantı verir. |
+| E-08 | Kurulumun tek girişi `README.md` "Kurulum komutları" bölümündeki `agents-tr init`/`sync`/`runtime` CLI komutlarıdır; eski global kurulum promptu kaldırıldı, `KURULUM.md` §11 ona bağlantı verir. |
 | E-09 | `docs/agents/` altındaki 3 sahipsiz dosya kaldırıldı (kurulu olmayan beceri kümesine, olmayan `GLOSSARY.md`/`docs/kararlar/` yollarına atıf yapıyordu). |
 | E-10 | `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
 | E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca Code Mode notları (ZCode köprüsü ve OpenCode) açık başlıkla durur; OpenCode notu kural bloğunda iki dilde de yer alır. |
@@ -110,6 +110,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-21 | 2026-12-20 üçüncü geçiş: `arac-talimati.md` TR/EN çekirdeği hizalandı (canlı doğrulama kuralı, `>30 sn`, `oneri`, çıkış 4/2 kapı sinyali, iki aşamalı Serena doğrulaması, sembolik düzenleme/CRLF, bellek sınırı); `envanter.md` tablo/çelişkileri ve zaman aşımı tek kaynağı düzeltildi; `.serena/memories/` sınırı hafıza politikası/araç rollerine yazıldı; `fastsh fetch` run yerleşiği olarak netleştirildi; ZCode Stop kapanış denetçisi, düzen kapısının Serena/fastsh kapsamı ve context-mode `mcp__fastsh__.*` eşleşmesi eklendi (2026-12-26'da kaldırıldı, bkz. E-22); `dogrula --cevre` kanca şemasını, `dogrula` sürümlü `docs/` belgelerini denetler; `olcum` Edit hata oranı eşiği eklendi. CI `pull_request`'in zaten var olduğu, kalite kapısının `gating=0` olduğu ve Antigravity DB'sinin protobuf olduğu kanıtla doğrulandı. |
 
 | E-22 | 2026-12-26: Serena'nın altı bellek aracı `excluded_tools` ile kapatıldı ve `.serena/memories/` kaldırıldı; karar kanıtı yalnız Trail learnings'tedir; kalıcı kararlar Trail learnings'e devredildi. Kurulum ve güncelleme protokolü her makinede aynı `excluded_tools` listesini ve memories temizliğini uygular. Aynı yayında context-mode kanonik hook/MCP biçimi (fastsh genişletmesi kaldırıldı), eylem bazlı düzen kapısı ve Trail build/rol sınırı da güncellendi. |
+| E-23 | 2026-12-26: sıfırdan global araç/skill paket kurulumu `agents-tr init`/`sync` CLI'sına alındı; `araclar/kurulum-manifesti.json` ve adaptörü (`araclar/kurulum.mjs`, `araclar/kurulum-arac.mjs`) npm/uv/release/beceri/tarayıcı satırlarını en güncel kararlı sürümden kurar, SHA-256 doğrulaması ve `--scan-skills` taraması yapar, durumu `kurulum-durum.json` içinde tutar. README eski global promptları ve yinelenen bölümleri temizlendi; proje bölümü istemleri `agents-tr runtime` ile ortak altyapıyı kurar; `KURULUM.md` sözleşme referansına dönüştü. |
 
 ## 7. Açık borçlar
 

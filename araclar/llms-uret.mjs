@@ -12,8 +12,8 @@ const AYIRAC = '='.repeat(80);
 
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
-  { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü' },
-  { yol: 'README.md', aciklama: 'Repo girişi ve kopyala-yapıştır kurulum komutları: global, 02 opsiyoneller, proje bölümü, tek araç/paket' },
+  { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü: agents-tr CLI manifest sözleşmesinin referansı' },
+  { yol: 'README.md', aciklama: 'Repo girişi ve CLI kurulum/güncelleme komutları: init, sync, runtime, 02 opsiyoneller, proje bölümü, tek araç/paket' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek araç envanteri ve doğrulama ölçütleri' },
@@ -42,9 +42,12 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/beceri-uyarla.mjs', aciklama: 'Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı' },
   { yol: 'araclar/yerel/serena-sabitleri.mjs', aciklama: 'Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı' },
   { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)' },
-  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init, sync, status, doctor (kalıcı etiketli klon + atomik kopya + rollback)' },
+  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor' },
   { yol: 'araclar/cli-kopya.mjs', aciklama: 'CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti' },
-  { yol: 'araclar/cli-depo.mjs', aciklama: 'CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu' }
+  { yol: 'araclar/cli-depo.mjs', aciklama: 'CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu' },
+  { yol: 'araclar/kurulum-manifesti.json', aciklama: 'Global kurulum manifesti: npm, uv, release, beceri, tarayıcı ve opsiyonel satırların sürüm kaynağı' },
+  { yol: 'araclar/kurulum.mjs', aciklama: 'Global kurulum adaptörü: plan, uygulama, sürüm çözümü, beceri kopyalama, tarayıcı ayarı ve kurulum-durum.json' },
+  { yol: 'araclar/kurulum-arac.mjs', aciklama: 'Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama' }
 ];
 
 // İndekste listelenecek ek repo dosyaları (tam paketi şişirmeden ham erişim için).

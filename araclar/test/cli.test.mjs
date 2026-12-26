@@ -272,3 +272,27 @@ test('cli sync: kalıcı klonun origin etiketlerini çeker ve yeni etikete geçe
   assert.equal(fs.readFileSync(path.join(kok, 'olcum.mjs'), 'utf8'), '// yeni\n');
   assert.equal(fs.readFileSync(path.join(kok, 'surum.txt'), 'utf8').trim(), 'v202612260901');
 });
+
+test('cli runtime: yalnız runtime kopyalar, config yazmaz; --check hiçbir şey yazmaz', (t) => {
+  const fixture = fixtureDepo(t);
+  const ev = geciciDizin(t, 'cli-runtime-ev-');
+  const kok = geciciDizin(t, 'cli-runtime-kok-');
+  const log = path.join(geciciDizin(t, 'cli-runtime-log-'), 'stub.log');
+  let r = cli(['runtime', '--depo', fixture.depo, '--ev', ev, '--kok', kok, '--tag', fixture.etiket, '--check', '--maskesiz', '--json'], { log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const plan = JSON.parse(r.stdout);
+  assert.equal(plan.kuruCalisma, true);
+  assert.ok(plan.runtime.eklenen > 0);
+  assert.equal(fs.existsSync(path.join(kok, 'olcum.mjs')), false);
+  assert.equal(fs.existsSync(path.join(kok, 'surum.txt')), false);
+
+  r = cli(['runtime', '--depo', fixture.depo, '--ev', ev, '--kok', kok, '--tag', fixture.etiket, '--maskesiz', '--json'], { log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const rapor = JSON.parse(r.stdout);
+  assert.equal(rapor.tag, fixture.etiket);
+  assert.equal(fs.readFileSync(path.join(kok, 'olcum.mjs'), 'utf8'), '// araclar/olcum.mjs\n');
+  assert.equal(fs.readFileSync(path.join(kok, 'surum.txt'), 'utf8').trim(), fixture.etiket);
+  assert.ok(fs.existsSync(path.join(kok, 'kayit', 'araclar-tr-runtime.json')));
+  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'cli', 'config.json')), false);
+  assert.equal(logOku(log).length, 0);
+});

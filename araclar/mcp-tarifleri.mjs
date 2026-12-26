@@ -5,6 +5,8 @@ import { komutYoluBul } from './tarayici/komut.mjs';
 import { BLOK_ISARETLERI } from './kural-sozlesme.mjs';
 
 export const SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+export const CEKIRDEK_SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'trail']);
+export const OPSIYONEL_SUNUCULAR = Object.freeze(['officecli', 'docling']);
 export const KALDIRILAN_SUNUCULAR = Object.freeze(['chrome-devtools']);
 
 export const ZAMAN_ASIMI_SN = Object.freeze({
@@ -137,16 +139,19 @@ function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
   return { ...temel, komut: process.execPath, args: [betik, ...ekler], env: ad === 'trail' ? { DO_NOT_TRACK: '1' } : {} };
 }
 
+// Tek sunucu tarifini çözer; bağlam ajan platformudur, komut çözümü işletim sistemi platformunu kullanır.
+export function sunucuTarifiCoz(ad, { env = process.env, kok = varsayilanKok(), platform, osPlatform = process.platform } = {}) {
+  if (!PLATFORM_ADLARI.includes(platform)) throw new Error('Bilinmeyen platform: ' + platform + ' (beklenen: ' + PLATFORM_ADLARI.join(', ') + ')');
+  if (!SUNUCULAR.includes(ad)) throw new Error('Bilinmeyen MCP sunucusu: ' + ad);
+  const npmKok = npmKoku(env, osPlatform);
+  const secenekler = { env, kok, platform: osPlatform };
+  return tarifCoz(ad, { env, kok, platform, npmKok, secenekler });
+}
+
 // { env, kok, platform } bağlamından SUNUCULAR listesindeki sunucuların mutlak komutlu tariflerini çözer; çözülemeyen komut Türkçe Error.
 export function tarifleriCoz(baglam) {
-  const { env, kok, platform } = baglam;
-  if (!PLATFORM_ADLARI.includes(platform)) throw new Error('Bilinmeyen platform: ' + platform + ' (beklenen: ' + PLATFORM_ADLARI.join(', ') + ')');
-  const npmKok = npmKoku(env, process.platform);
-  const secenekler = { env, kok, platform: process.platform };
   const tarifler = {};
-  for (const ad of SUNUCULAR) {
-    tarifler[ad] = tarifCoz(ad, { env, kok, platform, npmKok, secenekler });
-  }
+  for (const ad of SUNUCULAR) tarifler[ad] = sunucuTarifiCoz(ad, baglam);
   return tarifler;
 }
 

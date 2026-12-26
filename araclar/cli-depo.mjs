@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { npmKomutYolu } from './kurulum-arac.mjs';
 
 export const VARSAYILAN_KAYNAK = 'https://github.com/spgroupenerji/agents-tr.git';
 const ETIKET_DESENI = /^v\d{12}$/;
@@ -116,16 +117,9 @@ export function kaynakHazirla({ depo, tag = '', guncelle = true, env } = {}) {
   return { depo: kok, tag: secilen, commit: head, oncekiTag: oncekiTag.kod === 0 && oncekiTag.cikti !== secilen ? oncekiTag.cikti : '' };
 }
 
-function npmYolu() {
-  const cli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-  if (fs.existsSync(cli)) return { komut: process.execPath, onEk: [cli] };
-  if (process.platform === 'win32') return { komut: process.env.ComSpec || 'cmd.exe', onEk: ['/d', '/s', '/c', 'npm link'] };
-  return { komut: 'npm', onEk: [] };
-}
-
 export function shimKur({ depo, env } = {}) {
   const kok = path.resolve(depo);
-  const npm = npmYolu();
+  const npm = npmKomutYolu(env || process.env);
   const sonuc = spawnSync(npm.komut, [...npm.onEk, 'link'], { cwd: kok, encoding: 'utf8', env: env || process.env });
   if (sonuc.status !== 0) throw new Error('agents-tr komutu kurulamadı (npm link): ' + ((sonuc.stderr || sonuc.stdout || '').trim() || ('çıkış ' + sonuc.status)));
   return { komut: 'agents-tr', depo: kok };

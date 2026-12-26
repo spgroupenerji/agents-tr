@@ -757,3 +757,51 @@ test('CLI uygula: ZCode browser-use eklentisi devre dışı bırakılır, diğer
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /değişiklik yok/);
 });
+
+test('CLI opsiyonel MCP seçimi: hic seçilmeyen girişleri kaldırır, officecli seçileni yazar', (t) => {
+  const ortam = kokOrtami(t);
+  const ev = geciciDizin(t, 'yaz-ev');
+  const depo = depoOrtami(t);
+  const configYolu = path.join(ev, '.zcode', 'cli', 'config.json');
+  const argular = ['uygula', '--platform', 'zcode', ...ortamArgulari(ev, ortam.kok, depo)];
+
+  let r = cli(argular, ortam);
+  assert.equal(r.status, 0, r.stderr);
+  let cfg = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  const sunucular = cfg.mcp.servers;
+  assert.equal(Object.hasOwn(sunucular, 'officecli'), true);
+  assert.equal(Object.hasOwn(sunucular, 'docling'), true);
+  for (const ad of ['context7', 'serena', 'yerel-araclar', 'context-mode', 'trail']) assert.equal(Object.hasOwn(sunucular, ad), true);
+
+  r = cli([...argular, '--opsiyoneller', 'hic'], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  cfg = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'officecli'), false);
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'docling'), false);
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'context7'), true);
+
+  r = cli([...argular, '--opsiyoneller', 'officecli'], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  cfg = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'officecli'), true);
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'docling'), false);
+
+  r = cli(['plan', '--platform', 'zcode', ...ortamArgulari(ev, ortam.kok, depo), '--opsiyoneller', 'officecli'], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /değişiklik yok/);
+});
+
+test('CLI opsiyonel MCP: kurulu olmayan opsiyonel paket core yazımını engellemez', (t) => {
+  const ortam = kokOrtami(t);
+  fs.rmSync(path.join(ortam.appdata, 'npm', 'node_modules', '@officecli', 'officecli'), { recursive: true, force: true });
+  fs.rmSync(path.join(ortam.bin, 'docling-mcp-server' + BIN_SONEKI), { force: true });
+  const ev = geciciDizin(t, 'yaz-ev');
+  const depo = depoOrtami(t);
+  const configYolu = path.join(ev, '.zcode', 'cli', 'config.json');
+  const r = cli(['uygula', '--platform', 'zcode', ...ortamArgulari(ev, ortam.kok, depo)], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  const cfg = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'officecli'), false);
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'docling'), false);
+  assert.equal(Object.hasOwn(cfg.mcp.servers, 'context7'), true);
+});
