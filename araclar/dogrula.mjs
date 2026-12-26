@@ -11,6 +11,7 @@ import { talimatMetni } from './yerel/yerel-araclar.mjs';
 import { katalogOku } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { manifestDogrula } from './kurulum.mjs';
+import { bolumleriOku } from './cli-proje.mjs';
 import { TURKIYE_OFSET_MS } from './surum.mjs';
 import { PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
 import { ANTIGRAVITY_KURAL_SINIRI_BAYT, antigravityKuralBirlestir, kuralDosyasiAyrist } from './kural-sozlesme.mjs';
@@ -65,7 +66,7 @@ const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
-const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs', 'tarayici/cekirdek.mjs', 'tarayici/tarayici.mjs', 'skills-yukle.mjs', 'proje-kur.mjs', 'serena-proje.mjs', 'beceri-uyarla.mjs', 'yerel/serena-sabitleri.mjs', 'surum.mjs'];
+const KOPRU_DOSYALARI = ['yerel/yerel-araclar.mjs', 'yerel/yerel-cekirdek.mjs', 'yerel/araclar.mjs', 'tarayici/komut.mjs', 'tarayici/disarida.mjs', 'tarayici/cekirdek.mjs', 'tarayici/tarayici.mjs', 'serena-proje.mjs', 'beceri-uyarla.mjs', 'yerel/serena-sabitleri.mjs', 'surum.mjs'];
 const BECERI_KOKLERI = [
   ['.agents/skills', 'kanonik (ZCode/DSH/OpenCode/Antigravity/Qoder)'],
   ['.gemini/config/skills', 'Antigravity eklenti'],
@@ -343,79 +344,102 @@ havuzDenetle();
 // Proje kataloğu sözleşmesi: kapsam ve strateji kapalı listede; yüzen @latest yasak.
 const PROJE_KAPSAM = ['proje', 'makine', 'proje+makine', 'site'];
 const PROJE_STRATEJI = ['skill-paketi', 'proje-kur', 'python-venv', 'python-mcp', 'node-proje', 'node-mcp', 'ikili', 'kutuphane', 'veri', 'makine', 'site', 'proje-kopya', 'kurulmaz', 'elle kurulum'];
-const PROJE_DIZINLERI = ['03-obsidian', '05-bagimsiz-ve-icerik-araclari', '06-oyun-gelistirme', '07-tersine-muhendislik', '08-arayuz-tasarimi', '09-web-kodlama-ve-hareket', '10-programatik-video', '11-ucboyut-ve-simulasyon', '12-seo-geo'];
+// Proje dizinleri bölüm kayıt defterinden türetilir; ikinci liste tutulmaz (numara, dizin, ad ve paket tek yerde).
+let PROJE_DIZINLERI = [];
+let PROJE_BOLUMLERI = [];
+try { PROJE_BOLUMLERI = bolumleriOku().bolumler; PROJE_DIZINLERI = PROJE_BOLUMLERI.map((b) => b.dizin); } catch (e) { hata('bölüm kayıt defteri: ' + (e instanceof Error ? e.message : String(e))); }
+// Repo kökü: /tree/ ve /blob/ yolu köke indirgenir, büyük/küçük harf yok sayılır (sınıflandırmanın eşleme anahtarı).
+const repoKoku = (u) => {
+  let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+  const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
+  const govde = s.indexOf('/blob/'); if (govde > 0) s = s.slice(0, govde);
+  return s;
+};
+// Katalog kümesi: kayıt repoları (kayıt ve adım repoları) ve dışlanan repoları; şema hatası projeKurKatalogDenetle'de raporlanır, küme boş kalır.
+function katalogKumesi() {
+  const kume = { kayitRepolar: new Set(), dislananRepolar: new Set(), katalog: null };
+  try {
+    kume.katalog = katalogOku(join(KOK, 'araclar', 'proje-kur', 'katalog.json'));
+    for (const kayit of kume.katalog.kayitlar) {
+      if (kayit.repo) kume.kayitRepolar.add(repoKoku(kayit.repo));
+      for (const adim of kayit.adimlar || []) if (adim.repo) kume.kayitRepolar.add(repoKoku(adim.repo));
+    }
+    for (const kayit of kume.katalog.dislananlar || []) kume.dislananRepolar.add(repoKoku(kayit.repo));
+  } catch { /* şema hatası projeKurKatalogDenetle'de raporlanır */ }
+  return kume;
+}
+// Paket kümesi: manifest adları ve kaynak repoları; bozuk manifest ayrıca raporlanır.
+function paketKumesi() {
+  const kume = { paketRepolar: new Set(), paketAdlari: new Set() };
+  const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
+  if (!existsSync(paketKoku)) return kume;
+  for (const ad of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
+    kume.paketAdlari.add(ad.slice(0, -5));
+    try {
+      const veri = JSON.parse(readFileSync(join(paketKoku, ad), 'utf8'));
+      for (const kaynak of veri.kaynaklar || []) if (kaynak.repo) kume.paketRepolar.add(repoKoku(kaynak.repo));
+    } catch { /* manifest hatası ayrıca raporlanır */ }
+  }
+  return kume;
+}
+// Sınıflandırma kümeleri: katalog kayıtları, bölüm paketleri ve gerekçeli dışlananlar (README tablosu satırları bunlarla eşleşir).
+function siniflandirmaKumeleri() {
+  return { ...katalogKumesi(), ...paketKumesi() };
+}
+// Tablo satırının kapsam ve strateji hücrelerini denetler; stratejiler `+` ile ayrılır, parantez açıklaması ayıklanır.
+function stratejileriDenetle(dizin, satir, i, ad, kapsam) {
+  const stratejiler = satir.split('|')[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
+  if (/@latest/.test(satir)) hata('proje kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
+  if (!PROJE_KAPSAM.includes(kapsam)) hata('proje kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
+  if (!stratejiler.length) hata('proje kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
+  for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('proje kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
+}
+// Bölüm tablosunun bir satırı: sütun sayısı, kapsam, strateji ve sınıflandırma (kayıt/paket/dışlanan); hayalet kayıt yok.
+function projeSatiriniDenetle(dizin, satir, i, kume, gorulen) {
+  if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
+  const h = satir.split('|');
+  const einstAd = h.length > 1 ? h[1].trim() : '';
+  if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('proje kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
+  if (h.length !== 8) return;
+  const ad = h[1].trim();
+  if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
+  stratejileriDenetle(dizin, satir, i, ad, h[3].trim().toLowerCase());
+  const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
+  if (!baglanti) return;
+  const repo = repoKoku(baglanti[1]);
+  gorulen.repolar.add(repo);
+  gorulen.bolum.set(repo, dizin.slice(0, 2));
+  if (!kume.kayitRepolar.has(repo) && !kume.paketRepolar.has(repo) && !kume.dislananRepolar.has(repo)) hata('proje kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
+}
+// Tek kaydın bölümü iki haneli olmalı ve README tablosunda görüldüğü bölümle aynı kalmalı; reposuz kayıtta tablo karşılaştırması yapılmaz.
+function kayitBolumunuDenetle(kayit, gorulen) {
+  if (!/^\d{2}$/.test(String(kayit.bolum || ''))) { hata('katalog kaydı bölüm kimliği taşımıyor: ' + kayit.ad); return; }
+  const repolar = [kayit.repo, ...(kayit.adimlar || []).map((a) => a.repo)].filter(Boolean).map(repoKoku);
+  if (repolar.length && !repolar.some((repo) => gorulen.bolum.get(repo) === kayit.bolum)) hata('katalog kaydının bölümü README tablosuyla uyuşmuyor: ' + kayit.ad + ' (katalog ' + kayit.bolum + ')');
+}
+// Bölüm kimliği: kayıt defterindeki numara README tablosuyla, paket manifestleri kayıt defteriyle birebir örtüşür.
+function bolumKimliginiDenetle(katalog, gorulen, paketAdlari) {
+  for (const kayit of katalog ? [...katalog.kayitlar, ...(katalog.dislananlar || [])] : []) kayitBolumunuDenetle(kayit, gorulen);
+  for (const b of PROJE_BOLUMLERI) if (b.paket && !paketAdlari.has(b.paket)) hata('bölüm paketi manifesti yok: ' + b.no + ' -> ' + b.paket);
+  for (const ad of paketAdlari) if (!PROJE_BOLUMLERI.some((b) => b.paket === ad)) hata('paket manifesti bölüm kayıt defterinde tanımsız: ' + ad);
+}
 function projeKatalogDenetle() {
   // Sınıflandırma bütünlüğü: her proje satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).
-  const repoKoku = (u) => {
-    let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
-    const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
-    const govde = s.indexOf('/blob/'); if (govde > 0) s = s.slice(0, govde);
-    return s;
-  };
-  const kayitRepolar = new Set();
-  const dislananRepolar = new Set();
-  try {
-    const katalog = katalogOku(join(KOK, 'araclar', 'proje-kur', 'katalog.json'));
-    for (const kayit of katalog.kayitlar) {
-      if (kayit.repo) kayitRepolar.add(repoKoku(kayit.repo));
-      for (const adim of kayit.adimlar || []) if (adim.repo) kayitRepolar.add(repoKoku(adim.repo));
-    }
-    for (const kayit of katalog.dislananlar || []) dislananRepolar.add(repoKoku(kayit.repo));
-  } catch { /* şema hatası projeKurKatalogDenetle'de raporlanır; sınıflandırma kümesi boş kalır */ }
-  const paketRepolar = new Set();
-  const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
-  if (existsSync(paketKoku)) {
-    for (const ad of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
-      try {
-        const veri = JSON.parse(readFileSync(join(paketKoku, ad), 'utf8'));
-        for (const kaynak of veri.kaynaklar || []) if (kaynak.repo) paketRepolar.add(repoKoku(kaynak.repo));
-      } catch { /* manifest hatası ayrıca raporlanır */ }
-    }
-  }
-  const gorulenRepolar = new Set();
+  const kume = siniflandirmaKumeleri();
+  const gorulen = { repolar: new Set(), bolum: new Map() };
   for (const dizin of PROJE_DIZINLERI) {
-  const yol = join(KOK, dizin, 'README.md');
-  if (!existsSync(yol)) { hata('Proje dizininde README.md eksik: ' + dizin); continue; }
-  readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => {
-    if (!satir.startsWith('| ') || !satir.endsWith(' |')) return;
-    const h = satir.split('|');
-    const einstAd = h.length > 1 ? h[1].trim() : '';
-    if (h.length !== 8 && einstAd !== 'Repo' && !/^:?-+$/.test(einstAd)) { hata('proje kataloğunda sütun sayısı bozuk (8 olmalı): ' + dizin + ' satır ' + (i + 1)); return; }
-    if (h.length !== 8) return;
-    const ad = h[1].trim();
-    if (ad === 'Repo' || /^:?-+$/.test(ad)) return;
-    const kapsam = h[3].trim().toLowerCase();
-    const stratejiler = h[5].split('+').map((s) => s.replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()).filter(Boolean);
-    if (/@latest/.test(satir)) hata('proje kataloğunda yüzen @latest: satır ' + (i + 1) + ' -> ' + ad);
-    if (!PROJE_KAPSAM.includes(kapsam)) hata('proje kataloğunda geçersiz kapsam: satır ' + (i + 1) + ' -> ' + kapsam);
-    if (!stratejiler.length) hata('proje kataloğunda boş strateji: ' + dizin + ' satır ' + (i + 1) + ' -> ' + ad);
-    for (const s of stratejiler) if (!PROJE_STRATEJI.includes(s)) hata('proje kataloğunda geçersiz strateji: satır ' + (i + 1) + ' -> ' + s);
-    const baglanti = /\((https?:[^)]+)\)/.exec(h[1]);
-    if (baglanti) {
-      const repo = repoKoku(baglanti[1]);
-      gorulenRepolar.add(repo);
-      if (!kayitRepolar.has(repo) && !paketRepolar.has(repo) && !dislananRepolar.has(repo)) hata('proje kataloğunda sınıflandırılmamış satır (kayıt/paket/dışlanan yok): ' + dizin + ' -> ' + ad);
-    }
-  });
+    const yol = join(KOK, dizin, 'README.md');
+    if (!existsSync(yol)) { hata('Proje dizininde README.md eksik: ' + dizin); continue; }
+    readFileSync(yol, 'utf8').split(/\r?\n/).forEach((satir, i) => projeSatiriniDenetle(dizin, satir, i, kume, gorulen));
   }
-  for (const repo of kayitRepolar) if (!gorulenRepolar.has(repo)) hata('Katalog kaydının proje tablosunda satırı yok: ' + repo);
-  for (const repo of paketRepolar) if (!gorulenRepolar.has(repo)) hata('Paket kaynağının proje tablosunda satırı yok: ' + repo);
-  for (const repo of dislananRepolar) if (!gorulenRepolar.has(repo)) hata('Dışlananlar kaydının proje tablosunda satırı yok: ' + repo);
+  for (const [repolar, etiket] of [[kume.kayitRepolar, 'Katalog kaydının'], [kume.paketRepolar, 'Paket kaynağının'], [kume.dislananRepolar, 'Dışlananlar kaydının']]) {
+    for (const repo of repolar) if (!gorulen.repolar.has(repo)) hata(etiket + ' proje tablosunda satırı yok: ' + repo);
+  }
+  bolumKimliginiDenetle(kume.katalog, gorulen, kume.paketAdlari);
 }
 projeKatalogDenetle();
 
-// Kurulum komut merkezi README'dedir: her proje bölümü kendi blok başlığına ve bölüm istemine bağlanır.
-const BOLUM_CAPALARI = {
-  '03-obsidian': '03-obsidian',
-  '05-bagimsiz-ve-icerik-araclari': '05-bağımsız-ve-içerik-araçları',
-  '06-oyun-gelistirme': '06-oyun-geliştirme',
-  '07-tersine-muhendislik': '07-tersine-mühendislik',
-  '08-arayuz-tasarimi': '08-arayüz-tasarımı',
-  '09-web-kodlama-ve-hareket': '09-web-kodlama-ve-hareket',
-  '10-programatik-video': '10-programatik-video',
-  '11-ucboyut-ve-simulasyon': '11-3b-ve-simülasyon',
-  '12-seo-geo': '12-seogeo'
-};
+// Kurulum komut merkezi README'dedir: global kurulum ve proje bölümleri teker tek ajan istemi taşır; proje bölüm tablosu bölüm kayıt defteriyle birebir örtüşür.
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('README.md kurulum komutları proje/global varsayılanını yazmıyor');
@@ -429,80 +453,48 @@ function kurulumKomutDenetle() {
   if (/```bash/.test(bolum)) hata('README.md kurulum bölümünde elle çalıştırılacak komut bloğu kalmamalı');
   if (!komutlar.includes('agents-tr runtime --tag')) hata('README.md runtime komut bağlantısını taşımıyor');
   if (/önerilen güncelleme yolu|KURULUM\.md protokolüne göre global kur/i.test(komutlar)) hata('README.md eski global kurulum promptu veya önerilen yol kalıntısı taşıyor');
-  const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
-  // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
-  const repoKoku = (u) => {
-    let s = String(u || '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
-    const agac = s.indexOf('/tree/'); if (agac > 0) s = s.slice(0, agac);
-    const govde = s.indexOf('/blob/'); if (govde > 0) s = s.slice(0, govde);
-    return s;
-  };
-  const kayitRepolar = new Set();
-  const kopyaBecerileri = new Map();
-  const dislananRepolar = new Set();
-  const paketKaynaklari = new Map();
-  try {
-    const katalog = JSON.parse(readFileSync(join(KOK, 'araclar', 'proje-kur', 'katalog.json'), 'utf8'));
-    for (const k of katalog.kayitlar || []) {
-      if (k.repo) kayitRepolar.add(repoKoku(k.repo));
-      for (const a of k.adimlar || []) {
-        if (a.repo) kayitRepolar.add(repoKoku(a.repo));
-        if (a.tip === 'kopyala') {
-          const r = repoKoku(a.repo || k.repo);
-          const parca = a.yol ? a.yol.split(/[\\/]/).filter(Boolean).pop() : '';
-          if (!kopyaBecerileri.has(r)) kopyaBecerileri.set(r, new Set());
-          if (a.beceri || parca) kopyaBecerileri.get(r).add(a.beceri || parca);
-        }
-      }
-    }
-    for (const d of katalog.dislananlar || []) if (d.repo) dislananRepolar.add(repoKoku(d.repo));
-    const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
-    if (existsSync(paketKoku)) {
-      for (const dosya of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
-        const veri = JSON.parse(readFileSync(join(paketKoku, dosya), 'utf8'));
-        for (const k of veri.kaynaklar || []) {
-          if (!k.repo) continue;
-          const r = repoKoku(k.repo);
-          if (!paketKaynaklari.has(r)) paketKaynaklari.set(r, []);
-          paketKaynaklari.get(r).push({ paket: dosya.slice(0, -5), beceri: k.beceri || '' });
-        }
-      }
-    }
-  } catch { /* şema hatası katalog/paket denetimlerinde ayrıca raporlanır */ }
-  for (const d of PROJE_DIZINLERI) {
-    if (!komutlar.includes(d + '/linkler.md')) hata('README.md bölüm bağlantısı eksik: ' + d);
-    const blok = hazirIstemler.find((b) => b.includes(d + '/linkler.md'));
-    if (!blok) hata('README.md hazır istem bloğu eksik: ' + d);
-    else if (!blok.includes('global kurma') || !blok.includes('durup bildir') || !blok.includes('paket-only satır') || !blok.includes('onay')) {
-      hata('README.md blok kuralı eksik (proje/onay/durdurma/paket): ' + d);
-    } else if (!blok.includes('--platform <etkin platform>') || !blok.includes('durum --proje .') || !blok.includes('agents-tr runtime')) {
-      hata('README.md blok ortak kuralları eksik (platform/altyapı/güncelleme): ' + d);
-    }
-    const metin = readFileSync(join(KOK, d, 'README.md'), 'utf8').replace(/\r/g, '');
-    const capa = BOLUM_CAPALARI[d] || '';
-    if (!capa || !metin.includes('../README.md#' + capa)) hata('Bölüm README istemi README kurulum bloğuna yönlendirmiyor: ' + d);
-    const gorulen = new Set();
-    for (const satir of metin.split('\n')) {
-      if (!satir.startsWith('| ') || !satir.endsWith(' |')) continue;
-      const h = satir.split('|');
-      if (h.length !== 8) continue;
-      const m = /\((https?:[^)]+)\)/.exec(h[1]);
-      if (m) gorulen.add(repoKoku(m[1]));
-    }
-    const kayitVar = [...gorulen].some((r) => kayitRepolar.has(r));
-    if (kayitVar && blok && !blok.includes('proje-kur.mjs kur')) hata('README.md katalog komutu eksik: ' + d);
-    const paketler = new Set();
-    for (const r of gorulen) {
-      if (dislananRepolar.has(r)) continue;
-      for (const kaynak of paketKaynaklari.get(r) || []) {
-        if (!kayitRepolar.has(r)) { paketler.add(kaynak.paket); continue; }
-        const kopyalar = kopyaBecerileri.get(r);
-        // Katalog kaydı beceriyi kopyalamıyorsa (ör. yalnız pip) beceri paketten gelir; hepsi/adsız kaynakta kapsam kanıtlanamaz.
-        if (!kaynak.beceri || !kopyalar || !kopyalar.has(kaynak.beceri)) paketler.add(kaynak.paket);
-      }
-    }
-    for (const p of paketler) if (!blok || !blok.includes('yukle ' + p)) hata('README.md paket komutu eksik: ' + d + ' -> ' + p);
+  projeIstemDenetle(komutlar);
+}
+// Belge kesiti: `bas` başlığından `son` başlığına kadar (son başlık hariç).
+function belgeKesiti(komutlar, bas, son) {
+  const i = komutlar.indexOf(bas);
+  const j = komutlar.indexOf('\n' + son, i);
+  return i < 0 ? '' : komutlar.slice(i, j < 0 ? undefined : j);
+}
+// Proje bölümleri: tek istem şablonu + kayıt defteriyle birebir bölüm tablosu; bölümün özel kuralları veridedir (bolumler.json sonAdimlar), istemde değil.
+function projeIstemParcalariniDenetle(istem) {
+  for (const parca of ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket']) {
+    if (!istem.includes(parca)) hata('README.md proje istemi eksik parça: ' + parca);
   }
+}
+function projeKomutlariniDenetle(komutBolumu) {
+  for (const parca of ['agents-tr proje kur --bolum', 'agents-tr proje kaldir', 'agents-tr proje temizle', 'agents-tr proje durum']) {
+    if (!komutBolumu.includes(parca)) hata('README.md proje komutu eksik: ' + parca);
+  }
+}
+// README bölüm tablosu ve bölüm README kurulum notları kayıt defterinden türetilir: her bölüm bir satır, kendi numarasıyla not.
+function bolumTablosunuDenetle(bolum) {
+  for (const b of PROJE_BOLUMLERI) {
+    const satir = '| `' + b.no + '` | `' + b.dizin + '` | ' + (b.paket ? '`' + b.paket + '`' : '—') + ' |';
+    if (!bolum.includes(satir)) hata('README.md bölüm tablosu bölüm kayıt defteriyle uyuşmuyor: ' + b.no);
+  }
+}
+function bolumNotlariniDenetle(komutlar) {
+  const capa = [...baslikCapalari(komutlar)].find((c) => c.startsWith('2-proje-b')) || '';
+  for (const b of PROJE_BOLUMLERI) {
+    const not = '> **Bu bölümü projeye kur:** [README.md](../README.md#' + capa + ') tek proje istemine bölüm numarası `' + b.no + '` ve seçim';
+    const metin = existsSync(join(KOK, b.dizin, 'README.md')) ? readFileSync(join(KOK, b.dizin, 'README.md'), 'utf8').replace(/\r/g, '') : '';
+    if (!capa || !metin.includes(not)) hata('Bölüm README kurulum notu tek proje istemine yönlendirmiyor: ' + b.dizin);
+  }
+}
+function projeIstemDenetle(komutlar) {
+  const bolum = belgeKesiti(komutlar, '### 2. Proje bölümü', '### 3.');
+  const istemler = [...bolum.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
+  if (istemler.length !== 1) hata('README.md proje bölümü tek ajan istemi (text bloğu) taşımıyor');
+  projeIstemParcalariniDenetle(istemler[0] || '');
+  projeKomutlariniDenetle(belgeKesiti(komutlar, '### 3. Proje komutları', '### 4.'));
+  bolumTablosunuDenetle(bolum);
+  bolumNotlariniDenetle(komutlar);
 }
 kurulumKomutDenetle();
 

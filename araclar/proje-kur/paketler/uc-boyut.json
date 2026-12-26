@@ -9,6 +9,17 @@
       "repo": "https://github.com/elvarofficial/teardown",
       "beceri": "teardown",
       "uyari": "teardown bağımlılıkları beceri dizini içindeki package.json ile kurulur (npm install + playwright chromium); paket private olduğundan proje kökü npm adımı değildir ve katalog kaydı gerektirmez."
+    },
+    {
+      "repo": "https://github.com/azakhary/humanoit",
+      "yol": "skills",
+      "hepsi": true,
+      "uyari": "humanoit editörü makine düzeyindedir: klon + npm ci + npm run setup:local + npm run dev (localhost:5848; Node.js 22.12+, masaüstü Chrome/Edge); ilk kullanımda yaklaşık 83 MB karakter verisi indirir ve yayıncı şartlarını kabul ettirir. MCP eşleştirmesi makinedeki klonun mutlak yoluyla (node <klon>/mcp/server.mjs http://localhost:5848) ve kullanıcıdan gelen tek seferlik kodla elle yapılır; kod kaydedilmez."
+    },
+    {
+      "repo": "https://github.com/azakhary/humanoit",
+      "yol": "mcp",
+      "beceri": "humanoit"
     }
   ]
 }

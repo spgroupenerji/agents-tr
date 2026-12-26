@@ -11,14 +11,16 @@ import { damgaUret } from './surum.mjs';
 import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from './cli-kopya.mjs';
 import { VARSAYILAN_KAYNAK, depoBilgisi, etiketGecerliMi, kaynakHazirla, klonla, shimKur } from './cli-depo.mjs';
 import { DURUM_ADI, durumOku, gereksinimDenetle, kurulumCalistir, manifestOku } from './kurulum.mjs';
+import { KULLANIM as PROJE_KULLANIM, projeCalistir, projeRaporMetni } from './cli-proje.mjs';
 
 const KULLANIM = [
-  'Kullanım: agents-tr <init|sync|runtime|status|doctor> [seçenekler]',
+  'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje> [seçenekler]',
   '  init    --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
   '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...] [--arac-yok] [--check] [--json]',
   '  runtime --tag <vYYYYMMDDHHMM> [--kok <dizin>] [--check]',
   '  status  --platform a,b --proje <dizin> [--json]',
   '  doctor  --platform a,b [--canli] [--json]',
+  PROJE_KULLANIM,
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
 ].join('\n');
 const MCP_OPSIYONEL_IDLERI = Object.freeze(['officecli', 'docling']);
@@ -353,6 +355,7 @@ function kurulumRaporSatirlari(k) {
 
 function insanRapor(komut, sonuc) {
   if (komut === 'doctor') return (sonuc.cikti + (sonuc.hata ? '\n' + sonuc.hata : '')).trim();
+  if (komut === 'proje') return projeRaporMetni(sonuc);
   const satirlar = [];
   if (komut === 'status') satirlar.push('agents-tr durum — ' + sonuc.depo + ' — etiket: ' + (sonuc.tag || '(yok)') + ' — ' + (sonuc.temiz ? 'temiz' : 'KİRLİ'));
   else if (komut === 'runtime') satirlar.push('agents-tr runtime — ' + sonuc.tag + ' — ' + sonuc.kaynak);
@@ -388,6 +391,9 @@ const SECENEKLER = Object.freeze({
   'chrome-kisisel': { type: 'string' },
   'chrome-kisayol': { type: 'string' },
   check: { type: 'boolean' },
+  bolum: { type: 'string' },
+  secim: { type: 'string' },
+  guncelle: { type: 'boolean' },
   'kuru-calisma': { type: 'boolean' },
   'arac-yok': { type: 'boolean' },
   etkilesimsiz: { type: 'boolean' },
@@ -408,7 +414,13 @@ function argumanlariCoz() {
   }
 }
 
-async function komutYurut(komut, degerler, ev, kok, depo, etkilesim) {
+async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals = []) {
+  if (komut === 'proje') {
+    return projeCalistir({
+      altKomut: positionals[1] || '', adlar: positionals.slice(2).map(String), bolum: degerler.bolum, secim: degerler.secim,
+      proje: degerler.proje, platform: degerler.platform, guncelle: degerler.guncelle, kuruCalisma: degerler['kuru-calisma'] === true
+    });
+  }
   if (komut === 'sync') {
     return syncCalistir({
       depo, ev, kok, tag: degerler.tag || '', platform: degerler.platform, proje: degerler.proje,
@@ -443,10 +455,10 @@ async function ana() {
   const kok = degerler.kok ? path.resolve(degerler.kok) : varsayilan.kok;
   const etkilesim = await sorHazirla(degerler.etkilesimsiz === true);
   try {
-    const sonuc = await komutYurut(komut, degerler, ev, kok, depo, etkilesim);
+    const sonuc = await komutYurut(komut, degerler, ev, kok, depo, etkilesim, cozum.positionals);
     if (degerler.json) process.stdout.write(maskele(JSON.stringify(sonuc, null, 2), ev, degerler.maskesiz === true) + '\n');
     else process.stdout.write(maskele(insanRapor(komut, sonuc), ev, degerler.maskesiz === true) + '\n');
-    if (komut === 'doctor') process.exitCode = sonuc.kod;
+    if (komut === 'doctor' || komut === 'proje') process.exitCode = sonuc.kod;
   } catch (hata) {
     console.error('Hata: ' + maskele(hata instanceof Error ? hata.message : String(hata), ev, degerler.maskesiz === true));
     process.exitCode = 1;

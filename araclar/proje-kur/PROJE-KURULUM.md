@@ -1,15 +1,15 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612210356"
+version: "v202612261630"
 ---
 
 # Proje Kurulum Sözleşmesi
 
-Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `proje-kur` betiği yapar; ajan adımları elle yorumlamaz.
+Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir aracın **yalnız açık kullanıcı talebiyle** bir projeye nasıl kurulacağını tanımlar. Katalog iki katmanlıdır: insan görünümü README tablosu, yürütülebilir kayıt [katalog.json](katalog.json). Kurulumu `agents-tr proje` komutu yapar (`araclar/cli-proje.mjs`; motorları `araclar/proje-kur.mjs` ve `araclar/skills-yukle.mjs`, komut satırı yüzeyi yoktur); ajan adımları elle yorumlamaz. Bölümler, numaraları, dizinleri, bölüm paketleri ve kurulum sonrası adımlar [`bolumler.json`](bolumler.json) kayıt defterindedir; her katalog kaydı ve dışlanan `bolum` alanıyla numarasını taşır.
 
 ## 1. Kapsam ve sınırlar
 
-- 01 kurulumunda bu dizin içerik olarak okunmaz; yalnız `PROJE-KURULUM.md`, `paketler/`, `sablonlar/` ve `katalog.json` `~/.agents/agents-tr/proje-kur/` altına bayt kopyası alınır.
+- 01 kurulumunda bu dizin içerik olarak okunmaz ve çalışma zamanına kopyalanmaz; altyapıyı yalnız `agents-tr proje` komutu CLI paketi içinden okur.
 - Kurulum yalnız kullanıcı "şu aracı şu projeye kur" dediğinde yapılır.
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
@@ -20,16 +20,16 @@ Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir a
 
 ## 2. Akış
 
-1. Katalogdan kaydı bul: `proje-kur liste` ve `proje-kur plan <ad|url> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`.
-2. Planı gör: hedef dizinler, adımlar, doğrulama. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez. Bölüm ayarı gerekiyorsa (ör. `obsidian-hafiza` için `--kasa <dizin> --proje-adi <ad>`) bu değerler plana yazılır.
-3. Kur: `proje-kur kur <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; açık kullanıcı istemi kurulum onayıdır. Güncelleme (`--guncelle`), silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da kullanıcının açıkça vermediği proje dışı hedefe yazma öncesi ayrı açık onay alınır. Kurulum sonrası bölüm ayarları (ör. `node <proje>/.agents/obsidian/kanca.mjs --ayarla --kasa <dizin> --proje-adi <ad>`, `--baslat`, `--durum`) plan ve uygulama kapsamındadır (`plan`/`durum` mevcut durumu gösterir).
+1. Bölümü ve satırları gör: `agents-tr proje liste --bolum <no,no>` (katalog kayıtları, bölüm paketi, dışlananlar).
+2. Planı gör: `agents-tr proje plan --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; hedef dizinler, adımlar, doğrulama, paketin kuracağı beceriler ve uyarıları, dışlananların gerekçeleri, `sonAdimlar` ve yüklü kayıtlar. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez. Seçim `hepsi` (bölümün kurulabilir tüm satırları), `hic` (yalnız plan) ya da `ad,ad` (katalog adı/takma adı, bölüm paketi adı ya da paket beceri adı); başka bölüme ait ya da bulunamayan ad hatayla reddedilir. Bölüm ayarı gerekiyorsa (ör. `obsidian-hafiza` için `--kasa <dizin> --proje-adi <ad>`) bu değerler plana yazılır.
+3. Kur: `agents-tr proje kur` (aynı seçenekler; `kur` açık `--secim` ister); önce katalog kayıtları, sonra bölüm paketi kurulur, ilk hata durdurur. Açık kullanıcı istemi kurulum onayıdır. Güncelleme (`--guncelle`), silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da kullanıcının açıkça vermediği proje dışı hedefe yazma öncesi ayrı açık onay alınır. Kurulum sonrası bölüm ayarları (ör. `node <proje>/.agents/obsidian/kanca.mjs --ayarla --kasa <dizin> --proje-adi <ad>`, `--baslat`, `--durum`) plan ve uygulama kapsamındadır (`plan`/`durum` mevcut durumu gösterir).
 4. Doğrula: betik `dogrula` adımlarını çalıştırır; çıkış 0 değilse kayıt `dogrulama-hatasi` olarak manifeste yazılır.
 5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP, pip/npm paketleri, şablon dosyaları, kural blokları ve kancaları tutar.
-6. Kaldır: `proje-kur kaldir <ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler.
+6. Kaldır: `agents-tr proje kaldir <ad...> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>` yalnız bu kaydın sahip olduğu dosya ve girdileri siler (katalog kaydı ile paket kaydı ayrışır); `agents-tr proje temizle` projedeki tüm kayıtları geri alır, kullanıcı içeriği taşıyan kayıt manifestte kalır.
 
 ## 3. Katalog kaydı
 
-Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve `dogrula` taşır. `pip`/`npm` adımı taşıyan kayıt `sinir` alanında telemetri kapatma yolunu ya da `telemetri: doğrulanmalı` işaretini belirtir (§7). Kayıt olmayan satırların gerekçeli listesi `dislananlar` alanındadır (`ad`, `repo`, `neden`); `proje-kur liste` dışlananları da gösterir.
+Her kayıt `ad`, `bolum` (bölüm kayıt defterindeki iki haneli numara), isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve `dogrula` taşır. `pip`/`npm` adımı taşıyan kayıt `sinir` alanında telemetri kapatma yolunu ya da `telemetri: doğrulanmalı` işaretini belirtir (§7). Kayıt olmayan satırların gerekçeli listesi `dislananlar` alanındadır (`ad`, `repo`, `neden`); `proje-kur liste` dışlananları da gösterir.
 
 | Adım | Anlam | Zorunlu alan |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Her kayıt `ad`, isteğe bağlı `repo`/`kapsam`/`sinir`, sıralı `adimlar` ve 
 | `kural` | Proje kural dosyasına (`AGENTS.md` varsayılan) işaretli yönetilen blok ekler veya aynı adlı bloğu yerinde günceller | `ad`, `kaynak`; isteğe bağlı `dosya` |
 | `kanca` | Platform çalışma alanı kancasını yazar: ZCode `.zcode/config.json`, Antigravity `.agents/hooks.json` | `ad`, `betik`, `olaylar`; isteğe bağlı `zamanAsimiMs` |
 
-Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) ve `icerik` (dosyada desen). Doğrulama adımı isteğe bağlı `platform` alanı taşıyabilir; yalnız o platformda çalıştırılır, diğer platformlarda `atlandi` olarak raporlanır. README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. `paketler/` manifestleri yalnız katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırlar için korunur: bu satırlar `skills-yukle.mjs yukle <paket>` ile paket bütünü olarak kurulur, katalog kayıtlarından sonra çalıştırılır ve ortak manifest sahipliği nedeniyle kurulmuş becerileri atlar. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini, `beceri` tek beceriyi, `desen` ad filtresini seçer; `hepsi:true` ile `beceri` birlikte kullanılamaz, eşleşmeyen `desen` hata verir.
+Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) ve `icerik` (dosyada desen). Doğrulama adımı isteğe bağlı `platform` alanı taşıyabilir; yalnız o platformda çalıştırılır, diğer platformlarda `atlandi` olarak raporlanır. README tablosundaki `skill-paketi`, `python-venv`, `python-mcp` gibi etiketler **insan sınıflandırmasıdır**; yürütme `katalog.json` adımlarıdır. `paketler/` manifestleri yalnız katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırlar için korunur: bu satırlar `agents-tr proje kur` içinde katalog kayıtlarından sonra paket bütünü olarak ya da `--secim` ile seçilen beceriler olarak kurulur ve ortak manifest sahipliği nedeniyle kurulmuş becerileri atlar. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini, `beceri` tek beceriyi, `desen` ad filtresini seçer; `hepsi:true` ile `beceri` birlikte kullanılamaz, eşleşmeyen `desen` hata verir.
 
 ## 4. Platform MCP
 
@@ -68,7 +68,7 @@ Doğrulama tipleri `dosya`, `komut`, `json`, `mcp` (initialize + `tools/list`) v
 
 ## 6. Manifest ve geri alma
 
-`.agents/tr-yukleme.json` proje içinde tutulur; `skills-yukle` ile aynı biçimi kullanır:
+`.agents/tr-yukleme.json` proje içinde tutulur; katalog kaydı ve paket kaydı aynı biçimi kullanır:
 
 ```json
 {
@@ -99,6 +99,6 @@ Manifest ayrıca şu kayıtları taşır: `dosyalar` (`kaynak`, `hedef`, `sha256
 - Kullanıcı onayı olmadan proje dışına yazmak; kullanıcının açıkça verdiği kasa dizini onaylıdır ve yalnız `hafiza/`, `01_calisma/<proje>/` ile proje `.agents/obsidian/` ayar dosyalarına yazılır.
 - Node paketinin `postinstall` betiğini npm güvenlik politikası engelliyorsa tüm betikleri açmak; yalnız aracın gerektirdiği paket için kullanıcı onayıyla izin verilir.
 - Telemetriyi açık bırakmak; her pip/npm adımında aracın resmî kapatma env/bayrağı yazılır, bilinmiyorsa kayda `doğrulanmalı` işareti konur.
-- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 11 Agent-Reach satırı).
+- Kişisel Chrome profiline ya da çerezine dokunmak; tarayıcı gerektiren satır yalnız ayrılan Chrome'un izole profiliyle (ya da aracın kendi izole profiliyle) çalışır. Kişisel Chrome girişini kopyalayan araç katalogda tutulmaz (bkz. 12 Agent-Reach satırı).
 - Kanca ve kural adımlarını global ajan/OS yapılandırmasına yazmak; kanca yalnız proje içindeki betiği çalıştırır ve ağ çağrısı yapmaz. Kanca kurulumu plan ve onay kapsamındadır.
 - Kayıtsız satırı elle yorumlayıp kurmak; katalog/paket kaydı olmayan ve `dislananlar` listesinde gerekçesiyle sayılmayan satır bu sözleşmeyle kurulmaz, kullanıcıya bildirilir. `dislananlar` satırları gerekçesi okunarak atlanır; gerekçesiz dışlama yapılmaz.

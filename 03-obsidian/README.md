@@ -1,11 +1,11 @@
 ---
 description: "Obsidian ve ajan ikinci beyni proje kataloğu: Obsidian becerileri, dengeli bağlam kancası (SessionStart/UserPromptSubmit/PreInvocation), güvenli --kaydet/--ayarla/--durum araçları, ayar katmanları, yönetilen AGENTS.md kuralı ve kanca olmayan platformlar için stdin'li CLI bayrakları. Bu dizin yalnız açık taleple projeye kurulur."
-version: "v202612210356"
+version: "v202612261630"
 ---
 
 # 03. Obsidian ve Ajan Hafızası
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#03-obsidian) "03 Obsidian" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket sırasını, kanca notunu ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0512) tek proje istemine bölüm numarası `03` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
@@ -51,4 +51,4 @@ version: "v202612210356"
 - **CLI bayrakları:** `--baglam` oturum bağlamını, `--istem "<metin>"` istek bağlamını önbelleksiz yazar; `--istem-stdin` görev metnini standart girdiden okur (kabuk tırnak riski yoktur); `--ara "<sorgu>"` bilinen hafıza sayfalarında arar; `--ayarla --kasa "<yol>" [--proje-adi "<ad>"]` doğrulanmış kasa yolunu `.agents/obsidian/yerel.json` ve proje eşlemesini `.agents/obsidian/proje.json` dosyalarına yazar (mevcut alanlar korunur); `--baslat` eksik `01_calisma/<proje>/KONU.md` dosyasını başlıkla oluşturur; `--kaydet --hedef <ad> --metin "<karar>"` (ya da `--metin-stdin`) tek satır kaydı kilit altında ekler. CLI hataları stderr'e yazılır ve çıkış 1 olur; kanca modu hataları çalışmayı durdurmaz (`OBSIDIAN_KANCA_DEBUG=1` ile stderr'e ayrıntı).
 - **Performans ve güvenlik sınırları:** Kanca ağ çağrısı yapmaz; yalnız yerel dosyaları okur ve oturum durumunu geçici dizine yazar; dosya başına okuma 256 KiB (aşarsa baş+son), ayar 64 KiB, girdi 1 MiB, oturum bağlamı 24000 bayt, istek bağlamı 18000 bayt, arama çıktısı 12000 bayt/80 satır (arama büyük dosyada ilk 256 KiB'ı satır numarasını koruyarak okur); karar satırı en çok 160 karakter; kilit beklemesi 120×15 ms, 10 saniyeden eski kilit bayat sayılır; durum dosyaları 7 gün sonra temizlenir. İstek eşleşmesi Türkçe harf katlamalıdır (`GÖRSEL`, `TEKLİF` dâhil); ilgisiz istekte bağlam enjekte edilmez; aynı kategori oturumda bir kez yüklenir, `SessionStart` sıfırlar.
 - **Kanca incelemesi:** ZCode çalışma alanı kancaları ilk kullanımda Settings → Hooks incelemesi ister; Antigravity çalışma alanı kancaları Restricted Mode'da güven onayı ister. Bu onay kurulumu değil, çalışma alanının kancayı çalıştırmasını etkinleştirir.
-- **Kaldırma:** `node ~/.agents/agents-tr/proje-kur.mjs kaldir obsidian-hafiza --proje . --platform <etkin platform>` yönetilen kural bloğunu, platform kanca girdisini ve değişmemiş şablon dosyalarını kaldırır; kalan `yerel.json`/`ayar.json` varsa `.gitignore` korunur; `node ~/.agents/agents-tr/skills-yukle.mjs kaldir obsidian` becerileri kaldırır. Kullanıcı ayarları (`proje.json`, `yerel.json`, `ayar.json`) ve kasa verisi silinmez.
+- **Kaldırma:** `agents-tr proje kaldir obsidian-hafiza --proje . --platform <etkin platform>` yönetilen kural bloğunu, platform kanca girdisini ve değişmemiş şablon dosyalarını kaldırır; kalan `yerel.json`/`ayar.json` varsa `.gitignore` korunur; `agents-tr proje kaldir obsidian --proje . --platform <etkin platform>` becerileri kaldırır. Kullanıcı ayarları (`proje.json`, `yerel.json`, `ayar.json`) ve kasa verisi silinmez.

@@ -1,0 +1,76 @@
+{
+  "surum": 1,
+  "bolumler": [
+    {
+      "no": "03",
+      "dizin": "03-obsidian",
+      "ad": "Obsidian",
+      "paket": "obsidian",
+      "sonAdimlar": [
+        "Kanca kurulumu ZCode'da `.zcode/config.json`, Antigravity'de `.agents/hooks.json` yazar; ZCode ilk kullanımda Settings → Hooks incelemesini, Antigravity çalışma alanı güven onayını ister.",
+        "OpenCode/DSH'de kanca yazılmaz; AGENTS.md kuralı ve `node .agents/obsidian/kanca.mjs --baglam` / `--istem-stdin` (görev metni standart girdide) elle kullanılır.",
+        "Kurulumdan sonra kasa yolu ve proje eşlemesi `node .agents/obsidian/kanca.mjs --ayarla --kasa \"<kasa dizini>\" --proje-adi \"<proje adı>\"` ile yazılır (kasa ayrı Obsidian/Git deposudur, `hafiza/INDEKS.md` içermelidir; `.agents/obsidian/yerel.json` makineye özel ve `.gitignore` dışıdır, `.agents/obsidian/proje.json` depoya eklenebilir; eski `.agents/obsidian/ayar.json` geriye uyumlu desteklenir).",
+        "`node .agents/obsidian/kanca.mjs --baslat` kasada `01_calisma/<proje>/KONU.md` dosyasını oluşturur; `node .agents/obsidian/kanca.mjs --durum` kasa yolunu, proje eşlemesini ve sayfa doluluğunu doğrular.",
+        "Proje iş çıktıları (kod, video vb.) proje dizininde kalır; kasa yalnız kalıcı kural/tercih ve proje kararlarını (`hafiza/*.md`, `01_calisma/<proje>/KONU.md`) tutar, kasa içeriği proje reposuna kopyalanmaz; kanca kasa içinde yalnız tanımlı `hafiza/` sayfalarını (INDEKS, PROFIL, BECERI-DISIPLINI, MEDYA-VE-MARKA, PLATFORMLAR) ve aktif `01_calisma/<proje>/KONU.md` dosyasını okur."
+      ]
+    },
+    {
+      "no": "05",
+      "dizin": "05-bagimsiz-ve-icerik-araclari",
+      "ad": "Bağımsız ve içerik araçları",
+      "paket": "",
+      "sonAdimlar": [
+        "Dışlanan bağımsız stüdyo/uygulama satırları makine düzeyindedir; her biri tek başına ayrı dizinde ve yalnız kullanıcının açık isteğiyle kurulur, `.agents/skills` içine kopyalanmaz; yalnız final çıktılar repoya verilir."
+      ]
+    },
+    {
+      "no": "06",
+      "dizin": "06-oyun-gelistirme",
+      "ad": "Oyun geliştirme",
+      "paket": "oyun",
+      "sonAdimlar": []
+    },
+    {
+      "no": "07",
+      "dizin": "07-tersine-muhendislik",
+      "ad": "Tersine mühendislik",
+      "paket": "tersine-muhendislik",
+      "sonAdimlar": []
+    },
+    {
+      "no": "08",
+      "dizin": "08-arayuz-tasarimi",
+      "ad": "Arayüz tasarımı",
+      "paket": "",
+      "sonAdimlar": []
+    },
+    {
+      "no": "09",
+      "dizin": "09-web-kodlama-ve-hareket",
+      "ad": "Web kodlama ve hareket",
+      "paket": "web-hareket",
+      "sonAdimlar": []
+    },
+    {
+      "no": "10",
+      "dizin": "10-programatik-video",
+      "ad": "Programatik video",
+      "paket": "video",
+      "sonAdimlar": []
+    },
+    {
+      "no": "11",
+      "dizin": "11-ucboyut-ve-simulasyon",
+      "ad": "3B ve simülasyon",
+      "paket": "uc-boyut",
+      "sonAdimlar": []
+    },
+    {
+      "no": "12",
+      "dizin": "12-seo-geo",
+      "ad": "SEO/GEO",
+      "paket": "seo-geo",
+      "sonAdimlar": []
+    }
+  ]
+}

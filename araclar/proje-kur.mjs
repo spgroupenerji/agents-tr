@@ -1,13 +1,11 @@
-#!/usr/bin/env node
 // Proje kataloğunu (araclar/proje-kur/katalog.json) çalıştırılabilir adımlarla kurar:
 // kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca; ardından dosya/komut/json/mcp/icerik doğrulaması yapar.
+// Komut yüzeyi `agents-tr proje` (cli-proje.mjs); bu modül yalnız işlev verir.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
 import {
   depoKoku,
   klonla,
@@ -36,9 +34,9 @@ export function calistirVarsayilan(komut, args, secenek) {
 
 export const ADIM_TIPLERI = ['kopyala', 'pip', 'npm', 'indir', 'mcp', 'komut', 'sablon', 'kural', 'kanca'];
 export const DOGRULAMA_TIPLERI = ['dosya', 'komut', 'json', 'mcp', 'icerik'];
-export const VARSAYILAN_KATALOG = path.join(os.homedir(), '.agents', 'agents-tr', 'proje-kur', 'katalog.json');
-const DEPO_KATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'katalog.json');
-const SABLON_KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur', 'sablonlar');
+const PROJE_KUR_DIZINI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'proje-kur');
+export const KATALOG_YOLU = path.join(PROJE_KUR_DIZINI, 'katalog.json');
+const SABLON_KOK = path.join(PROJE_KUR_DIZINI, 'sablonlar');
 const MCP_ZAMAN_ASIMI_MS = 20000;
 const PLATFORM_LISTESI = ['zcode', 'antigravity', 'opencode', 'dsh'];
 const KANCA_OLAYLARI = {
@@ -48,12 +46,10 @@ const KANCA_OLAYLARI = {
   dsh: []
 };
 
-export function varsayilanKatalog() {
-  return fs.existsSync(DEPO_KATALOG) ? DEPO_KATALOG : VARSAYILAN_KATALOG;
-}
-
 // Katalog tek kaynaktır: her kayıt ad, isteğe bağlı repo/kapsam/sınır, sıralı adımlar ve doğrulama taşır.
-export function katalogOku(yol = varsayilanKatalog()) {
+const adsizMi = (kayit) => !kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim();
+const bolumGecersizMi = (kayit) => kayit.bolum !== undefined && !/^\d{2}$/.test(String(kayit.bolum));
+export function katalogOku(yol = KATALOG_YOLU) {
   let veri;
   try {
     veri = JSON.parse(fs.readFileSync(yol, 'utf8').replace(/^\uFEFF/, ''));
@@ -63,7 +59,9 @@ export function katalogOku(yol = varsayilanKatalog()) {
   if (!veri || veri.surum !== 1 || !Array.isArray(veri.kayitlar)) throw new Error('katalog geçersiz: sürüm 1 ve kayitlar dizisi gerekli');
   const adlar = new Set();
   for (const kayit of veri.kayitlar) {
-    if (!kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim()) throw new Error('katalog kaydı adsız');
+    if (adsizMi(kayit)) throw new Error('katalog kaydı adsız');
+    // bolum: bölüm kayıt defterindeki (bolumler.json) iki haneli numara; varlığı gerçek katalogda dogrula ile denetlenir.
+    if (bolumGecersizMi(kayit)) throw new Error('katalog kaydı bölümü iki haneli olmalı: ' + kayit.ad);
     const anaAd = kayit.ad.toLowerCase();
     if (adlar.has(anaAd)) throw new Error('katalogda yinelenen ad: ' + kayit.ad);
     adlar.add(anaAd);
@@ -127,9 +125,10 @@ export function katalogOku(yol = varsayilanKatalog()) {
     if (!Array.isArray(veri.dislananlar)) throw new Error('katalog geçersiz: dislananlar dizisi olmalı');
     const gorulenRepo = new Set();
     for (const kayit of veri.dislananlar) {
-      if (!kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim()) throw new Error('katalog dışlananı adsız');
+      if (adsizMi(kayit)) throw new Error('katalog dışlananı adsız');
       if (typeof kayit.repo !== 'string' || !kayit.repo.trim()) throw new Error('katalog dışlananının reposu yok: ' + kayit.ad);
       if (typeof kayit.neden !== 'string' || !kayit.neden.trim()) throw new Error('katalog dışlananının nedeni yok: ' + kayit.ad);
+      if (bolumGecersizMi(kayit)) throw new Error('katalog dışlananının bölümü iki haneli olmalı: ' + kayit.ad);
       const anaAd = kayit.ad.toLowerCase();
       if (adlar.has(anaAd)) throw new Error('katalog dışlanan adı kayıtla çakışıyor: ' + kayit.ad);
       adlar.add(anaAd);
@@ -989,7 +988,7 @@ export function kaldir({ ad, proje, platform = '', kuruCalisma = false, calistir
   const manifest = manifestOku(hedefKok);
   const kayit = manifest.paketler[ad];
   if (!kayit) throw new Error('bu depoda yüklü değil: ' + ad);
-  if (manifestKayitTuru(kayit) !== 'proje-kur') throw new Error('bu kayıt skills-yukle paketine ait; skills-yukle.mjs kaldir kullan: ' + ad);
+  if (manifestKayitTuru(kayit) !== 'proje-kur') throw new Error('bu kayıt skills-yukle paketine ait; agents-tr proje kaldir kullan: ' + ad);
   const digerleri = new Set();
   const digerMcp = new Set();
   const digerDosyalar = new Set();
@@ -1120,110 +1119,4 @@ export function temizle({ proje, platform = '', kuruCalisma = false, calistir = 
     }
   }
   return sonuc;
-}
-
-function yaz(sonuc, json) {
-  if (json) { console.log(JSON.stringify(sonuc, null, 2)); return; }
-  if (Array.isArray(sonuc)) {
-    if (!sonuc.length) { console.log('(kayıt yok)'); return; }
-    for (const oge of sonuc) {
-      if (oge.durum === 'kuruldu') {
-        console.log(oge.ad + ' | kuruldu | ' + oge.hedef + ' | ' + (oge.surumler && oge.surumler.length ? 'sürüm ' + oge.surumler.join(', ') : 'beceri') + ' | doğrulama ok');
-      } else if (oge.durum === 'zaten-yuklu') {
-        console.log(oge.ad + ' | zaten yüklü | ' + oge.hedef);
-      } else if (oge.durum === 'plan') {
-        console.log(oge.ad + ' | plan | ' + oge.platform);
-        for (const adim of oge.adimlar) console.log('  ' + adim.tip + ': ' + (adim.spec || adim.kaynak || adim.ad || adim.komut || adim.hedef));
-      } else if (oge.silinen) {
-        console.log(oge.ad + ' | silinen ' + oge.silinen.length + ' | atlanan ' + oge.atlanan.length);
-        for (const a of oge.atlanan) console.log('  atlandı: ' + JSON.stringify(a));
-      } else if (oge.adimlar && oge.dogrula) {
-        console.log(oge.ad + ' | ' + oge.platform + ' | ' + oge.adimlar.length + ' adım');
-        for (const adim of oge.adimlar) console.log('  ' + adim.tip + ': ' + (adim.spec || adim.kaynak || adim.ad || adim.komut || adim.hedef));
-      } else if (oge.eksik) {
-        console.log(oge.ad + ' | ' + (oge.surum || '-') + ' | ' + (oge.eksik.length ? 'eksik: ' + oge.eksik.join(', ') : 'tam') + (oge.degisen && oge.degisen.length ? ' | değişen: ' + oge.degisen.join(', ') : ''));
-      } else {
-        console.log(oge.ad + ' | ' + (oge.tip || '') + ' | ' + (oge.kapsam || 'proje') + ' | ' + (oge.yuklu ? 'yüklü' : 'yüklü değil') + (oge.neden ? ' | neden: ' + oge.neden : ''));
-      }
-    }
-    return;
-  }
-  if (sonuc.durum === 'plan') { console.log(sonuc.ad + ' | plan | ' + sonuc.platform); for (const a of sonuc.adimlar) console.log('  ' + a.tip + ': ' + (a.spec || a.kaynak || a.ad || a.komut || a.hedef)); return; }
-  if (sonuc.durum === 'zaten-yuklu') { console.log(sonuc.ad + ' | zaten yüklü | ' + sonuc.hedef); return; }
-  if (sonuc.durum === 'kuruldu') { console.log(sonuc.ad + ' | kuruldu | ' + sonuc.hedef + ' | ' + (sonuc.surumler.length ? 'sürüm ' + sonuc.surumler.join(', ') : 'beceri') + ' | doğrulama ok'); return; }
-  if (sonuc.silinen) { console.log(sonuc.ad + ' | silinen ' + sonuc.silinen.length + ' | atlanan ' + sonuc.atlanan.length); for (const a of sonuc.atlanan) console.log('  atlandı: ' + JSON.stringify(a)); return; }
-  console.log(JSON.stringify(sonuc, null, 2));
-}
-
-async function ana() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      katalog: { type: 'string', default: '' },
-      proje: { type: 'string', default: '' },
-      platform: { type: 'string', default: '' },
-      json: { type: 'boolean', default: false },
-      'kuru-calisma': { type: 'boolean', default: false },
-      guncelle: { type: 'boolean', default: false },
-      zorla: { type: 'boolean', default: false },
-      yardim: { type: 'boolean', default: false }
-    }
-  });
-  const katalogYolu = values.katalog || varsayilanKatalog();
-  const proje = kok(values.proje || depoKoku());
-  const komut = positionals[0] || 'yardim';
-  const adlar = positionals.slice(1);
-  const platform = platformAlgila({ proje, platform: values.platform, zorunlu: !['liste', 'yardim'].includes(komut) });
-  if (values.yardim || komut === 'yardim') {
-    console.log('Kullanım: proje-kur liste | durum | plan <ad|url> | kur <ad|url...> | kaldir <ad...> | temizle [--proje <dizin>] [--platform zcode|antigravity|opencode|dsh] [--katalog <yol>] [--json] [--kuru-calisma] [--guncelle]');
-    console.log('Katalog: ' + katalogYolu);
-    return;
-  }
-  const katalog = katalogOku(katalogYolu);
-  if (komut === 'liste') {
-    const manifest = manifestOku(path.join(proje, '.agents'));
-    yaz([
-      ...katalog.kayitlar.map((kayit) => ({ ad: kayit.ad, tip: kayit.adimlar.map((a) => a.tip).join('+'), kapsam: kayit.kapsam || 'proje', yuklu: Boolean(manifest.paketler[kayit.ad]) })),
-      ...(katalog.dislananlar || []).map((kayit) => ({ ad: kayit.ad, tip: 'dislanan', kapsam: 'dislandi', yuklu: false, neden: kayit.neden }))
-    ], values.json);
-    return;
-  }
-  if (komut === 'durum') { yaz(durum({ proje, platform }), values.json); return; }
-  if (komut === 'plan' || values['kuru-calisma']) {
-    if (!adlar.length) throw new Error('plan için en az bir ad ya da URL gerekli');
-    const sonuc = [];
-    for (const ad of adlar) {
-      const kayit = kayitBul(katalog, ad);
-      if (!kayit) throw new Error('katalogda bulunamadı: ' + ad);
-      sonuc.push(values['kuru-calisma'] ? await kur({ kayit, proje, platform, kuruCalisma: true, guncelle: values.guncelle, zorla: values.zorla }) : planCikar(kayit, { proje, platform }));
-    }
-    yaz(sonuc, values.json);
-    return;
-  }
-  if (komut === 'kur') {
-    if (!adlar.length) throw new Error('kur için en az bir ad ya da URL gerekli');
-    const sonuc = [];
-    for (const ad of adlar) {
-      const kayit = kayitBul(katalog, ad);
-      if (!kayit) throw new Error('katalogda bulunamadı: ' + ad);
-      sonuc.push(await kur({ kayit, proje, platform, kuruCalisma: values['kuru-calisma'], guncelle: values.guncelle, zorla: values.zorla }));
-    }
-    yaz(sonuc, values.json);
-    return;
-  }
-  if (komut === 'kaldir') {
-    if (!adlar.length) throw new Error('kaldir için en az bir ad gerekli');
-    const sonuc = adlar.map((ad) => kaldir({ ad, proje, platform, kuruCalisma: values['kuru-calisma'] }));
-    yaz(sonuc, values.json);
-    return;
-  }
-  if (komut === 'temizle') { yaz(temizle({ proje, platform, kuruCalisma: values['kuru-calisma'] }), values.json); return; }
-  throw new Error('bilinmeyen komut: ' + komut + '; liste, durum, plan, kur, kaldir, temizle');
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase()) {
-  ana().catch((e) => {
-    console.error('Proje kurulum hatası: ' + (e instanceof Error ? e.message : String(e)));
-    process.exit(1);
-  });
 }

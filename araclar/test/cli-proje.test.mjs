@@ -1,0 +1,183 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { bolumleriOku, bolumleriCoz, secimAyristir, secimiCoz, projeCalistir, projeKaldir, projeTemizle, projeRaporMetni } from '../cli-proje.mjs';
+import { katalogOku } from '../proje-kur.mjs';
+import { manifestOku } from '../skills-yukle.mjs';
+
+const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url));
+const SURUM_KOMUTU = [process.execPath, '--version'];
+
+function gecici(t, onek) {
+  const dizin = fs.mkdtempSync(path.join(os.tmpdir(), onek + '-'));
+  t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));
+  return dizin;
+}
+
+// Fixture JSON'u <dizin>/<ad>.json olarak yazar ve yolunu döner.
+function sablon(dizin, ad, veri) {
+  fs.mkdirSync(dizin, { recursive: true });
+  const yol = path.join(dizin, ad + '.json');
+  fs.writeFileSync(yol, JSON.stringify(veri, null, 2) + '\n', 'utf8');
+  return yol;
+}
+
+function beceriOlustur(kok, ad) {
+  fs.mkdirSync(path.join(kok, ad), { recursive: true });
+  fs.writeFileSync(path.join(kok, ad, 'SKILL.md'), '---\nname: ' + ad + '\n---\n', 'utf8');
+}
+
+// Çevrimdışı fixture: iki bölüm, komut adımlı katalog kayıtları ve yerel dizin paketi (ağ gerektirmez).
+function ortam(t) {
+  const dizin = gecici(t, 'cli-proje-');
+  const proje = path.join(dizin, 'proje');
+  fs.mkdirSync(proje);
+  const paketKoku = path.join(dizin, 'paketler');
+  beceriOlustur(path.join(paketKoku, 'dene'), 'beceri-a');
+  beceriOlustur(path.join(paketKoku, 'dene'), 'beceri-b');
+  const bolumlerYolu = sablon(dizin, 'bolumler', { surum: 1, bolumler: [
+    { no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', sonAdimlar: ['Deneme son adımı'] },
+    { no: '91', dizin: '91-tek', ad: 'Tek', paket: '', sonAdimlar: [] }
+  ] });
+  const kayit = (ad, bolum, takmaAdlar) => ({ ad, bolum, takmaAdlar, adimlar: [{ tip: 'komut', komut: SURUM_KOMUTU }], dogrula: [{ tip: 'komut', komut: SURUM_KOMUTU }] });
+  const katalogYolu = sablon(dizin, 'katalog', { surum: 1, kayitlar: [kayit('ornek-komut', '90', ['ornek']), kayit('tek-kayit', '91')], dislananlar: [{ ad: 'dislanan-dene', bolum: '90', repo: 'https://ornek/y', neden: 'test dışlanan' }] });
+  return { proje, paketKoku, bolumlerYolu, katalogYolu, secenek: { proje, platform: 'zcode', bolumlerYolu, katalogYolu, paketKoku } };
+}
+
+test('bolumleriOku: kayıt defterini doğrular; yinelenen numara ve dizin uyumsuzluğu reddedilir', (t) => {
+  const gecerli = ortam(t).bolumlerYolu;
+  assert.equal(bolumleriOku(gecerli).bolumler.length, 2);
+  const bozukDizini = gecici(t, 'bolumler-');
+  const bozuk = sablon(bozukDizini, 'b', { surum: 1, bolumler: [{ no: '05', dizin: '05-a', ad: 'A' }, { no: '05', dizin: '05-b', ad: 'B' }] });
+  assert.throws(() => bolumleriOku(bozuk), /yinelenen no/);
+  sablon(bozukDizini, 'b', { surum: 1, bolumler: [{ no: '05', dizin: 'yanlis-a', ad: 'A' }] });
+  assert.throws(() => bolumleriOku(bozuk), /numarayla başlamalı/);
+  sablon(bozukDizini, 'b', { surum: 2, bolumler: [] });
+  assert.throws(() => bolumleriOku(bozuk), /sürüm 1/);
+});
+
+test('bolumleriCoz ve secimAyristir: virgüllü bölüm listesi ve üç seçim biçimi', () => {
+  const bolumler = bolumleriOku().bolumler;
+  assert.deepEqual(bolumleriCoz(bolumler, '08,09,08').map((b) => b.no), ['08', '09']);
+  assert.throws(() => bolumleriCoz(bolumler, ''), /--bolum gerekli/);
+  assert.throws(() => bolumleriCoz(bolumler, '99'), /bölüm tanımsız/);
+  assert.deepEqual(secimAyristir(''), { tip: 'hepsi', adlar: [] });
+  assert.deepEqual(secimAyristir('HEPSI'), { tip: 'hepsi', adlar: [] });
+  assert.deepEqual(secimAyristir('hic'), { tip: 'hic', adlar: [] });
+  assert.deepEqual(secimAyristir(' sculta, humanoit-body '), { tip: 'adlar', adlar: ['sculta', 'humanoit-body'] });
+  assert.throws(() => secimAyristir(' , '), /--secim geçersiz/);
+});
+
+test('secimiCoz: hepsi, hic ve ad seçimi katalog ile paket becerilerine çözülür; başka bölümün adı reddedilir', (t) => {
+  const o = ortam(t);
+  const katalog = katalogOku(o.katalogYolu);
+  const bolumler = bolumleriOku(o.bolumlerYolu).bolumler.filter((b) => b.no === '90');
+  const coz = (secim) => secimiCoz({ katalog, bolumler, secim, proje: o.proje, paketKoku: o.paketKoku });
+  const hepsi = coz({ tip: 'hepsi', adlar: [] });
+  assert.deepEqual(hepsi.kayitlar.map((k) => k.ad), ['ornek-komut']);
+  assert.deepEqual(hepsi.paketler, [{ paket: 'dene', beceriler: null }]);
+  assert.deepEqual(coz({ tip: 'hic', adlar: [] }), { kayitlar: [], paketler: [] });
+  const adlar = coz({ tip: 'adlar', adlar: ['ornek', 'beceri-b', 'beceri-b'] });
+  assert.deepEqual(adlar.kayitlar.map((k) => k.ad), ['ornek-komut']);
+  assert.deepEqual(adlar.paketler, [{ paket: 'dene', beceriler: ['beceri-b'] }]);
+  assert.deepEqual(coz({ tip: 'adlar', adlar: ['dene'] }).paketler, [{ paket: 'dene', beceriler: null }]);
+  // Yalnız katalog adı içeren seçim paket kökünü hiç okumaz: klon (ağ) gerektirmez.
+  const yalnizKatalog = secimiCoz({ katalog, bolumler, secim: { tip: 'adlar', adlar: ['ornek'] }, proje: o.proje, paketKoku: path.join(o.proje, 'paket-yok') });
+  assert.deepEqual(yalnizKatalog, { kayitlar: [katalog.kayitlar[0]], paketler: [] });
+  assert.throws(() => coz({ tip: 'adlar', adlar: ['tek-kayit'] }), /seçilen bölümde değil: tek-kayit \(bölüm 91/);
+  assert.throws(() => coz({ tip: 'adlar', adlar: ['yok-boyle-ad'] }), /seçim bulunamadı: yok-boyle-ad/);
+});
+
+test('agents-tr proje kur: katalog kaydını ve seçilen paket becerisini kurar, yinelenebilir, durum tam', async (t) => {
+  const o = ortam(t);
+  const ilk = await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi' });
+  assert.equal(ilk.kod, 0, ilk.hata);
+  assert.deepEqual(ilk.katalog.map((k) => [k.ad, k.durum]), [['ornek-komut', 'kuruldu']]);
+  assert.deepEqual(ilk.paket[0].kuruldu, ['beceri-a', 'beceri-b']);
+  assert.ok(fs.existsSync(path.join(o.proje, '.agents', 'skills', 'beceri-a', 'SKILL.md')));
+  assert.equal(ilk.durum.find((k) => k.ad === 'ornek-komut').durum, 'ok');
+  const ikinci = await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'ornek-komut,beceri-a' });
+  assert.deepEqual(ikinci.katalog.map((k) => k.durum), ['zaten-yuklu']);
+  assert.deepEqual(ikinci.paket[0].atlanan.map((a) => a.neden), ['ayni-ad']);
+  const plan = await projeCalistir({ ...o.secenek, altKomut: 'plan', bolum: '90' });
+  assert.equal(plan.katalog[0].mevcut, true);
+  assert.deepEqual(plan.dislananlar.map((d) => d.ad), ['dislanan-dene']);
+  assert.deepEqual(plan.sonAdimlar, ['Deneme son adımı']);
+  assert.match(projeRaporMetni(plan), /seçim: hepsi/);
+  assert.equal((await projeCalistir({ ...o.secenek, altKomut: 'durum' })).kod, 0);
+});
+
+test('agents-tr proje: --guncelle yüklü kaydı yeniler; --json, çok adlı kaldir ve temizle --kuru-calisma komut satırından çalışır', async (t) => {
+  const o = ortam(t);
+  const paketler = () => Object.keys(manifestOku(path.join(o.proje, '.agents')).paketler);
+  await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi' });
+  const yenilenen = await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'ornek-komut', guncelle: true });
+  assert.deepEqual(yenilenen.katalog.map((k) => [k.ad, k.durum]), [['ornek-komut', 'kuruldu']]);
+  const calistir = (args) => spawnSync(process.execPath, [CLI, 'proje', ...args, '--proje', o.proje, '--platform', 'zcode'], { encoding: 'utf8' });
+  const json = calistir(['durum', '--json']);
+  assert.equal(json.status, 0, json.stderr);
+  assert.deepEqual(JSON.parse(json.stdout).durum.map((k) => [k.ad, k.durum]).sort(), [['dene', 'ok'], ['ornek-komut', 'ok']]);
+  // Yüklü olmayan ad listedeyse hiçbir kayda dokunulmaz.
+  const eksik = calistir(['kaldir', 'ornek-komut', 'yuklu-degil']);
+  assert.equal(eksik.status, 1);
+  assert.match(eksik.stderr, /yüklü değil: yuklu-degil/);
+  assert.deepEqual(paketler().sort(), ['dene', 'ornek-komut']);
+  const kaldir = calistir(['kaldir', 'ornek-komut', 'dene']);
+  assert.equal(kaldir.status, 0, kaldir.stderr);
+  assert.match(kaldir.stdout, /ornek-komut \(katalog\) — silinen/);
+  assert.match(kaldir.stdout, /dene \(paket\) — silinen: beceri-[ab], beceri-[ab]/);
+  assert.deepEqual(paketler(), []);
+  const temiz = calistir(['temizle', '--kuru-calisma']);
+  assert.equal(temiz.status, 0, temiz.stderr);
+  assert.match(temiz.stdout, /proje temizle .* \(kuru çalışma\)/);
+});
+
+test('agents-tr proje kur: --secim verilmeden ve bilinmeyen alt komutta hata verir; doğrulama hatası kısa raporla döner', async (t) => {
+  const o = ortam(t);
+  await assert.rejects(projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90' }), /kur için --secim verin/);
+  await assert.rejects(projeCalistir({ ...o.secenek, altKomut: 'yok' }), /bilinmeyen alt komut: yok/);
+  await assert.rejects(projeCalistir({ ...o.secenek, altKomut: 'plan', secim: 'hepsi' }), /--bolum gerekli/);
+  await assert.rejects(projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'tek-kayit' }), /seçilen bölümde değil/);
+  const bozuk = sablon(o.paketKoku, 'bozuk', { surum: 1, kayitlar: [{ ad: 'bozuk-kayit', bolum: '90', adimlar: [{ tip: 'komut', komut: SURUM_KOMUTU }], dogrula: [{ tip: 'komut', komut: [process.execPath, '-e', 'process.exit(3)'] }] }] });
+  const sonuc = await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi', katalogYolu: bozuk });
+  assert.equal(sonuc.kod, 1);
+  assert.match(sonuc.hata, /doğrulama başarısız/);
+  assert.equal(sonuc.durum[0].durum, 'dogrulama-hatasi');
+  assert.match(projeRaporMetni(sonuc), /HATA \(kurulum durdu\)/);
+  assert.equal((await projeCalistir({ ...o.secenek, altKomut: 'durum' })).kod, 1);
+});
+
+test('agents-tr proje kaldir ve temizle: yalnız kayıtlı kayıtları geri alır, paket becerisini siler', async (t) => {
+  const o = ortam(t);
+  await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi' });
+  const kuru = projeTemizle({ proje: o.proje, platform: 'zcode', kuruCalisma: true });
+  assert.equal(kuru.kaldirilan, 0);
+  assert.equal(kuru.kalan, 2);
+  assert.ok(fs.existsSync(path.join(o.proje, '.agents', 'skills', 'beceri-a', 'SKILL.md')));
+  const kaldirilan = projeKaldir({ adlar: ['dene'], proje: o.proje, platform: 'zcode' });
+  assert.deepEqual(kaldirilan[0].silinen.sort(), ['beceri-a', 'beceri-b']);
+  assert.ok(!fs.existsSync(path.join(o.proje, '.agents', 'skills', 'beceri-b')));
+  assert.throws(() => projeKaldir({ adlar: ['yuklu-degil'], proje: o.proje, platform: 'zcode' }), /yüklü değil/);
+  const temiz = await projeCalistir({ ...o.secenek, altKomut: 'temizle' });
+  assert.equal(temiz.temizlik.kaldirilan, 1);
+  assert.deepEqual(manifestOku(path.join(o.proje, '.agents')).paketler, {});
+});
+
+test('cli proje: liste gerçek kayıt defterini listeler; plan ve kur komut satırından çalışır', (t) => {
+  const liste = spawnSync(process.execPath, [CLI, 'proje', 'liste', '--bolum', '08'], { encoding: 'utf8' });
+  assert.equal(liste.status, 0, liste.stderr);
+  assert.match(liste.stdout, /Bölüm 08 — Arayüz tasarımı — dizin: 08-arayuz-tasarimi — paket: \(yok\)/);
+  assert.match(liste.stdout, /impeccable \[kopyala/);
+  const proje = gecici(t, 'cli-proje-cli-');
+  const plan = spawnSync(process.execPath, [CLI, 'proje', 'plan', '--bolum', '08', '--proje', proje, '--platform', 'zcode'], { encoding: 'utf8' });
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.match(plan.stdout, /agents-tr proje plan — bölüm 08/);
+  assert.match(plan.stdout, /Dışlanan \(kurulmaz\): awesome-design-md/);
+  const secimsiz = spawnSync(process.execPath, [CLI, 'proje', 'kur', '--bolum', '08', '--proje', proje, '--platform', 'zcode'], { encoding: 'utf8' });
+  assert.equal(secimsiz.status, 1);
+  assert.match(secimsiz.stderr, /kur için --secim verin/);
+});

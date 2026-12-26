@@ -1,11 +1,11 @@
 ---
 description: "3B modelleme ve teknik simülasyon proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202612192243"
+version: "v202612261630"
 ---
 
 # 11. 3B Modelleme ve Teknik Simülasyon
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#11-3b-ve-simülasyon) "11 3B ve simülasyon" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0512) tek proje istemine bölüm numarası `11` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Çıktısı 3B model/CAD dosyası, Three.js 3B nesnesi ya da etkileşimli mekanik simülasyon olanlar.
@@ -16,3 +16,5 @@ version: "v202612192243"
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | MCP / eklenti | proje+makine | Seçilen LLM ile Blender 3B sahnesini kurma ve düzenleme; eskiden `blender-mcp`, PyPI paketi `mcp-for-blender`. **Sınır:** GPL-3.0; Blender kurulu ve eklenti Blender içinde etkin; resmî Blender Foundation ürünü değil. | makine (Blender eklentisi) + python-mcp | Proje MCP `tools/list` yanıtı · Blender içinde eklenti paneli görünür |
 | [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs) | skill | proje | Referans görselden animasyona hazır prosedürel Three.js kodu üretir. **Sınır:** Node; npm paketi; ağ. | skill-paketi (uc-boyut) | `.agents/skills/img2threejs/SKILL.md` |
 | [elvarofficial/teardown](https://github.com/elvarofficial/teardown) | skill | proje | Makineleri sökülebilir 3B simülatöre ve videoya çevirir. **Sınır:** Node 20+, FFmpeg, Python 3, Playwright chromium (yalnız kendi izole profiliyle; kişisel profil kullanılmaz); ağ. | skill-paketi (uc-boyut) + node-proje | `.agents/skills/teardown/SKILL.md` ve `sims/` · `node sims/build.mjs v8-live` |
+| [petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles) | skill | proje | 630 animasyon stili ve uzun filmler: ajan bir bakış seçer, örnek C++ kodunu yeni sahneye uyarlar, render edip filmi gözden geçirir (`code-to-video-cpp` becerisi). **Sınır:** MIT; beceri yaklaşık 44 MB; arama/ayıklama Python 3.9+ (ek paket yok); render için Bash, C++20 derleyici (`clang++`) ve FFmpeg (`ffprobe` + `libx264`) makine önkoşuludur; 1,1 GB stil kütüphanesi ve filmler isteğe bağlı ayrı indirme; ağ. | proje-kur (katalog) | `.agents/skills/code-to-video-cpp/SKILL.md` · `.agents/skills/code-to-video-cpp/scripts/styles.py` |
+| [azakhary/humanoit](https://github.com/azakhary/humanoit) | editör / MCP / skill | proje+makine | Açık kaynak 3B karakter editörü: gövde ve yüz şekillendirme, tel tabanlı saç bakımı, giysi tasarımı ve animasyon; GLB/OBJ dışa aktarım; yerel MCP ile eşleşen editörü ajan yönetir (12 `humanoit-*` becerisi ve `humanoit` MCP becerisi). **Sınır:** kod MIT, üçüncü taraf varlıkların kendi şartları; Node.js 22.12+, masaüstü Chrome/Edge; editör makinede klon + `npm ci` + `npm run setup:local` + `npm run dev` ile açılır (`localhost:5848`), ilk kullanımda yaklaşık 83 MB karakter verisi indirir ve yayıncı şartlarını kabul ettirir; MCP eşleştirmesi makinedeki klonun mutlak yolunu ve kullanıcıdan gelen tek seferlik kodu ister, kod kaydedilmez. | makine (editör ve MCP eşleştirme) + skill-paketi (uc-boyut) | `.agents/skills/humanoit/SKILL.md` ve 12 `humanoit-*` becerisi · tarayıcıda `localhost:5848` · eşleştirme sonrası MCP `tools/list` |

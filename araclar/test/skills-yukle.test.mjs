@@ -3,11 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { depoDurumu, manifestKayitTuru, paketKaldir, paketleriTemizle, paketListesi, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
-
-const BETIK = fileURLToPath(new URL('../skills-yukle.mjs', import.meta.url));
+import { execFileSync } from 'node:child_process';
+import { manifestOku, manifestPaketOku, manifestKayitTuru, paketKaldir, paketleriTemizle, paketYukle, paketAdiGecerliMi } from '../skills-yukle.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-yukle-'));
@@ -31,18 +28,23 @@ function ortam(t) {
   return { dizin, paketKoku, hedefKok };
 }
 
-test('CLI --proje: becerileri verilen proje dizinine yükler, --hedef ile çakışmayı reddeder', (t) => {
+test('paketYukle: becerileri verilen proje dizinine yükler; secim yalnız adı verilen beceriyi kurar', (t) => {
   const { dizin, paketKoku } = ortam(t);
   const proje = path.join(dizin, 'seçili-proje');
   fs.mkdirSync(proje, { recursive: true });
-  const sonuc = spawnSync(process.execPath, [BETIK, 'yukle', 'video', '--proje', proje, '--paket-koku', paketKoku], { encoding: 'utf8' });
-  assert.equal(sonuc.status, 0, sonuc.stderr);
-  assert.ok(fs.existsSync(path.join(proje, '.agents', 'skills', 'brag', 'SKILL.md')));
-  assert.ok(fs.existsSync(path.join(proje, '.agents', 'tr-yukleme.json')));
+  const hedefKok = path.join(proje, '.agents');
+  paketYukle({ paket: 'video', paketKoku, hedefKok });
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'brag', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(hedefKok, 'tr-yukleme.json')));
   assert.ok(!fs.existsSync(path.join(dizin, 'repo', '.agents', 'skills', 'brag')));
-  const cakisma = spawnSync(process.execPath, [BETIK, 'yukle', 'video', '--proje', proje, '--hedef', path.join(proje, '.agents'), '--paket-koku', paketKoku], { encoding: 'utf8' });
-  assert.equal(cakisma.status, 1);
-  assert.match(cakisma.stderr, /birlikte kullanılamaz/);
+  const secilmeyen = paketYukle({ paket: 'oyun', paketKoku, hedefKok, secim: ['yok-böyle-beceri'] });
+  assert.deepEqual(secilmeyen.tasinan, []);
+  assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'godot-2d')));
+  const secili = paketYukle({ paket: 'oyun', paketKoku, hedefKok, secim: ['godot-2d'] });
+  assert.deepEqual(secili.tasinan, ['godot-2d']);
+  assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'godot-2d', 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'unity-physics')));
+  assert.deepEqual(manifestOku(hedefKok).paketler.oyun.beceriler, ['godot-2d']);
 });
 
 test('paketAdiGecerliMi: yol ve tire ile başlayan adları reddeder', () => {
@@ -53,24 +55,13 @@ test('paketAdiGecerliMi: yol ve tire ile başlayan adları reddeder', () => {
   assert.equal(paketAdiGecerliMi('.'), false);
 });
 
-test('paketListesi: SKILL.md taşıyan paketleri sayar', (t) => {
-  const { paketKoku } = ortam(t);
-  assert.deepEqual(paketListesi(paketKoku), [
-    { paket: 'oyun', beceri: 2 },
-    { paket: 'video', beceri: 1 }
-  ]);
-});
-
 test('paketYukle: becerileri hedefe kopyalar ve manifest yazar', (t) => {
   const { paketKoku, hedefKok } = ortam(t);
   const sonuc = paketYukle({ paket: 'oyun', paketKoku, hedefKok });
   assert.deepEqual(sonuc.tasinan, ['godot-2d', 'unity-physics']);
   assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'godot-2d', 'SKILL.md')));
   assert.ok(fs.existsSync(path.join(hedefKok, 'tr-yukleme.json')));
-  const durum = depoDurumu({ hedefKok });
-  assert.equal(durum.length, 1);
-  assert.equal(durum[0].paket, 'oyun');
-  assert.equal(durum[0].beceri, 2);
+  assert.deepEqual(manifestOku(hedefKok).paketler.oyun.beceriler, ['godot-2d', 'unity-physics']);
 });
 
 test('paketYukle: güncelleme seçeneği aynı paketin becerisini yeniler', (t) => {
@@ -119,7 +110,7 @@ test('paketKaldir: yalnız kendi kaydettiği becerileri siler', (t) => {
   assert.deepEqual(sonuc.silinen, ['godot-2d', 'unity-physics']);
   assert.ok(!fs.existsSync(path.join(hedefKok, 'skills', 'godot-2d')));
   assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'elle', 'SKILL.md')));
-  assert.deepEqual(depoDurumu({ hedefKok }), []);
+  assert.deepEqual(manifestOku(hedefKok).paketler, {});
 });
 
 test('paketKaldir: dizin dışına çıkan veya kullanıcı dosyası eklenmiş beceriyi silmez', (t) => {
@@ -174,7 +165,7 @@ test('paketYukle: manifestteki upstream kaynaktan beceriyi klonlar ve listeler',
   const manifestKoku = path.join(dizin, 'manifestler');
   fs.mkdirSync(manifestKoku, { recursive: true });
   fs.writeFileSync(path.join(manifestKoku, 'demo.json'), JSON.stringify({ paket: 'demo', kaynaklar: [{ repo: kaynak, beceri: 'demo-beceri', haric: ['plugins', 'alt/agir'] }] }), 'utf8');
-  assert.deepEqual(paketListesi(manifestKoku), [{ paket: 'demo', beceri: 1 }]);
+  assert.equal(manifestPaketOku(manifestKoku, 'demo').kaynaklar.length, 1);
   const sonuc = paketYukle({ paket: 'demo', paketKoku: manifestKoku, hedefKok });
   assert.deepEqual(sonuc.tasinan, ['demo-beceri']);
   assert.ok(fs.existsSync(path.join(hedefKok, 'skills', 'demo-beceri', 'SKILL.md')));

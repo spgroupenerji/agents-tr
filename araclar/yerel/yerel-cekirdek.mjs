@@ -166,11 +166,13 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   if (superpowers.length === SUPERPOWERS_BECERILERI.length) ekle('superpowers', 'var', SUPERPOWERS_BECERILERI.length + ' beceri: ' + beceriKoku);
   else if (superpowers.length) ekle('superpowers', 'kismi', superpowers.length + '/' + SUPERPOWERS_BECERILERI.length + ' beceri: ' + superpowers.join(', '));
   else ekle('superpowers', 'yok', 'superpowers becerileri yok');
-  const calismaZamani = path.join(home, '.agents', 'agents-tr');
-  const projeKur = path.join(calismaZamani, 'proje-kur.mjs');
-  const katalog = path.join(calismaZamani, 'proje-kur', 'katalog.json');
-  if (fs.existsSync(projeKur) && fs.existsSync(katalog)) ekle('proje-kur', 'var', 'çalışma zamanı: ' + calismaZamani);
-  else ekle('proje-kur', 'yok', 'çalışma zamanı eksik: ' + calismaZamani);
+  // Proje bölümü kurulumu tek yüzeyden (`agents-tr proje`) çalışır: komut PATH'te ya da kalıcı klonda hazır olur; ikisi de yoksa npx paketi açık kullanıcı istemiyle kullanılır.
+  const agentsTr = aracDurum('agents-tr');
+  const klonArac = path.join(home, '.agents', 'agents-tr-repo', 'araclar');
+  const klonHazir = fs.existsSync(path.join(klonArac, 'cli-proje.mjs')) && fs.existsSync(path.join(klonArac, 'proje-kur', 'bolumler.json'));
+  if (agentsTr.var) ekle('proje-kur', 'var', 'agents-tr komutu: ' + agentsTr.yol);
+  else if (klonHazir) ekle('proje-kur', 'var', 'kalıcı klon: ' + path.join(home, '.agents', 'agents-tr-repo'));
+  else ekle('proje-kur', 'yok', 'agents-tr komutu ve kalıcı klon yok; proje bölümü kurulumu açık istemle npx paketinden çalışır, aksi hâlde kurulum onay iste');
   const nodeSurumu = process.versions.node;
   const [nodeAna, nodeYan] = nodeSurumu.split('.').map(Number);
   const nodeYeterli = nodeAna > 24 || (nodeAna === 24 && nodeYan >= 15);

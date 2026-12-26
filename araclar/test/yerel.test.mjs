@@ -236,9 +236,6 @@ test('hazirlikOlc: varlık kanıtını ve canlı doğrulanmayanları ayırır', 
     fs.writeFileSync(path.join(home, '.agents', 'skills', ad, 'SKILL.md'), '---\nname: ' + ad + '\n---\n');
   }
   fs.mkdirSync(path.join(dizin, '.trail'), { recursive: true });
-  fs.mkdirSync(path.join(home, '.agents', 'agents-tr', 'proje-kur'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.agents', 'agents-tr', 'proje-kur.mjs'), '');
-  fs.writeFileSync(path.join(home, '.agents', 'agents-tr', 'proje-kur', 'katalog.json'), '{}');
   const bul = (ad) => ({ ad, komut: '/sahte/' + ad, on: [], yol: '/sahte/' + ad });
   const dolu = hazirlikOlc({ home, dizin, bul, env: {}, platform: 'win32' });
   const durum = (ad) => dolu.kanit.find((k) => k.ad === ad).durum;
@@ -262,7 +259,14 @@ test('hazirlikOlc: proje-yok ve kismi dallarını ayırır', (t) => {
   const durum = (ad) => sonuc.kanit.find((k) => k.ad === ad).durum;
   assert.equal(durum('trail'), 'proje-yok');
   assert.equal(durum('superpowers'), 'kismi');
-  assert.equal(durum('proje-kur'), 'yok');
+  // Proje bölümü altyapısı `agents-tr` komutundan hazır sayılır; kalıcı klon da aynı kanıtı verir.
+  assert.equal(durum('proje-kur'), 'var');
+  const klonArac = path.join(home, '.agents', 'agents-tr-repo', 'araclar');
+  fs.mkdirSync(path.join(klonArac, 'proje-kur'), { recursive: true });
+  fs.writeFileSync(path.join(klonArac, 'cli-proje.mjs'), '');
+  fs.writeFileSync(path.join(klonArac, 'proje-kur', 'bolumler.json'), '{}');
+  const klondan = hazirlikOlc({ home, dizin, bul: (ad) => (ad === 'agents-tr' ? null : bul(ad)), env: {}, platform: 'win32' });
+  assert.match(klondan.kanit.find((k) => k.ad === 'proje-kur').not, /kalıcı klon/);
 });
 
 // Hazırlık ölçümünde ikililer hep bulunur; durumu yalnız dosya sistemi fixture'ı belirler.
@@ -744,7 +748,7 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
   assert.deepEqual(canli, [
     '## Bu oturum için hazırlık',
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
-    '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `yok` — çalışma zamanı eksik: ' + path.join(ev, '.agents', 'agents-tr') + '.',
+    '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `var` — agents-tr komutu: /sahte/agents-tr.',
     '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.',
     '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
     '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__trail__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'

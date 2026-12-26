@@ -13,7 +13,7 @@ const AYIRAC = '='.repeat(80);
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
   { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü: agents-tr CLI manifest sözleşmesinin referansı' },
-  { yol: 'README.md', aciklama: 'Repo girişi ve CLI kurulum/güncelleme komutları: init, sync, runtime, 02 opsiyoneller, proje bölümü, tek araç/paket' },
+  { yol: 'README.md', aciklama: 'Repo girişi ve CLI komutları: init, sync, runtime, status, doctor, proje bölümü (tek istem), 02 opsiyoneller, proje komutları' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek araç envanteri ve doğrulama ölçütleri' },
@@ -42,9 +42,10 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/beceri-uyarla.mjs', aciklama: 'Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı' },
   { yol: 'araclar/yerel/serena-sabitleri.mjs', aciklama: 'Serena sabitleri: dışlanan sekiz araç ve sınırlı proje dil algılama (projeDilSunuculari)' },
   { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)' },
-  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor' },
+  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor, proje' },
   { yol: 'araclar/cli-kopya.mjs', aciklama: 'CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti' },
   { yol: 'araclar/cli-depo.mjs', aciklama: 'CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu' },
+  { yol: 'araclar/cli-proje.mjs', aciklama: 'Proje bölümü komutu: bölüm kayıt defteri, katalog ve paketler üzerinden liste, plan, kur, durum, kaldir (--secim hepsi|hic|ad,ad)' },
   { yol: 'araclar/kurulum-manifesti.json', aciklama: 'Global kurulum manifesti: npm, uv, release, beceri, tarayıcı ve opsiyonel satırların sürüm kaynağı' },
   { yol: 'araclar/kurulum.mjs', aciklama: 'Global kurulum adaptörü: plan, uygulama, sürüm çözümü, beceri kopyalama, tarayıcı ayarı ve kurulum-durum.json' },
   { yol: 'araclar/kurulum-arac.mjs', aciklama: 'Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama' }
@@ -63,9 +64,10 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
-  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Kullanıcı açıkça proje paketi istediğinde projeye kopyalayan isteğe bağlı betik' },
-  { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik' },
+  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Proje bölümü beceri paketi motoru: bölüm paketini ve seçilen becerileri projeye kopyalar (komut yüzeyi agents-tr proje)' },
+  { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kuran ve doğrulayan modül (komut yüzeyi agents-tr proje)' },
   { yol: 'araclar/proje-kur/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
+  { yol: 'araclar/proje-kur/bolumler.json', aciklama: 'Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar' },
   { yol: '04-cli-alt-ajanlar/README.md', aciklama: 'CLI alt ajanları: kurulu kodlama ajanı CLI\'lerini başsız alt ajan olarak sürme; opsiyonel paket, kendi kurulum promptuyla (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
   { yol: '04-cli-alt-ajanlar/linkler.md', aciklama: 'CLI alt ajanları bağlantı listesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
   { yol: '03-obsidian/README.md', aciklama: 'Obsidian ve ajan ikinci beyni proje kataloğu: beceri paketi, ikinci beyin okuma-yazma sözleşmesi, proje kancası, CLI bayrakları ve yönetilen kural (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },

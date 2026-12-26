@@ -1,12 +1,13 @@
 {
   "surum": 1,
-  "guncelleme": "2026-12-21",
+  "guncelleme": "2026-12-26",
   "kayitlar": [
     {
       "ad": "geo-optimizer",
       "takmaAdlar": [
         "geo"
       ],
+      "bolum": "12",
       "repo": "https://github.com/Auriti-Labs/geo-optimizer-skill",
       "kapsam": "proje",
       "sinir": "Python; MCP için [mcp] eki; ağ; telemetri: doğrulanmalı.",
@@ -54,6 +55,7 @@
       "takmaAdlar": [
         "gsc"
       ],
+      "bolum": "12",
       "repo": "https://github.com/AminForou/mcp-gsc",
       "kapsam": "proje",
       "sinir": "Python; Google kimlik bilgisi; ağ; telemetri: doğrulanmalı.",
@@ -90,6 +92,7 @@
     },
     {
       "ad": "motion",
+      "bolum": "09",
       "repo": "https://github.com/motiondivision/motion",
       "kapsam": "proje",
       "sinir": "Proje bağımlılığı (kütüphane); telemetri: doğrulanmalı.",
@@ -112,6 +115,7 @@
     },
     {
       "ad": "hyperframes",
+      "bolum": "10",
       "repo": "https://github.com/heygen-com/hyperframes",
       "kapsam": "proje",
       "sinir": "Node ≥22.19 ve FFmpeg önkoşulu; telemetri: doğrulanmalı.",
@@ -135,6 +139,7 @@
     },
     {
       "ad": "remotion",
+      "bolum": "10",
       "repo": "https://github.com/remotion-dev/remotion",
       "kapsam": "proje",
       "sinir": "Node; Chrome önkoşulu; Remotion şirket lisansı; Remotion CLI --version yardimi basip 1 ile cikar; dogrulama npm ls ile yapilir. Telemetri: doğrulanmalı.",
@@ -157,6 +162,7 @@
     },
     {
       "ad": "cinetic",
+      "bolum": "10",
       "repo": "https://github.com/Leonxlnx/cinetic",
       "kapsam": "proje",
       "sinir": "MIT; Node 22+; ffmpeg 6+ (ffprobe); Chromium/headless shell ilk render'da iner; 3 kişiden büyük ekipte Remotion lisansı; ses/müzik/logo için ağ.",
@@ -195,6 +201,7 @@
     },
     {
       "ad": "maskot",
+      "bolum": "10",
       "repo": "https://github.com/leodavincs/maskot",
       "kapsam": "proje",
       "sinir": "Beceri bölüm paketiyle kurulur; python paketi bu kayıtla GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
@@ -221,6 +228,7 @@
       "takmaAdlar": [
         "ffmpeg"
       ],
+      "bolum": "10",
       "repo": "https://github.com/kajisho5/ffmpeg-skill",
       "kapsam": "proje",
       "sinir": "FFmpeg 6.1+ ve ffprobe PATH'te; Python 3.10+ standart kütüphane; Node 16+ yalnız npx kurulumu için; ağ (klon); bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru ilk kullanımda model indirir; MCP sunucusu paket içinde, proje MCP girdisi ayrıca elle bağlanır.",
@@ -296,6 +304,7 @@
     },
     {
       "ad": "sculta",
+      "bolum": "11",
       "repo": "https://github.com/wrong-nebula/sculta",
       "kapsam": "proje",
       "sinir": "Node; GPL-3.0; telemetri: doğrulanmalı.",
@@ -327,10 +336,40 @@
       ]
     },
     {
+      "ad": "cpp-3d-styles",
+      "takmaAdlar": [
+        "code-to-video-cpp",
+        "cpp-3d"
+      ],
+      "bolum": "11",
+      "repo": "https://github.com/petergpt/cpp-3d-styles",
+      "kapsam": "proje",
+      "sinir": "MIT; beceri yaklaşık 44 MB (3.870 dosya); arama/ayıklama Python 3.9+ (ek paket yok); render için Bash, C++20 derleyici (clang++) ve FFmpeg (ffprobe + libx264) makine önkoşuludur, kayıt adımı değildir; 1,1 GB stil kütüphanesi ve filmler isteğe bağlı ayrı indirme; ağ.",
+      "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/petergpt/cpp-3d-styles",
+          "yol": "skills/code-to-video-cpp",
+          "beceri": "code-to-video-cpp"
+        }
+      ],
+      "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/code-to-video-cpp/SKILL.md"
+        },
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/code-to-video-cpp/scripts/styles.py"
+        }
+      ]
+    },
+    {
       "ad": "mcp-for-blender",
       "takmaAdlar": [
         "blender-mcp"
       ],
+      "bolum": "11",
       "repo": "https://github.com/ahujasid/mcp-for-blender",
       "kapsam": "proje",
       "sinir": "Blender kurulu ve MCP for Blender eklentisi etkin olmalı (makine önkoşulu; kayıt adımı değildir); GPL-3.0. Telemetri DISABLE_TELEMETRY=true ile kapatılır.",
@@ -361,6 +400,7 @@
     },
     {
       "ad": "obsidian-hafiza",
+      "bolum": "03",
       "repo": "https://github.com/obsidianmd/obsidian-skills",
       "kapsam": "proje",
       "sinir": "Node 22+ (kanca betiği: ikinci beyin bağlamı, kritik kayıt disiplini, güvenli --kaydet/--baslat/--istem-stdin/--ara/--durum); Obsidian masaüstü uygulaması makine düzeyindedir, projeye kurulmaz; kasa yolu OBSIDIAN_SP_KASA, .agents/obsidian/yerel.json ya da eski ayar.json ile verilir; proje eşlemesi .agents/obsidian/proje.json (ya da eski ayar.json), makineye özel yerel.json/ayar.json .gitignore ile depo dışında, proje.json depoya eklenebilir tutulur; kanca kasa içinde yalnız hafiza/ sayfaları ile aktif 01_calisma/<proje>/KONU.md dosyasını okur (sembolik bağlantı reddedilir), oturum bağlamı 24000 / istek bağlamı 18000 bayt, sayfa başına öncelikli pay (KONU 8000, PROFIL 6000, INDEKS 5000, BECERI 6000), büyük/eklemeli dosyalarda baş+son korunur; ZCode/Antigravity çalışma alanı kancaları ilk kullanımda inceleme/güven onayı ister; OpenCode/DSH'de kanca yazılmaz, kural bloğu ve kanca.mjs --baglam/--istem-stdin geçerlidir.",
@@ -449,6 +489,7 @@
       "takmaAdlar": [
         "turkish-anti-ai"
       ],
+      "bolum": "05",
       "repo": "https://github.com/yucezerey/turkish-anti-ai-skill",
       "kapsam": "proje",
       "sinir": "MIT; Python 3 (scripts/detect_tr_ai.py); ağ.",
@@ -493,6 +534,7 @@
       "takmaAdlar": [
         "pbakaus-impeccable"
       ],
+      "bolum": "08",
       "repo": "https://github.com/pbakaus/impeccable",
       "kapsam": "proje",
       "sinir": "Apache-2.0; Node >=18.19 (npx); motor ilk kullanımda ~/.impeccable/bin altına iner; görsel doğrulama ayrılan Chrome veya Playwright izole profiliyle yapılır; ağ.",
@@ -519,68 +561,81 @@
   "dislananlar": [
     {
       "ad": "agent-reach",
-      "repo": "https://github.com/Panniantong/Agent-Reach",
-      "neden": "Kişisel Chrome girişini özel tarayıcıya kopyalar; bağlayıcı sınır ihlali, kurulmaz."
+      "bolum": "12",
+      "neden": "Kişisel Chrome girişini özel tarayıcıya kopyalar; bağlayıcı sınır ihlali, kurulmaz.",
+      "repo": "https://github.com/Panniantong/Agent-Reach"
     },
     {
       "ad": "joltphysics",
-      "repo": "https://github.com/jrouwe/JoltPhysics",
-      "neden": "C++ kütüphanesi elle derlenir (sabit commit + SHA-256 pinli asset yok); proje-kur adım şemasına girmez."
+      "bolum": "06",
+      "neden": "C++ kütüphanesi elle derlenir (sabit commit + SHA-256 pinli asset yok); proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/jrouwe/JoltPhysics"
     },
     {
       "ad": "effekseer",
-      "repo": "https://github.com/effekseer/Effekseer",
-      "neden": "Makine düzeyi editör + kütüphane; proje-kur adım şemasına girmez."
+      "bolum": "06",
+      "neden": "Makine düzeyi editör + kütüphane; proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/effekseer/Effekseer"
     },
     {
       "ad": "awesome-design-md",
-      "repo": "https://github.com/VoltAgent/awesome-design-md",
-      "neden": "Veri satırı; hedef .agents/veri altıdır, şemadaki beceri kopyalama hedefine girmez."
+      "bolum": "08",
+      "neden": "Veri satırı; hedef .agents/veri altıdır, şemadaki beceri kopyalama hedefine girmez.",
+      "repo": "https://github.com/VoltAgent/awesome-design-md"
     },
     {
       "ad": "stil",
-      "repo": "https://smokich.gosem.dev/stil/",
-      "neden": "Site satırı; GitHub deposu ve SKILL.md kaynağı yok, repo bekleyen kopyala adımı kurulamaz."
+      "bolum": "10",
+      "neden": "Site satırı; GitHub deposu ve SKILL.md kaynağı yok, repo bekleyen kopyala adımı kurulamaz.",
+      "repo": "https://smokich.gosem.dev/stil/"
     },
     {
       "ad": "openmontage",
-      "repo": "https://github.com/calesthio/OpenMontage",
-      "neden": "Makine düzeyi; kendi izole klasöründe bağımsız kurulur, proje .agents/skills içine girmez."
+      "bolum": "05",
+      "neden": "Makine düzeyi; kendi izole klasöründe bağımsız kurulur, proje .agents/skills içine girmez.",
+      "repo": "https://github.com/calesthio/OpenMontage"
     },
     {
       "ad": "craft-anything",
-      "repo": "https://github.com/storytold/craft-anything",
-      "neden": "Makine düzeyi Rust masaüstü uygulaması (cargo derleme); proje-kur adımı değildir."
+      "bolum": "05",
+      "neden": "Makine düzeyi Rust masaüstü uygulaması (cargo derleme); proje-kur adımı değildir.",
+      "repo": "https://github.com/storytold/craft-anything"
     },
     {
       "ad": "inkscape-mcp",
-      "repo": "https://github.com/aravindev/inkscape_mcp",
-      "neden": "Makine + proje; Inkscape makinede kurulur, sunucu ona bağlanır (sözleşme bölüm 1 kapsamına girmez)."
+      "bolum": "05",
+      "neden": "Makine + proje; Inkscape makinede kurulur, sunucu ona bağlanır (sözleşme bölüm 1 kapsamına girmez).",
+      "repo": "https://github.com/aravindev/inkscape_mcp"
     },
     {
       "ad": "rea-video",
-      "repo": "https://github.com/JuneYaooo/rea-video",
-      "neden": "Makine düzeyi; kendi çalışma dizininde tek başına kurulur, projeye kopyalanmaz."
+      "bolum": "05",
+      "neden": "Makine düzeyi; kendi çalışma dizininde tek başına kurulur, projeye kopyalanmaz.",
+      "repo": "https://github.com/JuneYaooo/rea-video"
     },
     {
       "ad": "watermarks-remover",
-      "repo": "https://github.com/guillaumemeyer/watermarks-remover",
-      "neden": "Makine düzeyi servis + beceri tek paketi; projeye kopyalanmaz, servis yalnız kullanım anında başlatılır."
+      "bolum": "05",
+      "neden": "Makine düzeyi servis + beceri tek paketi; projeye kopyalanmaz, servis yalnız kullanım anında başlatılır.",
+      "repo": "https://github.com/guillaumemeyer/watermarks-remover"
     },
     {
       "ad": "canvas-ui",
-      "repo": "https://github.com/DavidHDev/canvas-ui",
-      "neden": "shadcn kayıt defterinden bileşen kaynağı kopyalar (npm paketi ve sürümlü spec yok; etkileşimli init ve framework seçimi ister); proje-kur adım şemasına girmez, elle kurulur."
+      "bolum": "09",
+      "neden": "shadcn kayıt defterinden bileşen kaynağı kopyalar (npm paketi ve sürümlü spec yok; etkileşimli init ve framework seçimi ister); proje-kur adım şemasına girmez, elle kurulur.",
+      "repo": "https://github.com/DavidHDev/canvas-ui"
     },
     {
       "ad": "rust-anything",
-      "repo": "https://github.com/erkamyaman/rust-anything",
-      "neden": "Makine düzeyi bağımsız CLI + ajan köprüsü (MCP/skill); rust-anything setup kendi ajan yapılandırmasını yazar, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez."
+      "bolum": "05",
+      "neden": "Makine düzeyi bağımsız CLI + ajan köprüsü (MCP/skill); rust-anything setup kendi ajan yapılandırmasını yazar, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/erkamyaman/rust-anything"
     },
     {
       "ad": "reanimate",
-      "repo": "https://github.com/NiazMorshed2007/reanimate",
-      "neden": "Claude Code Agent Skill; Bun, Playwright Chromium ve ffmpeg ile makine düzeyinde ayrı kurulur, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez."
+      "bolum": "05",
+      "neden": "Claude Code Agent Skill; Bun, Playwright Chromium ve ffmpeg ile makine düzeyinde ayrı kurulur, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/NiazMorshed2007/reanimate"
     }
   ]
 }

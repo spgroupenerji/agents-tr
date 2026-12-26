@@ -4,10 +4,9 @@ import { createHash } from 'node:crypto';
 
 export const RUNTIME_MANIFEST_GORELI = 'kayit/araclar-tr-runtime.json';
 
+// Çalışma zamanı kopyası yalnız kancaların ve ölçümün kullandığı betikleri taşır; proje bölümü altyapısı (katalog, paketler, bölüm kayıt defteri) `agents-tr proje` ile paket içerisinden okunur.
 const TEK_DOSYALAR = Object.freeze([
   ['araclar/olcum.mjs', 'olcum.mjs'],
-  ['araclar/skills-yukle.mjs', 'skills-yukle.mjs'],
-  ['araclar/proje-kur.mjs', 'proje-kur.mjs'],
   ['araclar/temizle.mjs', 'temizle.mjs'],
   ['araclar/kapanis-denetle.mjs', 'kapanis-denetle.mjs'],
   ['araclar/serena-proje.mjs', 'serena-proje.mjs'],
@@ -18,8 +17,7 @@ const TEK_DOSYALAR = Object.freeze([
 
 const DIZINLER = Object.freeze([
   ['araclar/tarayici', 'tarayici'],
-  ['araclar/yerel', 'yerel'],
-  ['araclar/proje-kur', 'proje-kur']
+  ['araclar/yerel', 'yerel']
 ]);
 
 function yolGuvenliMi(kok, goreli) {

@@ -31,7 +31,7 @@
 ## Çekirdek Kurulum Belgeleri ve Tarayıcı Betikleri (Ham Metin)
 
 - [KURULUM.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md): Ajan gömme ve kurulum protokolü: agents-tr CLI manifest sözleşmesinin referansı
-- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Repo girişi ve CLI kurulum/güncelleme komutları: init, sync, runtime, 02 opsiyoneller, proje bölümü, tek araç/paket
+- [README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md): Repo girişi ve CLI komutları: init, sync, runtime, status, doctor, proje bölümü (tek istem), 02 opsiyoneller, proje komutları
 - [platformlar.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/platformlar.md): Platform tespit ve hedef yol matrisi (referans taban)
 - [AGENTS-en.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/AGENTS-en.md): Global kural dosyasına birebir yazılacak İngilizce anayasa
 - [01-yuklenecekler/envanter.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenecekler/envanter.md): Çekirdek araç envanteri ve doğrulama ölçütleri
@@ -60,9 +60,10 @@
 - [araclar/beceri-uyarla.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/beceri-uyarla.mjs): Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı
 - [araclar/yerel/serena-sabitleri.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/serena-sabitleri.mjs): Serena sabitleri: dışlanan sekiz araç ve sınırlı proje dil algılama (projeDilSunuculari)
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi (serena-proje yedeği kullanır)
-- [araclar/cli.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli.mjs): agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor
+- [araclar/cli.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli.mjs): agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor, proje
 - [araclar/cli-kopya.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-kopya.mjs): CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti
 - [araclar/cli-depo.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-depo.mjs): CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu
+- [araclar/cli-proje.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/cli-proje.mjs): Proje bölümü komutu: bölüm kayıt defteri, katalog ve paketler üzerinden liste, plan, kur, durum, kaldir (--secim hepsi|hic|ad,ad)
 - [araclar/kurulum-manifesti.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum-manifesti.json): Global kurulum manifesti: npm, uv, release, beceri, tarayıcı ve opsiyonel satırların sürüm kaynağı
 - [araclar/kurulum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum.mjs): Global kurulum adaptörü: plan, uygulama, sürüm çözümü, beceri kopyalama, tarayıcı ayarı ve kurulum-durum.json
 - [araclar/kurulum-arac.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/kurulum-arac.mjs): Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama
@@ -80,9 +81,10 @@
 - [araclar/dogrula.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/dogrula.mjs): Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı
 - [araclar/llms-uret.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/llms-uret.mjs): llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik
 - [araclar/surum.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/surum.mjs): Yayın damgasını sabit Türkiye saatiyle üreten araç
-- [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Kullanıcı açıkça proje paketi istediğinde projeye kopyalayan isteğe bağlı betik
-- [araclar/proje-kur.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur.mjs): Proje kataloğunu çalıştırılabilir adımlarla kuran ve doğrulayan betik
+- [araclar/skills-yukle.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/skills-yukle.mjs): Proje bölümü beceri paketi motoru: bölüm paketini ve seçilen becerileri projeye kopyalar (komut yüzeyi agents-tr proje)
+- [araclar/proje-kur.mjs](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur.mjs): Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kuran ve doğrulayan modül (komut yüzeyi agents-tr proje)
 - [araclar/proje-kur/katalog.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur/katalog.json): Proje kataloğunun çalıştırılabilir kayıtları
+- [araclar/proje-kur/bolumler.json](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/proje-kur/bolumler.json): Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar
 - [04-cli-alt-ajanlar/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-cli-alt-ajanlar/README.md): CLI alt ajanları: kurulu kodlama ajanı CLI'lerini başsız alt ajan olarak sürme; opsiyonel paket, kendi kurulum promptuyla (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)
 - [04-cli-alt-ajanlar/linkler.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/04-cli-alt-ajanlar/linkler.md): CLI alt ajanları bağlantı listesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)
 - [03-obsidian/README.md](https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/03-obsidian/README.md): Obsidian ve ajan ikinci beyni proje kataloğu: beceri paketi, ikinci beyin okuma-yazma sözleşmesi, proje kancası, CLI bayrakları ve yönetilen kural (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)

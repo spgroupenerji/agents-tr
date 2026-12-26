@@ -1,11 +1,11 @@
 ---
 description: "Kodla video üretimi ve seslendirme proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp bunu kur demek yalnız bu bölümü kurar."
-version: "v202612192243"
+version: "v202612261630"
 ---
 
 # 10. Programatik Video (Kodla Video Üretimi)
 
-> **Bu bölümü projeye kur (kopyala-yapıştır):** [README.md](../README.md#10-programatik-video) "10 Programatik video" bloğunu olduğu gibi yapıştır; blok bölüm bağlantısını, katalog/paket/dışlanan sırasını ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0512) tek proje istemine bölüm numarası `10` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Kod yazarak doğrudan MP4/video render eden ve seslendirenler. Hyperframes (HTML/CSS/JS) ve Remotion (React) gibi motorlar video çıktısını kodla üretir; web platformu, hareket ve canvas/GPU efektleri ortak katmanı [09-web-kodlama-ve-hareket](../09-web-kodlama-ve-hareket/README.md) grubundadır. Kod tabanlı video projeleri 09 + 10 birlikte kurulur.

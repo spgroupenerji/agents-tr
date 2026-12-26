@@ -48,8 +48,6 @@ function fixtureDepo(t, { etiket = 'v202612260900' } = {}) {
   for (const [goreli, icerik] of Object.entries(stubDosyalar)) yaz(path.join(depo, goreli), icerik);
   for (const goreli of [
     'araclar/olcum.mjs',
-    'araclar/skills-yukle.mjs',
-    'araclar/proje-kur.mjs',
     'araclar/temizle.mjs',
     'araclar/kapanis-denetle.mjs',
     'araclar/serena-proje.mjs',
@@ -60,7 +58,6 @@ function fixtureDepo(t, { etiket = 'v202612260900' } = {}) {
   }
   yaz(path.join(depo, 'araclar', 'tarayici', 'tarayici-fixture.mjs'), '// tarayici\n');
   yaz(path.join(depo, 'araclar', 'yerel', 'yerel-fixture.mjs'), '// yerel\n');
-  yaz(path.join(depo, 'araclar', 'proje-kur', 'katalog.json'), '{"kayitlar":[],"dislananlar":[]}\n');
   yaz(path.join(depo, '01-yuklenecekler', 'arac-talimati.md'), 'talimat-fixture\n');
   const git = (args) => {
     const sonuc = spawnSync('git', args, { cwd: depo, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: path.join(kok, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' } });
@@ -116,7 +113,9 @@ test('cli sync: runtime dosyalarını atomik kopyalar, durum dizinlerini korur, 
   assert.equal(fs.readFileSync(path.join(o.kok, 'yerel', 'arac-talimati.md'), 'utf8'), 'talimat-fixture\n');
   assert.equal(fs.readFileSync(path.join(o.kok, 'yerel', 'yerel-fixture.mjs'), 'utf8'), '// yerel\n');
   assert.equal(fs.readFileSync(path.join(o.kok, 'tarayici', 'tarayici-fixture.mjs'), 'utf8'), '// tarayici\n');
-  assert.equal(fs.readFileSync(path.join(o.kok, 'proje-kur', 'katalog.json'), 'utf8'), '{"kayitlar":[],"dislananlar":[]}\n');
+  // Proje bölümü altyapısı (katalog, paketler, bölüm kayıt defteri) runtime kopyasına girmez; `agents-tr proje` paket içinden okur.
+  assert.ok(!fs.existsSync(path.join(o.kok, 'proje-kur')));
+  assert.ok(!fs.existsSync(path.join(o.kok, 'proje-kur.mjs')));
   assert.equal(fs.readFileSync(path.join(o.kok, 'surum.txt'), 'utf8').trim(), o.tag);
   assert.equal(fs.readFileSync(path.join(o.kok, 'kullanim', 'durum.txt'), 'utf8'), 'durum-koru\n');
   assert.ok(fs.existsSync(path.join(o.kok, 'kayit', 'araclar-tr-runtime.json')));

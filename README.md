@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612261533"
+version: "v202612261630"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -11,7 +11,7 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 ## Kurulum komutları
 
-> **Varsayılan:** Bir bölüm linki verilip "kur" dendiğinde kurulum **proje bazlıdır**. Ajan hedef proje dizinini (kullanıcı vermediyse çalışma dizinini) `--proje <dizin>` ile kullanır; global yapılandırmaya, `~/.agents/skills` köküne ve global CLI dizinine yazmaz. Hedef proje dizini ve bölüm ayarları eksikse tek soruda istenir; açık istem onaydır, yalnız güncelleme, silme, artık adayı ya da kullanıcı içeriği taşıyan dosyaya dokunma ayrı açık onay ister. Global kurulum yalnız kullanıcı açıkça **"global kur"** dediğinde ya da tek kurulum istemini ajana verdiğinde ve yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; `03`, `05`–`12` bölümlerinin global kurulum yolu yoktur. Proje bölümlerinin ortak altyapısı `agents-tr runtime --tag <damga>` ile kurulur; bu komut global kural/MCP/beceri yazmaz.
+> **Varsayılan:** Bir bölüm linki verilip "kur" dendiğinde kurulum **proje bazlıdır**. Ajan hedef proje dizinini (kullanıcı vermediyse çalışma dizinini) `--proje <dizin>` ile kullanır; global yapılandırmaya, `~/.agents/skills` köküne ve global CLI dizinine yazmaz. Hedef proje dizini ve bölüm ayarları eksikse tek soruda istenir; açık istem onaydır, yalnız güncelleme, silme, artık adayı ya da kullanıcı içeriği taşıyan dosyaya dokunma ayrı açık onay ister. Global kurulum yalnız kullanıcı açıkça **"global kur"** dediğinde ya da tek kurulum istemini ajana verdiğinde ve yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; `03`, `05`–`12` bölümlerinin global kurulum yolu yoktur. Proje bölümlerinin tek komut yüzeyi `agents-tr proje`'dir (`--bolum` ile bölüm, `--secim` ile `hepsi|hic|ad,ad` seçimi verilir); katalog, bölüm paketleri ve bölüm kayıt defteri CLI paketi içinden okunur, global kural/MCP/beceri yazılmaz.
 
 ### 1. Kurulum ve güncelleme (tek ajan istemi)
 
@@ -20,7 +20,7 @@ Aşağıdaki istemi ajana yapıştır; ilk kurulum ile güncellemeyi ajan durumd
 ```text
 Kurulumu global kapsamda tek istemle yürüt (bu istem açık kurulum/güncelleme talimatıdır; KURULUM.md §0 sınırları geçerlidir).
 Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz) · Protokol: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/KURULUM.md
-Kapsam: yalnız `01-yuklenecekler` çekirdeği ve `02-opsiyoneller` seçimi (hepsi / hiçbiri / seçimli); `03`, `05`–`12` proje dizinlerini ve `13`–`15` referans dizinlerini okuma, kurma veya global yapılandırmaya yazma. `agents-tr runtime --tag <damga>` yalnız proje bölümü ortak altyapısı içindir; bu istemde çağrılmaz.
+Kapsam: yalnız `01-yuklenecekler` çekirdeği ve `02-opsiyoneller` seçimi (hepsi / hiçbiri / seçimli); `03`, `05`–`12` proje dizinlerini ve `13`–`15` referans dizinlerini okuma, kurma veya global yapılandırmaya yazma. `agents-tr proje` proje bölümleri (`--bolum`, `--secim`) içindir; bu istemde çağrılmaz.
 Durum tespiti ve uygulama: `~/.agents/agents-tr-repo` kalıcı klonu yoksa bu bir **ilk kurulumdur**: `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr init --tag <damga> --platform <etkin platformlar> --opsiyoneller <hepsi|hic|ad,ad> --chrome-uygulama "<ayrılan test Chrome yolu>" --chrome-kisisel "<kişisel Chrome yolu>" --chrome-kisayol <baslat|masaustu|yok> --proje <proje-dizini>` çalıştır.
 Kalıcı klon varsa bu bir **güncellemedir**: `agents-tr` komutu varsa `agents-tr sync --check --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` ile yazmadan planı doğrula, sonra aynı komutu `--check` olmadan çalıştır; `agents-tr` komutu yoksa aynı `sync` komutunu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr sync --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` biçiminde çalıştır ve `~/.agents/agents-tr-repo` içinde `npm link` çalıştır.
 Komutları sen çalıştır; kullanıcıya elle uygulayacağı komut listesi verme.
@@ -31,141 +31,47 @@ Doğrulama ve rapor: komut çıkış kodu 0 olmalı; ardından `agents-tr status
 
 ### 2. Proje bölümü (03, 05–12)
 
-Proje dizininde ajanına aşağıdaki bloklardan **yalnız birini** olduğu gibi yapıştır. Her blok kendi başına tamdır; etkin platformu, etiketli kaynağı, ortak altyapı denetimini/kurulumunu, güncelleme ve artık sorusunu taşır. Bloktaki `<damga>` uzak repodaki en yeni `vYYYYMMDDHHMM` etiketiyle, `<etkin platform>` `zcode|antigravity|opencode|dsh` değeriyle değiştirilir. Katmanlı bölümler: web arayüzü projeleri 08 + 09, kod tabanlı video projeleri 09 + 10 kurar.
+Aşağıdaki **tek istemi** ajana yapıştır; bölüm numarasını ve seçimi iletinin başında verir. `<damga>` uzak repodaki en yeni `vYYYYMMDDHHMM` etiketi, `<etkin platform>` `zcode|antigravity|opencode|dsh` değeridir. Katmanlı bölümler: web arayüzü projeleri `08,09`, kod tabanlı video projeleri `09,10` kurar. Bölüm kayıt defteri [`araclar/proje-kur/bolumler.json`](araclar/proje-kur/bolumler.json) dosyasındadır.
 
-#### 03 Obsidian
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/obsidian.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur obsidian-hafiza --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyor; beceriler paketten gelir. Kanca kurulumu ZCode'da `.zcode/config.json`, Antigravity'de `.agents/hooks.json` yazar; ZCode ilk kullanımda Settings → Hooks incelemesini, Antigravity çalışma alanı güven onayını ister (plana yaz). OpenCode/DSH'de kanca yazılmaz; AGENTS.md kuralı ve `node .agents/obsidian/kanca.mjs --baglam` / `--istem-stdin` (görev metni standart girdide) elle kullanılır. Kurulumdan sonra kasa yolu ve proje eşlemesi `node .agents/obsidian/kanca.mjs --ayarla --kasa "<kasa dizini>" --proje-adi "<proje adı>"` ile yazılır (kasa ayrı Obsidian/Git deposudur, `hafiza/INDEKS.md` içermelidir; `.agents/obsidian/yerel.json` makineye özel `.gitignore` dışı, `.agents/obsidian/proje.json` depoya eklenebilir; eski `.agents/obsidian/ayar.json` geriye uyumlu desteklenir), `node .agents/obsidian/kanca.mjs --baslat` kasada `01_calisma/<proje>/KONU.md` dosyasını oluşturur, `node .agents/obsidian/kanca.mjs --durum` kasa yolunu, proje eşlemesini ve sayfa doluluğunu doğrular. Proje iş çıktıları (kod, video vb.) proje dizininde kalır; kasa yalnız kalıcı kural/tercih ve proje kararlarını (`hafiza/*.md`, `01_calisma/<proje>/KONU.md`) tutar, kasa içeriği proje reposuna kopyalanmaz. Kanca kasa içinde yalnız tanımlı `hafiza/` sayfalarını (INDEKS, PROFIL, BECERI-DISIPLINI, MEDYA-VE-MARKA, PLATFORMLAR) ve aktif `01_calisma/<proje>/KONU.md` dosyasını okur.
-Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kaydından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle obsidian --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/03-obsidian/linkler.md
-```
-
-#### 05 Bağımsız ve içerik araçları
+| Bölüm | Dizin | Paket | Kapsam |
+| --- | --- | --- | --- |
+| `03` | `03-obsidian` | `obsidian` | Obsidian hafıza kancası, kural ve becerileri |
+| `05` | `05-bagimsiz-ve-icerik-araclari` | — | `turkish-anti-ai-skill`; bağımsız stüdyo satırları makine düzeyinde elle kurulur |
+| `06` | `06-oyun-gelistirme` | `oyun` | Oyun ve Three.js becerileri |
+| `07` | `07-tersine-muhendislik` | `tersine-muhendislik` | `leanrea` ve `replica-*` becerileri |
+| `08` | `08-arayuz-tasarimi` | — | `impeccable` tasarım denetimi |
+| `09` | `09-web-kodlama-ve-hareket` | `web-hareket` | `motion`, web hareketi ve modern web kılavuzu |
+| `10` | `10-programatik-video` | `video` | Kodla video motorları ve becerileri |
+| `11` | `11-ucboyut-ve-simulasyon` | `uc-boyut` | 3B modelleme, karakter editörü ve simülasyon |
+| `12` | `12-seo-geo` | `seo-geo` | SEO/GEO ve pazarlama becerileri; `geo-optimizer`, `mcp-gsc` |
 
 ```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
+Şu proje bölümünün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse geçerli Git deposunun köküne, depo değilse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Bölüm numarası ve seçim bu iletide verilir: seçim `hepsi` (bölümün kurulabilir tüm satırları), `hic` (yalnız plan) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı ya da paket beceri adı). Seçim verilmediyse `agents-tr proje liste --bolum <no,no>` çıktısını gösterip tek soruda sor. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
 Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar). Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Bu bölümde kurulum seçimlidir; `hepsini kur` seçeneği yoktur ve varsayılan hiçbirini kurmamaktır. Kullanıcının açıkça seçtiği katalog kaydını `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Bu bölümde paket-only satır yok; paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/05-bagimsiz-ve-icerik-araclari/linkler.md
+Komut yüzeyi: `agents-tr proje`; `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. Komutları sen çalıştır; kullanıcıya elle uygulayacağı komut listesi verme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`); 03-obsidian kullanıcının açıkça verdiği kasa dizinine yalnız `hafiza/` ve `01_calisma/<proje>/` altına yazar, bunun dışında başka dizine yazmaz.
+Plan: `agents-tr proje plan --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedef dizinleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. Sıra önce katalog kayıtları, sonra paket becerileridir.
+Kurulum: planda güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; hatayı raporla ve kullanıcıya sor. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog ya da dışlanan olarak görünmüyorsa kurulumu durdurup bildir.
+Doğrulama ve rapor: `agents-tr proje durum --proje <dizin> --platform <etkin platform>` ile kayıtları ve doğrulama durumunu denetle, çıkış 0 olmalı; planın `sonAdimlar` satırlarını uygula. Sonucu Türkçe raporla: bölüm ve seçim, kurulan/güncellenen/atlanan satırlar ve gerekçeleri, paket uyarıları, doğrulama sonucu, kullanıcı onayı bekleyenler; secret ve kişisel veri yazma.
+Bölüm bağlantısı (satır açıklamaları): https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/<bölüm dizini>/linkler.md
 ```
 
-#### 06 Oyun geliştirme
+### 3. Proje komutları
 
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/oyun.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla.
-Yalnız pakette olan satır varsa `node ~/.agents/agents-tr/skills-yukle.mjs yukle oyun --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/06-oyun-gelistirme/linkler.md
-```
-
-#### 07 Tersine mühendislik
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/tersine-muhendislik.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla.
-Yalnız pakette olan satır varsa `node ~/.agents/agents-tr/skills-yukle.mjs yukle tersine-muhendislik --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/07-tersine-muhendislik/linkler.md
-```
-
-#### 08 Arayüz tasarımı
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar). Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Bu bölümde paket-only satır yok; paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/08-arayuz-tasarimi/linkler.md
-```
-
-#### 09 Web kodlama ve hareket
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/web-hareket.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla.
-Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle web-hareket --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/09-web-kodlama-ve-hareket/linkler.md
-```
-
-#### 10 Programatik video
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/video.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyorsa ve beceri pakette varsa paketten gelir.
-Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle video --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, eklenen ek beceriler ve paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/10-programatik-video/linkler.md
-```
-
-#### 11 3B ve simülasyon
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/uc-boyut.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla. Katalog kaydı beceriyi kopyalamıyorsa ve beceri pakette varsa paketten gelir.
-Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle uc-boyut --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/11-ucboyut-ve-simulasyon/linkler.md
-```
-
-#### 12 SEO/GEO
-
-```text
-Şu bölümün araçlarını yalnız kullanıcının belirttiği proje dizinine (belirtmediyse çalışma dizinine) kur, global kurma; etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Hedef proje dizini ve bölüm ayarları eksikse tek soruda iste; bu istem açık kurulum talimatıdır, planı kısa özetleyip uygula. Yalnız güncelleme, artık adayı, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al.
-Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz)
-Ortak altyapı: ~/.agents/agents-tr/surum.txt içeriği `<damga>` ile eşit değilse ya da ~/.agents/agents-tr/proje-kur.mjs, skills-yukle.mjs, proje-kur/katalog.json yoksa `agents-tr runtime --tag <damga>` çalıştır (komut yoksa `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr runtime --tag <damga>`); bu komut yalnız runtime dosyalarını ~/.agents/agents-tr/ altına kopyalar, global kural/MCP/beceri yapılandırmasına yazmaz ve `surum.txt` dosyasına `<damga>` yazar. Mevcut proje kayıtlarını `node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>` ve `node ~/.agents/agents-tr/proje-kur.mjs plan <ad> --proje . --platform <etkin platform>` ile denetle; hedef proje dizini çalışma dizini değilse `proje-kur` ve `skills-yukle` komutlarında `--proje <dizin>` kullan, `kanca.mjs` komutlarında betik yolunu `<proje dizini>/.agents/obsidian/kanca.mjs` yap. Plana hedef dizinleri, adımları, doğrulamayı ve varsa güncelleme/artık adaylarını yaz; güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma gerekiyorsa açık onay al, aksi hâlde bu istem onaydır.
-Sınıflandırma: ~/.agents/agents-tr/proje-kur/katalog.json (kayitlar + dislananlar) ve ~/.agents/agents-tr/proje-kur/paketler/seo-geo.json. Eşleşme repo köküne göre yapılır; `/tree/` ve `/blob/` yolu köke indirgenir, büyük/küçük harf farkı yok sayılır.
-Katalog kaydı olan satırı `node ~/.agents/agents-tr/proje-kur.mjs kur <ad> --proje . --platform <etkin platform>` ile kur; mevcut kayıt güncellenecekse plana yazıp açık onay al ve `--guncelle` ekle; `dislananlar` satırını gerekçesiyle atla.
-Yalnız pakette olan satır ya da katalog kaydının kapsamadığı beceri varsa, katalog kayıtlarından sonra `node ~/.agents/agents-tr/skills-yukle.mjs yukle seo-geo --proje . --kuru-calisma` ile kurulacak becerileri plana yaz; aynı komutu `--kuru-calisma` olmadan, mevcut kayıt varsa açık onay alıp `--guncelle` ekleyerek hedef proje dizininde çalıştır. Paket bütünü kurulur, katalogla kurulmuş ve yönetilmeyen beceriler atlanır, paket uyarıları raporlanır. Pakette olup katalog kaydıyla kurulmayan beceri yoksa (paket-only satır yoksa) paket kurma.
-İkisinde de olmayan satır görürsen kurulumu durdurup bildir.
-https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/12-seo-geo/linkler.md
-```
-Ajan bağlantıyı ham okur; `katalog.json` kayıtlarını, `dislananlar` listesini ve `paketler/` kaynaklarını uygular; yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`); 03-obsidian kullanıcının açıkça verdiği kasa dizinine yalnız `hafiza/` ve `01_calisma/<proje>/` altına yazar; bunun dışında başka dizine yazmaz.
-
-### 3. Tek araç ve paket
-
-Ortak altyapı (`~/.agents/agents-tr/surum.txt` ve katalog kopyası) eksikse önce `agents-tr runtime --tag <damga>` çalıştırılır; bu bölümün komutları global yapılandırmaya yazmaz.
+Proje bölümlerinin tek komut yüzeyi `agents-tr proje`'dir; katalog (`araclar/proje-kur/katalog.json`), bölüm paketleri (`paketler/`) ve bölüm kayıt defteri (`bolumler.json`) CLI paketi içinden okunur. `plan` yazmadan planlar ve paket manifestlerini okumak için ağ kullanır; `kur` önce katalog kayıtlarını, sonra paketi kurar, yüklü kayıt `--guncelle` olmadıkça atlanır ve ilk hata kurulumu durdurup yarım kaydı manifestte işaretler. `--secim` üç biçimde verilir: `hepsi` bölümün kurulabilir tüm satırları, `hic` hiçbiri (yalnız plan), `ad,ad` yalnız verilen adlar; başka bölüme ait ya da bulunamayan ad hatayla reddedilir. `kaldir` yalnız kaydın sahip olduğu dosya ve girdileri siler; `temizle` projedeki tüm kayıtları geri alır, kullanıcı içeriği taşıyan kaydı atlar.
 
 ```bash
-node ~/.agents/agents-tr/proje-kur.mjs liste
-node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>
-node ~/.agents/agents-tr/proje-kur.mjs plan <ad|url> --proje . --platform <etkin platform>
-node ~/.agents/agents-tr/proje-kur.mjs kur <ad|url...> --proje . --platform <etkin platform> [--guncelle]
-node ~/.agents/agents-tr/proje-kur.mjs kaldir <ad...> --proje . --platform <etkin platform>
-node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket> --proje . --kuru-calisma
-node ~/.agents/agents-tr/skills-yukle.mjs yukle <paket> --proje . [--guncelle]
+agents-tr proje liste [--bolum <no,no>]
+agents-tr proje plan --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>
+agents-tr proje kur --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform> [--guncelle]
+agents-tr proje durum --proje <dizin> --platform <etkin platform>
+agents-tr proje kaldir <ad...> --proje <dizin> --platform <etkin platform>
+agents-tr proje temizle --proje <dizin> --platform <etkin platform> [--kuru-calisma]
+agents-tr runtime --tag <damga>   # yalnız çalışma zamanı betikleri (kanca/ölçüm, yerel köprü, tarayıcı sarmalayıcı); global kural/MCP/beceri yazmaz
 ```
 
 Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü release ikilisinden `<indirilen fastsh.exe> install --with-rules --only <kurulu ajan kimlikleri>` (ör. `zcode,antigravity,opencode`); önce `--dry-run` ile önizlenir, sonra aynı komut çalıştırılır: MCP girdisi, kural bloku ve PreToolUse zorlayıcı kanca kurulur; kurulumdan sonra ZCode kanca girdisindeki `onError` alanı kaldırılır.
 
-`katalog.json` kaydı olan satır `proje-kur` ile tek tek kurulur; mevcut kayıt güncellenecekse açık onay alınıp `--guncelle` ile yenilenir. `--proje <dizin>` hedef proje dizinini verir (`proje-kur` ve `skills-yukle` için ortak). `paketler/<bölüm>.json` içinde olan ve katalog kaydının kapsamadığı beceri satırı `skills-yukle yukle <paket>` ile paket bütünü olarak kurulur; komut paketteki tüm becerileri getirir, `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar, `uyari` satırlarını basar; `--guncelle` paketin sahip olduğu becerileri yeniler; `--kuru-calisma` hiçbir dosya yazmaz ve kurulacak becerileri adlarıyla listeler (paket manifestlerini okumak için ağ gerekir). Sıra: önce katalog kayıtları, sonra paket. Üç kaynağın (katalog, paket, dislananlar) hiçbirinde olmayan satır sınıflandırılmamıştır: kurulum durur ve satır bildirilir; yalnız `dislananlar` satırı gerekçesiyle atlanır.
+`--proje <dizin>` hedef proje dizinini verir (verilmezse git kökü, yoksa çalışma dizini). Proje kaydı `.agents/tr-yukleme.json` dosyasındadır; `durum` kayıtları ve eksikleri listeler.
 
 ### 4. Doğrulama ve geri alma
 
@@ -173,7 +79,7 @@ Global işletim sistemine özgü satır (yalnız Windows): indirilen sürümlü 
 node araclar/dogrula.mjs --cevre
 node araclar/dogrula.mjs --cevre --json
 node ~/.agents/agents-tr/yerel/yerel-araclar.mjs --kendini-dene
-node ~/.agents/agents-tr/proje-kur.mjs durum --proje . --platform <etkin platform>
+agents-tr proje durum --proje . --platform <etkin platform>
 ```
 
 Proje kaydı `.agents/tr-yukleme.json` dosyasındadır; `kaldir` yalnız bu kaydın sahip olduğu dosya ve girdileri siler; mevcut kayıt `--guncelle` ile yenilenir; `--platform` verilmezse etkin platform proje işaretleri/ortamdan algılanır, algılanamazsa komut hata verir. `dogrula --cevre --json` raporu MCP `args` değerlerini yazmaz, yalnız argüman sayısını taşır.
@@ -243,21 +149,21 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612261533 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612261630 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612261150 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
-| [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
+| [`KURULUM.md`](KURULUM.md) | v202612261630 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
+| [`platformlar.md`](platformlar.md) | v202612261630 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612261533 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-14), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612261204 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-24) ve açık borçlar; kaynak değil açıklamadır |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612261630 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612260125 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
 | [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612260125 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612260322 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612252236 | Çekirdek araçların sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612260322 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612261533 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612261630 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612260125 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı), Code Mode notları (ZCode köprüsü, OpenCode) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612260125 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
@@ -266,26 +172,26 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612260322 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
 | [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202612252236 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı alt ajan (`agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan`; normal ajanın bütün araçlarıyla çalışır) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur); opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |
-| [`03-obsidian/`](03-obsidian/) | v202612210356 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
+| [`03-obsidian/`](03-obsidian/) | v202612261630 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
-| [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202612201147 | Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), `turkish-anti-ai-skill` proje becerisi katalog kaydı ve bağımsız stüdyo/uygulama satırları |
+| [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202612261630 | Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), `turkish-anti-ai-skill` proje becerisi katalog kaydı ve bağımsız stüdyo/uygulama satırları |
 | [`05-bagimsiz-ve-icerik-araclari/linkler.md`](05-bagimsiz-ve-icerik-araclari/linkler.md) | v202612180436 | Bağımsız ve içerik araçları bağlantı listesi |
-| [`06-oyun-gelistirme/`](06-oyun-gelistirme/) | v202612192243 | Oyun geliştirme proje kataloğu |
+| [`06-oyun-gelistirme/`](06-oyun-gelistirme/) | v202612261630 | Oyun geliştirme proje kataloğu |
 | [`06-oyun-gelistirme/linkler.md`](06-oyun-gelistirme/linkler.md) | v202612161809 | Oyun geliştirme bağlantı listesi |
-| [`07-tersine-muhendislik/`](07-tersine-muhendislik/) | v202612192243 | Tersine mühendislik proje kataloğu |
+| [`07-tersine-muhendislik/`](07-tersine-muhendislik/) | v202612261630 | Tersine mühendislik proje kataloğu |
 | [`07-tersine-muhendislik/linkler.md`](07-tersine-muhendislik/linkler.md) | v202612161809 | Tersine mühendislik bağlantı listesi |
-| [`08-arayuz-tasarimi/`](08-arayuz-tasarimi/) | v202612192243 | Arayüz tasarımı ve anti-slop denetim proje kataloğu |
+| [`08-arayuz-tasarimi/`](08-arayuz-tasarimi/) | v202612261630 | Arayüz tasarımı ve anti-slop denetim proje kataloğu |
 | [`08-arayuz-tasarimi/linkler.md`](08-arayuz-tasarimi/linkler.md) | v202612171748 | Arayüz tasarımı ve denetim bağlantı listesi |
-| [`09-web-kodlama-ve-hareket/`](09-web-kodlama-ve-hareket/) | v202612192243 | Web platformu, ön yüz hareketi ve canvas efektleri ortak web kodlama proje kataloğu (08 arayüz tasarımı ve 10 programatik video'nun ortak web katmanı) |
+| [`09-web-kodlama-ve-hareket/`](09-web-kodlama-ve-hareket/) | v202612261630 | Web platformu, ön yüz hareketi ve canvas efektleri ortak web kodlama proje kataloğu (08 arayüz tasarımı ve 10 programatik video'nun ortak web katmanı) |
 | [`09-web-kodlama-ve-hareket/linkler.md`](09-web-kodlama-ve-hareket/linkler.md) | v202612171748 | Web kodlama, hareket ve görsel efekt bağlantı listesi |
-| [`10-programatik-video/`](10-programatik-video/) | v202612192243 | Kodla video üretimi ve seslendirme proje kataloğu |
+| [`10-programatik-video/`](10-programatik-video/) | v202612261630 | Kodla video üretimi ve seslendirme proje kataloğu |
 | [`10-programatik-video/linkler.md`](10-programatik-video/linkler.md) | v202612171748 | Kodla video üretimi ve seslendirme bağlantı listesi |
-| [`11-ucboyut-ve-simulasyon/`](11-ucboyut-ve-simulasyon/) | v202612192243 | 3B modelleme ve teknik simülasyon proje kataloğu |
-| [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612161809 | 3B/simulasyon bağlantı listesi |
-| [`12-seo-geo/`](12-seo-geo/) | v202612210309 | SEO, GEO, pazarlama ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
+| [`11-ucboyut-ve-simulasyon/`](11-ucboyut-ve-simulasyon/) | v202612261630 | 3B modelleme ve teknik simülasyon proje kataloğu |
+| [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612261630 | 3B/simulasyon bağlantı listesi |
+| [`12-seo-geo/`](12-seo-geo/) | v202612261630 | SEO, GEO, pazarlama ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612210309 | SEO/GEO proje bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612210356 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
-| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612210309 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612261630 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612261630 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`13-denenecekler/`](13-denenecekler/) | v202612252126 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612252126 | Aynı havuzun bağlantı listesi |
 | [`14-alternatifler/`](14-alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
@@ -353,7 +259,8 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/kural-sozlesme.mjs` | Kural dosyası sözleşmesi: anayasa öneki ve yönetilen blokların tek ayrıştırıcısı |
 | `araclar/ajan-yaz.mjs` | Ajan yapılandırması yazıcı: plan | uygula | kayit — MCP girdileri, kancalar ve kural bloğunu tek tarife kaynağından idempotent yazar, kurulum manifestini tutar |
 | `araclar/temizle.mjs` | Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir (kaldırma yalnız listelenir) |
-| `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: adım tipleri, kaynaklar, sürümler ve doğrulama |
+| `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: bölüm kimliği, adım tipleri, kaynaklar, sürümler ve doğrulama |
+| `araclar/proje-kur/bolumler.json` | Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar |
 | `araclar/proje-kur/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP ve kanca, manifest, doğrulama ve geri alma |
 | `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun`, `tersine-muhendislik`, `video`, `uc-boyut`, `seo-geo`) ve bölüm-paket eşlemesi |
 | `araclar/proje-kur/sablonlar/` | `proje-kur` adımlarının projeye kopyaladığı şablonlar: Obsidian ikinci beyin kancası (`obsidian-kanca.mjs`), kural metni (`obsidian-kural.txt`) ve ayar gizlilik dosyası (`obsidian-gitignore.txt`) |
@@ -373,11 +280,12 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/kurulum-arac.mjs` | Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama |
 | `araclar/cli-kopya.mjs` | CLI runtime kopya katmanı: kaynak→runtime eşlemesi, atomik kopya, SHA-256 karşılaştırma ve yönetilen dosya manifesti |
 | `araclar/cli-depo.mjs` | CLI kaynak katmanı: etiket çözümü, temiz klon, `git fetch --tags`/checkout ve `npm link` şim kurulumu |
+| `araclar/cli-proje.mjs` | Proje bölümü komutu: bölüm kayıt defteri, katalog ve paketler üzerinden `liste`, `plan`, `kur`, `durum`, `kaldir`, `temizle` (`--secim hepsi|hic|ad,ad`) |
 | `araclar/llms-uret.mjs` | `llms.txt`, `llms-full.txt` ve GitHub Pages statik çıktısını tek kaynaktan üretir |
 | `araclar/surum.mjs` | Yayın damgasını sabit Türkiye saatiyle üretir |
 | `araclar/link-saglik.mjs` | Katalog bağlantılarının sağlığını denetler |
-| `araclar/proje-kur.mjs` | Proje kataloğunu çalıştırılabilir adımlarla kurar: `liste`, `durum`, `plan`, `kur`, `kaldir`, `temizle`; platform MCP, kural, kanca ve doğrulama |
-| `araclar/skills-yukle.mjs` | Beceri paketi yükleyicisi: `liste`, `durum`, `yukle`, `kaldir`, `temizle`; `--proje <dizin>` hedef proje dizini; manifest `tr-yukleme.json` |
+| `araclar/proje-kur.mjs` | Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kurar ve doğrular (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca); komut yüzeyi `araclar/cli-proje.mjs` |
+| `araclar/skills-yukle.mjs` | Beceri paketi motoru: bölüm paketini ve seçilen becerileri hedef projeye kopyalar, ortak `tr-yukleme.json` manifestini yazar; komut yüzeyi `araclar/cli-proje.mjs` |
 | `araclar/olcum.mjs` | Platform oturum kayıtlarından araç, hata, bağlam ve token özeti (salt okunur) |
 | `araclar/serena-proje.mjs` | Serena proje yapılandırması yazıcısı: `language_servers`, sekiz `excluded_tools`, `.serena/memories/` temizliği; idempotent, yedekli, `--kuru-calisma` |
 | `araclar/yerel/serena-sabitleri.mjs` | Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı |
