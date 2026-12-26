@@ -1,6 +1,6 @@
 ---
-description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, ajanla kurulum, platform desteği, sürümleme ve doğrulama."
-version: "v202612260322"
+description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
+version: "v202612261150"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -11,35 +11,23 @@ SP GROUP projelerinde ajan davranışını sabitleyen Türkçe anayasa. Anayasa 
 
 ## Kurulum komutları
 
-> **Varsayılan:** Bir bölüm linki verilip "kur" dendiğinde kurulum **proje bazlıdır**. Ajan hedef proje dizinini (kullanıcı vermediyse çalışma dizinini) `--proje <dizin>` ile kullanır; global yapılandırmaya, `~/.agents/skills` köküne ve global CLI dizinine yazmaz. Hedef proje dizini ve bölüm ayarları eksikse tek soruda istenir; açık istem onaydır, yalnız güncelleme, silme, artık adayı ya da kullanıcı içeriği taşıyan dosyaya dokunma ayrı açık onay ister. Global kurulum yalnız kullanıcı açıkça **"global kur"** dediğinde ya da doğrudan `agents-tr init` çalıştırdığında ve yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; `03`, `05`–`12` bölümlerinin global kurulum yolu yoktur. Proje bölümlerinin ortak altyapısı `agents-tr runtime --tag <damga>` ile kurulur; bu komut global kural/MCP/beceri yazmaz.
+> **Varsayılan:** Bir bölüm linki verilip "kur" dendiğinde kurulum **proje bazlıdır**. Ajan hedef proje dizinini (kullanıcı vermediyse çalışma dizinini) `--proje <dizin>` ile kullanır; global yapılandırmaya, `~/.agents/skills` köküne ve global CLI dizinine yazmaz. Hedef proje dizini ve bölüm ayarları eksikse tek soruda istenir; açık istem onaydır, yalnız güncelleme, silme, artık adayı ya da kullanıcı içeriği taşıyan dosyaya dokunma ayrı açık onay ister. Global kurulum yalnız kullanıcı açıkça **"global kur"** dediğinde ya da tek kurulum istemini ajana verdiğinde ve yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi için yapılır; `03`, `05`–`12` bölümlerinin global kurulum yolu yoktur. Proje bölümlerinin ortak altyapısı `agents-tr runtime --tag <damga>` ile kurulur; bu komut global kural/MCP/beceri yazmaz.
 
-### 1. Kurulum ve güncelleme (`agents-tr` CLI)
+### 1. Kurulum ve güncelleme (tek ajan istemi)
 
-Kurulumun tek yolu `agents-tr` CLI'dır; ajana prompt vermek gerekmez. Önkoşullar: Node.js (ZCode için ≥24.15, diğer platformlar için ≥22.13), git ve `uv` (Serena/Docling satırları için). İlk kurulum:
+Aşağıdaki istemi ajana yapıştır; ilk kurulum ile güncellemeyi ajan durumdan otomatik ayırt eder ve `agents-tr` CLI komutlarını kendisi çalıştırır. Elle komut kopyalanmaz.
 
-```bash
-npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr init \
-  --platform zcode,antigravity,opencode \
-  --opsiyoneller hic \
-  --chrome-uygulama "<ayrılan test Chrome yolu>" \
-  --chrome-kisisel "<kişisel Chrome yolu>" \
-  --chrome-kisayol yok \
-  --proje <proje-dizini>
+```text
+Kurulumu global kapsamda tek istemle yürüt (bu istem açık kurulum/güncelleme talimatıdır; KURULUM.md §0 sınırları geçerlidir).
+Repo: https://github.com/spgroupenerji/agents-tr · Sürüm: uzak repodaki en yeni vYYYYMMDDHHMM etiketi (ayrıca vermediysem; `<damga>` yerine yaz) · Protokol: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/KURULUM.md
+Kapsam: yalnız `01-yuklenecekler` çekirdeği ve `02-opsiyoneller` seçimi (hepsi / hiçbiri / seçimli); `03`, `05`–`12` proje dizinlerini ve `13`–`15` referans dizinlerini okuma, kurma veya global yapılandırmaya yazma. `agents-tr runtime --tag <damga>` yalnız proje bölümü ortak altyapısı içindir; bu istemde çağrılmaz.
+Durum tespiti ve uygulama: `~/.agents/agents-tr-repo` kalıcı klonu yoksa bu bir **ilk kurulumdur**: `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr init --tag <damga> --platform <etkin platformlar> --opsiyoneller <hepsi|hic|ad,ad> --chrome-uygulama "<ayrılan test Chrome yolu>" --chrome-kisisel "<kişisel Chrome yolu>" --chrome-kisayol <baslat|masaustu|yok> --proje <proje-dizini>` çalıştır.
+Kalıcı klon varsa bu bir **güncellemedir**: `agents-tr` komutu varsa `agents-tr sync --check --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` ile yazmadan planı doğrula, sonra aynı komutu `--check` olmadan çalıştır; `agents-tr` komutu yoksa aynı `sync` komutunu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr sync --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` biçiminde çalıştır ve `~/.agents/agents-tr-repo` içinde `npm link` çalıştır.
+Komutları sen çalıştır; kullanıcıya elle uygulayacağı komut listesi verme.
+Seçimler: etkin platformu belirle; kullanıcı tüm kurulu ajanlar dediyse gerçekten kurulu platformları tespit et ve yalnız onları yaz. Hedef proje dizini verilmişse ya da çalışma dizini bir projeyse `--proje <dizin>` ekle, değilse ekleme. Opsiyonel seçimi kayıtlıysa (durum dosyasında) koru; değilse kullanıcıya tek soruda `sp-skills, officecli, docling, poline` için hepsi / hiçbiri / ad,ad sor, cevap yoksa `hic` kullan. Chrome ayarı (`~/.agents/tarayici.json`) varsa koru; yoksa adayları pasif kaynaklardan listele ve tek soruda ayrılan test Chrome ile dokunulmayacak kişisel Chrome'u sor; cevap yoksa Chrome ayarı olmadan devam et ve rapora yaz.
+Sınırlar: secret, token veya kişisel veri okuma/yazma; telemetri kapalı; kullanıcı içeriği taşıyan dosyaya, artık adayına veya silmeye dokunmadan önce açık onay al; sürümleri manifest (`araclar/kurulum-manifesti.json`) üzerinden en güncel kararlı çözdür, kilit dosyası kullanma; hata olursa dur, hatayı raporla ve aynı komutu ikinci kez deneme.
+Doğrulama ve rapor: komut çıkış kodu 0 olmalı; ardından `agents-tr status --platform <etkin platformlar> [--proje <dizin>]` ve `agents-tr doctor --platform <etkin platformlar>` çalıştır (komut yoksa aynılarını npx paketiyle çalıştır); `doctor` çıkışı 0 olmalı. Sonucu Türkçe raporla: tespit (ilk kurulum/güncelleme), platformlar, etiket/commit, kurulan/güncellenen/atlanan/hatalı satırlar, Chrome/tarayıcı durumu, yedek yolu, temizlenen atık, şu anda çalışmayanlar, upstream kaynakları ve envanterde güncellenecekler; secret ve kişisel veri yazma.
 ```
-
-`init` etiketli kalıcı klonu `~/.agents/agents-tr-repo` açar, `agents-tr` komutunu `npm link` ile kurar, `araclar/kurulum-manifesti.json` satırlarını resmî kaynaktan en güncel kararlı sürümle kurar (npm/uv paketleri, ripwire/fastsh release ikilileri, beceriler), Serena init/context-mode/fastsh yapılandırmasını ve Chrome ayarını yazar, runtime dosyalarını atomik kopyalar, `ajan-yaz.mjs`/`serena-proje.mjs`/`beceri-uyarla.mjs` yazıcılarını çalıştırır ve `dogrula --cevre` ile doğrular; hata halinde yönettiği dosyaları yedekten geri yükler. Etkileşimli terminalde `--opsiyoneller` (`hepsi` / `hic` / `ad,ad`) ve Chrome seçimi sorulur; bayraklar verilmezse opsiyoneller `hic`, Chrome ayarı atlanır; `--etkilesimsiz` hiç soru sormaz.
-
-Sonraki güncellemeler aynı komutla değil `sync` ile yapılır:
-
-```bash
-agents-tr sync --check    # yazmadan plan
-agents-tr sync            # etiketli kaynak + araç/beceri + runtime + config + doğrulama
-agents-tr status          # salt okunur sapma raporu
-agents-tr doctor          # dogrula --cevre
-agents-tr runtime --tag <damga>   # yalnız runtime dosyalarını kopyalar (proje kurulumu için; global yazmaz)
-```
-
-`sync` kaynak depoyu temizken ve yalnız etiketten çalıştırır; `--arac-yok` araç/beceri adımını atlar. Opsiyonel seçim `~/.agents/agents-tr/kurulum-durum.json` içinde saklanır; `--opsiyoneller` verilmezse kayıtlı seçim kullanılır, yeni makinede kurulu işaretlerden tespit edilir. Manifest `araclar/kurulum-manifesti.json`, durum `~/.agents/agents-tr/kurulum-durum.json`; sürüm ilkesi en güncel kararlı, kilit dosyası yoktur. Hedef platformlar ZCode, Antigravity ve OpenCode; işletim sistemleri Windows, Linux ve macOS.
 
 ### 2. Proje bölümü (03, 05–12)
 
@@ -255,14 +243,14 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612260322 | Repo girişi: kurulum komutları, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, ajanla kurulum, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612261150 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612260322 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
+| [`KURULUM.md`](KURULUM.md) | v202612261150 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612260125 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-13), en iyi sonuç ve sürekli revizyon, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612260322 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; `agents-tr` CLI kurulumu başlatıldığında ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-23) ve açık borçlar; kaynak değil açıklamadır |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612261150 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-23) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612260125 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
 | [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612260125 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612260322 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |

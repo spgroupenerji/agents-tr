@@ -1,11 +1,11 @@
 ---
-description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı agents-tr CLI ile kurulumu başlattığında ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612260322"
+description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
+version: "v202612261150"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
 
-> **Bu dosya neyi ifade eder:** kullanıcı `agents-tr init` ile kurulumu başlattığında (veya kurulumu bir ajana yaptırdığında) ajan neye kavuşur (CLI manifesti `araclar/kurulum-manifesti.json` kurulumu tek yoldan uygular; `KURULUM.md` §0 sözleşme referansıdır); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
+> **Bu dosya neyi ifade eder:** kullanıcı README'deki tek kurulum istemini ajana verdiğinde ajan neye kavuşur (CLI manifesti `araclar/kurulum-manifesti.json` kurulumu tek yoldan uygular; `KURULUM.md` §0 sözleşme referansıdır); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
 > **Kaynak değil, açıklamadır.** Bunları repo yapar ya da yapması hedeflenir (bkz. Bölüm 3, Durum sütunu): ajanın kuralları ana kural dosyasında, araç sırası blokunda, kancalarda ve kurulum protokolünde yaşar. Görev başındaki ajan bu dosyayı okumaz; buradaki hiçbir cümle kural dosyasına yazılmaz.
 > **Terim:** "repo" denir, "depo" denmez; tanımı [ilkeler belgesinin](repo-ilkeleri.md) Terim satırı verir.
 > **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
@@ -26,7 +26,7 @@ Dayanak: sahip tanımı (2026-12-19) "ajanlarda kullanılan ana kural dosyası v
 
 ## 2. Prompt verildiğinde ajan neye kavuşur
 
-Kurulumu `agents-tr init` CLI manifesti (`araclar/kurulum-manifesti.json`, adaptör `araclar/kurulum.mjs`) uygular; CLI çalıştırılamıyorsa ajan `KURULUM.md` sözleşme referansını izler. İş bitince çalışan ajan şunları kullanır hâle gelir:
+Kurulumu ajan README'deki tek istemle yürütür: kalıcı klon yoksa `agents-tr init`, varsa `agents-tr sync` çalıştırır; CLI manifesti (`araclar/kurulum-manifesti.json`, adaptör `araclar/kurulum.mjs`) uygular; CLI çalıştırılamıyorsa ajan `KURULUM.md` sözleşme referansını izler. İş bitince çalışan ajan şunları kullanır hâle gelir:
 
 | Kazanım | Ne sağlar | Hangi hedefte | Reponun neresinde yaşar |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-05 | ZCode MCP araç şemalarını oturumda erteler (2026-12-20 canlı); şema çağrıdan önce araç aramasıyla yüklenir; `--duzen-kapisi` ripwire/trail/context-mode MCP çağrılarını da sayar. |
 | E-06 | Zaman aşımı değerleri tek kaynaktan gelir (`araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN`); belgelerde tekrar edilmez. |
 | E-07 | Yapılandırma yazımı birincil yol `araclar/ajan-yaz.mjs plan|uygula`; elle adım yalnız aracın kapsamadığı platformda ya da araç çalışmadığında yedektir. |
-| E-08 | Kurulumun tek girişi `README.md` "Kurulum komutları" bölümündeki `agents-tr init`/`sync`/`runtime` CLI komutlarıdır; eski global kurulum promptu kaldırıldı, `KURULUM.md` §11 ona bağlantı verir. |
+| E-08 | Kurulumun tek kullanıcı istemi `README.md` "Kurulum komutları" bölümündedir; ajan istemi alınca ilk kurulum/güncellemeyi otomatik ayırt edip `agents-tr init`/`sync`/`runtime` CLI komutlarını çalıştırır; elle komut blokları ve eski global prompt kaldırıldı, `KURULUM.md` §11 ona bağlantı verir. |
 | E-09 | `docs/agents/` altındaki 3 sahipsiz dosya kaldırıldı (kurulu olmayan beceri kümesine, olmayan `GLOSSARY.md`/`docs/kararlar/` yollarına atıf yapıyordu). |
 | E-10 | `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
 | E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca Code Mode notları (ZCode köprüsü ve OpenCode) açık başlıkla durur; OpenCode notu kural bloğunda iki dilde de yer alır. |

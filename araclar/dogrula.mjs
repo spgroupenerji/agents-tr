@@ -419,13 +419,15 @@ const BOLUM_CAPALARI = {
 function kurulumKomutDenetle() {
   const komutlar = readme.replace(/\r/g, '');
   if (!komutlar.includes('proje bazlıdır') || !komutlar.includes('"global kur"')) hata('README.md kurulum komutları proje/global varsayılanını yazmıyor');
-  const kurulumBlok = (komutlar.match(/### 1\. Kurulum ve güncelleme[\s\S]*?```bash\n([\s\S]*?)```/) || [])[1] || '';
-  if (!kurulumBlok || !kurulumBlok.includes('agents-tr init') || !kurulumBlok.includes('--platform') || !kurulumBlok.includes('--opsiyoneller')) {
-    hata('README.md CLI ilk kurulum komut bloğunu (agents-tr init, platform, opsiyoneller) taşımıyor');
+  const bolum = (komutlar.match(/### 1\. Kurulum ve güncelleme[\s\S]*?(?=\n### 2\.)/) || [''])[0];
+  const istemler = [...bolum.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
+  if (istemler.length !== 1) hata('README.md kurulum bölümü tek ajan istemi (text bloğu) taşımıyor');
+  const istem = istemler[0] || '';
+  for (const parca of ['agents-tr init', 'agents-tr sync', '--tag <damga>', '--platform', '--opsiyoneller', 'ilk kurulum', 'güncelleme', 'status', 'doctor']) {
+    if (!istem.includes(parca)) hata('README.md kurulum istemi eksik parça: ' + parca);
   }
-  if (!komutlar.includes('agents-tr sync') || !komutlar.includes('agents-tr runtime --tag')) {
-    hata('README.md CLI güncelleme ve runtime komutlarını taşımıyor');
-  }
+  if (/```bash/.test(bolum)) hata('README.md kurulum bölümünde elle çalıştırılacak komut bloğu kalmamalı');
+  if (!komutlar.includes('agents-tr runtime --tag')) hata('README.md runtime komut bağlantısını taşımıyor');
   if (/önerilen güncelleme yolu|KURULUM\.md protokolüne göre global kur/i.test(komutlar)) hata('README.md eski global kurulum promptu veya önerilen yol kalıntısı taşıyor');
   const hazirIstemler = [...komutlar.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
   // Bölüm tablosundaki paket-only satırları yeniden türet: istem bloğu paket adını, sırayı ve durdurma kuralını taşımalı.
