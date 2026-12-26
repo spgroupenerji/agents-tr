@@ -394,7 +394,10 @@
           "tip": "mcp",
           "ad": "blender",
           "venv": ".agents/araclar/venv",
-          "komut": "mcp-for-blender"
+          "komut": "mcp-for-blender",
+          "env": {
+            "DISABLE_TELEMETRY": "true"
+          }
         }
       ]
     },

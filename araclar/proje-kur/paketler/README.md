@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612261630"
+version: "v202612270154"
 ---
 
 # Beceri Paketleri
@@ -17,7 +17,7 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | `07-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
 | `08-arayuz-tasarimi/` | — | `awesome-design-md` dislanan veri satırı; `impeccable` katalog kaydıyla proje becerisi olarak kurulur; beceri paketi yok |
 | `09-web-kodlama-ve-hareket/` | `web-hareket.json` | `emilkowalski/skills` ve `modern-web-guidance` becerileri paketten gelir; `motion` katalog kaydı, `canvas-ui` elle kurulan dislanan satır |
-| `10-programatik-video/` | `video.json` | kodla video becerileri; motor ve TTS satırları katalog stratejisiyle kurulur |
+| `10-programatik-video/` | `video.json` | `lemo-opuscar`, `kalem` ve `referans` becerileri paketten gelir; `cinetic`, `maskot`, `ffmpeg-skill`, `hyperframes` ve `remotion` katalog kaydıyla kurulur (paket kaynağı katalog kaydıyla aynı adı taşıyamaz) |
 | `11-ucboyut-ve-simulasyon/` | `uc-boyut.json` | `img2threejs`, `teardown` ve `humanoit` (12 `humanoit-*` + MCP becerisi) becerileri paketten gelir; `sculta`, `cpp-3d-styles` ve `mcp-for-blender` katalog stratejisiyle kurulur; humanoit editörü ve MCP eşleştirmesi makine düzeyinde elle yapılır |
 | `12-seo-geo/` | `seo-geo.json` | `marketingskills` 53 becerisi (`hepsi:true`, `skills/` yolu); `geo-optimizer` katalog kaydı, `mcp-gsc` python-venv + python-mcp |
 

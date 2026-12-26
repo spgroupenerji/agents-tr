@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SERENA_ZORUNLU_HARICLER, serenaProjeGuncelle, serenaProjeUygula } from '../serena-proje.mjs';
+import { DIL_UZANTILARI, projeDilSunuculari } from '../yerel/serena-sabitleri.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
 const BETIK = path.join(KOK, 'araclar', 'serena-proje.mjs');
@@ -29,6 +30,19 @@ function satirListesi(metin, anahtar) {
     degerler.push(s.replace(/^\s*-\s*/, '').replace(/\s+#.*$/, '').trim());
   }
   return degerler;
+}
+
+// Projeye boş dosyalar ekler; ara dizinler yoksa oluşturulur.
+function dosyaKoy(dizin, ...dosyalar) {
+  for (const ad of dosyalar) {
+    const yol = path.join(dizin, ad);
+    fs.mkdirSync(path.dirname(yol), { recursive: true });
+    fs.writeFileSync(yol, '');
+  }
+}
+
+function yazilanDiller(proje) {
+  return satirListesi(fs.readFileSync(path.join(proje, '.serena', 'project.yml'), 'utf8'), 'language_servers');
 }
 
 test('serenaProjeGuncelle: eksik dosyada project_name, language_servers ve sekiz excluded_tools üretir', () => {
@@ -132,4 +146,83 @@ test('CLI: --proje ve --kuru-calisma ile JSON rapor verir; dosya oluşturmaz', (
   const uygula = spawnSync(process.execPath, [BETIK, '--proje', proje], { encoding: 'utf8' });
   assert.equal(uygula.status, 0, uygula.stderr);
   assert.equal(fs.existsSync(path.join(proje, '.serena', 'project.yml')), true);
+});
+
+test('projeDilSunuculari: yalnız .go içeren projede go döner, typescript yok', (t) => {
+  const proje = projeDizini(t);
+  dosyaKoy(proje, 'cmd/sunucu.go', 'main.go');
+  assert.deepEqual(projeDilSunuculari(proje), ['go']);
+  const sonuc = serenaProjeUygula({ proje });
+  assert.equal(sonuc.algilanamadi, false);
+  assert.deepEqual(yazilanDiller(proje), ['go']);
+});
+
+test('serenaProjeUygula: tanınmayan uzantılı projede typescript yazılmaz, language_servers [] kalır, "algılanamadı" uyarısı verilir', (t) => {
+  const proje = projeDizini(t);
+  dosyaKoy(proje, 'a.xyzabc');
+  const sonuc = serenaProjeUygula({ proje });
+  assert.equal(sonuc.algilanamadi, true);
+  const yazilan = fs.readFileSync(path.join(proje, '.serena', 'project.yml'), 'utf8');
+  assert.match(yazilan, /^language_servers: \[\]$/m);
+  assert.equal(yazilan.includes('typescript'), false);
+  assert.deepEqual(satirListesi(yazilan, 'excluded_tools'), [...SERENA_ZORUNLU_HARICLER]);
+  const metin = spawnSync(process.execPath, [BETIK, '--proje', proje, '--kuru-calisma'], { encoding: 'utf8' });
+  assert.equal(metin.status, 0, metin.stderr);
+  assert.match(metin.stdout, /^Uyarı: .*algılanamadı.*$/m);
+  const json = spawnSync(process.execPath, [BETIK, '--proje', proje, '--json'], { encoding: 'utf8' });
+  assert.equal(json.status, 0, json.stderr);
+  const veri = JSON.parse(json.stdout);
+  assert.equal(veri.algilanamadi, true);
+  assert.deepEqual(veri.diller, []);
+});
+
+test('serenaProjeUygula: dil algılanamasa da mevcut language_servers korunur', (t) => {
+  const proje = projeDizini(t);
+  dosyaKoy(proje, 'a.xyzabc');
+  fs.writeFileSync(path.join(proje, '.serena', 'project.yml'), 'project_name: "x"\nlanguage_servers: [rust]\n');
+  const sonuc = serenaProjeUygula({ proje });
+  assert.equal(sonuc.algilanamadi, true);
+  assert.match(fs.readFileSync(path.join(proje, '.serena', 'project.yml'), 'utf8'), /^language_servers: \[rust\]$/m);
+});
+
+test('serenaProjeUygula: karışık .ts + .py projede ikisi de yazılır', (t) => {
+  const proje = projeDizini(t);
+  dosyaKoy(proje, 'kaynak/a.ts', 'betik/b.py');
+  const sonuc = serenaProjeUygula({ proje });
+  assert.equal(sonuc.algilanamadi, false);
+  assert.deepEqual(yazilanDiller(proje), ['python', 'typescript']);
+});
+
+test('projeDilSunuculari: tablo Serena 2.1.0 otomatik kümesindeki birincil sunucu kimliklerini taşır', () => {
+  const beklenen = [
+    'ada', 'al', 'bsl', 'clojure', 'cpp', 'crystal', 'csharp', 'cue', 'dart', 'elixir', 'elm', 'erlang', 'fortran', 'fsharp', 'gdscript', 'gleam', 'go',
+    'haskell', 'haxe', 'hlsl', 'java', 'julia', 'kotlin', 'lean4', 'lua', 'luau', 'matlab', 'msl', 'nextflow', 'nix', 'ocaml', 'pascal',
+    'php', 'python', 'qml', 'r', 'rego', 'ruby', 'rust', 'scala', 'swift', 'systemverilog', 'typescript', 'wolfram', 'zig'
+  ];
+  assert.deepEqual([...new Set(Object.values(DIL_UZANTILARI))].sort(), [...beklenen].sort());
+  assert.equal(beklenen.length, 45);
+  assert.deepEqual(
+    ['.jsx', '.cts', '.mtsx', '.pyi', '.rs', '.java', '.kts', '.c', '.h', '.hpp', '.cs', '.rb', '.erb', '.php', '.swift', '.dart', '.scala'].map((u) => DIL_UZANTILARI[u]),
+    ['typescript', 'typescript', 'typescript', 'python', 'rust', 'java', 'kotlin', 'cpp', 'cpp', 'cpp', 'csharp', 'ruby', 'ruby', 'php', 'swift', 'dart', 'scala']
+  );
+});
+
+test('projeDilSunuculari: başka dille çakışan, genel amaçlı ve TypeScript kapsayan uzantılar dil sayılmaz', (t) => {
+  const proje = projeDizini(t);
+  dosyaKoy(proje, 'a.m', 'b.cl', 'c.t', 'd.pp', 'e.inc', 'f.v', 'g.yml', 'h.yaml', 'i.json', 'j.md', 'k.vue', 'l.os', 'm.config');
+  assert.deepEqual(projeDilSunuculari(proje), []);
+});
+
+test('projeDilSunuculari: betik ve işaret dilleri yalnız başka dil kalmadığında seçilir', (t) => {
+  const karisik = projeDizini(t);
+  dosyaKoy(karisik, 'araclar/tarayici.sh', 'araclar/tarayici.ps1', 'araclar/x.mjs');
+  assert.deepEqual(projeDilSunuculari(karisik), ['typescript']);
+  const tek = (ad) => {
+    const dizin = projeDizini(t);
+    dosyaKoy(dizin, ad);
+    return projeDilSunuculari(dizin);
+  };
+  assert.deepEqual(tek('a.sh'), ['bash']);
+  assert.deepEqual(tek('a.ps1'), ['powershell']);
+  assert.deepEqual(tek('infra/main.tf'), ['terraform']);
 });

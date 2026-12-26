@@ -115,6 +115,46 @@ test('tabloDenetle: sekizden fazla veri satırı sınırı aşar', () => {
   assert.equal(sonuc.satir, 9);
 });
 
+
+test('tabloDenetle: başlığı ölçüm başlığı olmayan tablo da sayılır ve başlık hatası verir', () => {
+  const satirlar = ['| A | B | C |', '| --- | --- | --- |'];
+  for (let i = 0; i < 9; i++) satirlar.push('| x' + i + ' | 1 | — |');
+  satirlar.push('**Toplam:** 9');
+  const sonuc = tabloDenetle(satirlar.join('\n'));
+  assert.equal(sonuc.var, true);
+  assert.equal(sonuc.satir, 9);
+  assert.equal(sonuc.toplam, true);
+  assert.equal(sonuc.baslik, false);
+  const rapor = ['**Nasıl geldim?** Ölçüldü.', ...satirlar, '**Ters giden:** Yok', '**Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok'].join('\n');
+  const nedenler = raporDenetle(rapor).nedenler;
+  assert.ok(nedenler.includes('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil'));
+  assert.ok(nedenler.includes('ölçüm tablosu 8 satırı aşıyor'));
+});
+
+test('raporDenetle: veri satırındaki toplam sözcüğü toplam satırı sayılmaz', () => {
+  const satirlar = ['**Nasıl geldim?** Ölçüldü.', '| Araç | Çağrı | Tespit |', '| --- | --- | --- |'];
+  for (let i = 0; i < 10; i++) satirlar.push('| araç' + i + ' | 1 | ' + (i === 2 ? 'toplam eşleşme' : '—') + ' |');
+  satirlar.push('**Toplam:** 10 araç çağrısı', '**Ters giden:** Yok', '**Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok');
+  const sonuc = raporDenetle(satirlar.join('\n'));
+  assert.ok(sonuc.nedenler.includes('ölçüm tablosu 8 satırı aşıyor'));
+});
+
+test('raporDenetle: hedef yanıtı Evet, Kısmen ya da Hayır olmalı', () => {
+  const belirsiz = UYUMLU.replace('**Hedef bitti mi?** Evet', '**Hedef bitti mi?** sanırım bitti');
+  assert.ok(raporDenetle(belirsiz).nedenler.includes('hedef yanıtı Evet, Kısmen ya da Hayır olmalı'));
+  for (const yanit of ['Evet', 'Kısmen', 'Hayır']) {
+    const metin = UYUMLU.replace('**Hedef bitti mi?** Evet', '**Hedef bitti mi?** ' + yanit);
+    assert.equal(raporDenetle(metin).gecerli, true, yanit);
+  }
+});
+
+test('raporDenetle: satır içi başlıkta bölüm sırası yanlış denmez', () => {
+  const karisik = ['**Nasıl geldim?** Ölçüldü.', '**Ters giden:** Yok; **Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok'].join('\n');
+  const nedenler = raporDenetle(karisik).nedenler;
+  assert.ok(nedenler.includes('bölüm başlığı satır başında değil: hedef bitti mi'));
+  assert.ok(!nedenler.includes('bölüm sırası yanlış'));
+});
+
 test('saySatir: tablo ve toplam satırı sayılmaz', () => {
   assert.equal(saySatir(UYUMLU), 4);
 });

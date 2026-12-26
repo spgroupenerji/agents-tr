@@ -181,3 +181,14 @@ test('cli proje: liste gerçek kayıt defterini listeler; plan ve kur komut sat�
   assert.equal(secimsiz.status, 1);
   assert.match(secimsiz.stderr, /kur için --secim verin/);
 });
+
+test('agents-tr proje temizle: kalan kayıt çıkış koduna taşınır, kaldir geri alınamaz kaydı gösterir', async (t) => {
+  const o = ortam(t);
+  await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi' });
+  const kalan = await projeCalistir({ ...o.secenek, altKomut: 'temizle', kuruCalisma: true });
+  assert.equal(kalan.kod, 1);
+  assert.equal(kalan.temizlik.kalan, 2);
+  const temiz = await projeCalistir({ ...o.secenek, altKomut: 'temizle' });
+  assert.equal(temiz.kod, 0);
+  assert.equal(temiz.temizlik.kalan, 0);
+});

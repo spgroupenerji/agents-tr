@@ -18,6 +18,9 @@ export const BOLUMLER = Object.freeze([
   'hedef bitti mi',
   'sizden beklenen'
 ]);
+const TABLO_BASLIGI = 'araç|çağrı|tespit';
+const TOPLAM_SATIRI = /^\|\s*\*{0,2}toplam\*{0,2}\s*\|/i;
+const HEDEF_YANITI = /^[^a-zçğıöşü]*hedef bitti mi\??[^a-zçğıöşü]*(evet|kısmen|hayır)\b/i;
 
 function kucult(metin) {
   return String(metin || '').toLowerCase();
@@ -34,22 +37,25 @@ export function saySatir(metin) {
   }).length;
 }
 
-// Ölçüm tablosunun başlığını, veri satırlarını ve altındaki toplam satırını arar; tablo yoksa da rapor geçerlidir.
+// Tabloyu başlığından bağımsız bulur (başlık + ayraç satırı); başlığı, veri satırlarını ve altındaki toplam satırını denetler; tablo yoksa rapor geçerlidir.
 export function tabloDenetle(metin) {
   const satirlar = String(metin || '').split(/\r?\n/);
-  const bas = satirlar.findIndex((satir) => /\|/.test(satir) && /araç/i.test(satir) && /çağrı/i.test(satir) && /tespit/i.test(satir));
-  if (bas < 0) return { var: false, toplam: false, satir: 0 };
+  const hucreler = (satir) => satir.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((h) => h.trim().replace(/\*/g, '').toLowerCase());
+  const bas = satirlar.findIndex((satir, i) => i + 1 < satirlar.length && satir.trim().startsWith('|')
+    && hucreler(satirlar[i + 1]).every((h) => /^:?-+:?$/.test(h)));
+  if (bas < 0) return { var: false, toplam: false, satir: 0, baslik: false };
+  const baslik = hucreler(satirlar[bas]).join('|') === TABLO_BASLIGI;
   let toplam = false;
   let veri = 0;
   let i = bas + 2;
   for (; i < satirlar.length; i++) {
     const s = satirlar[i].trim();
     if (!s.startsWith('|')) break;
-    if (/(toplam)/i.test(s)) { toplam = true; break; }
+    if (TOPLAM_SATIRI.test(s)) { toplam = true; break; }
     veri++;
   }
   if (!toplam && i < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[i].trim())) toplam = true;
-  return { var: true, toplam, satir: veri };
+  return { var: true, toplam, satir: veri, baslik };
 }
 
 // Bölüm başlığı satır başında mı: satır içi kalın başlık §2.8 biçimine uymaz.
@@ -78,14 +84,17 @@ export function raporDenetle(metin) {
       if (hamKonum < 0) nedenler.push('eksik bölüm: ' + tr);
       else {
         nedenler.push('bölüm başlığı satır başında değil: ' + tr);
-        konumlar.push(hamKonum);
+        konumlar.push(satirlar.findIndex((satir) => kucult(satir).includes(tr)));
       }
     }
   }
-  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k <= konumlar[i - 1])) {
+  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k < konumlar[i - 1])) {
     nedenler.push('bölüm sırası yanlış');
   }
+  const hedefSatiri = satirBaslikKonumu('hedef bitti mi');
+  if (hedefSatiri >= 0 && !HEDEF_YANITI.test(satirlar[hedefSatiri].trim())) nedenler.push('hedef yanıtı Evet, Kısmen ya da Hayır olmalı');
   const tablo = tabloDenetle(metin);
+  if (tablo.var && !tablo.baslik) nedenler.push('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil');
   if (tablo.var && !tablo.toplam) nedenler.push('ölçüm tablosunda toplam satırı yok');
   if (tablo.var && tablo.satir > TABLO_SATIR_SINIRI) nedenler.push('ölçüm tablosu ' + TABLO_SATIR_SINIRI + ' satırı aşıyor');
   const satir = saySatir(metin);

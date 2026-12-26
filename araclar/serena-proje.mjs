@@ -6,7 +6,8 @@ import { damgaUret } from './surum.mjs';
 import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './yerel/serena-sabitleri.mjs';
 
 export { SERENA_ZORUNLU_HARICLER };
-export const VARSAYILAN_DILLER = Object.freeze(['typescript']);
+// Dil verilmezse hiçbir sunucu zorlanmaz: typescript yalnız TS/JS uzantısı algılanınca seçilir, bilinmeyen dile yanlış sunucu yazılmaz.
+export const VARSAYILAN_DILLER = Object.freeze([]);
 export const YEDEK_DESENI = /^project\.yml\.yedek-/;
 
 const KULLANIM = 'Kullanım: node araclar/serena-proje.mjs [--proje <dizin>] [--kuru-calisma] [--json]';
@@ -47,11 +48,12 @@ function listeBolumuGuncelle(metin, anahtar, zorunlular, { oneKosul = false } = 
   const bolum = bolumBul(satirlar, anahtar);
   const mevcut = bolum ? [...new Set(bolum.degerler)] : [];
   const eksik = zorunlular.filter((deger) => !mevcut.includes(deger));
-  if (bolum && !eksik.length) return { metin, degisti: false };
+  if (bolum && !eksik.length && (zorunlular.length || bolum.satirIci)) return { metin, degisti: false };
   const birlesik = oneKosul
     ? [...new Set([...zorunlular, ...mevcut.filter((deger) => !zorunlular.includes(deger))])]
     : [...new Set([...mevcut, ...eksik])];
-  const blok = [anahtar + ':', ...birlesik.map((deger) => '- ' + deger)];
+  // Boş liste `[]` olarak yazılır: Serena alanı zorunlu tutar, null ise project.yml yüklenmez.
+  const blok = birlesik.length ? [anahtar + ':', ...birlesik.map((deger) => '- ' + deger)] : [anahtar + ': []'];
   if (!bolum) {
     const taban = metin && !metin.endsWith('\n') ? metin + '\n' : metin;
     const ayrac = taban && !taban.endsWith('\n\n') ? '\n' : '';
@@ -106,11 +108,7 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
   const mevcutVar = fs.existsSync(dosya);
   const mevcut = mevcutVar ? fs.readFileSync(dosya, 'utf8') : '';
   const taban = mevcutVar ? mevcut : 'project_name: ' + JSON.stringify(path.basename(kok)) + '\nencoding: "utf-8"\n';
-  let seciliDiller = diller;
-  if (!seciliDiller) {
-    const bulunan = projeDilSunuculari(kok);
-    seciliDiller = bulunan.length ? bulunan : VARSAYILAN_DILLER;
-  }
+  const seciliDiller = diller || projeDilSunuculari(kok);
   const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller: seciliDiller, haricler });
   const memoriesVar = fs.existsSync(path.join(serenaDizini, 'memories'));
   let yedek = '';
@@ -132,7 +130,9 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
     kuruCalisma,
     yedek,
     memoriesSilindi,
-    memoriesSilinecek: memoriesVar && Boolean(kuruCalisma)
+    memoriesSilinecek: memoriesVar && Boolean(kuruCalisma),
+    diller: seciliDiller,
+    algilanamadi: !diller && !seciliDiller.length
   };
 }
 
@@ -145,6 +145,7 @@ function yazdir(sonuc, json) {
     ? (sonuc.degisti ? 'değişiklik gerekli (kuru çalışma)' : 'değişiklik yok (kuru çalışma)')
     : (sonuc.degisti ? 'güncellendi' : 'değişiklik yok');
   process.stdout.write('Serena proje yapılandırması: ' + sonuc.dosya + ' — ' + durum + '\n');
+  if (sonuc.algilanamadi) process.stdout.write('Uyarı: proje dil sunucusu algılanamadı; typescript varsayılanı yazılmadı (language_servers boş bırakılır, mevcut değerler korunur)\n');
   if (sonuc.yedek) process.stdout.write('Yedek: ' + sonuc.yedek + '\n');
   if (sonuc.memoriesSilindi) process.stdout.write('Temizlendi: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');
   if (sonuc.memoriesSilinecek) process.stdout.write('Temizlenecek: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');

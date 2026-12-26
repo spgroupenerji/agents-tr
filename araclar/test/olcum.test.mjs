@@ -415,6 +415,37 @@ test('kapanisMetni: tablo dışı araçları Diğer satırında toplar', () => {
   assert.doesNotMatch(metin, /Uyarı:.*compaction/);
 });
 
+
+test('kapanisMetni: kod değişikliği bilinmiyorken köprü sapma sayılmaz ve kapsam yazılır', () => {
+  const metin = kapanisMetni({ id: 'sess_b' }, {
+    araclar: { Bash: { cagri: 2, hata: 0 } },
+    bash: { toplam: 2, okuma: 2, arama: 0 },
+    token: { turn: 1, modelIstegi: 2, aracCagrisi: 2, girdi: 100, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| [^|]*ölçülemedi/);
+  assert.doesNotMatch(metin, /kaçırıldı/);
+  assert.doesNotMatch(metin, /Uyarı:.*köprü/);
+  assert.match(metin, /^Oturum: sess_b \(sess_b\) — ana oturum; alt ajan oturumları hariç; veritabanına yazılmış turlar; aktif tur henüz yazılmamış olabilir$/m);
+});
+
+test('kapanisMetni: Antigravity kapanışında kapsam transcript kayıtlarıdır', () => {
+  const metin = kapanisMetni({ id: 'a1' }, { araclar: {}, token: {}, compaction: { toplam: 0 } }, 'antigravity');
+  assert.match(metin, /alt ajan oturumları hariç; transcript kayıtları$/m);
+});
+
+test('kapanisMetni: trail ve ripwire çağrıları Diğer satırında yeniden sayılmaz', () => {
+  const metin = kapanisMetni({ id: 'sess_k' }, {
+    araclar: { 'mcp__yerel-araclar__ripwire': { cagri: 1, hata: 0 }, 'mcp__trail__trail_find_code': { cagri: 2, hata: 0 } },
+    bash: { toplam: 0, okuma: 0, arama: 0 },
+    kodDuzenleme: 1,
+    token: { turn: 1, modelIstegi: 2, aracCagrisi: 3, girdi: 100, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\| ripwire\/trail \(köprü\) \| 3 \|/);
+  assert.doesNotMatch(metin, /\| Diğer \|/);
+});
+
 test('raporMetni: platform özetlerini tek metinde birleştirir', () => {
   const metin = raporMetni({
     gun: 7,

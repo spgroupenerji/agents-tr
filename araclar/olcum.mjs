@@ -18,6 +18,7 @@ export const KOPRU_LOG = path.join(os.homedir(), '.agents', 'agents-tr', 'kullan
 const GUN_MS = 24 * 60 * 60 * 1000;
 const BUYUK_ISTEK_TOKEN = 300000;
 const UZUN_TUR_ISTEK = 100;
+const KAPSAM_KAYNAGI = Object.freeze({ antigravity: 'transcript kayıtları', varsayilan: 'veritabanına yazılmış turlar; aktif tur henüz yazılmamış olabilir' });
 export const EDIT_HATA_ORANI_ESIK = 0.25;
 const ANTIGRAVITY_ARAC_ESLEME = Object.freeze({
   read_file: 'Read', edit_file: 'Edit', write_file: 'Write', run_command: 'Bash',
@@ -294,7 +295,7 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
 
 // Kapanış raporunun 3. maddesi: araç başına çağrı/tespit tablosu ve tek satır toplam.
 // Uyarılar yalnız ölçülen sapmaları söyler; kod dosyası düzenlenmediyse köprü 0'ı sapma sayılmaz.
-export function kapanisMetni(oturum, sonuc) {
+export function kapanisMetni(oturum, sonuc, platform = '') {
   const t = sonuc.token || {};
   const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
   const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1).replace('.', ',') : '0,0';
@@ -310,14 +311,14 @@ export function kapanisMetni(oturum, sonuc) {
   const edit = topla((ad) => ad === 'edit');
   const write = topla((ad) => ad === 'write');
   const beceri = topla((ad) => ad === 'skill' || ad === 'toolsearch');
-  const bilinen = (ad) => ad.includes('serena') || ad.includes('yerel-araclar') || ad.includes('context7') || ad.includes('context-mode') || ad.includes('chrome') || ['bash', 'read', 'edit', 'write', 'skill', 'toolsearch'].includes(ad);
+  const bilinen = (ad) => ad.includes('serena') || ad.includes('yerel-araclar') || ad.includes('trail') || ad.includes('ripwire') || ad.includes('context7') || ad.includes('context-mode') || ad.includes('chrome') || ['bash', 'read', 'edit', 'write', 'skill', 'toolsearch'].includes(ad);
   const digerler = Object.entries(a).filter(([ad]) => !bilinen(ad.toLowerCase()));
   const digerCagri = digerler.reduce((s, [, o]) => s + sayi(o.cagri), 0);
   const hataEki = (o) => o.hata ? o.hata + ' hata' : '';
   const neden = sonuc.editNedenleri || {};
   const kodDurumu = sonuc.kodDuzenleme === undefined ? 'bilinmiyor' : (sayi(sonuc.kodDuzenleme) > 0 ? 'var' : 'yok');
   const serenaTespit = serena.cagri ? [hataEki(serena)] : [kodDurumu === 'yok' ? 'görev aracı; bu oturumda gerekmedi' : kodDurumu === 'var' ? 'görev aracı; çağrılmadı' : ''];
-  const kopruTespit = kopru.cagri ? [hataEki(kopru)] : [kodDurumu === 'yok' ? 'kod değişikliği yok; gerekmedi' : '**kaçırıldı**'];
+  const kopruTespit = kopru.cagri ? [hataEki(kopru)] : [kodDurumu === 'yok' ? 'kod değişikliği yok; gerekmedi' : kodDurumu === 'var' ? '**kaçırıldı**' : 'ölçülemedi; kod değişikliği bilinmiyor'];
   const editEki = [hataEki(edit)];
   if (sayi(neden.okunmadi)) editEki.push('okunmadı ' + sayi(neden.okunmadi));
   if (sayi(neden.degisti)) editEki.push('değişti ' + sayi(neden.degisti));
@@ -328,7 +329,7 @@ export function kapanisMetni(oturum, sonuc) {
   if (bashOkuma + bashArama > read.cagri) bashEki.push('**Read yerine**');
   const satirlar = [
     'KAPANIŞ ÖLÇÜMÜ — 1. NASIL GELDİM?',
-    'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ')',
+    'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ') — ana oturum; alt ajan oturumları hariç; ' + (KAPSAM_KAYNAGI[platform] || KAPSAM_KAYNAGI.varsayilan),
     '| Araç | Çağrı | Tespit |',
     '| --- | --- | --- |'
   ];
@@ -349,7 +350,7 @@ export function kapanisMetni(oturum, sonuc) {
   }
   satirlar.push('**Toplam:** ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction');
   const uyarilar = [];
-  if (kopru.cagri === 0 && kodDurumu !== 'yok') uyarilar.push('köprü (ripwire/trail) 0');
+  if (kopru.cagri === 0 && kodDurumu === 'var') uyarilar.push('köprü (ripwire/trail) 0');
   if (bashOkuma + bashArama > read.cagri) uyarilar.push('dosya okuma/arama Bash\'te yoğun');
   if (edit.cagri > 0 && edit.hata / edit.cagri > EDIT_HATA_ORANI_ESIK) uyarilar.push('Edit hata oranı %' + Math.round((100 * edit.hata) / edit.cagri) + ' (eşik %' + Math.round(100 * EDIT_HATA_ORANI_ESIK) + ')');
   if (sayi(t.modelIstegi) >= UZUN_TUR_ISTEK && sayi((sonuc.compaction || {}).toplam) === 0) uyarilar.push('uzun tur, compaction yok; dur/handoff');
@@ -861,7 +862,7 @@ async function ana() {
       return;
     }
     if (values.json) console.log(JSON.stringify({ platform: bulunan.platform, oturum: bulunan.oturum, olcum: sonuc }, null, 2));
-    else console.log(kapanisMetni(bulunan.oturum, sonuc));
+    else console.log(kapanisMetni(bulunan.oturum, sonuc, bulunan.platform));
     return;
   }
   const gun = Math.max(0, Number(values.gun) || VARSAYILAN_GUN);

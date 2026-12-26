@@ -2,11 +2,6 @@
   "paket": "video",
   "kaynaklar": [
     {
-      "repo": "https://github.com/Leonxlnx/cinetic",
-      "yol": "skills/cinetic",
-      "beceri": "cinetic"
-    },
-    {
       "repo": "https://github.com/lemomo-ai/lemo-opuscar",
       "yol": "plugin/skills/lemo-opuscar",
       "beceri": "lemo-opuscar",
@@ -23,44 +18,6 @@
       "repo": "https://github.com/leodavincs/kalem",
       "yol": ".claude/skills/referans",
       "beceri": "referans"
-    },
-    {
-      "repo": "https://github.com/leodavincs/maskot",
-      "yol": "skills/maskot",
-      "beceri": "maskot"
-    },
-    {
-      "repo": "https://github.com/kajisho5/ffmpeg-skill",
-      "yol": ".",
-      "beceri": "ffmpeg-skill",
-      "haric": [
-        ".agents",
-        ".claude",
-        ".claude-plugin",
-        ".clusterfuzzlite",
-        ".codex-plugin",
-        ".cursor-plugin",
-        ".github",
-        "assets",
-        "benchmarks",
-        "bin",
-        "brand",
-        "changelog.d",
-        "demos",
-        "docs/caption-delivery",
-        "docs/demos",
-        "docs/defect-ledger",
-        "docs/design-decisions.d",
-        "docs/use-cases",
-        "evals",
-        "examples",
-        "fuzz",
-        "site",
-        "skills",
-        "tests",
-        "CHANGELOG.md",
-        "README.ja.md"
-      ]
     }
   ]
 }

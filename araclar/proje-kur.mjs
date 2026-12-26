@@ -49,6 +49,12 @@ const KANCA_OLAYLARI = {
 // Katalog tek kaynaktır: her kayıt ad, isteğe bağlı repo/kapsam/sınır, sıralı adımlar ve doğrulama taşır.
 const adsizMi = (kayit) => !kayit || typeof kayit.ad !== 'string' || !kayit.ad.trim();
 const bolumGecersizMi = (kayit) => kayit.bolum !== undefined && !/^\d{2}$/.test(String(kayit.bolum));
+// Doğrulama da sunucuyu başlatır: mcp doğrulaması, aynı adlı kurulum adımının çevre değişkenlerini (ör. telemetri kapatma) taşımalı.
+function mcpDogrulaEnvUyumlu(kayit) {
+  const kurulumEnvleri = (Array.isArray(kayit.adimlar) ? kayit.adimlar : []).filter((a) => a && a.tip === 'mcp' && a.env);
+  return (Array.isArray(kayit.dogrula) ? kayit.dogrula : []).every((d) => !d || d.tip !== 'mcp' || !kurulumEnvleri.some((a) => a.ad === d.ad && JSON.stringify(d.env || null) !== JSON.stringify(a.env)));
+}
+
 export function katalogOku(yol = KATALOG_YOLU) {
   let veri;
   try {
@@ -71,6 +77,7 @@ export function katalogOku(yol = KATALOG_YOLU) {
       adlar.add(t);
     }
     if (!Array.isArray(kayit.adimlar) || !kayit.adimlar.length) throw new Error('katalog kaydı adımsız: ' + kayit.ad);
+    if (!mcpDogrulaEnvUyumlu(kayit)) throw new Error('mcp doğrulaması kurulum adımının env değerini taşımalı: ' + kayit.ad);
     for (const adim of kayit.adimlar) {
       if (!adim || !ADIM_TIPLERI.includes(adim.tip)) throw new Error('geçersiz adım: ' + kayit.ad + ' -> ' + JSON.stringify(adim));
       if (adim.tip === 'kopyala' && (typeof adim.repo !== 'string' || !adim.repo)) throw new Error('kopyala adımı repo ister: ' + kayit.ad);
@@ -82,7 +89,7 @@ export function katalogOku(yol = KATALOG_YOLU) {
       if (adim.tip === 'npm' && !/^(@[a-z0-9._-]+\/)?[a-z0-9._-]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/i.test(adim.spec)) throw new Error('npm adımı tam sürümlü ve güvenli olmalı (@x.y.z): ' + kayit.ad);
       if (adim.tip === 'indir' && (typeof adim.url !== 'string' || !adim.url || typeof adim.hedef !== 'string' || !adim.hedef)) throw new Error('indir adımı url ve hedef ister: ' + kayit.ad);
       if (adim.tip === 'indir' && !goreliYolGecerli(adim.hedef)) throw new Error('indir adımı göreli hedef ister: ' + kayit.ad);
-      if (adim.tip === 'indir' && !/^[0-9a-f]{64}$/i.test(String(adim.sha256 || ''))) throw new Error('indir adımı 64 haneli sha256 ister: ' + kayit.ad);
+      if (adim.tip === 'indir' && !/^[0-9a-f]{64}$/.test(String(adim.sha256 || ''))) throw new Error('indir adımı 64 haneli sha256 ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && (typeof adim.ad !== 'string' || !adim.ad || typeof adim.komut !== 'string' || !adim.komut)) throw new Error('mcp adımı ad ve komut ister: ' + kayit.ad);
       if (adim.tip === 'mcp' && adim.protokol !== undefined && !['legacy', '2026-07-28'].includes(adim.protokol)) throw new Error('mcp adımı protokol değeri legacy ya da 2026-07-28 olmalı: ' + kayit.ad);
       if (adim.tip === 'komut' && (!Array.isArray(adim.komut) || !adim.komut.length)) throw new Error('komut adımı komut dizisi ister: ' + kayit.ad);
@@ -138,6 +145,12 @@ export function katalogOku(yol = KATALOG_YOLU) {
     }
   }
   return veri;
+}
+
+// Paket kaynağının beceri adı katalog kaydıyla çakışırsa çift klon ve yanıltıcı "baska-paket" atlanması doğar.
+export function paketCakismalari(katalog, paketManifestleri) {
+  const adlar = new Set(katalog.kayitlar.map((k) => k.ad));
+  return paketManifestleri.flatMap((m) => (m.kaynaklar || []).filter((k) => k && k.beceri && adlar.has(k.beceri)).map((k) => m.paket + ' -> ' + k.beceri));
 }
 
 function repoKoku(metin) {
@@ -217,6 +230,7 @@ function platformAlgila({ proje, platform = '', zorunlu = true }) {
   if (process.env.DSH_HOME || process.env.DSH_WEB_URL) return 'dsh';
   if (fs.existsSync(path.join(proje, '.zcode'))) return 'zcode';
   if (fs.existsSync(path.join(proje, '.gemini'))) return 'antigravity';
+  if (fs.existsSync(path.join(proje, '.agents', 'mcp_config.json'))) return 'antigravity';
   if (fs.existsSync(path.join(proje, 'opencode.jsonc')) || fs.existsSync(path.join(proje, 'opencode.json'))) return 'opencode';
   if (fs.existsSync(path.join(proje, '.dsh'))) return 'dsh';
   if (!zorunlu) return '';
@@ -584,12 +598,12 @@ function adimKopyala(adim, baglam) {
 function adimPip(adim, baglam) {
   const venv = adim.venv || '.agents/araclar/venv';
   const dizin = venvDizini(baglam.proje, venv);
-  if (!fs.existsSync(dizin)) baglam.calistir(baglam.uv, ['venv', dizin], { cwd: baglam.proje });
   try {
+    if (!fs.existsSync(dizin)) baglam.calistir(baglam.uv, ['venv', dizin], { cwd: baglam.proje });
     baglam.calistir(baglam.uv, ['pip', 'install', '--python', venvPython(baglam.proje, venv), adim.spec], { cwd: baglam.proje });
   } catch (e) {
     if (!e || e.code !== 'ENOENT') throw e;
-    baglam.calistir(baglam.python, ['-m', 'venv', dizin], { cwd: baglam.proje });
+    if (!fs.existsSync(dizin)) baglam.calistir(baglam.python, ['-m', 'venv', dizin], { cwd: baglam.proje });
     baglam.calistir(venvPython(baglam.proje, venv), ['-m', 'pip', 'install', adim.spec], { cwd: baglam.proje });
   }
   const surum = adim.surum || surumCikar(adim.spec);
@@ -900,8 +914,10 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     }
   }
   const onceki = manifest.paketler[kayit.ad] || {};
-  const surumler = [...new Set([...(onceki.surum ? [onceki.surum] : []), ...baglam.surumler])].filter(Boolean);
-  const yollar = [...new Set([...(onceki.yol ? [onceki.yol] : []), ...baglam.yollar])].filter(Boolean);
+  // Güncellemede sürüm ve yol son koşunun değeridir; eski değer biriktirilmez.
+  const guncelDegerler = (yeni, eski) => (yeni.filter(Boolean).length ? yeni : (eski ? [eski] : []));
+  const surumler = [...new Set(guncelDegerler(baglam.surumler, onceki.surum))];
+  const yollar = [...new Set(guncelDegerler(baglam.yollar, onceki.yol))];
   manifest.paketler[kayit.ad] = {
     ...onceki,
     tur: 'proje-kur',
@@ -912,8 +928,8 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     tarih: new Date().toISOString(),
     durum: hata ? 'dogrulama-hatasi' : 'ok',
     beceriler: [...new Set([...(onceki.beceriler || []), ...baglam.beceriler])].sort(),
-    mcp: [...(onceki.mcp || []), ...baglam.mcp],
-    pipPaketleri: [...(onceki.pipPaketleri || []), ...baglam.pipPaketleri],
+    mcp: kayitBirlestir(onceki.mcp, baglam.mcp, (m) => (m.platform || p) + '|' + m.ad),
+    pipPaketleri: kayitBirlestir(onceki.pipPaketleri, baglam.pipPaketleri, (x) => x.paket + '|' + x.venv),
     npmPaketleri: [...new Set([...(onceki.npmPaketleri || []), ...baglam.npmPaketleri])],
     indirilenler: [...new Set([...(onceki.indirilenler || []), ...baglam.indirilenler])],
     dosyalar: kayitBirlestir(onceki.dosyalar, baglam.dosyalar, (d) => d.hedef),

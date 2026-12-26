@@ -368,6 +368,29 @@ test('hazirlikOlc: dil sunucusu kapsamı proje dosyalarıyla karşılaştırıl�
   assert.equal(hazirlikOlc({ home, dizin: atlanan, bul: sahteAracBul(), env: {}, platform: 'win32' }).uyarilar.some((u) => /eksik dil sunucusu/.test(u)), false);
 });
 
+test('hazirlikOlc: kapsam uyarısı ortak dil tablosunu kullanır; betik dosyası ve tanınmayan uzantı uyarı vermez', (t) => {
+  const kok = geciciDizin(t);
+  const home = path.join(kok, 'home');
+  const dizin = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(dizin, 'pkg'), { recursive: true });
+  fs.mkdirSync(path.join(dizin, '.serena'), { recursive: true });
+  fs.writeFileSync(path.join(dizin, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const kapsamUyarilari = (...dosyalar) => {
+    fs.rmSync(path.join(dizin, 'pkg'), { recursive: true, force: true });
+    for (const ad of dosyalar) {
+      const yol = path.join(dizin, 'pkg', ad);
+      fs.mkdirSync(path.dirname(yol), { recursive: true });
+      fs.writeFileSync(yol, '');
+    }
+    return hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' }).uyarilar.filter((u) => u.startsWith('serena: '));
+  };
+  assert.deepEqual(kapsamUyarilari('pkg/main.go'), [
+    'serena: eksik dil sunucusu: go (proje dosyalarında var; language_servers: typescript); serena-proje.mjs --proje <dizin> çalıştırıp yeni oturum aç'
+  ]);
+  assert.deepEqual(kapsamUyarilari('pkg/a.ts', 'pkg/b.sh', 'pkg/c.ps1', 'pkg/d.xyzabc'), []);
+  assert.deepEqual(kapsamUyarilari('pkg/a.m', 'pkg/b.vue'), []);
+});
+
 test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; çalışmayan basamak atlanır', (t) => {
   const kok = geciciDizin(t);
   const home = path.join(kok, 'home');

@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, temizle, calistirVarsayilan } from '../proje-kur.mjs';
+import { katalogOku, kayitBul, paketCakismalari, planCikar, kur, durum, kaldir, temizle, calistirVarsayilan } from '../proje-kur.mjs';
+import { manifestOku } from '../skills-yukle.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'proje-kur-'));
@@ -939,4 +940,90 @@ test('kaldir: kalan kullanıcı ayarı varken .gitignore korunur', async (t) => 
   assert.equal(silme.durum, 'kaldirildi');
   assert.ok(fs.existsSync(path.join(proje, '.agents', 'obsidian', '.gitignore')));
   assert.ok(silme.atlanan.some((a) => a.neden === 'kullanici-ayari'));
+});
+
+test('kur: uv yoksa venv oluşturma ve pip kurulumu Python yedeğine düşer', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  const kayit = {
+    ad: 'pip-yedek',
+    adimlar: [{ tip: 'pip', spec: 'demo-paket==1.2.3', venv: '.agents/araclar/venv' }],
+    dogrula: [{ tip: 'komut', komut: [process.execPath, '--version'] }]
+  };
+  const cagrilar = [];
+  const calistir = (komut, args, secenekler = {}) => {
+    cagrilar.push({ komut, args, cwd: secenekler.cwd });
+    if (komut === 'uv-yok') throw Object.assign(new Error('uv yok'), { code: 'ENOENT' });
+    return '';
+  };
+  const sonuc = await kur({ kayit, proje, platform: 'zcode', calistir, uv: 'uv-yok', python: 'py-yedek' });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(cagrilar.some((c) => c.komut === 'py-yedek' && c.args.join(' ').includes('-m venv')));
+  assert.ok(cagrilar.some((c) => c.komut !== 'uv-yok' && c.args.includes('pip') && c.args.includes('demo-paket==1.2.3')));
+});
+
+test('kur: --guncelle mcp ve pip kayıtlarını ve sürümü biriktirmez', async (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  venvKomutuOlustur(proje, 'demo-mcp');
+  const kayit = (surum) => ({
+    ad: 'demo-mcp-paketi',
+    adimlar: [
+      { tip: 'pip', spec: 'demo-paket==' + surum, venv: '.agents/araclar/venv' },
+      { tip: 'mcp', ad: 'demo-mcp', venv: '.agents/araclar/venv', komut: 'demo-mcp' }
+    ],
+    dogrula: [{ tip: 'json', dosya: '.zcode/config.json', yol: 'mcp.servers.demo-mcp.command' }]
+  });
+  const { calistir } = sahteCalistir();
+  await kur({ kayit: kayit('1.2.3'), proje, platform: 'zcode', calistir });
+  await kur({ kayit: kayit('1.3.0'), proje, platform: 'zcode', calistir, guncelle: true });
+  const guncel = manifestOku(path.join(proje, '.agents')).paketler['demo-mcp-paketi'];
+  assert.equal(guncel.surum, '1.3.0');
+  assert.equal(guncel.pipPaketleri.length, 1);
+  assert.equal(guncel.mcp.length, 1);
+});
+
+test('katalogOku: indir adımı büyük harfli sha256 reddeder', (t) => {
+  const kok = gecici(t);
+  const yol = path.join(kok, 'katalog.json');
+  const kayit = { ad: 'indir-demo', bolum: '90', takmaAdlar: [], dogrula: [], adimlar: [{ tip: 'indir', url: 'https://ornek/dosya.zip', hedef: '.agents/araclar/dosya.zip', sha256: 'A'.repeat(64) }] };
+  fs.writeFileSync(yol, JSON.stringify({ surum: 1, kayitlar: [kayit] }));
+  assert.throws(() => katalogOku(yol), /sha256/);
+});
+
+test('katalogOku: mcp doğrulaması kurulum adımının env değerini taşır', (t) => {
+  const kok = gecici(t);
+  const kayit = (dogrulaEnv) => ({
+    ad: 'mcp-demo',
+    bolum: '90',
+    takmaAdlar: [],
+    adimlar: [{ tip: 'mcp', ad: 'demo', komut: 'demo', env: { DISABLE_TELEMETRY: 'true' } }],
+    dogrula: [{ tip: 'mcp', ad: 'demo', komut: 'demo', ...(dogrulaEnv ? { env: dogrulaEnv } : {}) }]
+  });
+  const katalogYolu = (ad) => path.join(kok, ad + '.json');
+  fs.writeFileSync(katalogYolu('envsiz'), JSON.stringify({ surum: 1, kayitlar: [kayit(null)] }));
+  fs.writeFileSync(katalogYolu('envli'), JSON.stringify({ surum: 1, kayitlar: [kayit({ DISABLE_TELEMETRY: 'true' })] }));
+  assert.throws(() => katalogOku(katalogYolu('envsiz')), /env/);
+  assert.doesNotThrow(() => katalogOku(katalogYolu('envli')));
+});
+
+test('durum: --platform verilmezse Antigravity proje işaretinden platformu bulur', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(proje, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(proje, '.agents', 'mcp_config.json'), '{}');
+  const degiskenler = ['PROJE_KUR_PLATFORM', 'ZCODE', 'ANTIGRAVITY', 'OPENCODE', 'DSH_HOME', 'DSH_WEB_URL'];
+  const onceki = degiskenler.map((ad) => [ad, process.env[ad]]);
+  t.after(() => { for (const [ad, deger] of onceki) { if (deger === undefined) delete process.env[ad]; else process.env[ad] = deger; } });
+  for (const ad of degiskenler) delete process.env[ad];
+  assert.deepEqual(durum({ proje }), []);
+});
+
+test('paketCakismalari: paket kaynağı katalog kaydıyla aynı adı taşıyorsa listeler; depo verisi temiz', () => {
+  assert.deepEqual(paketCakismalari({ kayitlar: [{ ad: 'cinetic' }] }, [{ paket: 'video', kaynaklar: [{ beceri: 'cinetic' }, { beceri: 'kalem' }] }]), ['video -> cinetic']);
+  const kokunUrl = new URL('../proje-kur/', import.meta.url);
+  const paketler = fs.readdirSync(new URL('paketler/', kokunUrl)).filter((a) => a.endsWith('.json')).map((a) => JSON.parse(fs.readFileSync(new URL('paketler/' + a, kokunUrl), 'utf8')));
+  assert.deepEqual(paketCakismalari(JSON.parse(fs.readFileSync(new URL('katalog.json', kokunUrl), 'utf8')), paketler), []);
 });

@@ -222,8 +222,12 @@ function kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar }) {
     const kayitlar = durum({ proje, platform });
     return { komut: 'durum', proje, durum: kayitlar, kod: kayitlar.some(kayitBozukMu) ? 1 : 0 };
   }
-  if (alt === 'kaldir') return { komut: 'kaldir', proje, kaldirilan: projeKaldir({ adlar, proje, platform, kuruCalisma }), kod: 0 };
-  return { komut: 'temizle', proje, kuruCalisma, temizlik: projeTemizle({ proje, platform, kuruCalisma }), kod: 0 };
+  if (alt === 'kaldir') {
+    const kaldirilan = projeKaldir({ adlar, proje, platform, kuruCalisma });
+    return { komut: 'kaldir', proje, kaldirilan, kod: kaldirilan.some((k) => k.durum === 'kaldir-hatasi') ? 1 : 0 };
+  }
+  const temizlik = projeTemizle({ proje, platform, kuruCalisma });
+  return { komut: 'temizle', proje, kuruCalisma, temizlik, kod: temizlik.kalan > 0 ? 1 : 0 };
 }
 
 // `liste` proje istemez: bölüm kayıt defteri, katalog ve paketler salt okunur listelenir; proje verilmişse yüklülük de gösterilir.
@@ -291,13 +295,24 @@ function kurSatirlari(sonuc) {
   return satirlar;
 }
 
+function durumSatiri(k) {
+  const eksik = k.eksik.length ? ' — eksik: ' + ETIKET(k.eksik) : '';
+  const degisen = k.degisen.length ? ' — değişen: ' + ETIKET(k.degisen) : '';
+  return '  ' + k.ad + ' — ' + k.durum + (eksik || degisen ? eksik + degisen : ' — tam');
+}
+
+function kaldirSatiri(k) {
+  const atlanan = (k.atlanan || []).map((a) => (a.beceri || '') + ':' + a.neden);
+  return '  ' + k.ad + ' (' + k.tur + ') — silinen: ' + ETIKET(k.silinen) + '; atlanan: ' + ETIKET(atlanan) + (k.geriAlinamaz && k.geriAlinamaz.length ? '; geri alınamaz: ' + ETIKET(k.geriAlinamaz) : '');
+}
+
 export function projeRaporMetni(sonuc) {
   if (sonuc.komut === 'liste') return listeSatirlari(sonuc);
   if (sonuc.komut === 'durum') {
-    return ['agents-tr proje durum — ' + sonuc.proje, ...sonuc.durum.map((k) => '  ' + k.ad + ' — ' + k.durum + (k.eksik.length ? ' — eksik: ' + ETIKET(k.eksik) : ' — tam'))].join('\n');
+    return ['agents-tr proje durum — ' + sonuc.proje, ...sonuc.durum.map(durumSatiri)].join('\n');
   }
   if (sonuc.komut === 'kaldir') {
-    return ['agents-tr proje kaldir — ' + sonuc.proje, ...sonuc.kaldirilan.map((k) => '  ' + k.ad + ' (' + k.tur + ') — silinen: ' + ETIKET(k.silinen) + '; atlanan: ' + ETIKET((k.atlanan || []).map((a) => (a.beceri || '') + ':' + a.neden)))].join('\n');
+    return ['agents-tr proje kaldir — ' + sonuc.proje, ...sonuc.kaldirilan.map(kaldirSatiri)].join('\n');
   }
   if (sonuc.komut === 'temizle') {
     const t = sonuc.temizlik;

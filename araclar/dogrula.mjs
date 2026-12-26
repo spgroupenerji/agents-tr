@@ -8,7 +8,7 @@ import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR, SITE_EK_DOSYALAR } fr
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
 import { talimatMetni } from './yerel/yerel-araclar.mjs';
-import { katalogOku } from './proje-kur.mjs';
+import { katalogOku, paketCakismalari } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { manifestDogrula } from './kurulum.mjs';
 import { bolumleriOku } from './cli-proje.mjs';
@@ -462,9 +462,12 @@ function belgeKesiti(komutlar, bas, son) {
   return i < 0 ? '' : komutlar.slice(i, j < 0 ? undefined : j);
 }
 // Proje bölümleri: tek istem şablonu + kayıt defteriyle birebir bölüm tablosu; bölümün özel kuralları veridedir (bolumler.json sonAdimlar), istemde değil.
-function projeIstemParcalariniDenetle(istem) {
-  for (const parca of ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket']) {
-    if (!istem.includes(parca)) hata('README.md proje istemi eksik parça: ' + parca);
+function projeIstemParcalariniDenetle(istem, b, kayitlar) {
+  const parcalar = ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket', '--bolum ' + b.no + ' ', '/' + b.dizin + '/linkler.md'];
+  if (b.paket) parcalar.push(b.paket);
+  for (const kayit of kayitlar) if (String(kayit.bolum).padStart(2, '0') === b.no) parcalar.push(kayit.ad);
+  for (const parca of parcalar) {
+    if (!istem.includes(parca)) hata('README.md bölüm ' + b.no + ' istemi eksik parça: ' + parca);
   }
 }
 function projeKomutlariniDenetle(komutBolumu) {
@@ -490,8 +493,14 @@ function bolumNotlariniDenetle(komutlar) {
 function projeIstemDenetle(komutlar) {
   const bolum = belgeKesiti(komutlar, '### 2. Proje bölümü', '### 3.');
   const istemler = [...bolum.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1]);
-  if (istemler.length !== 1) hata('README.md proje bölümü tek ajan istemi (text bloğu) taşımıyor');
-  projeIstemParcalariniDenetle(istemler[0] || '');
+  if (istemler.length !== PROJE_BOLUMLERI.length) hata('README.md proje bölümünde her bölüm için bir ajan istemi (text bloğu) bulunmalı: ' + PROJE_BOLUMLERI.length + ' bölüm, ' + istemler.length + ' istem');
+  let kayitlar = [];
+  try {
+    kayitlar = JSON.parse(readFileSync(join(KOK, 'araclar', 'proje-kur', 'katalog.json'), 'utf8').replace(/^\uFEFF/, '')).kayitlar || [];
+  } catch (e) {
+    hata('katalog.json okunamadı: ' + (e instanceof Error ? e.message : String(e)));
+  }
+  PROJE_BOLUMLERI.forEach((b, i) => projeIstemParcalariniDenetle(istemler[i] || '', b, kayitlar));
   projeKomutlariniDenetle(belgeKesiti(komutlar, '### 3. Proje komutları', '### 4.'));
   bolumTablosunuDenetle(bolum);
   bolumNotlariniDenetle(komutlar);
@@ -533,9 +542,11 @@ function projeKurKatalogDenetle() {
   try { katalogOku(yol); } catch (e) { hata('katalog.json şema denetimi: ' + (e instanceof Error ? e.message : String(e))); }
   const paketKoku = join(KOK, 'araclar', 'proje-kur', 'paketler');
   if (existsSync(paketKoku)) {
+    const manifestler = [];
     for (const ad of readdirSync(paketKoku).filter((a) => a.endsWith('.json'))) {
-      try { manifestPaketOku(paketKoku, ad.slice(0, -5)); } catch (e) { hata('paket manifesti geçersiz: ' + ad + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
+      try { manifestler.push(manifestPaketOku(paketKoku, ad.slice(0, -5))); } catch (e) { hata('paket manifesti geçersiz: ' + ad + ' (' + (e instanceof Error ? e.message : String(e)) + ')'); }
     }
+    for (const cakisma of paketCakismalari(veri, manifestler)) hata('paket manifesti katalog kaydıyla çakışıyor: ' + cakisma);
   }
 }
 projeKurKatalogDenetle();
