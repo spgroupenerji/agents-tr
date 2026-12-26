@@ -10,13 +10,19 @@ on:
 permissions:
   contents: read
 
+# Yeni push aynı dalın bekleyen/koşan eski doğrulamasını iptal eder; macOS kuyruğu birikmez.
+concurrency:
+  group: depo-dogrula-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dogrula:
-    # Aynı betikler Windows, macOS ve Linuxta koşularak platforma bağımlı yol, port ve süreç sorguları doğrulanır.
+    # Aynı betikler Windows, Linux ve macOS'ta koşularak platforma bağımlı yol, port ve süreç sorguları doğrulanır.
+    # macOS'ta standart Intel runner kullanılır: macos-latest (arm64) kapasite kuyruğunda iş 15 dk sonra düşebiliyor.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
         node: ["24", "26"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
