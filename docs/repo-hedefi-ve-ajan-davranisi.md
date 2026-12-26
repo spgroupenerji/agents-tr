@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612261150"
+version: "v202612261204"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -81,7 +81,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 - **Kontrol sınırı:** Bizim tasarım alanımız sürekli yüklenen çekirdek araçlar (`01-yuklenecekler/`, köprü, kancalar, tarayıcı) ve kurulum/doğrulama araçlarıdır. Kullanıcının proje bazlı araçları ve proje kuralları bizim kapsamımız dışındadır; yapımız onlarla çakışmaz, global kurulum onlara yazmaz.
 - **Aşırı yönlendirme sınırı:** Hedef, kritik sınır ve doğrulama ölçütü verilir; adımlar metne doldurulmaz. Sık ve alternatifsiz yollar araca kodlanır (İ-07); karar gereken yer hafif kural metniyle kalır (İ-10).
 
-## 6. Kapanan karışıklıklar — E-01…E-23 kaydı
+## 6. Kapanan karışıklıklar — E-01…E-24 kaydı
 
 2026-12-19/20 çalışmalarında saptanan eski yapıların son durumu; açık karar değildir, karar kaydıdır.
 
@@ -111,9 +111,10 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 
 | E-22 | 2026-12-26: Serena'nın altı bellek aracı `excluded_tools` ile kapatıldı ve `.serena/memories/` kaldırıldı; karar kanıtı yalnız Trail learnings'tedir; kalıcı kararlar Trail learnings'e devredildi. Kurulum ve güncelleme protokolü her makinede aynı `excluded_tools` listesini ve memories temizliğini uygular. Aynı yayında context-mode kanonik hook/MCP biçimi (fastsh genişletmesi kaldırıldı), eylem bazlı düzen kapısı ve Trail build/rol sınırı da güncellendi. |
 | E-23 | 2026-12-26: sıfırdan global araç/skill paket kurulumu `agents-tr init`/`sync` CLI'sına alındı; `araclar/kurulum-manifesti.json` ve adaptörü (`araclar/kurulum.mjs`, `araclar/kurulum-arac.mjs`) npm/uv/release/beceri/tarayıcı satırlarını en güncel kararlı sürümden kurar, SHA-256 doğrulaması ve `--scan-skills` taraması yapar, durumu `kurulum-durum.json` içinde tutar. README eski global promptları ve yinelenen bölümleri temizlendi; proje bölümü istemleri `agents-tr runtime` ile ortak altyapıyı kurar; `KURULUM.md` sözleşme referansına dönüştü. |
+| E-24 | 2026-12-26: macOS CI işleri `macos-latest` arm64 kapasite kısıtı yüzünden 15 dakikada runner alamayınca (`The job was not acquired by Runner of type hosted`) düşüyordu. `.github/workflows/dogrula.yml` standart `macos-26-intel` runner'ına alındı ve aynı dalda yeni push'un eski koşuyu iptal ettiği `concurrency` grubu eklendi; Ubuntu/Windows/macOS Intel × Node 24/26 matrisi 6/6 yeşil (koşu `51925378214`). Kullanıcı kurulum/güncelleme istemi README'de tek ajana verilen isteme birleştirildi; `context7` canlı kullanımı `/nodejs/node` sürüm `24.22.3` sorgusuyla doğrulandı. |
 
 ## 7. Açık borçlar
 
 Bu bölüm İ-12 uyarınca izlenen açık borçları özetler; borç kapatılmadan veya gerekçeli karar kaydına bağlanmadan hedef tamamlanmış sayılmaz.
 
-Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.462/24.000 (538 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı ve H-09 yeni oturum kanca uyumu açık canlı doğrulamalardır. Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
+Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.462/24.000 (538 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).

@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612260125"
+version: "v202612261204"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -152,12 +152,12 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 
 İ-12 uyarınca açık borç kalıcı değildir: her madde ya kapatılır ya gerekçeli karar kaydına bağlanır; yeni borç yalnız bu listede izlenir.
 
-1. **CI — Linux/macOS testleri:** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu). Düzeltildi (2026-12-20); bu makinede 368 test yeşil, CI `push`/`pull_request` main ve `workflow_dispatch` ile izlenir.
+1. **CI — platform matrisi (kapandı):** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu); 2026-12-20'de düzeltildi. 2026-12-26: macOS arm64 kuyruğunun kök nedeni `macos-latest` kapasite kısıtıydı; iş 15 dakikada runner alamayınca (`The job was not acquired by Runner of type hosted`) düşüyordu. `.github/workflows/dogrula.yml` standart `macos-26-intel` runner'ına ve aynı dalda yeni push'un eski koşuyu iptal ettiği `concurrency` grubuna alındı; Ubuntu/Windows/macOS Intel × Node 24/26 matrisi 6/6 yeşil (koşu `51925378214`, 2026-12-26).
 2. **Anayasa boyutu:** `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
 3. **Alt ajan kayıt gizliliği:** Koşu kaydına giren istek/yanıt ve ham çıktı `[MASKELI]` sır kalıpları (GitHub/API belirteçleri, `Authorization`, token/parola/api-key değerleri, URL kimlik bilgileri) ve `%USERPROFILE%`/`%LOCALAPPDATA%`/`%APPDATA%` ev yolu maskesiyle yazılır; ham çıktı kuyruğu 4000 karakterle sınırlıdır; sır/kişisel veri içeren istemler `sor` ile sürülmez (README).
 4. **Platform kapsamı:** `platformlar.md` 10 platformu belgeler; otomatik yazıcılar (`ajan-yaz.mjs`/`mcp-tarifleri.mjs`) ZCode, Antigravity ve OpenCode'u, `proje-kur` proje katalogları bağlamında DSH'yi kapsar (DSH global MCP elle yazılır); diğer satırlar doğrulanmalı/elle kurulum referansıdır. Kapsamı genişletme/daraltma kararı sahip isteğine bağlıdır.
 5. **Antigravity ölçümü:** Konuşma DB'leri protobuf adım/payload taşır; `olcum.mjs` metadata `call` alanından araç adlarını sayar, token ve durum ayrıştırma `doğrulanmalı`dır. ZCode/OpenCode ve köprü JSONL kayıtları tam ölçülür; Antigravity için token/durum okuması şema doğrulanınca ayrı iş olarak açılır.
-6. **Canlı doğrulama açığı:** `context7` canlı kullanım ölçümü (H-02) ve yeni oturumda kanca uyumu/`--duzen-kapisi` davranışı (H-09) yeni oturumda kapatılacak; `ctx_purge` yalnız kullanıcı onaylı hassas veri temizliğinde elle çağrılır (günlük akışta kapalı).
+6. **Canlı doğrulama:** `context7` canlı kullanımı (H-02) 2026-12-26'da `resolve-library-id` + `query-docs` (`/nodejs/node`, sürüm `24.22.3`) yanıtıyla doğrulandı; yeni oturumda kanca uyumu/`--duzen-kapisi` davranışı (H-09) yeni oturumda kapatılacak; `ctx_purge` yalnız kullanıcı onaylı hassas veri temizliğinde elle çağrılır (günlük akışta kapalı).
 
 ## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 ve 2026-12-25 özetleri)
 
