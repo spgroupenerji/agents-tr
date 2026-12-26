@@ -119,6 +119,7 @@ test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez,
     { cikti: 'duzen' },
     { cikti: 'kalite' },
     { cikti: 'kalite-taban' },
+    { cikti: 'kalite-aralik' },
     { cikti: 'silme' }
   ]);
   const araclar = yerelAraclar(s);
@@ -130,13 +131,16 @@ test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez,
   assert.equal(kalite.cikti, 'kalite');
   const kaliteTaban = await araclar.ripwire({ eylem: 'kalite_kapi', taban: 'origin/main', dizin: d });
   assert.equal(kaliteTaban.cikti, 'kalite-taban');
+  const kaliteAralik = await araclar.ripwire({ eylem: 'kalite_kapi', taban: 'HEAD~2..HEAD', dizin: d });
+  assert.equal(kaliteAralik.cikti, 'kalite-aralik');
   const silme = await araclar.ripwire({ eylem: 'silme_kontrol', sembol: 'Sinif.metot', dizin: d });
   assert.equal(silme.cikti, 'silme');
   assert.deepEqual(s.komutlar, [
     ['/sahte/ripwire', '--help'],
     ['/sahte/ripwire', d, '--edit-check=Sinif.metot'],
     ['/sahte/ripwire', d, '--quality-delta'],
-    ['/sahte/ripwire', d, '--quality-delta=origin/main'],
+    ['/sahte/ripwire', d, '--quality-delta=origin/main..'],
+    ['/sahte/ripwire', d, '--quality-delta=HEAD~2..HEAD'],
     ['/sahte/ripwire', d, '--safe-delete=Sinif.metot']
   ]);
   await assert.rejects(araclar.ripwire({ eylem: 'duzen_kontrol', sembol: '-x', dizin: d }), /sembol.*geçersiz/);
@@ -336,6 +340,28 @@ test('hazirlikOlc: dil sunucusu durumu proje yapılandırmasını ölçer (proje
   const okunamayan = olc('dizin');
   assert.equal(okunamayan.durum, 'yapilandirilmamis');
   assert.match(okunamayan.not, /project\.yml okunamadı/);
+});
+
+test('hazirlikOlc: dil sunucusu kapsamı proje dosyalarıyla karşılaştırılır, eksik dil uyarıya yazılır', (t) => {
+  const kok = geciciDizin(t);
+  const home = path.join(kok, 'home');
+  const dizin = path.join(kok, 'proje');
+  fs.mkdirSync(path.join(dizin, '.serena'), { recursive: true });
+  fs.mkdirSync(path.join(dizin, 'core'), { recursive: true });
+  fs.writeFileSync(path.join(dizin, 'core', 'a.mjs'), 'export const x = 1;\n');
+  fs.writeFileSync(path.join(dizin, '.serena', 'project.yml'), 'language_servers:\n- python\n');
+  const eksik = hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' });
+  assert.equal(eksik.kanit.find((k) => k.ad === 'serena').durum, 'yapilandirilmis');
+  assert.ok(eksik.uyarilar.some((u) => /^serena: eksik dil sunucusu: typescript \(proje dosyalarında var; language_servers: python\)/.test(u)), eksik.uyarilar.join('\n'));
+  fs.writeFileSync(path.join(dizin, '.serena', 'project.yml'), 'language_servers:\n- python\n- typescript\n');
+  const tam = hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' });
+  assert.equal(tam.uyarilar.some((u) => /eksik dil sunucusu/.test(u)), false);
+  const atlanan = path.join(kok, 'atlanan');
+  fs.mkdirSync(path.join(atlanan, '.serena'), { recursive: true });
+  fs.mkdirSync(path.join(atlanan, 'node_modules', 'x'), { recursive: true });
+  fs.writeFileSync(path.join(atlanan, 'node_modules', 'x', 'b.js'), '');
+  fs.writeFileSync(path.join(atlanan, '.serena', 'project.yml'), 'language_servers:\n- python\n');
+  assert.equal(hazirlikOlc({ home, dizin: atlanan, bul: sahteAracBul(), env: {}, platform: 'win32' }).uyarilar.some((u) => /eksik dil sunucusu/.test(u)), false);
 });
 
 test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; çalışmayan basamak atlanır', (t) => {

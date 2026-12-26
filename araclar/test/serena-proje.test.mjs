@@ -109,6 +109,19 @@ test('serenaProjeUygula: değişen mevcut dosyayı yedekler; --kuru-calisma hiç
   assert.deepEqual(satirListesi(fs.readFileSync(dosya, 'utf8'), 'excluded_tools'), [...SERENA_ZORUNLU_HARICLER]);
 });
 
+test('serenaProjeUygula: diller verilmezse proje dosyalarından algılanır; Python projeye typescript eklenmez', (t) => {
+  const proje = projeDizini(t);
+  fs.mkdirSync(path.join(proje, 'core'), { recursive: true });
+  fs.writeFileSync(path.join(proje, 'core', 'a.mjs'), '');
+  fs.writeFileSync(path.join(proje, 'core', 'b.py'), '');
+  serenaProjeUygula({ proje });
+  assert.deepEqual(satirListesi(fs.readFileSync(path.join(proje, '.serena', 'project.yml'), 'utf8'), 'language_servers'), ['python', 'typescript']);
+  const sadecePy = projeDizini(t);
+  fs.writeFileSync(path.join(sadecePy, 'arac.py'), '');
+  serenaProjeUygula({ proje: sadecePy });
+  assert.deepEqual(satirListesi(fs.readFileSync(path.join(sadecePy, '.serena', 'project.yml'), 'utf8'), 'language_servers'), ['python']);
+});
+
 test('CLI: --proje ve --kuru-calisma ile JSON rapor verir; dosya oluşturmaz', (t) => {
   const proje = projeDizini(t);
   const r = spawnSync(process.execPath, [BETIK, '--proje', proje, '--kuru-calisma', '--json'], { encoding: 'utf8' });

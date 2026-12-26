@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
-import { SERENA_ZORUNLU_HARICLER } from './serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './serena-sabitleri.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;
@@ -93,19 +93,19 @@ const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir'
 
 const hataMesaji = (e) => (e instanceof Error ? e.message : String(e));
 
-// Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; excluded_tools notu kanıta eklenir.
+// Serena'nın proje yapılandırmasını okur: dosya, dolu dil listesi ve proje dosyalarının dilleri kapsanmışsa hazır sayılır; excluded_tools notu kanıta eklenir.
 export function serenaProjeDurumu(dizin) {
   const yol = path.join(dizin, '.serena', 'project.yml');
-  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU, excludedNotu: '' };
+  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU, excludedNotu: '', kapsamUyarisi: '' };
   let metin;
   let diller;
   try {
     metin = fs.readFileSync(yol, 'utf8');
     diller = dilSunuculari(metin);
   } catch (e) {
-    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')', excludedNotu: '' };
+    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')', excludedNotu: '', kapsamUyarisi: '' };
   }
-  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '' };
+  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '', kapsamUyarisi: '' };
   const harici = hariciAraclar(metin);
   const eksik = SERENA_ZORUNLU_HARICLER.filter((ad) => !harici.includes(ad));
   const excludedNotu = !harici.length
@@ -113,7 +113,11 @@ export function serenaProjeDurumu(dizin) {
     : eksik.length
       ? 'excluded_tools: ' + harici.join(', ') + '; eksik: ' + eksik.join(', ')
       : 'excluded_tools: ' + harici.join(', ');
-  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu };
+  const eksikDiller = projeDilSunuculari(dizin).filter((dil) => !diller.includes(dil));
+  const kapsamUyarisi = eksikDiller.length
+    ? 'eksik dil sunucusu: ' + eksikDiller.join(', ') + ' (proje dosyalarında var; language_servers: ' + diller.join(', ') + '); serena-proje.mjs --proje <dizin> çalıştırıp yeni oturum aç'
+    : '';
+  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu, kapsamUyarisi };
 }
 
 // Yönlendirme: çalışır olan en yüksek basamak ve ilk çağrısı; `.trail` varlığı indeks, proje dosyası varlığı çalışan dil sunucusu demek değildir.
@@ -150,10 +154,12 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
     ekle('trail', indeksli ? 'indeksli' : (projeVar ? 'indeksiz' : 'proje-yok'), indeksli ? TRAIL_INDEKSLI_NOTU : (projeVar ? TRAIL_INDEKSIZ_NOTU : TRAIL_PROJE_YOK_NOTU), 'ikili: ' + trail.yol);
   }
   const serena = aracDurum('serena');
+  let serenaKapsamUyarisi = '';
   if (!serena.var) ekle('serena', 'yok', serena.hata || 'serena ikilisi bulunamadı');
   else {
     const proje = serenaProjeDurumu(dizin);
     ekle('serena', proje.durum, proje.not, 'ikili: ' + serena.yol, proje.excludedNotu);
+    serenaKapsamUyarisi = proje.kapsamUyarisi || '';
   }
   const beceriKoku = path.join(home, '.agents', 'skills');
   const superpowers = SUPERPOWERS_BECERILERI.filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
@@ -169,6 +175,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const [nodeAna, nodeYan] = nodeSurumu.split('.').map(Number);
   const nodeYeterli = nodeAna > 24 || (nodeAna === 24 && nodeYan >= 15);
   const uyarilar = nodeYeterli ? [] : ['Node ' + nodeSurumu + ' < 24.15; context-mode ZCode kancaları 24.15 ister'];
+  if (serenaKapsamUyarisi) uyarilar.push('serena: ' + serenaKapsamUyarisi);
   return { dizin, kanit, uyarilar, nodeSurumu, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'], yonlendirme: yonlendirmeYaz(kanit) };
 }
 
@@ -238,6 +245,11 @@ function istegeBagliMetinAl(deger, ad, sinir, desen, hata) {
 }
 
 const tabanAl = (deger) => istegeBagliMetinAl(deger, 'taban', null, TABAN_DESENI, 'geçersiz git ref: ' + String(deger));
+// ripwire tek refi yalnız o commit (ilk ebeveyniyle) sayar; kullanıcının tabanı çalışma ağacı vs ref olsun diye `ref..` aralığına çevrilir.
+const kaliteTabanAl = (deger) => {
+  const taban = tabanAl(deger);
+  return taban && !taban.includes('..') ? taban + '..' : taban;
+};
 const dokunmaAl = (deger) => istegeBagliMetinAl(deger, 'touches', TRAIL_DOKUNMA_SINIRI, null, 'geçersiz (en çok ' + TRAIL_DOKUNMA_SINIRI + ' karakter, satır sonu yok)');
 const devralinanAl = (deger) => istegeBagliMetinAl(deger, 'replaces', TRAIL_REPLACES_SINIRI, /^[\p{L}\p{N}._-]+\.md$/u, '.trail/learnings altındaki dosya adı olmalı (.md)');
 
@@ -290,7 +302,7 @@ async function ripwireArgumanlari(baglam, eylem, istek, dizin, aracGerek) {
     return [dizin, bayrak + '=' + sembol];
   }
   if (eylem === 'kalite_kapi') {
-    const taban = tabanAl(istek.taban);
+    const taban = kaliteTabanAl(istek.taban);
     await ripwireBayragiGerek(baglam, aracGerek(), '--quality-delta');
     return [dizin, '--quality-delta' + (taban ? '=' + taban : '')];
   }

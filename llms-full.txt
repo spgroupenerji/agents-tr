@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612261150 | AGENTS-en=v202612201147 | README=v202612261204
+Sürümler: KURULUM=v202612261150 | AGENTS-en=v202612201147 | README=v202612261533
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -243,7 +243,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612261204"
+version: "v202612261533"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -486,13 +486,13 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612261204 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612261533 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612201147 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612201147 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612261150 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612260125 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612261204 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-13), en iyi sonuç ve sürekli revizyon, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612261533 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-14), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612261204 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-24) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612260125 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
 | [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612260125 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
@@ -500,7 +500,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612252236 | Çekirdek araçların sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612260322 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612260125 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612261533 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612260125 | Araç kullanım sırasının tek kaynağı: köprü talimatı (Türkçe bölüm, `--talimat` kancasının kaynağı), Code Mode notları (ZCode köprüsü, OpenCode) ve kural dosyalarına yazılan yönetilen blok (İngilizce bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612260125 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
@@ -1215,7 +1215,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612260125"
+version: "v202612261533"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -1244,7 +1244,7 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 
 ## Hazırlık kanıtı
 
-Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` işlev kanıtı verir: kod aracı `indeksli`/`indeksiz`/`proje-yok`/`yok` (`.trail` dizini tek başına indeks değildir; `.trail/cache/.graph/wiring.json` ya da eski `graft/.graph/wiring.json` aranır), dil sunucusu `yapilandirilmis`/`yapilandirilmamis`/`yok` (`.serena/project.yml` içinde dolu `language_servers`; `excluded_tools` denetimi eksikse not düşülür), kapsam aracı `var`/`yok` (ripwire sürümü), node önkoşulu (ZCode context-mode kancaları için ≥24.15), destek `superpowers`/`proje-kur`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`; 2026-12-19 ölçümü: `serena project health-check` taze süreçte `.mjs` sembollerini çalıştırdı; oturum süreci sıfır dil sunucusuyla kalınca tüm Serena araçları hata verdi). `hazirlik.yonlendirme` çalışan ilk basamağı ve ilk çağrıyı söyler; oturum açılış kancası aynı özeti canlı blok olarak talimatın önüne koyar. `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz; basamak düşüşü düşüş ilkesiyle bildirilir ve kaydedilir (`arac-talimati.md`). Trail haritası `trail build` ile kurulur (`init` gerekmez; `init` yalnız ajan kablolamasıdır, bu repoda yasak); superpowers becerileri ve proje-kur çalışma zamanı önkoşuldur, rol değildir. Kancalar yalnız oturum açılışında okunur; yazıcılardan sonra tek yeniden başlatma gerekir; oturum içinde değişen kancalar açılış dışı olaylarda `Kancalar bu oturum başladıktan sonra değişti` satırıyla uyarılır.
+Görev başında yalnız dokunulacak araç denetlenir; tüm araçlar taranmaz. `yerel_durum.hazirlik` işlev kanıtı verir: kod aracı `indeksli`/`indeksiz`/`proje-yok`/`yok` (`.trail` dizini tek başına indeks değildir; `.trail/cache/.graph/wiring.json` ya da eski `graft/.graph/wiring.json` aranır), dil sunucusu `yapilandirilmis`/`yapilandirilmamis`/`yok` (`.serena/project.yml` içinde dolu `language_servers`; proje dosyalarının dilleri `language_servers` kapsamı dışındaysa `uyarilar`a yazılır; `excluded_tools` denetimi eksikse not düşülür), kapsam aracı `var`/`yok` (ripwire sürümü), node önkoşulu (ZCode context-mode kancaları için ≥24.15), destek `superpowers`/`proje-kur`. `var` çalışırlık değildir; MCP el sıkışması, Serena LSP ve Trail `check` canlı kanıtı ayrıdır (`dogrula --canli`; 2026-12-19 ölçümü: `serena project health-check` taze süreçte `.mjs` sembollerini çalıştırdı; oturum süreci sıfır dil sunucusuyla kalınca tüm Serena araçları hata verdi). `hazirlik.yonlendirme` çalışan ilk basamağı ve ilk çağrıyı söyler; oturum açılış kancası aynı özeti canlı blok olarak talimatın önüne koyar. `yok` satırında 4.8 uygulanır (dur, onay iste); `canli-dogrulanmadi` canlı kanıtla kapatılmadan hazır sayılmaz; basamak düşüşü düşüş ilkesiyle bildirilir ve kaydedilir (`arac-talimati.md`). Trail haritası `trail build` ile kurulur (`init` gerekmez; `init` yalnız ajan kablolamasıdır, bu repoda yasak); superpowers becerileri ve proje-kur çalışma zamanı önkoşuldur, rol değildir. Kancalar yalnız oturum açılışında okunur; yazıcılardan sonra tek yeniden başlatma gerekir; oturum içinde değişen kancalar açılış dışı olaylarda `Kancalar bu oturum başladıktan sonra değişti` satırıyla uyarılır.
 
 ## Kanca karar matrisi
 
@@ -2881,7 +2881,7 @@ export const ARACLAR = Object.freeze([
         gorev: { type: 'string', description: 'kod_ara ve oneri için görev metni (en çok 2000 karakter)' },
         sembol: { type: 'string', description: 'etki, duzen_kontrol ve silme_kontrol için sembol (Class.method ya da ad)' },
         dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20; 20+ dosyada dosyasız kapi git diff kullanır)' },
-        taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü (ör. main, origin/main, A..B); boşsa çalışma ağacı vs HEAD' },
+        taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü: tek ref (ör. main, origin/main) çalışma ağacı vs o ref (`main..`) olur, aralık (A..B) doğrudan verilir; boşsa çalışma ağacı vs HEAD' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı (kanıt gerektiren sayı/liste için)' }
       },
@@ -3066,7 +3066,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
-import { SERENA_ZORUNLU_HARICLER } from './serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './serena-sabitleri.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;
@@ -3156,19 +3156,19 @@ const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir'
 
 const hataMesaji = (e) => (e instanceof Error ? e.message : String(e));
 
-// Serena'nın proje yapılandırmasını okur: dosya ve dolu dil listesi varsa hazır sayılır; excluded_tools notu kanıta eklenir.
+// Serena'nın proje yapılandırmasını okur: dosya, dolu dil listesi ve proje dosyalarının dilleri kapsanmışsa hazır sayılır; excluded_tools notu kanıta eklenir.
 export function serenaProjeDurumu(dizin) {
   const yol = path.join(dizin, '.serena', 'project.yml');
-  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU, excludedNotu: '' };
+  if (!fs.existsSync(yol)) return { durum: 'yapilandirilmamis', not: SERENA_PROJE_YOK_NOTU, excludedNotu: '', kapsamUyarisi: '' };
   let metin;
   let diller;
   try {
     metin = fs.readFileSync(yol, 'utf8');
     diller = dilSunuculari(metin);
   } catch (e) {
-    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')', excludedNotu: '' };
+    return { durum: 'yapilandirilmamis', not: 'project.yml okunamadı (' + hataMesaji(e) + ')', excludedNotu: '', kapsamUyarisi: '' };
   }
-  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '' };
+  if (!diller.length) return { durum: 'yapilandirilmamis', not: SERENA_DIL_YOK_NOTU, excludedNotu: '', kapsamUyarisi: '' };
   const harici = hariciAraclar(metin);
   const eksik = SERENA_ZORUNLU_HARICLER.filter((ad) => !harici.includes(ad));
   const excludedNotu = !harici.length
@@ -3176,7 +3176,11 @@ export function serenaProjeDurumu(dizin) {
     : eksik.length
       ? 'excluded_tools: ' + harici.join(', ') + '; eksik: ' + eksik.join(', ')
       : 'excluded_tools: ' + harici.join(', ');
-  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu };
+  const eksikDiller = projeDilSunuculari(dizin).filter((dil) => !diller.includes(dil));
+  const kapsamUyarisi = eksikDiller.length
+    ? 'eksik dil sunucusu: ' + eksikDiller.join(', ') + ' (proje dosyalarında var; language_servers: ' + diller.join(', ') + '); serena-proje.mjs --proje <dizin> çalıştırıp yeni oturum aç'
+    : '';
+  return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu, kapsamUyarisi };
 }
 
 // Yönlendirme: çalışır olan en yüksek basamak ve ilk çağrısı; `.trail` varlığı indeks, proje dosyası varlığı çalışan dil sunucusu demek değildir.
@@ -3213,10 +3217,12 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
     ekle('trail', indeksli ? 'indeksli' : (projeVar ? 'indeksiz' : 'proje-yok'), indeksli ? TRAIL_INDEKSLI_NOTU : (projeVar ? TRAIL_INDEKSIZ_NOTU : TRAIL_PROJE_YOK_NOTU), 'ikili: ' + trail.yol);
   }
   const serena = aracDurum('serena');
+  let serenaKapsamUyarisi = '';
   if (!serena.var) ekle('serena', 'yok', serena.hata || 'serena ikilisi bulunamadı');
   else {
     const proje = serenaProjeDurumu(dizin);
     ekle('serena', proje.durum, proje.not, 'ikili: ' + serena.yol, proje.excludedNotu);
+    serenaKapsamUyarisi = proje.kapsamUyarisi || '';
   }
   const beceriKoku = path.join(home, '.agents', 'skills');
   const superpowers = SUPERPOWERS_BECERILERI.filter((ad) => fs.existsSync(path.join(beceriKoku, ad, 'SKILL.md')));
@@ -3232,6 +3238,7 @@ export function hazirlikOlc({ env = process.env, platform = process.platform, ho
   const [nodeAna, nodeYan] = nodeSurumu.split('.').map(Number);
   const nodeYeterli = nodeAna > 24 || (nodeAna === 24 && nodeYan >= 15);
   const uyarilar = nodeYeterli ? [] : ['Node ' + nodeSurumu + ' < 24.15; context-mode ZCode kancaları 24.15 ister'];
+  if (serenaKapsamUyarisi) uyarilar.push('serena: ' + serenaKapsamUyarisi);
   return { dizin, kanit, uyarilar, nodeSurumu, canliDogrulanmadi: ['serena-mcp', 'serena-lsp', 'trail-check', 'mcp-handshake'], yonlendirme: yonlendirmeYaz(kanit) };
 }
 
@@ -3301,6 +3308,11 @@ function istegeBagliMetinAl(deger, ad, sinir, desen, hata) {
 }
 
 const tabanAl = (deger) => istegeBagliMetinAl(deger, 'taban', null, TABAN_DESENI, 'geçersiz git ref: ' + String(deger));
+// ripwire tek refi yalnız o commit (ilk ebeveyniyle) sayar; kullanıcının tabanı çalışma ağacı vs ref olsun diye `ref..` aralığına çevrilir.
+const kaliteTabanAl = (deger) => {
+  const taban = tabanAl(deger);
+  return taban && !taban.includes('..') ? taban + '..' : taban;
+};
 const dokunmaAl = (deger) => istegeBagliMetinAl(deger, 'touches', TRAIL_DOKUNMA_SINIRI, null, 'geçersiz (en çok ' + TRAIL_DOKUNMA_SINIRI + ' karakter, satır sonu yok)');
 const devralinanAl = (deger) => istegeBagliMetinAl(deger, 'replaces', TRAIL_REPLACES_SINIRI, /^[\p{L}\p{N}._-]+\.md$/u, '.trail/learnings altındaki dosya adı olmalı (.md)');
 
@@ -3353,7 +3365,7 @@ async function ripwireArgumanlari(baglam, eylem, istek, dizin, aracGerek) {
     return [dizin, bayrak + '=' + sembol];
   }
   if (eylem === 'kalite_kapi') {
-    const taban = tabanAl(istek.taban);
+    const taban = kaliteTabanAl(istek.taban);
     await ripwireBayragiGerek(baglam, aracGerek(), '--quality-delta');
     return [dizin, '--quality-delta' + (taban ? '=' + taban : '')];
   }
@@ -6414,7 +6426,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { damgaUret } from './surum.mjs';
-import { SERENA_ZORUNLU_HARICLER } from './yerel/serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './yerel/serena-sabitleri.mjs';
 
 export { SERENA_ZORUNLU_HARICLER };
 export const VARSAYILAN_DILLER = Object.freeze(['typescript']);
@@ -6509,7 +6521,7 @@ function memoriesTemizle(kok) {
   return true;
 }
 
-export function serenaProjeUygula({ proje = process.cwd(), diller = VARSAYILAN_DILLER, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false, yedekAl = true } = {}) {
+export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false, yedekAl = true } = {}) {
   const kok = path.resolve(proje);
   if (!fs.existsSync(kok) || !fs.statSync(kok).isDirectory()) throw new Error('Proje dizini bulunamadı: ' + kok);
   const serenaDizini = path.join(kok, '.serena');
@@ -6517,7 +6529,12 @@ export function serenaProjeUygula({ proje = process.cwd(), diller = VARSAYILAN_D
   const mevcutVar = fs.existsSync(dosya);
   const mevcut = mevcutVar ? fs.readFileSync(dosya, 'utf8') : '';
   const taban = mevcutVar ? mevcut : 'project_name: ' + JSON.stringify(path.basename(kok)) + '\nencoding: "utf-8"\n';
-  const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller, haricler });
+  let seciliDiller = diller;
+  if (!seciliDiller) {
+    const bulunan = projeDilSunuculari(kok);
+    seciliDiller = bulunan.length ? bulunan : VARSAYILAN_DILLER;
+  }
+  const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller: seciliDiller, haricler });
   const memoriesVar = fs.existsSync(path.join(serenaDizini, 'memories'));
   let yedek = '';
   if (sonuc.degisti && !kuruCalisma) {
@@ -6725,7 +6742,41 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 DOSYA: araclar/yerel/serena-sabitleri.mjs
 RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/araclar/yerel/serena-sabitleri.mjs
 ================================================================================
+import fs from 'node:fs';
+import path from 'node:path';
+
 export const SERENA_ZORUNLU_HARICLER = Object.freeze(['onboarding', 'search_for_pattern', 'read_memory', 'write_memory', 'edit_memory', 'delete_memory', 'rename_memory', 'list_memories']);
+export const DIL_UZANTILARI = Object.freeze({
+  '.js': 'typescript', '.mjs': 'typescript', '.cjs': 'typescript', '.jsx': 'typescript',
+  '.ts': 'typescript', '.tsx': 'typescript', '.mts': 'typescript', '.cts': 'typescript',
+  '.py': 'python', '.pyi': 'python'
+});
+const DIL_TARAMA_DERINLIGI = 6;
+const DIL_TARAMA_SINIRI = 4000;
+const DIL_ATLA = new Set(['.git', 'node_modules', '.serena', '.trail', 'graft', 'dist', 'build', 'coverage', '.venv', 'venv', '__pycache__', 'vendor']);
+
+// Proje dosyalarından Serena dil sunucusu kimliklerini çıkarır: bilinen uzantılar, sınırlı gezinme; hata sessizce yok sayılır.
+export function projeDilSunuculari(dizin) {
+  const bulunan = new Set();
+  let sayac = 0;
+  const gez = (klasor, derinlik) => {
+    let girdiler;
+    try { girdiler = fs.readdirSync(klasor, { withFileTypes: true }); } catch { return; }
+    for (const girdi of girdiler) {
+      if (sayac >= DIL_TARAMA_SINIRI) return;
+      if (girdi.isDirectory()) {
+        if (derinlik < DIL_TARAMA_DERINLIGI && !girdi.name.startsWith('.') && !DIL_ATLA.has(girdi.name)) gez(path.join(klasor, girdi.name), derinlik + 1);
+        continue;
+      }
+      if (!girdi.isFile()) continue;
+      sayac++;
+      const dil = DIL_UZANTILARI[path.extname(girdi.name).toLowerCase()];
+      if (dil) bulunan.add(dil);
+    }
+  };
+  gez(dizin, 0);
+  return [...bulunan].sort();
+}
 
 ================================================================================
 DOSYA: araclar/surum.mjs

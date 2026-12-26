@@ -305,7 +305,7 @@ export const ARACLAR = Object.freeze([
         gorev: { type: 'string', description: 'kod_ara ve oneri için görev metni (en çok 2000 karakter)' },
         sembol: { type: 'string', description: 'etki, duzen_kontrol ve silme_kontrol için sembol (Class.method ya da ad)' },
         dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20; 20+ dosyada dosyasız kapi git diff kullanır)' },
-        taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü (ör. main, origin/main, A..B); boşsa çalışma ağacı vs HEAD' },
+        taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü: tek ref (ör. main, origin/main) çalışma ağacı vs o ref (`main..`) olur, aralık (A..B) doğrudan verilir; boşsa çalışma ağacı vs HEAD' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı (kanıt gerektiren sayı/liste için)' }
       },

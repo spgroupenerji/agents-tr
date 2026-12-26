@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612261204"
+version: "v202612261533"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -80,6 +80,11 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25 ve 2026-12-26 anlatımları; 
 - *Neden:* bir makinede elle yapılan yapılandırma/araç düzeltmesi repo kurulum protokolüne, yazıcı betiğe veya izlenen belgeye işlenmezse başka makinede kurulum aynı yapıyı üretmez; "bende çalışıyor" kurulum sözleşmesini bozar ve açık borç bırakır.
 - *Nasıl:* her yerel yapılandırma/araç değişikliği aynı yayında kurulum protokolüne (`KURULUM.md`), yazıcı betiğe/teste veya belgeye işlenir; mevcut kurulumlar için güncelleme adımı yazılır; doğrulayıcı ve testler yeni durumu denetler; yalnız bu makinede kalan çözüm kapanmış sayılmaz.
 - *Bugünkü örnek:* Serena bellek araçlarının `excluded_tools` ile kapatılması ve `.serena/memories/` kaldırılması KURULUM'a ve `serenaProjeDurumu` beklentisine işlendi (2026-12-26).
+
+**İ-14 — Karmaşa arttıkça hata artar; gereksiz mühendislik ve yapılar tespit edilip daha sade, daha kararlı çözümlere geçilir.** (A15; hedef: H-01, H-10, H-11)
+- *Neden:* gereksiz yapı, ikinci yol ve karmaşa hata yüzeyini büyütür; sade çözüm daha kolay doğrulanır ve daha kararlı kalır.
+- *Nasıl:* her yeni yapı/yol "gerçekten gerekli mi, mevcut yapı yetiyor mu?" sorusuyla denetlenir; gereksiz katman, ikinci yüzey ve çözüm yolu kaldırılır; bir hata yalnız o noktada değil, kaynağındaki karmaşayı azaltacak biçimde çözülür; sadeleştirmenin kanıtı (test, ölçüm) aynı yayında gösterilir.
+- *Bugünkü örnek:* `kalite_kapi` tek refi olduğu gibi ripwire'a iletiyordu (tek ref yalnız o commit'i ölçer); taban `ref..` aralığına çevrildi. Hazırlık denetimi `language_servers` dolu mu diye bakıyor, proje dosyalarının dilini saymıyordu; `serenaProjeDurumu` ile `serenaProjeUygula` aynı sınırlı `projeDilSunuculari` algılamasını kullanır (2026-12-26).
 
 ## 3. Hedef başına dikkat noktası ve ders
 
@@ -161,7 +166,7 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 
 ## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 ve 2026-12-25 özetleri)
 
-Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12), 2026-12-25 eki (A13) ve 2026-12-26 eki (A14) sahibin o günkü anlatımının özetidir.
+Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12), 2026-12-25 eki (A13) ve 2026-12-26 ekleri (A14, A15) sahibin o günkü anlatımının özetidir.
 
 - **A1** (İ-01) Her repoyu kendi önerilen kurulum türüne göre en doğru şekilde kuralım; "yalnızca MCP" gibi yaklaşımlarımız eskide kalmış ve hatalı olduğu durumlar var ve kurduğumuz reponun en güncel halinden faydalanalım.
 - **A2** (İ-02) Her ajana tek tek kurulum yapmak yerine desteklenen ortak noktaları (örneğin skill dizini) seçelim.
@@ -178,3 +183,5 @@ Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler ko
 - **A13** (İ-12; 2026-12-25 anlatımından özet) Her zaman push edilecek en mükemmel sonu nasıl alırız? Daha iyi sonuç ne ise her zaman ona revize oluruz; bundan asla ödün vermeyiz, asla kaçmayız, borç bırakmayız.
 
 - **A14** (İ-13; 2026-12-26 anlatımından özet) Bir yerde düzelttiğimiz şey repoya işlenmeli; repoyu kuran ya da önceden kurmuş ajan güncellerken aynı değişiklikleri yapmalı ki farklı PC'lerde aynı sonuç alınsın; hiçbir düzeltme yalnız makinede kalmamalı.
+
+- **A15** (İ-14; 2026-12-26 anlatımından özet) Farklı oturumlarda bulunan sorunları en doğru ve mantıklı biçimde çözelim; gereksiz mühendislik yaptıysak, fazla yapılar kurduysak bunları tespit edip daha sade, daha kararlı çözümlere geçelim. Karmaşa arttıkça hata artıyor; bunu önleyelim ve bundan sonra dikkat edelim.

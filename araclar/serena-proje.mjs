@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { damgaUret } from './surum.mjs';
-import { SERENA_ZORUNLU_HARICLER } from './yerel/serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './yerel/serena-sabitleri.mjs';
 
 export { SERENA_ZORUNLU_HARICLER };
 export const VARSAYILAN_DILLER = Object.freeze(['typescript']);
@@ -98,7 +98,7 @@ function memoriesTemizle(kok) {
   return true;
 }
 
-export function serenaProjeUygula({ proje = process.cwd(), diller = VARSAYILAN_DILLER, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false, yedekAl = true } = {}) {
+export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false, yedekAl = true } = {}) {
   const kok = path.resolve(proje);
   if (!fs.existsSync(kok) || !fs.statSync(kok).isDirectory()) throw new Error('Proje dizini bulunamadı: ' + kok);
   const serenaDizini = path.join(kok, '.serena');
@@ -106,7 +106,12 @@ export function serenaProjeUygula({ proje = process.cwd(), diller = VARSAYILAN_D
   const mevcutVar = fs.existsSync(dosya);
   const mevcut = mevcutVar ? fs.readFileSync(dosya, 'utf8') : '';
   const taban = mevcutVar ? mevcut : 'project_name: ' + JSON.stringify(path.basename(kok)) + '\nencoding: "utf-8"\n';
-  const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller, haricler });
+  let seciliDiller = diller;
+  if (!seciliDiller) {
+    const bulunan = projeDilSunuculari(kok);
+    seciliDiller = bulunan.length ? bulunan : VARSAYILAN_DILLER;
+  }
+  const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller: seciliDiller, haricler });
   const memoriesVar = fs.existsSync(path.join(serenaDizini, 'memories'));
   let yedek = '';
   if (sonuc.degisti && !kuruCalisma) {
