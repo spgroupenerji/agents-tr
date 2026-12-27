@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { ARAC_ADLARI, aracKomutu, hazirlikOlc, serenaProjeDurumu, yerelAraclar } from './yerel-cekirdek.mjs';
+import { ARAC_ADLARI, aracKomutu, hazirlikOlc, ogrenmeleriOku, serenaProjeDurumu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
@@ -102,11 +102,20 @@ function kancalarSonradanDegisti(girdi, home, ilkGorulme) {
   }
 }
 
+function kancaGirdisiCoz(girdi) {
+  const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
+  const antigravity = Object.hasOwn(veri, 'hookEventName') || Array.isArray(veri.workspacePaths);
+  const olay = typeof veri.hook_event_name === 'string' && veri.hook_event_name
+    ? veri.hook_event_name
+    : (typeof veri.hookEventName === 'string' && veri.hookEventName ? veri.hookEventName : 'SessionStart');
+  const calismaAdayi = Array.isArray(veri.workspacePaths) ? veri.workspacePaths.find((y) => typeof y === 'string' && path.isAbsolute(y.trim())) : '';
+  const cwd = typeof veri.cwd === 'string' && veri.cwd.trim() ? veri.cwd : (calismaAdayi || process.cwd());
+  return { veri, antigravity, olay, cwd };
+}
+
 // Oturum açılış canlı bloğu: ölçülen hazırlık, yönlendirme ve kanca tazeliği; additionalContext = canlı blok + boş satır + talimat bölümü.
 export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date(), env = process.env, platform = process.platform } = {}) {
-  const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
-  const olay = typeof veri.hook_event_name === 'string' && veri.hook_event_name ? veri.hook_event_name : 'SessionStart';
-  const cwd = typeof veri.cwd === 'string' && veri.cwd.trim() ? veri.cwd : process.cwd();
+  const { veri, antigravity, olay, cwd } = kancaGirdisiCoz(girdi);
   const kok = repoKoku(cwd);
   // Çalışma dizini repo değilse (ör. üst klasör açılmışsa) altındaki ilk git reposu ölçülür.
   const altKok = kok ? null : altRepoBul(cwd);
@@ -127,12 +136,14 @@ export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date
   satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
   const kanitDurumu = (ad) => (hazirlik.kanit.find((x) => x.ad === ad) || {}).durum;
   if (kanitDurumu('ripwire') === 'var' || ['indeksli', 'indeksiz', 'proje-yok'].includes(kanitDurumu('trail'))) {
-    satirlar.push('- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).');
+    satirlar.push('- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/grafik ve commit öncesi denetim — köprü `trail` (`oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`).');
   }
-  satirlar.push('- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__trail__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).');
-  const ilkGorulme = oturumIzle(veri, home, simdi);
-  if (kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
-  return { hookEventName: olay, additionalContext: satirlar.join('\n') + '\n\n' + talimatMetni() };
+  satirlar.push('- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).');
+  const ilkGorulme = antigravity ? null : oturumIzle(veri, home, simdi);
+  if (!antigravity && kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
+  const ogrenme = ogrenmeleriOku(olcumDizini, { home, maksBayt: 2000 });
+  const ogrenmeBloku = ogrenme.toplam ? '\n\n## Aktif kararlar (.trail/learnings)\n' + ogrenme.metin : '';
+  return { hookEventName: olay, platform: antigravity ? 'antigravity' : 'zcode', additionalContext: satirlar.join('\n') + ogrenmeBloku + '\n\n' + talimatMetni() };
 }
 
 // Çalışma dizininin bir alt düzeyindeki ilk git reposunu bulur (üst klasör açılmış oturumlar için); yoksa null.
@@ -328,11 +339,19 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'trail',
-    description: 'Öğrenme köprüsü (Trail-Code): commit öncesi öğrenme denetimi (kontrol), kullanıcı düzeltmesi/elenen yol/güç karar anında learning yazma (not; dosya bağlantısı `touches`, eski kaydı devralma `replaces`). Depo haritası, dosya API yüzeyi ve çağrı grafiği resmî `trail` MCP araçlarındadır (trail_repo_map, trail_find_code, trail_find_all, trail_file_api, trail_trace_calls, trail_check_freshness).',
+    description: 'Tek Trail-Code köprüsü (sıcak süreç içi grafik + CLI yedek): repo haritası (harita), kod arama (ara), tüm eşleşmeler (hepsi), dosya API yüzeyi (sembol), çağrı zinciri (cagri), aktif öğrenme okuma/arama (oku), commit öncesi öğrenme denetimi (kontrol) ve learning yazma (not; `touches`/`replaces`).',
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['kontrol', 'not'], description: 'kontrol: dal diff\'i öğrenmelere karşı denetler; not: learning yaz. Verilmezse baslik/metin → not.' },
+        eylem: { type: 'string', enum: ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri'], description: 'harita/ara/hepsi/sembol/cagri: kod grafiği (dizin destekli); oku: aktif öğrenmeler; kontrol: diff denetimi; not: learning yaz. Verilmezse baslik/metin → not.' },
+        sorgu: { type: 'string', description: 'oku, ara ve hepsi için arama metni/deseni (en çok 2000 karakter)' },
+        sembol: { type: 'string', description: 'cagri için sembol adı' },
+        dosya: { type: 'string', description: 'sembol için repo-göreli dosya yolu' },
+        yol: { type: 'string', description: 'ara/hepsi/cagri için yol öneki filtresi' },
+        yon: { type: 'string', enum: ['in', 'out'], description: 'cagri yönü (varsayılan in)' },
+        derinlik: { type: 'string', description: 'cagri derinliği (1-20 ya da "all")' },
+        limit: { type: 'integer', description: 'ara için en çok sonuç (1-50)' },
+        sabit: { type: 'boolean', description: 'hepsi için regex yerine düz metin eşleşmesi' },
         baslik: { type: 'string', description: 'not için başlık (en çok 200 karakter)' },
         metin: { type: 'string', description: 'not için gövde: Decided / Tried and ruled out / Watch out' },
         kisisel: { type: 'boolean', description: 'not için: ~/.trail içinde tut, depoya yazma' },
@@ -434,7 +453,10 @@ async function talimatYaz() {
     process.stderr.write('[yerel-araclar] kanca girdisi JSON değil, varsayılan olay kullanıldı: ' + (e instanceof Error ? e.message : String(e)) + '\n');
   }
   const cikti = kancaCiktisi(girdi, { home: os.homedir() });
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: cikti.hookEventName, additionalContext: cikti.additionalContext } }) + '\n');
+  const sonuc = cikti.platform === 'antigravity'
+    ? { injectSteps: [{ systemMessage: { systemMessage: cikti.additionalContext } }] }
+    : { hookSpecificOutput: { hookEventName: cikti.hookEventName, additionalContext: cikti.additionalContext } };
+  process.stdout.write(JSON.stringify(sonuc) + '\n');
 }
 
 function ana() {

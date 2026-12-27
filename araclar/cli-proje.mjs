@@ -2,6 +2,7 @@
 // Proje bölümlerini tek komutla listeler, planlar, kurar, denetler ve kaldırır: bölüm kayıt defteri
 // (proje-kur/bolumler.json) + katalog kayıtları + bölüm paketleri üzerinden `--secim hepsi|hic|ad,ad`.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { katalogOku, kayitBul, planCikar, kur, durum, kaldir, temizle } from './proje-kur.mjs';
@@ -23,12 +24,18 @@ export const KULLANIM = [
 const KAYIT_ALT_KOMUTLARI = Object.freeze(['plan', 'kur', 'durum', 'kaldir', 'temizle']);
 const ETIKET = (dizi) => (dizi || []).join(', ') || '(yok)';
 
+function bolumGlobalAlanlariniDogrula(b) {
+  if (b.globalOpsiyonel !== undefined && (typeof b.globalOpsiyonel !== 'string' || !b.globalOpsiyonel.trim())) throw new Error('bölüm globalOpsiyonel metin olmalı: ' + b.no);
+  if (b.globalBeceriler !== undefined && (!Array.isArray(b.globalBeceriler) || b.globalBeceriler.some((s) => typeof s !== 'string' || !s.trim()))) throw new Error('bölüm globalBeceriler dizisi boş olmayan metinler taşır: ' + b.no);
+}
+
 // Bölüm kayıt defteri tek kaynaktır: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar.
 function bolumKaydiniDogrula(b, gorulen) {
   if (!b || !/^\d{2}$/.test(String(b.no)) || typeof b.dizin !== 'string' || !b.dizin || typeof b.ad !== 'string' || !b.ad) throw new Error('bölüm kaydı no (iki hane), dizin ve ad taşır');
   if (!b.dizin.startsWith(b.no + '-')) throw new Error('bölüm dizini numarayla başlamalı: ' + b.no + ' -> ' + b.dizin);
   if (b.paket !== undefined && typeof b.paket !== 'string') throw new Error('bölüm paketi metin olmalı: ' + b.no);
   if (b.sonAdimlar !== undefined && (!Array.isArray(b.sonAdimlar) || b.sonAdimlar.some((s) => typeof s !== 'string' || !s.trim()))) throw new Error('bölüm sonAdimlar dizisi boş olmayan metinler taşır: ' + b.no);
+  bolumGlobalAlanlariniDogrula(b);
   for (const [alan, deger] of [['no', b.no], ['dizin', b.dizin], ['paket', b.paket]]) {
     if (!deger) continue;
     if (gorulen[alan].has(deger)) throw new Error('bölüm kayıt defterinde yinelenen ' + alan + ': ' + deger);
@@ -137,8 +144,23 @@ function bolumOzeti(bolumler) {
   return bolumler.map(({ no, ad, dizin }) => ({ no, ad, dizin }));
 }
 
+// Bölümün global opsiyonel becerileri ~/.agents/skills altında var mı denetler; eksik varsa uyarı üretir (kurulumu durdurmaz).
+export function globalBeceriKontrolEt(bolumler, ev = os.homedir()) {
+  const sonuc = [];
+  for (const b of bolumler || []) {
+    if (!Array.isArray(b.globalBeceriler) || !b.globalBeceriler.length) continue;
+    const eksik = b.globalBeceriler.filter((ad) => !fs.existsSync(path.join(ev, '.agents', 'skills', ad, 'SKILL.md')));
+    const opsiyonel = b.globalOpsiyonel || b.dizin;
+    const uyari = eksik.length
+      ? 'Global ' + opsiyonel + ' eksik (' + eksik.join(', ') + '); proje kurulumu sürer, tam beceri desteği için README.md opsiyonel ekleme istemiyle `agents-tr sync --opsiyoneller-ekle ' + opsiyonel + '` çalıştırın.'
+      : '';
+    sonuc.push({ bolum: b.no, opsiyonel, eksik, uyari });
+  }
+  return sonuc;
+}
+
 // Yazmadan plan: seçilen kayıtların adımları, paketin kuracağı beceriler, dışlananların gerekçeleri ve bölümün son adımları.
-export function projePlanla({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false }) {
+export function projePlanla({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false, ev = os.homedir() }) {
   const cozum = secimiCoz({ katalog, bolumler, secim, proje, paketKoku });
   const yuklu = new Set(durum({ proje, platform }).map((k) => k.ad));
   return {
@@ -148,6 +170,7 @@ export function projePlanla({ bolumler, katalog, secim, proje, platform, paketKo
     secim: { tip: secim.tip, adlar: secim.adlar },
     katalog: cozum.kayitlar.map((kayit) => ({ ...katalogOzeti(kayit), ...planCikar(kayit, { proje, platform }), mevcut: yuklu.has(kayit.ad) })),
     paket: cozum.paketler.map((p) => paketKurulacak({ ...p, proje, paketKoku, guncelle })),
+    globalKontrol: globalBeceriKontrolEt(bolumler, ev),
     dislananlar: bolumSatirlari(katalog, 'dislananlar', bolumler),
     sonAdimlar: bolumler.flatMap((b) => b.sonAdimlar || [])
   };
@@ -158,9 +181,9 @@ function kurSonumu(kayit, r) {
 }
 
 // Uygulama: önce katalog kayıtları, sonra paket. İlk hata durdurur; yarım kayıt manifestte durumla işaretlidir ve kısa raporla döner.
-export async function projeKur({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false }) {
+export async function projeKur({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false, ev = os.homedir() }) {
   const cozum = secimiCoz({ katalog, bolumler, secim, proje, paketKoku });
-  const sonuc = { proje, platform, bolumler: bolumOzeti(bolumler), secim: { tip: secim.tip, adlar: secim.adlar }, katalog: [], paket: [], durum: [], hata: '', kod: 0 };
+  const sonuc = { proje, platform, bolumler: bolumOzeti(bolumler), secim: { tip: secim.tip, adlar: secim.adlar }, katalog: [], paket: [], globalKontrol: globalBeceriKontrolEt(bolumler, ev), durum: [], hata: '', kod: 0 };
   try {
     for (const kayit of cozum.kayitlar) sonuc.katalog.push(kurSonumu(kayit, await kur({ kayit, proje, platform, guncelle })));
     for (const p of cozum.paketler) {
@@ -217,10 +240,13 @@ export function projeTemizle({ proje, platform, kuruCalisma = false }) {
 // Bozuk kayıt: doğrulaması geçmedi ya da dosyası eksik; `durum` bunu çıkış koduna taşır.
 const kayitBozukMu = (k) => k.durum !== 'ok' || k.eksik.length;
 
-function kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar }) {
+function kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar, tumBolumler, katalog, ev }) {
   if (alt === 'durum') {
     const kayitlar = durum({ proje, platform });
-    return { komut: 'durum', proje, durum: kayitlar, kod: kayitlar.some(kayitBozukMu) ? 1 : 0 };
+    const yukluAdlar = new Set(kayitlar.map((k) => k.ad));
+    const aktifNo = new Set(katalog.kayitlar.filter((k) => yukluAdlar.has(k.ad)).map((k) => k.bolum));
+    const globalKontrol = globalBeceriKontrolEt(tumBolumler.filter((b) => aktifNo.has(b.no)), ev);
+    return { komut: 'durum', proje, durum: kayitlar, globalKontrol, kod: kayitlar.some(kayitBozukMu) ? 1 : 0 };
   }
   if (alt === 'kaldir') {
     const kaldirilan = projeKaldir({ adlar, proje, platform, kuruCalisma });
@@ -246,11 +272,12 @@ export async function projeCalistir(secenek = {}) {
   if (!KAYIT_ALT_KOMUTLARI.includes(alt)) throw new Error((alt ? 'bilinmeyen alt komut: ' + alt + '\n' : '') + KULLANIM);
   const proje = hedefProjeCoz(secenek.proje);
   const platform = secenek.platform || '';
+  const ev = secenek.ev ? path.resolve(secenek.ev) : os.homedir();
   const kuruCalisma = secenek.kuruCalisma === true;
-  if (alt !== 'plan' && alt !== 'kur') return kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar: secenek.adlar || [] });
+  if (alt !== 'plan' && alt !== 'kur') return kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar: secenek.adlar || [], tumBolumler, katalog, ev });
   if (!secenek.bolum) throw new Error('--bolum gerekli: ' + tumBolumler.map((b) => b.no).join(', ') + ' (virgülle birden çok)');
   if (alt === 'kur' && !secenek.secim) throw new Error('kur için --secim verin: ' + SECIM_YARDIM);
-  const ortak = { bolumler: bolumleriCoz(tumBolumler, secenek.bolum), katalog, secim: secimAyristir(secenek.secim), proje, platform, paketKoku, guncelle: secenek.guncelle === true };
+  const ortak = { bolumler: bolumleriCoz(tumBolumler, secenek.bolum), katalog, secim: secimAyristir(secenek.secim), proje, platform, paketKoku, guncelle: secenek.guncelle === true, ev };
   if (alt === 'plan') return { komut: 'plan', ...projePlanla(ortak), kod: 0 };
   return { komut: 'kur', ...await projeKur(ortak) };
 }
@@ -266,6 +293,10 @@ function listeSatirlari(sonuc) {
   return satirlar.join('\n');
 }
 
+function globalUyariSatirlari(sonuc) {
+  return (sonuc.globalKontrol || []).filter((k) => k.uyari).map((k) => 'Uyarı: ' + k.uyari);
+}
+
 function planSatirlari(sonuc) {
   const satirlar = ['Katalog (' + sonuc.katalog.length + '):'];
   for (const k of sonuc.katalog) {
@@ -276,6 +307,7 @@ function planSatirlari(sonuc) {
     satirlar.push('Paket ' + p.paket + ': kurulacak ' + ETIKET(p.kurulacak) + '; atlanan ' + (p.atlanan.map((a) => a.beceri + ':' + a.neden).join(', ') || '(yok)'));
     for (const u of p.uyarilar) satirlar.push('  Uyarı: ' + u);
   }
+  satirlar.push(...globalUyariSatirlari(sonuc));
   satirlar.push('Dışlanan (kurulmaz): ' + ETIKET(sonuc.dislananlar.map((d) => d.ad)));
   sonuc.sonAdimlar.forEach((s, i) => satirlar.push('Son adım ' + (i + 1) + ') ' + s));
   return satirlar;
@@ -290,6 +322,7 @@ function kurSatirlari(sonuc) {
     satirlar.push('Paket ' + p.paket + ': ' + p.kuruldu.length + ' beceri kuruldu (' + ETIKET(p.kuruldu) + '), ' + p.atlanan.length + ' atlandı (' + ETIKET(p.atlanan.map((a) => a.beceri + ':' + a.neden)) + ')');
     for (const u of p.uyarilar) satirlar.push('  Uyarı: ' + u);
   }
+  satirlar.push(...globalUyariSatirlari(sonuc));
   const bozuk = sonuc.durum.filter(kayitBozukMu);
   satirlar.push('Durum: ' + sonuc.durum.length + ' kayıt, ' + bozuk.length + ' eksik/bozuk' + (bozuk.length ? ' — ' + ETIKET(bozuk.map((k) => k.ad + ' [' + k.durum + '] ' + ETIKET(k.eksik))) : ''));
   return satirlar;
@@ -309,7 +342,7 @@ function kaldirSatiri(k) {
 export function projeRaporMetni(sonuc) {
   if (sonuc.komut === 'liste') return listeSatirlari(sonuc);
   if (sonuc.komut === 'durum') {
-    return ['agents-tr proje durum — ' + sonuc.proje, ...sonuc.durum.map(durumSatiri)].join('\n');
+    return ['agents-tr proje durum — ' + sonuc.proje, ...sonuc.durum.map(durumSatiri), ...globalUyariSatirlari(sonuc)].join('\n');
   }
   if (sonuc.komut === 'kaldir') {
     return ['agents-tr proje kaldir — ' + sonuc.proje, ...sonuc.kaldirilan.map(kaldirSatiri)].join('\n');

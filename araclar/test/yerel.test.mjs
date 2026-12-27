@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
+import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, ogrenmeleriOku, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
 import { ARACLAR, duzenKapisi, kancaCiktisi, talimatMetni, talimatYinelemeHatasi } from '../yerel/yerel-araclar.mjs';
 import { komutYoluBul } from '../tarayici/komut.mjs';
 import * as modul from '../yerel/araclar.mjs';
@@ -161,16 +161,123 @@ test('ripwire yeni eylem: desteklemeyen sürümde net Türkçe hata, ikinci komu
   await assert.rejects(yerelAraclar(s2).ripwire({ eylem: 'silme_kontrol', sembol: 'Foo', dizin: os.tmpdir() }), /yetenek denetimi başarısız/);
 });
 
-test('trail seması: eylem yalnız kontrol ve nottur; harita/cagri ve onların alanları yoktur', () => {
+test('trail seması: eylem kontrol, not, oku ve grafik eylemlerini taşır', () => {
   const arac = ARACLAR.find((a) => a.name === 'trail');
-  assert.deepEqual(arac.inputSchema.properties.eylem.enum, ['kontrol', 'not']);
-  for (const alan of ['sembol', 'derinlik', 'yon']) assert.equal(arac.inputSchema.properties[alan], undefined, 'kalkması gereken alan: ' + alan);
-  assert.match(arac.description, /MCP/);
+  assert.deepEqual(arac.inputSchema.properties.eylem.enum, ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri']);
+  for (const alan of ['sorgu', 'sembol', 'dosya', 'yol', 'yon', 'derinlik', 'limit', 'sabit']) {
+    assert.equal(typeof arac.inputSchema.properties[alan], 'object', 'eksik alan: ' + alan);
+  }
+  assert.match(arac.description, /harita/);
+  assert.match(arac.description, /oku/);
   assert.match(arac.description, /kontrol/);
   assert.match(arac.description, /not/);
 });
 
-test('trail: kontrol ve not doğru argümanlarla çalışır, kalkan eylemler reddedilir', async () => {
+test('ogrenmeleriOku ve trail oku: replaces zinciri, kapsam, Türkçe sorgu ve bayt sınırı', async (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  const repoOgr = path.join(repo, '.trail', 'learnings');
+  const kisiselOgr = path.join(ev, '.trail', 'learnings');
+  fs.mkdirSync(repoOgr, { recursive: true });
+  fs.mkdirSync(kisiselOgr, { recursive: true });
+  fs.writeFileSync(path.join(repoOgr, '2026-12-20-eski.md'), '---\nid: l-eski\ntitle: "Eski karar"\nstatus: active\n---\nDecided: eski karar metni\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-21-orta.md'), '---\nid: l-orta\ntitle: "Orta karar"\nstatus: active\nreplaces: l-eski\n---\nDecided: orta karar metni\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-22-yeni.md'), '---\nid: l-yeni\ntitle: "Yayın sonrası push"\nstatus: active\nreplaces: 2026-12-21-orta.md\n---\nDecided: agents-tr release sonrası push her zaman yapılır\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-23-arsiv.md'), '---\nid: l-arsiv\ntitle: "Arşiv"\nstatus: superseded\n---\nDecided: görünmemeli\n');
+  fs.writeFileSync(path.join(kisiselOgr, '2026-12-24-kisisel.md'), '---\nid: l-kis\ntitle: "Kişisel tercih"\nstatus: active\n---\nDecided: kısa Türkçe yanıt ' + 'x'.repeat(2400) + '\n');
+  fs.writeFileSync(path.join(repoOgr, 'bozuk.md'), 'frontmatter yok düz metin');
+
+  const ozet = ogrenmeleriOku(repo, { home: ev, maksBayt: 2000 });
+  assert.equal(ozet.toplam, 2);
+  assert.ok(Buffer.byteLength(ozet.metin, 'utf8') <= 2000);
+  assert.match(ozet.metin, /Yayın sonrası push/);
+  assert.doesNotMatch(ozet.metin, /Eski karar|Orta karar|Arşiv/);
+
+  const aranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'yayin sonrasi' });
+  assert.equal(aranan.toplam, 1);
+  assert.match(aranan.metin, /release sonrası push/);
+
+  const araclar = yerelAraclar({ home: ev, bul: sahte().bul, calistir: sahte().calistir });
+  const sonuc = await araclar.trail({ eylem: 'oku', dizin: repo, sorgu: 'push' });
+  assert.equal(sonuc.kod, 0);
+  assert.equal(sonuc.eylem, 'oku');
+  assert.match(sonuc.cikti, /Yayın sonrası push/);
+});
+
+test('trail grafik eylemleri: sıcak callTool önbelleklenir, hata/eksikte CLI yedeğine düşer', async (t) => {
+  const dizin = geciciDizin(t);
+  let yukleme = 0;
+  const cagrilar = [];
+  const sicakAraclar = yerelAraclar({
+    bul: sahte().bul,
+    calistir: sahte().calistir,
+    trailModulYukle: async () => {
+      yukleme++;
+      return {
+        callTool: async (kok, ad, arg) => {
+          cagrilar.push([kok, ad, arg]);
+          return { text: 'sicak:' + ad, isError: ad === 'trail_trace_calls' };
+        }
+      };
+    }
+  });
+  assert.equal((await sicakAraclar.trail({ eylem: 'harita', dizin })).cikti, 'sicak:trail_repo_map');
+  assert.equal((await sicakAraclar.trail({ eylem: 'ara', sorgu: 'kurulum', yol: 'araclar', limit: 3, tam: true, dizin })).cikti, 'sicak:trail_find_code');
+  assert.equal((await sicakAraclar.trail({ eylem: 'hepsi', sorgu: 'TRAIL_EYLEMLERI', sabit: true, yol: 'araclar', dizin })).cikti, 'sicak:trail_find_all');
+  assert.equal((await sicakAraclar.trail({ eylem: 'sembol', dosya: 'araclar/cli.mjs', dizin })).cikti, 'sicak:trail_file_api');
+  const cagriSonuc = await sicakAraclar.trail({ eylem: 'cagri', sembol: 'projeKur', yon: 'out', derinlik: 2, dizin });
+  assert.equal(cagriSonuc.kod, 1);
+  assert.equal(yukleme, 1);
+  assert.deepEqual(cagrilar[1], [dizin, 'trail_find_code', { query: 'kurulum', in: 'araclar', limit: 3, full: true }]);
+  assert.deepEqual(cagrilar[4], [dizin, 'trail_trace_calls', { symbol: 'projeKur', direction: 'out', depth: 2 }]);
+
+  const yedek = sahte([{ cikti: 'cli' }]);
+  const yedekAraclar = yerelAraclar({
+    bul: yedek.bul,
+    calistir: yedek.calistir,
+    trailModulYukle: async () => { throw new Error('iç yol taşındı'); }
+  });
+  await yedekAraclar.trail({ eylem: 'harita', dizin });
+  await yedekAraclar.trail({ eylem: 'ara', sorgu: 'foo', yol: 'src', limit: 4, tam: true, dizin });
+  await yedekAraclar.trail({ eylem: 'hepsi', sorgu: 'bar', sabit: true, yol: 'src', dizin });
+  await yedekAraclar.trail({ eylem: 'sembol', dosya: 'a.mjs', dizin });
+  await yedekAraclar.trail({ eylem: 'cagri', sembol: 'Baz', yon: 'out', derinlik: 2, yol: 'src', dizin });
+  assert.deepEqual(yedek.komutlar, [
+    ['/sahte/trail', 'map', dizin],
+    ['/sahte/trail', 'ask', '--source', '--limit', '4', '--full', '--in', 'src', 'foo', dizin],
+    ['/sahte/trail', 'grep', '--fixed', '--in', 'src', 'bar', dizin],
+    ['/sahte/trail', 'skeleton', 'a.mjs', dizin],
+    ['/sahte/trail', 'callers', '--direction', 'out', '--depth', '2', '--in', 'src', 'Baz', dizin]
+  ]);
+  await assert.rejects(yedekAraclar.trail({ eylem: 'ara', dizin }), /sorgu.*gerekli/);
+  await assert.rejects(yedekAraclar.trail({ eylem: 'sembol', dosya: '../x.mjs', dizin }), /dosya.*geçersiz/);
+});
+
+test('kancaCiktisi ve --talimat: aktif öğrenmeleri ekler, Antigravity injectSteps şeması döner', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  const ogr = path.join(koku, '.trail', 'learnings');
+  fs.mkdirSync(ogr, { recursive: true });
+  fs.writeFileSync(path.join(ogr, '2026-12-26-push.md'), '---\nid: l-push\ntitle: "Push kuralı"\nstatus: active\n---\nDecided: release sonrası push her zaman yapılır\n');
+  const agCikti = kancaCiktisi({ hookEventName: 'SessionStart', workspacePaths: [koku], conversationId: 'ag-1' }, { home: ev, bul: sahteAracBul(['trail']) });
+  assert.equal(agCikti.platform, 'antigravity');
+  assert.match(agCikti.additionalContext, /## Aktif kararlar \(\.trail\/learnings\)/);
+  assert.match(agCikti.additionalContext, /Push kuralı/);
+  assert.equal(talimatYinelemeHatasi(agCikti.additionalContext), '');
+
+  const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');
+  const ortam = { ...process.env, USERPROFILE: ev, HOME: ev };
+  delete ortam.HOMEDRIVE;
+  delete ortam.HOMEPATH;
+  const agSurec = await surecCalistir(betik, ['--talimat'], JSON.stringify({ hookEventName: 'SessionStart', cwd: koku, workspacePaths: [koku], conversationId: 'ag-1' }), ortam);
+  assert.equal(agSurec.kod, 0, agSurec.hataCiktisi);
+  const agJson = JSON.parse(agSurec.cikti);
+  assert.ok(Array.isArray(agJson.injectSteps) && agJson.injectSteps.length === 1);
+  assert.match(agJson.injectSteps[0].systemMessage.systemMessage, /Push kuralı/);
+  assert.equal(agJson.hookSpecificOutput, undefined);
+});
+
+test('trail: kontrol ve not doğru argümanlarla çalışır, bilinmeyen eylem reddedilir', async () => {
   const s = sahte([{ cikti: '[]' }]);
   const araclar = yerelAraclar(s);
   const kontrol = await araclar.trail({ eylem: 'kontrol', dizin: os.tmpdir() });
@@ -179,8 +286,7 @@ test('trail: kontrol ve not doğru argümanlarla çalışır, kalkan eylemler re
   const s2 = sahte([{ cikti: 'yazildi' }]);
   await yerelAraclar(s2).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
   assert.deepEqual(s2.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
-  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'harita', dizin: os.tmpdir() }), /eylemi geçersiz/);
-  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'cagri', sembol: 'Foo', dizin: os.tmpdir() }), /eylemi geçersiz/);
+  await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'yok_boyle', dizin: os.tmpdir() }), /eylemi geçersiz/);
 });
 
 test('trail: eylem verilmezse baslik/metin not çıkarılır; sembol artık eylem seçmez', async () => {
@@ -407,7 +513,7 @@ test('yonlendirme: çalışan ilk basamağı ve ilk çağrıyı adlandırır; ç
   fs.mkdirSync(path.join(dizin, '.serena'));
   fs.writeFileSync(projeYml, 'language_servers:\n- typescript\n');
   const yon = (yok) => hazirlikOlc({ home, dizin, bul: sahteAracBul(yok), env: {}, platform: 'win32' }).yonlendirme;
-  assert.match(yon([]), /^1\. basamak: kod aracı .*`trail_repo_map`/);
+  assert.match(yon([]), /^1\. basamak: kod aracı \(köprü `trail`\)/);
   assert.equal(yon(['trail']), '2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır');
   assert.match(yon(['trail', 'serena']), /^3\. basamak: kapsam aracı `kod_ara`\/`etki`/);
   assert.equal(yon(['ripwire', 'trail', 'serena']), '4. basamak: metin arama ve okuma; düşüşü bildir');
@@ -429,12 +535,10 @@ test('çıktı sınırı: tam verilmezse kısaltılır, tam:true ile tamamı dö
   assert.equal(tam.cikti, uzun);
 });
 
-test('code-mode modülü: öğrenme işlevleri dışa aktarılır, harita/cagri kalkar', () => {
-  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'duzenKontrol', 'kaliteKapi', 'silmeKontrol', 'kontrol', 'notYaz']) {
+test('code-mode modülü: öğrenme ve grafik işlevleri dışa aktarılır', () => {
+  for (const ad of ['durum', 'kodAra', 'etki', 'testSec', 'kapi', 'oneri', 'duzenKontrol', 'kaliteKapi', 'silmeKontrol', 'kontrol', 'notYaz', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri']) {
     assert.equal(typeof modul[ad], 'function', 'modülde eksik: ' + ad);
   }
-  assert.equal(modul.harita, undefined, 'harita kalkmalı');
-  assert.equal(modul.cagri, undefined, 'cagri kalkmalı');
 });
 
 test('code-mode sarmalayıcıları doğru köprü eylemini çağırır', async (t) => {
@@ -808,8 +912,8 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `var` — agents-tr komutu: /sahte/agents-tr.',
     '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.',
-    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/hata kaydı ve commit öncesi denetim — köprü `trail` (`not`, `kontrol`).',
-    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__trail__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
+    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/grafik ve commit öncesi denetim — köprü `trail` (`oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`).',
+    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
   for (const girdi of [null, 'dizgi', 42, []]) {

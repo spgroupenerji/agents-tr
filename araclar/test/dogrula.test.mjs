@@ -520,7 +520,7 @@ const ANAYASA_EN = fs.readFileSync(path.join(KOK, 'AGENTS-en.md'), 'utf8');
 const TOOLS_BLOKU = kuralBlokMetni(path.join(KOK, '01-yuklenecekler', 'arac-talimati.md'));
 const FASTSH_BLOKU = '<!-- fastsh:start -->\n# fastsh Usage (Windows)\n- Use fastsh MCP run for shell work.\n<!-- fastsh:end -->';
 const kuralDosyasiIcerigi = ({ fastsh = true, crlf = false, serbest = '', blokBozuk = false, onekBozuk = false, toolsYok = false } = {}) => {
-  const tools = toolsYok ? '' : blokBozuk ? TOOLS_BLOKU.replace('trail_repo_map', 'trail_map') : TOOLS_BLOKU;
+  const tools = toolsYok ? '' : blokBozuk ? TOOLS_BLOKU.replace('harita', 'bozuk_eylem') : TOOLS_BLOKU;
   const onek = onekBozuk ? ANAYASA_EN.replace('# Identity', '# Identityx') : ANAYASA_EN;
   let metin = onek + '\n' + (fastsh ? FASTSH_BLOKU + '\n' : '') + tools + '\n' + serbest;
   if (crlf) metin = metin.replace(/\n/g, '\r\n');
@@ -629,7 +629,8 @@ test('kanca izin tablosu: yönetilen araç adı geçmeyen kullanıcı kancası b
   assert.match(sonuc.cikti, /ZCode: kullanıcı kancası/);
 });
 
-test('kanca izin tablosu: Antigravity hooks.json fastsh-enforce, agents-tr-cwd ve agents-tr-kapanis taşır', (t) => {
+test('kanca izin tablosu: Antigravity hooks.json fastsh-enforce, agents-tr-cwd, agents-tr-talimat ve agents-tr-kapanis taşır', (t) => {
+  const agTalimatKancasi = { type: 'command', command: '"' + NODE_YOLU + '" "' + kalici('yerel', 'yerel-araclar.mjs') + '" --talimat', timeout: 5 };
   const agConfig = (ekAnahtarlar = {}, cwdKancasi = AG_CWD_KANCASI, cwdEslesme = 'call_mcp_tool|mcp_.*') => ({
     '.gemini/antigravity': null,
     '.agents/agents-tr/kapanis-denetle.mjs': '',
@@ -637,6 +638,7 @@ test('kanca izin tablosu: Antigravity hooks.json fastsh-enforce, agents-tr-cwd v
     '.gemini/config/hooks.json': JSON.stringify({
       'fastsh-enforce': { PreToolUse: [{ matcher: 'run_command', hooks: [AG_FASTSH_KANCASI] }] },
       'agents-tr-cwd': { PreToolUse: [{ matcher: cwdEslesme, hooks: [cwdKancasi] }] },
+      'agents-tr-talimat': { SessionStart: [agTalimatKancasi] },
       'agents-tr-kapanis': { Stop: [{ type: 'command', command: AG_KAPANIS_KANCASI.command }] },
       ...ekAnahtarlar
     }),
@@ -660,6 +662,7 @@ test('kanca izin tablosu: Antigravity hooks.json fastsh-enforce, agents-tr-cwd v
   assert.equal(kapanissiz.kod, 1);
   assert.match(kapanissiz.cikti, /Antigravity kapanış kancası yok/);
   assert.match(kapanissiz.cikti, /Antigravity cwd kancası yok/);
+  assert.match(kapanissiz.cikti, /Antigravity talimat kancası yok/);
 });
 
 test('kural dosyası sözleşmesi: önek + izinli bloklar hatasız ve bloklar rapora yazılır', (t) => {

@@ -33,7 +33,7 @@ const YAPI_BASLIGI = '## Repo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
 // Global envanterdeki MCP adları (çekirdek + onaylanabilir opsiyonel); dışındakiler karar bekleyen adaydır, otomatik silinmez.
-const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'yerel-araclar', 'trail', 'docling', 'officecli', 'fastsh'];
+const ENVANTER_MCP = ['context7', 'context-mode', 'serena', 'yerel-araclar', 'docling', 'officecli', 'fastsh'];
 const EKLENTI_YOLU = /(?:^|[\\/])(?:plugins?|extensions)[\\/]/i;
 // Kanca denetimi ad yasaklaması değil izin tablosudur (design §5.2/§8.3): (olay, araç, eşleşme, argüman) tablosu.
 const CM_ESLESME = '^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__context-mode__ctx_.*)$';
@@ -57,6 +57,7 @@ const KANCA_IZIN_TABLOLARI = Object.freeze({
   Antigravity: Object.freeze({
     fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'run_command' }), args: Object.freeze(['hook', 'antigravity']) }),
     agcwd: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: AG_CWD_ESLESME }) }),
+    kopru: Object.freeze({ olaylar: Object.freeze(['SessionStart']) }),
     kapanis: Object.freeze({ olaylar: Object.freeze(['Stop']) })
   })
 });
@@ -67,8 +68,8 @@ const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode
 const komutParcalari = (komut) => [...String(komut || '').matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
 const komutTabani = (yol) => basename(String(yol || '')).toLowerCase();
 // Antigravity yönetilen kanca sınıflarının biçim kuralları: komut türü, parça sayısı, yorumlayıcı ve betik yolu, eşleşme.
-const ANTIGRAVITY_KANCA_BETIGI = Object.freeze({ agcwd: 'ag-kancasi.mjs', kapanis: 'kapanis-denetle.mjs' });
-const ANTIGRAVITY_KANCA_ETIKETI = Object.freeze({ fastsh: 'fastsh', agcwd: 'cwd', kapanis: 'kapanış' });
+const ANTIGRAVITY_KANCA_BETIGI = Object.freeze({ agcwd: 'ag-kancasi.mjs', kopru: 'yerel-araclar.mjs', kapanis: 'kapanis-denetle.mjs' });
+const ANTIGRAVITY_KANCA_ETIKETI = Object.freeze({ fastsh: 'fastsh', agcwd: 'cwd', kopru: 'talimat', kapanis: 'kapanış' });
 function antigravityKancaGecerliMi(sinif, kanca, parcalar, eslesme, kural, olay) {
   if (kanca.type !== 'command') return false;
   if (sinif === 'fastsh') {
@@ -77,6 +78,7 @@ function antigravityKancaGecerliMi(sinif, kanca, parcalar, eslesme, kural, olay)
   const betik = parcalar.find((p) => komutTabani(p) === ANTIGRAVITY_KANCA_BETIGI[sinif]);
   if (!betik || !isAbsolute(betik)) return false;
   if (sinif === 'agcwd') return parcalar.length === 2 && isAbsolute(parcalar[0]) && eslesme === kural.eslesme[olay];
+  if (sinif === 'kopru') return parcalar.length === 3 && isAbsolute(parcalar[0]) && parcalar[2] === '--talimat';
   return true;
 }
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
@@ -1132,6 +1134,7 @@ async function cevreDenetle() {
     }
     if (!bulunan.has('kapanis')) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
     if (!bulunan.has('agcwd')) hata('Antigravity cwd kancası yok: ~/.gemini/config/hooks.json içine agents-tr-cwd (PreToolUse, ' + AG_CWD_ESLESME + ') girdisi eklenmeli (agents-tr sync)');
+    if (!bulunan.has('kopru')) hata('Antigravity talimat kancası yok: ~/.gemini/config/hooks.json içine agents-tr-talimat (SessionStart, yerel-araclar.mjs --talimat) girdisi eklenmeli (agents-tr sync)');
   }
 
   function antigravityKuralMetni(platform, yol, hatalar) {

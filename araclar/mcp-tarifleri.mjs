@@ -4,10 +4,10 @@ import path from 'node:path';
 import { komutYoluBul } from './tarayici/komut.mjs';
 import { BLOK_ISARETLERI } from './kural-sozlesme.mjs';
 
-export const SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
-export const CEKIRDEK_SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'trail']);
+export const SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling']);
+export const CEKIRDEK_SUNUCULAR = Object.freeze(['context7', 'serena', 'yerel-araclar', 'context-mode']);
 export const OPSIYONEL_SUNUCULAR = Object.freeze(['officecli', 'docling']);
-export const KALDIRILAN_SUNUCULAR = Object.freeze(['chrome-devtools']);
+export const KALDIRILAN_SUNUCULAR = Object.freeze(['chrome-devtools', 'trail']);
 
 export const ZAMAN_ASIMI_SN = Object.freeze({
   context7: 240,
@@ -16,8 +16,7 @@ export const ZAMAN_ASIMI_SN = Object.freeze({
   'context-mode': 600,
   fastsh: 240,
   officecli: 240,
-  docling: 600,
-  trail: 300
+  docling: 600
 });
 
 // fastsh MCP girdisi kurucunun (fastsh install --with-rules) mülküdür; ajan-yaz doğrular, yazmaz.
@@ -51,8 +50,7 @@ const CONTEXT_MODE_AJANLARI = Object.freeze({ zcode: 'zcode', antigravity: 'gemi
 const NPM_TARIFLERI = Object.freeze({
   context7: Object.freeze({ paket: '@upstash/context7-mcp', girdi: 'dist/index.js', ekler: Object.freeze([]) }),
   'context-mode': Object.freeze({ paket: 'context-mode', girdi: 'server.mjs', ekler: Object.freeze([]) }),
-  officecli: Object.freeze({ paket: '@officecli/officecli', girdi: 'officecli.js', ekler: Object.freeze(['mcp']) }),
-  trail: Object.freeze({ paket: '@trailhq/trail-code', girdi: 'dist/bin/trail.js', ekler: Object.freeze(['mcp']) })
+  officecli: Object.freeze({ paket: '@officecli/officecli', girdi: 'officecli.js', ekler: Object.freeze(['mcp']) })
 });
 
 const DOCLING_ORTAM = Object.freeze({
@@ -136,7 +134,7 @@ function tarifCoz(ad, { env, kok, platform, npmKok, secenekler }) {
   const tarif = NPM_TARIFLERI[ad];
   const betik = npmBetigi(npmKok, tarif.paket, tarif.girdi);
   const ekler = ad === 'context-mode' ? ['--agent', CONTEXT_MODE_AJANLARI[platform]] : tarif.ekler;
-  return { ...temel, komut: process.execPath, args: [betik, ...ekler], env: ad === 'trail' ? { DO_NOT_TRACK: '1' } : {} };
+  return { ...temel, komut: process.execPath, args: [betik, ...ekler], env: {} };
 }
 
 // Tek sunucu tarifini çözer; bağlam ajan platformudur, komut çözümü işletim sistemi platformunu kullanır.
@@ -199,13 +197,15 @@ export function zcodeKancalari(baglam) {
 // Antigravity PreToolUse cwd kancası eşleşmesi: lazy call_mcp_tool ve eager mcp_<sunucu>_<araç> çağrılarını kapsar (resmî docs/hooks matcher örneği).
 export const AG_CWD_ESLESME = 'call_mcp_tool|mcp_.*';
 
-// Antigravity kancaları: kapanış denetçisi (Stop) ve fastsh cwd kancası (PreToolUse); üst düzey anahtar, tırnaklı komut satırı.
+// Antigravity kancaları: kapanış denetçisi (Stop), fastsh cwd kancası (PreToolUse) ve talimat/öğrenme enjeksiyonu (SessionStart).
 export function antigravityKancalari(baglam) {
   const komutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('kapanis-denetle.mjs')) + '"';
   const cwdKomutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('yerel', 'ag-kancasi.mjs')) + '"';
+  const talimatKomutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('yerel', 'yerel-araclar.mjs')) + '" --talimat';
   return {
     'agents-tr-kapanis': { Stop: [{ type: 'command', command: komutSatiri }] },
-    'agents-tr-cwd': { PreToolUse: [{ matcher: AG_CWD_ESLESME, hooks: [{ type: 'command', command: cwdKomutSatiri, timeout: 5 }] }] }
+    'agents-tr-cwd': { PreToolUse: [{ matcher: AG_CWD_ESLESME, hooks: [{ type: 'command', command: cwdKomutSatiri, timeout: 5 }] }] },
+    'agents-tr-talimat': { SessionStart: [{ type: 'command', command: talimatKomutSatiri, timeout: 5 }] }
   };
 }
 

@@ -793,6 +793,21 @@ async function kurulumUygula({ manifest, plan, ev, kok, depo, env = process.env,
   return { uygulanan, hatalar, kritikHatalar, tarayici: yeniDurum.tarayici, durum: yeniDurum, basarili: kritikHatalar.length === 0 };
 }
 
+async function kurulumOpsiyonelSecimi({ manifest, secenek, ev, kok, env, osAdi, durum, kurulu }) {
+  if (secenek.opsiyoneller !== undefined && secenek.opsiyonellerEkle !== undefined) {
+    throw new Error('--opsiyoneller ve --opsiyoneller-ekle birlikte kullanılamaz');
+  }
+  if (secenek.opsiyonellerEkle === undefined) {
+    const secimHam = secenek.opsiyoneller === undefined ? null : opsiyonellerCoz(manifest, secenek.opsiyoneller);
+    return opsiyonellerKarar({ manifest, ev, kok, env, os: osAdi, secim: secimHam, durum, tespit: secenek.tespit === true, sor: secenek.sor, kurulu });
+  }
+  const eklenecek = opsiyonellerCoz(manifest, secenek.opsiyonellerEkle);
+  const mevcut = Array.isArray(durum.opsiyoneller)
+    ? durum.opsiyoneller
+    : await opsiyonellerTespit({ manifest, ev, kok, env, os: osAdi, durum, kurulu });
+  return [...new Set([...mevcut, ...eklenecek])];
+}
+
 export async function kurulumCalistir(secenek = {}) {
   const manifest = secenek.manifest || manifestOku(secenek.manifestYolu || MANIFEST_YOLU);
   const ev = path.resolve(secenek.ev || osMod.homedir());
@@ -804,9 +819,8 @@ export async function kurulumCalistir(secenek = {}) {
   const fetchFn = secenek.fetchFn || fetch;
   const token = secenek.token || env.GITHUB_TOKEN || env.GH_TOKEN || '';
   const durum = durumOku(kok);
-  const secimHam = secenek.opsiyoneller === undefined ? null : opsiyonellerCoz(manifest, secenek.opsiyoneller);
   const kurulu = kuruluDurumlariTopla({ manifest, ev, kok, env, os: osAdi, arch });
-  const secim = await opsiyonellerKarar({ manifest, ev, kok, env, os: osAdi, secim: secimHam, durum, tespit: secenek.tespit === true, sor: secenek.sor, kurulu });
+  const secim = await kurulumOpsiyonelSecimi({ manifest, secenek, ev, kok, env, osAdi, durum, kurulu });
   const hedefler = await hedefleriCoz({ manifest, os: osAdi, arch, env, secim, fetchFn, token });
   const chrome = secenek.chrome || {};
   const plan = kurulumPlaniOlustur({ manifest, ev, os: osAdi, arch, platformlar, secim, hedefler, kurulu, durum, chrome });

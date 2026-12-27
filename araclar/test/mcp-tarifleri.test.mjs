@@ -59,7 +59,7 @@ function baglamKur(t) {
 }
 
 test('sabitler: SUNUCULAR sırası, zaman aşımılar, kurucu, platform yolları, kanca sabitleri', () => {
-  assert.deepEqual([...SUNUCULAR], ['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling', 'trail']);
+  assert.deepEqual([...SUNUCULAR], ['context7', 'serena', 'yerel-araclar', 'context-mode', 'fastsh', 'officecli', 'docling']);
   for (const ad of SUNUCULAR) {
     assert.equal(Number.isInteger(ZAMAN_ASIMI_SN[ad]), true, ad);
     assert.ok(ZAMAN_ASIMI_SN[ad] >= 60, ad);
@@ -92,7 +92,7 @@ test('tarifleriCoz: her komut mutlak ve var olan; node tarifleri process.execPat
     assert.equal(typeof tarif.args, 'object', ad);
     assert.equal(typeof tarif.env, 'object', ad);
   }
-  for (const ad of ['context7', 'yerel-araclar', 'context-mode', 'officecli', 'trail']) {
+  for (const ad of ['context7', 'yerel-araclar', 'context-mode', 'officecli']) {
     assert.equal(tarifler[ad].komut, process.execPath, ad);
   }
   assert.equal(tarifler.serena.komut, path.join(b.bin, 'serena' + BIN_SONEKI));
@@ -102,7 +102,6 @@ test('tarifleriCoz: her komut mutlak ve var olan; node tarifleri process.execPat
   assert.equal(tarifler['yerel-araclar'].args[0], path.join(b.kok, 'yerel', 'yerel-araclar.mjs'));
   assert.equal(tarifler.context7.args[0], path.join(b.appdata, 'npm', 'node_modules', '@upstash', 'context7-mcp', 'dist', 'index.js'));
   assert.deepEqual(tarifler.officecli.args, [path.join(b.appdata, 'npm', 'node_modules', '@officecli', 'officecli', 'officecli.js'), 'mcp']);
-  assert.deepEqual(tarifler.trail.args, [path.join(b.appdata, 'npm', 'node_modules', '@trailhq', 'trail-code', 'dist', 'bin', 'trail.js'), 'mcp']);
   assert.deepEqual(tarifler.fastsh.args, ['mcp']);
 });
 
@@ -119,7 +118,6 @@ test('tarifleriCoz: platforma göre serena bağlamı, context-mode ajanı ve ort
     assert.equal(serena.args[serena.args.indexOf('--enable-gui-log-window') + 1], 'false', platform);
     const cm = tarifler['context-mode'];
     assert.equal(cm.args[cm.args.indexOf('--agent') + 1], cmAjanlari[platform], platform);
-    assert.equal(tarifler.trail.env.DO_NOT_TRACK, '1', platform);
     assert.equal(Object.keys(tarifler.docling.env).length, 6, platform);
     assert.deepEqual(tarifler.docling.args, ['--transport', 'stdio'], platform);
   }
@@ -223,10 +221,10 @@ test('zcodeKancalari: yedi grup, matcher/tür/args/timeout birebir, kapanış de
   });
 });
 
-test('antigravityKancalari: iki anahtar, tırnaklı komut satırı, cwd kancası matcher taşır', (t) => {
+test('antigravityKancalari: üç anahtar, tırnaklı komut satırı, cwd kancası matcher taşır, talimat SessionStart doğrudan dizi', (t) => {
   const b = baglamKur(t);
   const k = antigravityKancalari(b);
-  assert.deepEqual(Object.keys(k), ['agents-tr-kapanis', 'agents-tr-cwd']);
+  assert.deepEqual(Object.keys(k), ['agents-tr-kapanis', 'agents-tr-cwd', 'agents-tr-talimat']);
   assert.deepEqual(Object.keys(k['agents-tr-kapanis']), ['Stop']);
   const liste = k['agents-tr-kapanis'].Stop;
   assert.equal(liste.length, 1);
@@ -244,6 +242,12 @@ test('antigravityKancalari: iki anahtar, tırnaklı komut satırı, cwd kancası
     command: '"' + process.execPath + '" "' + path.join(b.kok, 'yerel', 'ag-kancasi.mjs') + '"',
     timeout: 5
   });
+  assert.deepEqual(Object.keys(k['agents-tr-talimat']), ['SessionStart']);
+  assert.deepEqual(k['agents-tr-talimat'].SessionStart, [{
+    type: 'command',
+    command: '"' + process.execPath + '" "' + path.join(b.kok, 'yerel', 'yerel-araclar.mjs') + '" --talimat',
+    timeout: 5
+  }]);
 });
 
 test('kuralBlokMetni: depo talimat dosyasından işaretli blok; bölüm yoksa Türkçe Error', (t) => {

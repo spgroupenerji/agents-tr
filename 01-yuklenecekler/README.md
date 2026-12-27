@@ -1,6 +1,6 @@
 ---
 description: "Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri listesi."
-version: "v202612260322"
+version: "v202612280113"
 ---
 
 # Ajan Araçları Kataloğu
@@ -21,7 +21,7 @@ Zorunlu dış API anahtarı ya da hesap gerektiren satır eklenmeden önce kulla
 ## Kod zekâsı, yöntem ve inceleme
 
 - https://github.com/upstash/context7 - Kütüphane ve framework dokümantasyonunu sürüm bazlı MCP üzerinden vererek uydurma API kullanımını engelleyen platform.
-- https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.32.0): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. CLI + resmî `trail mcp` girdisi (6 araç; her platformda, `DO_NOT_TRACK=1` ile) + proje `AGENTS.md` bölümü olarak kullanılır (ZCode'da upstream kimlik yoktur; bölüm `trail init --agents agents --no-mcp` ile, MCP girdisi tarifeden); öğrenme yazma (`not`) ve commit kontrolü (`kontrol`) yerel araç köprüsünün `trail` aracıyla yapılır (MIT).
+- https://github.com/trailhq/Trail-Code - Ajan için kendi öğrenme katmanı olan kod zekâsı aracı (0.32.0): tree-sitter ile dosya, fonksiyon ve çağrı grafiğinden oluşan harita kurar (model ve anahtar gerektirmez, kod değişince kendini tazeler); `.trail/learnings/` altındaki koda bağlı karar kayıtlarını (`touches`) görev başında ajana getirir ve `trail check` ile commit'i bu kararlara karşı denetler. Ayrı `trail mcp` girdisi kurulmaz; CLI + tek `yerel-araclar` köprüsü `trail` aracı (sıcak süreç içi grafik + otomatik CLI yedek; `oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`, `dizin` destekli, `DO_NOT_TRACK=1`) olarak çalışır (MIT).
 - https://github.com/mksglu/context-mode - Araç çıktısını sandbox'ta filtreleyip bağlamı hafifleten bağlam sıkıştırma MCP sunucusu (üretici iddiası: %98'e varan azaltma). Yalnız büyük dış çıktı/log için kullanılır; desteklenen platformda (ZCode pilotu) resmî hook'lar büyük Read/Bash/WebFetch çıktısını otomatik sandbox'a yönlendirir, desteklenmeyende MCP-only çalışır.
 - https://github.com/oraios/serena - Dil sunucuları (LSP) üzerinden anlamsal arama, sembol düzeyinde okuma, düzenleme ve refactor yapan MCP araç seti (sabit 2.1.0); 40+ dil (PHP, Python, Rust, TypeScript, JavaScript, CSS/SCSS, Vue, Svelte dahil) destekler (GPL-3.0-or-later çekirdek, SolidLSP MIT).
 - https://github.com/redhat-et/ripwire - Kodlama ajanları için sıfır bağımlılıklı C++23 CLI (0.7.3): repoyu okumadan `--for` ile doğru dosyaları bulur, blast radius ve çalıştırılacak testleri çıkarır, `--test-gate` ile test kapısı kurar; `--edit-check`, `--quality-delta`, `--safe-delete` köprüde sırasıyla `duzen_kontrol`, `kalite_kapi`, `silme_kontrol` eylemleridir; `--doctor` kurulum doğrulaması, `--scan-skills` beceri kopya öncesi taramasıdır. CLI + 16 kullanıcı becerisi (`ripwire-*`; katkıcı beceri kurulmaz; beceriler iş akışı referansıdır, komutlar köprü eylemine eşlenir) + yerel araç köprüsü (`ripwire`; 8 eylem; bayrak desteği `ripwire --help` ile denetlenir) olarak kurulur, kanca kurulmaz (upstream: Windows'ta sınanmamış) ve ayrı MCP sunucusu açılmaz (Apache-2.0).

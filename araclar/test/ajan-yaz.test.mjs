@@ -190,21 +190,21 @@ test('mcpGirdisiKoru: mevcut kullanıcı env anahtarları korunur, hedef anahtar
   assert.deepEqual(mcpGirdisiKoru(null, hedef), hedef);
 });
 
-test('mcpBirlestir: boş mevcuda 7 hedef eklenir; aynı girdi ayni; zaman aşımı farkı guncellenen; fastsh ve envanter dışı aynen kalır', (t) => {
+test('mcpBirlestir: boş mevcuda 6 hedef eklenir; aynı girdi ayni; zaman aşımı farkı guncellenen; fastsh ve envanter dışı aynen kalır', (t) => {
   const ortam = kokOrtami(t);
   const hedefler = hedefSunucular(ortam, 'zcode');
-  assert.equal(Object.keys(hedefler).length, 7);
+  assert.equal(Object.keys(hedefler).length, 6);
   assert.equal(Object.hasOwn(hedefler, 'fastsh'), false);
 
   const bos = mcpBirlestir({}, hedefler);
-  assert.equal(bos.eklenen.length, 7);
+  assert.equal(bos.eklenen.length, 6);
   assert.deepEqual([...bos.eklenen].sort(), Object.keys(hedefler).sort());
   assert.equal(bos.guncellenen.length, 0);
   assert.equal(bos.ayni.length, 0);
   assert.deepEqual(bos.sunucular, hedefler);
 
   const ayniSonuc = mcpBirlestir(hedefler, hedefler);
-  assert.equal(ayniSonuc.ayni.length, 7);
+  assert.equal(ayniSonuc.ayni.length, 6);
   assert.equal(ayniSonuc.eklenen.length, 0);
   assert.equal(ayniSonuc.guncellenen.length, 0);
   assert.deepEqual(ayniSonuc.sunucular, hedefler);
@@ -214,7 +214,7 @@ test('mcpBirlestir: boş mevcuda 7 hedef eklenir; aynı girdi ayni; zaman aşım
   const guncel = mcpBirlestir(mevcut, hedefler);
   assert.deepEqual(guncel.guncellenen, ['serena']);
   assert.equal(guncel.eklenen.length, 0);
-  assert.equal(guncel.ayni.length, 6);
+  assert.equal(guncel.ayni.length, 5);
   assert.equal(guncel.sunucular.serena.timeoutMs, ZAMAN_ASIMI_SN.serena * 1000);
 
   const kurucuVeDis = {
@@ -225,7 +225,7 @@ test('mcpBirlestir: boş mevcuda 7 hedef eklenir; aynı girdi ayni; zaman aşım
   const karisik = mcpBirlestir(karisikMevcut, hedefler);
   assert.deepEqual(karisik.sunucular.fastsh, kurucuVeDis.fastsh);
   assert.deepEqual(karisik.sunucular['baska-arac'], kurucuVeDis['baska-arac']);
-  assert.equal(karisik.eklenen.length, 6);
+  assert.equal(karisik.eklenen.length, 5);
   assert.deepEqual(karisik.ayni, ['context7']);
   assert.ok(!karisik.guncellenen.includes('fastsh') && !karisik.guncellenen.includes('baska-arac'));
 });
@@ -329,7 +329,7 @@ test('antigravityKancalariBirlestir: fastsh-enforce aynen kalır; agents-tr-kapa
   const bos = antigravityKancalariBirlestir({ 'fastsh-enforce': fastshEnforce }, hedef);
   assert.deepEqual(bos.kancalar['fastsh-enforce'], fastshEnforce);
   assert.deepEqual(bos.kancalar['agents-tr-kapanis'], hedef['agents-tr-kapanis']);
-  assert.deepEqual(bos.eklenen, ['agents-tr-kapanis', 'agents-tr-cwd']);
+  assert.deepEqual(bos.eklenen, ['agents-tr-kapanis', 'agents-tr-cwd', 'agents-tr-talimat']);
   assert.equal(bos.guncellenen.length, 0);
 
   const eski = { 'agents-tr-kapanis': { Stop: [{ type: 'command', command: '"C:\\eski\\node.exe" "C:\\eski\\kapanis.mjs"' }] } };
@@ -531,7 +531,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
     'pathEkleri', 'platformlar', 'sunucular', 'surum', 'temizlenenler', 'yedekler'
   ]);
   assert.deepEqual([...manifest.platformlar].sort(), ['antigravity', 'opencode', 'zcode']);
-  assert.equal(manifest.sunucular.length, 21);
+  assert.equal(manifest.sunucular.length, 18);
   assert.equal(manifest.dosyalar.length, 8);
   assert.equal(manifest.kancalar.length, 8);
   assert.deepEqual(manifest.temizlenenler, []);
@@ -772,7 +772,8 @@ test('CLI opsiyonel MCP seçimi: hic seçilmeyen girişleri kaldırır, officecl
   const sunucular = cfg.mcp.servers;
   assert.equal(Object.hasOwn(sunucular, 'officecli'), true);
   assert.equal(Object.hasOwn(sunucular, 'docling'), true);
-  for (const ad of ['context7', 'serena', 'yerel-araclar', 'context-mode', 'trail']) assert.equal(Object.hasOwn(sunucular, ad), true);
+  for (const ad of ['context7', 'serena', 'yerel-araclar', 'context-mode']) assert.equal(Object.hasOwn(sunucular, ad), true);
+  assert.equal(Object.hasOwn(sunucular, 'trail'), false);
 
   r = cli([...argular, '--opsiyoneller', 'hic'], ortam);
   assert.equal(r.status, 0, r.stderr);

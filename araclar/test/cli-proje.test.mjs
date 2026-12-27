@@ -192,3 +192,34 @@ test('agents-tr proje temizle: kalan kayıt çıkış koduna taşınır, kaldir 
   assert.equal(temiz.kod, 0);
   assert.equal(temiz.temizlik.kalan, 0);
 });
+
+test('global beceri ön kontrolü: eksikse plan/kur/durum uyarır ve kurulumu sürdürür, tamamsa sessiz geçer', async (t) => {
+  const dizin = gecici(t, 'cli-proje-global-');
+  const proje = path.join(dizin, 'proje');
+  const ev = path.join(dizin, 'ev');
+  fs.mkdirSync(proje);
+  fs.mkdirSync(ev);
+  const bolumlerYolu = sablon(dizin, 'bolumler', { surum: 1, bolumler: [
+    { no: '03', dizin: '03-obsidian', ad: 'Obsidian', paket: '', globalOpsiyonel: 'obsidian-skills', globalBeceriler: ['obsidian-cli', 'obsidian-markdown'], sonAdimlar: [] }
+  ] });
+  const katalogYolu = sablon(dizin, 'katalog', { surum: 1, kayitlar: [
+    { ad: 'obsidian-hafiza', bolum: '03', adimlar: [{ tip: 'komut', komut: SURUM_KOMUTU }], dogrula: [{ tip: 'komut', komut: SURUM_KOMUTU }] }
+  ], dislananlar: [] });
+  const ortak = { proje, platform: 'zcode', ev, bolumlerYolu, katalogYolu, paketKoku: path.join(dizin, 'paketler') };
+  const planEksik = await projeCalistir({ ...ortak, altKomut: 'plan', bolum: '03' });
+  assert.deepEqual(planEksik.globalKontrol[0].eksik, ['obsidian-cli', 'obsidian-markdown']);
+  assert.match(projeRaporMetni(planEksik), /--opsiyoneller-ekle obsidian-skills/);
+  const kurEksik = await projeCalistir({ ...ortak, altKomut: 'kur', bolum: '03', secim: 'hepsi' });
+  assert.equal(kurEksik.kod, 0);
+  assert.match(projeRaporMetni(kurEksik), /Global obsidian-skills eksik/);
+  const durumEksik = await projeCalistir({ ...ortak, altKomut: 'durum' });
+  assert.equal(durumEksik.kod, 0);
+  assert.match(projeRaporMetni(durumEksik), /Global obsidian-skills eksik/);
+  beceriOlustur(path.join(ev, '.agents', 'skills'), 'obsidian-cli');
+  beceriOlustur(path.join(ev, '.agents', 'skills'), 'obsidian-markdown');
+  const planTam = await projeCalistir({ ...ortak, altKomut: 'plan', bolum: '03' });
+  assert.deepEqual(planTam.globalKontrol[0].eksik, []);
+  assert.doesNotMatch(projeRaporMetni(planTam), /Global obsidian-skills eksik/);
+  const durumTam = await projeCalistir({ ...ortak, altKomut: 'durum' });
+  assert.doesNotMatch(projeRaporMetni(durumTam), /Global obsidian-skills eksik/);
+});

@@ -12,7 +12,8 @@
     { "id": "sp-skills", "ad": "SP GROUP skills", "bilesenler": ["sp-skills"] },
     { "id": "officecli", "ad": "OfficeCLI", "bilesenler": ["officecli"] },
     { "id": "docling", "ad": "Docling MCP", "bilesenler": ["docling"] },
-    { "id": "poline", "ad": "poline", "bilesenler": ["poline"] }
+    { "id": "poline", "ad": "poline", "bilesenler": ["poline"] },
+    { "id": "obsidian-skills", "ad": "Obsidian skills", "bilesenler": ["obsidian-skills"] }
   ],
   "tarayici": {
     "ayarYolu": [".agents", "tarayici.json"],
@@ -38,7 +39,6 @@
       "kapsam": "cekirdek",
       "ortam": { "DO_NOT_TRACK": "1" },
       "telemetri": "DO_NOT_TRACK=1 ve trail telemetry disable",
-      "mcpAd": "trail",
       "kurulumSonrasi": [
         { "tip": "npm-komut", "paket": "@trailhq/trail-code", "girdi": "dist/bin/trail.js", "args": ["telemetry", "disable"], "ortam": { "DO_NOT_TRACK": "1" } }
       ]
@@ -227,6 +227,20 @@
       "tespitBeceri": ["sp-zen-dizayn"],
       "beceriler": [
         { "tip": "dizinler", "dizin": "." }
+      ],
+      "telemetri": "beceri kopyası; çalışma zamanı yok"
+    },
+    {
+      "id": "obsidian-skills",
+      "ad": "Obsidian skills",
+      "tur": "skill-git",
+      "kapsam": "opsiyonel",
+      "opsiyonel": "obsidian-skills",
+      "repo": "https://github.com/obsidianmd/obsidian-skills",
+      "ref": "son-etiket",
+      "tespitBeceri": ["obsidian-cli", "obsidian-markdown", "obsidian-bases", "json-canvas"],
+      "beceriler": [
+        { "tip": "secili-dizinler", "dizin": "plugins/obsidian/skills", "adlar": ["obsidian-cli", "obsidian-markdown", "obsidian-bases", "json-canvas"] }
       ],
       "telemetri": "beceri kopyası; çalışma zamanı yok"
     }

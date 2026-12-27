@@ -5,8 +5,16 @@
       "no": "03",
       "dizin": "03-obsidian",
       "ad": "Obsidian",
-      "paket": "obsidian",
+      "paket": "",
+      "globalOpsiyonel": "obsidian-skills",
+      "globalBeceriler": [
+        "obsidian-cli",
+        "obsidian-markdown",
+        "obsidian-bases",
+        "json-canvas"
+      ],
       "sonAdimlar": [
+        "Global `obsidian-skills` (`obsidian-cli`, `obsidian-markdown`, `obsidian-bases`, `json-canvas`) `02-opsiyoneller` kapsamındadır; eksikse README.md içindeki opsiyonel ekleme istemiyle `agents-tr sync --opsiyoneller-ekle obsidian-skills` çalıştırın.",
         "Kanca kurulumu ZCode'da `.zcode/config.json`, Antigravity'de `.agents/hooks.json` yazar; ZCode ilk kullanımda Settings → Hooks incelemesini, Antigravity çalışma alanı güven onayını ister.",
         "OpenCode/DSH'de kanca yazılmaz; AGENTS.md kuralı ve `node .agents/obsidian/kanca.mjs --baglam` / `--istem-stdin` (görev metni standart girdide) elle kullanılır.",
         "Kurulumdan sonra kasa yolu ve proje eşlemesi `node .agents/obsidian/kanca.mjs --ayarla --kasa \"<kasa dizini>\" --proje-adi \"<proje adı>\"` ile yazılır (kasa ayrı Obsidian/Git deposudur, `hafiza/INDEKS.md` içermelidir; `.agents/obsidian/yerel.json` makineye özel ve `.gitignore` dışıdır, `.agents/obsidian/proje.json` depoya eklenebilir; eski `.agents/obsidian/ayar.json` geriye uyumlu desteklenir).",

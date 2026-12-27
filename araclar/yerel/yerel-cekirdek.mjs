@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
 import { SERENA_ZORUNLU_HARICLER, projeDilTaramasi } from './serena-sabitleri.mjs';
 
@@ -20,7 +21,16 @@ export const TABAN_DESENI = /^[\w.~^@/{}:\-]{1,120}$/;
 export const TRAIL_DOKUNMA_SINIRI = 1000;
 export const TRAIL_REPLACES_SINIRI = 200;
 export const RIPWIRE_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri']);
-export const TRAIL_EYLEMLERI = Object.freeze(['kontrol', 'not']);
+export const TRAIL_EYLEMLERI = Object.freeze(['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri']);
+const TRAIL_GRAFIK_ARACLARI = Object.freeze({
+  harita: 'trail_repo_map',
+  ara: 'trail_find_code',
+  hepsi: 'trail_find_all',
+  sembol: 'trail_file_api',
+  cagri: 'trail_trace_calls'
+});
+export const OGRENME_OZET_BAYT = 2000;
+const OGRENME_KARAR_SINIRI = 180;
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 export const SUPERPOWERS_BECERILERI = Object.freeze(['using-superpowers', 'brainstorming', 'writing-plans', 'executing-plans', 'test-driven-development', 'systematic-debugging', 'verification-before-completion', 'requesting-code-review', 'receiving-code-review', 'dispatching-parallel-agents', 'subagent-driven-development', 'using-git-worktrees', 'finishing-a-development-branch', 'writing-skills', 'diagnosing-superpowers']);
 
@@ -86,7 +96,7 @@ const TRAIL_INDEKSLI_NOTU = 'proje var, indeks (.trail/cache/.graph/wiring.json 
 const SERENA_PROJE_YOK_NOTU = 'project.yml yok; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_DIL_YOK_NOTU = 'language_servers boş; yalnız .mjs repoda `language_servers: [typescript]` yazılır; sonra yeni oturum';
 const SERENA_HAZIR_NOTU = 'oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi';
-const YONLENDIRME_KOD_ARACI = '1. basamak: kod aracı (harita/kod arama) — ilk çağrı `trail_repo_map` (repoya yabancıysan), yoksa `trail_find_code`';
+const YONLENDIRME_KOD_ARACI = '1. basamak: kod aracı (köprü `trail`) — ilk çağrı `trail` (`harita` ya da `ara`, `dizin` ile)';
 const YONLENDIRME_DIL_SUNUCUSU = '2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır';
 const YONLENDIRME_KAPSAM_ARACI = '3. basamak: kapsam aracı `kod_ara`/`etki` (köprü) — ilk çağrı `kod_ara` (görev metniyle)';
 const YONLENDIRME_METIN = '4. basamak: metin arama ve okuma; düşüşü bildir';
@@ -222,10 +232,16 @@ function metinAl(deger, ad, sinir, zorunlu) {
   return metin;
 }
 
+function desenliMetinAl(deger, ad, desen, ustDizinYok = false) {
+  const metin = typeof deger === 'string' ? deger.trim() : '';
+  if (!desen.test(metin) || metin.startsWith('-') || (ustDizinYok && metin.split(/[\\/]/).includes('..'))) {
+    throw new Error('`' + ad + '` geçersiz: ' + (metin || '(boş)'));
+  }
+  return metin;
+}
+
 function sembolAl(deger) {
-  const sembol = typeof deger === 'string' ? deger.trim() : '';
-  if (!SEMBOL_DESENI.test(sembol) || sembol.startsWith('-')) throw new Error('`sembol` geçersiz: ' + (sembol || '(boş)'));
-  return sembol;
+  return desenliMetinAl(deger, 'sembol', SEMBOL_DESENI);
 }
 
 function dosyaListesi(deger) {
@@ -360,11 +376,241 @@ async function ripwireUygula(baglam, istek = {}) {
   return sonucYaz('ripwire', eylem, sonuc, istek.tam === true);
 }
 
+function turkceKatla(metin) {
+  return String(metin || '')
+    .replace(/İ/g, 'i')
+    .toLowerCase()
+    .replace(/[ğüşıöç]/g, (h) => ({ ğ: 'g', ü: 'u', ş: 's', ı: 'i', ö: 'o', ç: 'c' }[h]));
+}
+
+function tirnakTemizle(deger) {
+  return String(deger || '').trim().replace(/^["'](.*)["']$/, '$1').trim();
+}
+
+function kararSatiriCikar(govde) {
+  const satirlar = String(govde || '').split('\n');
+  const dogrudan = satirlar.find((s) => /^decided\s*:/i.test(s.trim()));
+  if (dogrudan) return dogrudan.trim().replace(/^decided\s*:\s*/i, '').trim();
+  const baslik = satirlar.findIndex((s) => /^#{1,4}\s*decided\b/i.test(s.trim()));
+  if (baslik >= 0) {
+    const sonraki = satirlar.slice(baslik + 1).find((s) => s.trim() && !s.trim().startsWith('#'));
+    if (sonraki) return sonraki.trim().replace(/^[-*]\s*/, '').trim();
+  }
+  const ilk = satirlar.find((s) => s.trim() && !s.trim().startsWith('#'));
+  return ilk ? ilk.trim().replace(/^[-*]\s*/, '').trim() : '';
+}
+
+function ogrenmeDosyasiOku(yol, dosya, kapsam) {
+  let ham;
+  try { ham = fs.readFileSync(yol, 'utf8').replace(/\r\n?/g, '\n'); } catch { return null; }
+  const fm = ham.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!fm) return null;
+  const alan = (ad) => {
+    const m = fm[1].match(new RegExp('^' + ad + '\\s*:\\s*(.+)$', 'm'));
+    return m ? tirnakTemizle(m[1]) : '';
+  };
+  const baslik = alan('title');
+  if (!baslik) return null;
+  const durum = alan('status') || 'active';
+  const govde = fm[2].trim();
+  const tarih = (dosya.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+  return {
+    id: alan('id'),
+    dosya,
+    kapsam,
+    tarih,
+    baslik,
+    durum,
+    replaces: alan('replaces'),
+    touches: alan('touches'),
+    karar: kararSatiriCikar(govde),
+    govde
+  };
+}
+
+function ogrenmeSatiri(kayit) {
+  const hamKarar = kayit.karar.replace(/\s+/g, ' ').trim();
+  const karar = hamKarar.length > OGRENME_KARAR_SINIRI ? hamKarar.slice(0, OGRENME_KARAR_SINIRI - 1).trimEnd() + '…' : hamKarar;
+  return '- [' + kayit.kapsam + '] ' + kayit.baslik + (karar ? ': ' + karar : '');
+}
+
+function ogrenmeListesiniSinirla(kayitlar, maksBayt) {
+  const satirlar = [];
+  let boyut = 0;
+  for (let i = 0; i < kayitlar.length; i++) {
+    const satir = ogrenmeSatiri(kayitlar[i]);
+    const kalan = kayitlar.length - i - 1;
+    const dipnot = kalan > 0 ? '\n(+' + kalan + ' diğer; trail eylem="oku" ile ara)' : '';
+    const ekBayt = Buffer.byteLength((satirlar.length ? '\n' : '') + satir, 'utf8');
+    if (boyut + ekBayt + Buffer.byteLength(dipnot, 'utf8') > maksBayt) {
+      if (!satirlar.length) {
+        const kesik = Buffer.from(satir, 'utf8').subarray(0, Math.max(0, maksBayt - Buffer.byteLength(dipnot, 'utf8') - 1)).toString('utf8').replace(/\uFFFD+$/, '').trimEnd();
+        satirlar.push(kesik + '…');
+      }
+      const ekKalan = kayitlar.length - satirlar.length;
+      if (ekKalan > 0) satirlar.push('(+' + ekKalan + ' diğer; trail eylem="oku" ile ara)');
+      return { metin: satirlar.join('\n'), gosterilen: satirlar.filter((s) => s.startsWith('- ')).length, kesildi: true };
+    }
+    satirlar.push(satir);
+    boyut += ekBayt;
+  }
+  return { metin: satirlar.join('\n'), gosterilen: kayitlar.length, kesildi: false };
+}
+
+// Repo ve kişisel .trail/learnings/*.md kayıtlarını replaces zincirini çözerek ve bayt sınırına uyarak okur.
+export function ogrenmeleriOku(dizin, { home = os.homedir(), sorgu = '', maksBayt = OGRENME_OZET_BAYT } = {}) {
+  const kaynaklar = [];
+  const gorulen = new Set();
+  const ekle = (kok, kapsam) => {
+    const klasor = path.join(kok, '.trail', 'learnings');
+    let gercek = klasor;
+    try { gercek = fs.realpathSync(klasor); } catch { return; }
+    if (gorulen.has(gercek)) return;
+    gorulen.add(gercek);
+    let girdiler = [];
+    try { girdiler = fs.readdirSync(gercek); } catch { return; }
+    for (const dosya of girdiler) {
+      if (!dosya.endsWith('.md')) continue;
+      const kayit = ogrenmeDosyasiOku(path.join(gercek, dosya), dosya, kapsam);
+      if (kayit) kaynaklar.push(kayit);
+    }
+  };
+  if (dizin) ekle(dizin, 'repo');
+  if (home) ekle(home, 'kişisel');
+  const aktifler = kaynaklar.filter((k) => k.durum === 'active');
+  const devralinanlar = new Set();
+  for (const k of aktifler) {
+    if (!k.replaces) continue;
+    for (const parca of k.replaces.split(',').map((s) => tirnakTemizle(s)).filter(Boolean)) {
+      devralinanlar.add(parca);
+      devralinanlar.add(path.basename(parca));
+      devralinanlar.add(path.basename(parca, '.md'));
+    }
+  }
+  let gunceller = aktifler.filter((k) => !devralinanlar.has(k.id) && !devralinanlar.has(k.dosya) && !devralinanlar.has(path.basename(k.dosya, '.md')));
+  gunceller.sort((a, b) => (b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya)));
+  const katliSorgu = turkceKatla(sorgu).trim();
+  if (katliSorgu) {
+    gunceller = gunceller.filter((k) => turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' ')).includes(katliSorgu));
+  }
+  const sinirli = ogrenmeListesiniSinirla(gunceller, maksBayt);
+  return { toplam: gunceller.length, gosterilen: sinirli.gosterilen, kesildi: sinirli.kesildi, kayitlar: gunceller, metin: sinirli.metin };
+}
+
+function dosyaYoluAl(deger, ad) {
+  return desenliMetinAl(deger, ad, DOSYA_DESENI, true);
+}
+
+function limitAl(deger) {
+  if (deger === undefined || deger === null || deger === '') return undefined;
+  const sayi = Number(deger);
+  if (!Number.isInteger(sayi) || sayi < 1 || sayi > 50) throw new Error('`limit` 1-50 arası tam sayı olmalı');
+  return sayi;
+}
+
+function derinlikAl(deger) {
+  if (deger === undefined || deger === null || deger === '') return undefined;
+  if (deger === 'all' || deger === 'full') return 'all';
+  const sayi = Number(deger);
+  if (!Number.isInteger(sayi) || sayi < 1 || sayi > 20) throw new Error('`derinlik` 1-20 arası tam sayı ya da "all" olmalı');
+  return sayi;
+}
+
+// Grafik eylemlerini hem sıcak MCP callTool hem CLI yedeği için tek doğrulama noktasında hazırlar.
+function trailGrafikIstegi(eylem, istek) {
+  const mcpArg = {};
+  if (eylem === 'harita') return { mcpArg, cliArg: ['map'] };
+  const yol = istek.yol !== undefined && istek.yol !== '' ? dosyaYoluAl(istek.yol, 'yol') : '';
+  if (eylem === 'ara') {
+    const sorgu = metinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, true);
+    const limit = limitAl(istek.limit);
+    mcpArg.query = sorgu;
+    const cliArg = ['ask', '--source'];
+    if (limit !== undefined) { mcpArg.limit = limit; cliArg.push('--limit', String(limit)); }
+    if (istek.tam === true) { mcpArg.full = true; cliArg.push('--full'); }
+    if (yol) { mcpArg.in = yol; cliArg.push('--in', yol); }
+    cliArg.push(sorgu);
+    return { mcpArg, cliArg };
+  }
+  if (eylem === 'hepsi') {
+    const sorgu = metinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, true);
+    mcpArg.pattern = sorgu;
+    const cliArg = ['grep'];
+    if (istek.sabit === true) { mcpArg.fixed = true; cliArg.push('--fixed'); }
+    if (yol) { mcpArg.in = yol; cliArg.push('--in', yol); }
+    cliArg.push(sorgu);
+    return { mcpArg, cliArg };
+  }
+  if (eylem === 'sembol') {
+    const dosya = dosyaYoluAl(istek.dosya, 'dosya');
+    mcpArg.file = dosya;
+    return { mcpArg, cliArg: ['skeleton', dosya] };
+  }
+  const sembol = sembolAl(istek.sembol);
+  const yon = istek.yon === 'out' ? 'out' : (istek.yon === undefined || istek.yon === '' || istek.yon === 'in' ? 'in' : '');
+  if (!yon) throw new Error('`yon` geçersiz: in ya da out olmalı');
+  const derinlik = derinlikAl(istek.derinlik);
+  mcpArg.symbol = sembol;
+  const cliArg = ['callers'];
+  if (yon === 'out') { mcpArg.direction = 'out'; cliArg.push('--direction', 'out'); }
+  if (derinlik !== undefined) { mcpArg.depth = derinlik; cliArg.push('--depth', String(derinlik)); }
+  if (yol) { mcpArg.in = yol; cliArg.push('--in', yol); }
+  cliArg.push(sembol);
+  return { mcpArg, cliArg };
+}
+
+// @trailhq/trail-code iç tools.js modülünü süreç ömrünce bir kez yükler; başarısızsa null önbellekler.
+async function trailSicakModulAl(baglam, arac) {
+  if (baglam.trailModul.yuklendi) return baglam.trailModul.deger;
+  baglam.trailModul.yuklendi = true;
+  try {
+    let mod;
+    if (typeof baglam.trailModulYukle === 'function') mod = await baglam.trailModulYukle(arac);
+    else {
+      const giris = arac && Array.isArray(arac.on) ? arac.on[0] : '';
+      if (!giris || !/trail\.js$/i.test(giris)) throw new Error('trail JS girdisi çözülemedi');
+      const toolsYolu = path.resolve(path.dirname(giris), '..', 'mcp', 'tools.js');
+      if (!fs.existsSync(toolsYolu)) throw new Error('mcp/tools.js yok: ' + toolsYolu);
+      mod = await import(pathToFileURL(toolsYolu).href);
+    }
+    if (!mod || typeof mod.callTool !== 'function') throw new Error('callTool bulunamadı');
+    baglam.trailModul.deger = mod;
+  } catch (e) {
+    process.stderr.write('[yerel-araclar] trail sıcak modül yüklenemedi, CLI yedeğine düşülüyor: ' + hataMesaji(e) + '\n');
+    baglam.trailModul.deger = null;
+  }
+  return baglam.trailModul.deger;
+}
+
+async function trailGrafikUygula(baglam, eylem, istek, dizin, arac) {
+  const { mcpArg, cliArg } = trailGrafikIstegi(eylem, istek);
+  const mod = await trailSicakModulAl(baglam, arac);
+  if (mod) {
+    try {
+      const yanit = await mod.callTool(dizin, TRAIL_GRAFIK_ARACLARI[eylem], mcpArg);
+      return sonucYaz('trail', eylem, { kod: yanit && yanit.isError ? 1 : 0, cikti: String((yanit && yanit.text) || '') }, istek.tam === true);
+    } catch (e) {
+      process.stderr.write('[yerel-araclar] trail sıcak çağrı hatası, CLI yedeğine düşülüyor: ' + hataMesaji(e) + '\n');
+    }
+  }
+  const sonuc = await calistirAraci(baglam.calistirFn, arac, [...cliArg, dizin], dizin, istek.zamanAsimi);
+  return sonucYaz('trail', eylem, sonuc, istek.tam === true);
+}
+
+function trailOkuUygula(baglam, istek, dizin) {
+  const sorgu = istegeBagliMetinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, null, 'geçersiz (en çok ' + GOREV_SINIRI + ' karakter, satır sonu yok)');
+  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OZET_BAYT;
+  const ozet = ogrenmeleriOku(dizin, { home: baglam.home || os.homedir(), sorgu, maksBayt });
+  return { arac: 'trail', eylem: 'oku', kod: 0, cikti: ozet.metin || 'Aktif öğrenme kaydı yok.' };
+}
+
 async function trailUygula(baglam, istek = {}) {
   const eylem = trailEylemi(istek);
   if (!TRAIL_EYLEMLERI.includes(eylem)) throw new Error('trail eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + TRAIL_EYLEMLERI.join(', ') + '; `baslik`/`metin` verilirse not varsayılır');
   const dizin = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  if (eylem === 'oku') return trailOkuUygula(baglam, istek, dizin);
   const arac = aracCoz(baglam.bulFn, 'trail');
+  if (Object.hasOwn(TRAIL_GRAFIK_ARACLARI, eylem)) return trailGrafikUygula(baglam, eylem, istek, dizin, arac);
   let sonuc;
   if (eylem === 'not') {
     const argumanlar = ['note', '--title', metinAl(istek.baslik, 'baslik', BASLIK_SINIRI, true), '-m', metinAl(istek.metin, 'metin', METIN_SINIRI, true)];
@@ -418,6 +664,8 @@ export function yerelAraclar(secenek = {}) {
     home: secenek.home,
     calistirFn,
     bulFn,
+    trailModulYukle: secenek.trailModulYukle,
+    trailModul: { yuklendi: false, deger: null },
     varsayilanDizin: () => secenek.dizin || process.cwd(),
     ripwireYardim: { sozu: null }
   };

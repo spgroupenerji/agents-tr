@@ -66,7 +66,7 @@ test('manifest: gerçek manifest geçerli ve çekirdek/opsiyonel satırları kap
   for (const zorunlu of ['context7', 'trail', 'context-mode', 'chrome-devtools', 'agent-browser', 'serena', 'ripwire', 'fastsh', 'beceri-ponytail', 'beceri-simplify-codebase', 'beceri-vibesec', 'beceri-superpowers']) {
     assert.ok(idler.has(zorunlu), 'eksik bileşen: ' + zorunlu);
   }
-  for (const opsiyonel of ['sp-skills', 'officecli', 'docling', 'poline']) assert.ok(idler.has(opsiyonel), 'eksik opsiyonel: ' + opsiyonel);
+  for (const opsiyonel of ['sp-skills', 'officecli', 'docling', 'poline', 'obsidian-skills']) assert.ok(idler.has(opsiyonel), 'eksik opsiyonel: ' + opsiyonel);
   const bozuk = structuredClone(manifest);
   bozuk.bilesenler.push({ ...bozuk.bilesenler[0], id: 'context7' });
   assert.ok(manifestDogrula(bozuk).some((h) => h.includes('Yinelenen bileşen')));
@@ -92,7 +92,7 @@ test('sürüm karşılaştırma ve kararlı etiket filtresi', () => {
 
 test('opsiyonel seçimi ve bilinen beceri adları', () => {
   const manifest = manifestOku();
-  assert.deepEqual(opsiyonellerCoz(manifest, 'hepsi'), ['sp-skills', 'officecli', 'docling', 'poline']);
+  assert.deepEqual(opsiyonellerCoz(manifest, 'hepsi'), ['sp-skills', 'officecli', 'docling', 'poline', 'obsidian-skills']);
   assert.deepEqual(opsiyonellerCoz(manifest, 'hic'), []);
   assert.deepEqual(opsiyonellerCoz(manifest, 'officecli, poline'), ['officecli', 'poline']);
   assert.throws(() => opsiyonellerCoz(manifest, 'bilinmeyen'), /Bilinmeyen opsiyonel/);
@@ -313,4 +313,35 @@ test('kurulum uçtan uca: yerel git deposundan beceri kurulur, durum yazılır, 
   assert.equal(ikinci.basarili, true);
   assert.equal(ikinci.uygulanan.find((u) => u.id === 'g').islem, 'ayni');
   assert.equal(ikinci.plan.bilesenler.find((b) => b.id === 'g').durum, 'ayni');
+});
+
+test('kurulumCalistir: opsiyonellerEkle mevcut seçimi korur, yenisini ekler ve --opsiyoneller çakışmasını reddeder', async (t) => {
+  const repo = gitDepo(t, (d, g) => {
+    yaz(path.join(d, 'plugins', 'obsidian', 'skills', 'obsidian-cli', 'SKILL.md'), '# cli\n');
+    yaz(path.join(d, 'plugins', 'obsidian', 'skills', 'defuddle', 'SKILL.md'), '# defuddle\n');
+    g(['add', '-A']);
+    g(['commit', '-m', 'obsidian']);
+    g(['tag', '1.2.4']);
+  });
+  const manifest = {
+    surum: 1,
+    opsiyoneller: [
+      { id: 'mevcut', ad: 'Mevcut', bilesenler: ['mevcut'] },
+      { id: 'obsidian-skills', ad: 'Obsidian skills', bilesenler: ['obsidian-skills'] }
+    ],
+    tarayici: { ayarYolu: ['.agents', 'tarayici.json'], varsayilanPortlar: { alt: 9222, ust: 9228 }, arkaPlanSekmeleri: true },
+    bilesenler: [
+      { id: 'mevcut', ad: 'Mevcut', tur: 'skill-git', kapsam: 'opsiyonel', opsiyonel: 'mevcut', repo: pathToFileURL(repo.dizin).href, ref: 'son-etiket', beceriler: [{ tip: 'secili-dizinler', dizin: 'plugins/obsidian/skills', adlar: ['obsidian-cli'] }] },
+      { id: 'obsidian-skills', ad: 'Obsidian skills', tur: 'skill-git', kapsam: 'opsiyonel', opsiyonel: 'obsidian-skills', repo: pathToFileURL(repo.dizin).href, ref: 'son-etiket', beceriler: [{ tip: 'secili-dizinler', dizin: 'plugins/obsidian/skills', adlar: ['obsidian-cli'] }] }
+    ]
+  };
+  const ev = gecici(t);
+  const kok = path.join(ev, '.agents', 'agents-tr');
+  await assert.rejects(() => kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'hic', opsiyonellerEkle: 'obsidian-skills' }), /birlikte kullanılamaz/);
+  const ilk = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'mevcut' });
+  assert.deepEqual(ilk.durum.opsiyoneller, ['mevcut']);
+  const ikinci = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyonellerEkle: 'obsidian-skills' });
+  assert.deepEqual(ikinci.durum.opsiyoneller, ['mevcut', 'obsidian-skills']);
+  assert.equal(fs.existsSync(path.join(ev, '.agents', 'skills', 'obsidian-cli', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(ev, '.agents', 'skills', 'defuddle', 'SKILL.md')), false);
 });
