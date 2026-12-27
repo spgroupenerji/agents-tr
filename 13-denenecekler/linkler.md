@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612252126"
+version: "v202612280158"
 ---
 
 # Bağlantılar
@@ -26,6 +26,9 @@ version: "v202612252126"
 - https://github.com/karpathy/autoresearch
 - https://github.com/citrolabs/ego-lite
 - https://github.com/microsoft/playwright-mcp
+
+## 2. Beceri, Prompt ve Hazır Araç Repoları
+
 - https://prompt-motion.com
 - https://github.com/nidhinjs/prompt-master
 - https://github.com/f/prompts.chat
@@ -42,11 +45,17 @@ version: "v202612252126"
 - https://github.com/latent-spaces/brag
 - https://github.com/deanpeters/Product-Manager-Skills
 - https://github.com/mvanhorn/last30days-skill
+
+## 3. Katalog ve Liste Kaynakları
+
 - https://github.com/public-apis/public-apis
 - https://github.com/sindresorhus/awesome
 - https://github.com/morluto/awesome-reverse-engineering
 - https://github.com/chatwoot/chatwoot
 - https://github.com/grafana/grafana
+
+## 4. Hazır Uygulama ve Servisler
+
 - https://github.com/OpenCut-app/OpenCut
 - https://gitdiagram.com/
 - https://whatships.com/
@@ -61,12 +70,21 @@ version: "v202612252126"
 - https://github.com/Acly/krita-ai-diffusion
 - https://github.com/eyaprak/skills/tree/main/hyperframes-studio
 - https://github.com/every-app/open-seo
+
+## 5. Ön Yüz, Tasarım ve Performans Araçları
+
 - https://lenis.dev/
 - https://spline.design/
 - https://pagespeed.web.dev/
 - https://svgl.app/
 - https://github.com/greensock/gsap-skills
 - https://github.com/meta/astryx
+
+## 6. API Tersine Mühendislik ve Site→API Araçları
+
 - https://github.com/kalil0321/reverse-api-engineer
 - https://github.com/goodnight000/api-anything
+
+## 7. Güvenlik ve Tersine Mühendislik Koruması
+
 - https://github.com/qybaihe/bla

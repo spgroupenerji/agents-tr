@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612280113"
+version: "v202612280158"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -283,7 +283,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612280113 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612280158 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612280113 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612280113 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -327,9 +327,9 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612261630 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612280113 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`13-denenecekler/`](13-denenecekler/) | v202612252126 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612252126 | Aynı havuzun bağlantı listesi |
+| [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612280158 | Aynı havuzun bağlantı listesi |
 | [`14-alternatifler/`](14-alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612210309 | Aynı havuzun bağlantı listesi |
+| [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612280158 | Aynı havuzun bağlantı listesi |
 | [`15-dokumantasyon/`](15-dokumantasyon/) | v202612252236 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
 | [`15-dokumantasyon/linkler.md`](15-dokumantasyon/linkler.md) | v202612252236 | Resmî dokümantasyon bağlantı listesi |
 
