@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { dosyaYaz as yaz } from './yardimci.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,10 +16,6 @@ function geciciDizin(t, onek = 'cli-test-') {
   return dizin;
 }
 
-function yaz(dosya, icerik) {
-  fs.mkdirSync(path.dirname(dosya), { recursive: true });
-  fs.writeFileSync(dosya, icerik, 'utf8');
-}
 
 function stub(ad, govde) {
   return [
@@ -270,6 +267,29 @@ test('cli sync: kalıcı klonun origin etiketlerini çeker ve yeni etikete geçe
   assert.equal(rapor.tag, 'v202612260901');
   assert.equal(fs.readFileSync(path.join(kok, 'olcum.mjs'), 'utf8'), '// yeni\n');
   assert.equal(fs.readFileSync(path.join(kok, 'surum.txt'), 'utf8').trim(), 'v202612260901');
+});
+
+test('cli sync --kuru-calisma: takma ad da kuru çalıştırır, hiçbir dosya yazmaz', (t) => {
+  const fixture = fixtureDepo(t);
+  const o = ortam(t, fixture);
+  const r = cli(syncArgs(o, ['--kuru-calisma', '--json']), { log: o.log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).kuruCalisma, true);
+  assert.equal(fs.existsSync(path.join(o.kok, 'olcum.mjs')), false);
+  assert.equal(fs.existsSync(path.join(o.kok, 'surum.txt')), false);
+  assert.equal(fs.existsSync(path.join(o.ev, '.zcode', 'cli', 'config.json')), false);
+});
+
+test('cli runtime --kuru-calisma: takma ad da kuru çalıştırır, hiçbir dosya yazmaz', (t) => {
+  const fixture = fixtureDepo(t);
+  const ev = geciciDizin(t, 'cli-runtime-ev-');
+  const kok = geciciDizin(t, 'cli-runtime-kok-');
+  const log = path.join(geciciDizin(t, 'cli-runtime-log-'), 'stub.log');
+  const r = cli(['runtime', '--depo', fixture.depo, '--ev', ev, '--kok', kok, '--tag', fixture.etiket, '--kuru-calisma', '--maskesiz', '--json'], { log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).kuruCalisma, true);
+  assert.equal(fs.existsSync(path.join(kok, 'olcum.mjs')), false);
+  assert.equal(fs.existsSync(path.join(kok, 'surum.txt')), false);
 });
 
 test('cli runtime: yalnız runtime kopyalar, config yazmaz; --check hiçbir şey yazmaz', (t) => {

@@ -58,6 +58,8 @@ const YARDIMCI_DIL_UZANTILARI = Object.freeze({
 });
 const DIL_TARAMA_DERINLIGI = 6;
 const DIL_TARAMA_SINIRI = 4000;
+const DIL_DIZIN_SINIRI = 200;
+const DIL_KLASOR_SINIRI = 2000;
 const DIL_ATLA = new Set(['.git', 'node_modules', '.serena', '.trail', 'graft', 'dist', 'build', 'coverage', '.venv', 'venv', '__pycache__', 'vendor']);
 
 // Proje dosyalarından Serena dil sunucusu kimliklerini çıkarır: bilinen uzantılar, sınırlı gezinme; hata sessizce yok sayılır.
@@ -70,22 +72,36 @@ function dosyaDilEkle(girdi, ana, yardimci) {
   return 1;
 }
 
-export function projeDilSunuculari(dizin) {
+// Proje dosyalarından Serena dil sunucusu kimliklerini çıkarır: genişlik öncelikli, dizin başı örneklemeli gezinme; tek bir dizin sınırı dolduramaz, üst dizinlerin tümü örneklenir.
+// Dizin başı örnekleme kesilme sayılmaz; genel dosya ya da klasör sınırı dolarsa `kesildi` doğrudur. Okuma hatası sessizce yok sayılır.
+export function projeDilTaramasi(dizin, { sinir = DIL_TARAMA_SINIRI, dizinSiniri = DIL_DIZIN_SINIRI, klasorSiniri = DIL_KLASOR_SINIRI } = {}) {
   const ana = new Set();
   const yardimci = new Set();
   let sayac = 0;
-  const gez = (klasor, derinlik) => {
+  let klasorSayaci = 0;
+  let kesildi = false;
+  const sira = [[dizin, 0]];
+  while (sira.length) {
+    if (klasorSayaci >= klasorSiniri) { kesildi = true; break; }
+    klasorSayaci++;
+    const [klasor, derinlik] = sira.shift();
     let girdiler;
-    try { girdiler = fs.readdirSync(klasor, { withFileTypes: true }); } catch { return; }
+    try { girdiler = fs.readdirSync(klasor, { withFileTypes: true }); } catch { continue; }
+    let dizinSayaci = 0;
     for (const girdi of girdiler) {
-      if (sayac >= DIL_TARAMA_SINIRI) return;
       if (girdi.isDirectory()) {
-        if (derinlik < DIL_TARAMA_DERINLIGI && !girdi.name.startsWith('.') && !DIL_ATLA.has(girdi.name)) gez(path.join(klasor, girdi.name), derinlik + 1);
+        if (derinlik < DIL_TARAMA_DERINLIGI && !girdi.name.startsWith('.') && !DIL_ATLA.has(girdi.name)) sira.push([path.join(klasor, girdi.name), derinlik + 1]);
         continue;
       }
-      if (girdi.isFile()) sayac += dosyaDilEkle(girdi, ana, yardimci);
+      if (!girdi.isFile() || dizinSayaci >= dizinSiniri) continue;
+      if (sayac >= sinir) { kesildi = true; sira.length = 0; break; }
+      dizinSayaci++;
+      sayac += dosyaDilEkle(girdi, ana, yardimci);
     }
-  };
-  gez(dizin, 0);
-  return [...(ana.size ? ana : yardimci)].sort();
+  }
+  return { diller: [...(ana.size ? ana : yardimci)].sort(), kesildi };
+}
+
+export function projeDilSunuculari(dizin) {
+  return projeDilTaramasi(dizin).diller;
 }

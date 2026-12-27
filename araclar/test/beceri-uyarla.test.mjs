@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UYARLAMA_BASI, UYARLAMA_SONU, beceriDenetle, beceriUyarla } from '../beceri-uyarla.mjs';
+import { geciciDizin } from './yardimci.mjs';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
 
 function beceriKoku(t) {
-  const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-beceri-uyarla-'));
+  const kok = geciciDizin(t, 'sp-beceri-uyarla-');
   fs.mkdirSync(path.join(kok, 'iz'), { recursive: true });
   fs.writeFileSync(path.join(kok, 'iz', 'durum.txt'), 'hazir');
-  t.after(() => fs.rmSync(kok, { recursive: true, force: true }));
   return kok;
 }
 

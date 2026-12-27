@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { komutYoluBul, shimIcinScript } from '../tarayici/komut.mjs';
-import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilTaramasi } from './serena-sabitleri.mjs';
 
 export const CALISMA_ZAMAN_ASIMI_MS = 60000;
 export const INSA_ZAMAN_ASIMI_MS = 180000;
@@ -113,9 +113,10 @@ export function serenaProjeDurumu(dizin) {
     : eksik.length
       ? 'excluded_tools: ' + harici.join(', ') + '; eksik: ' + eksik.join(', ')
       : 'excluded_tools: ' + harici.join(', ');
-  const eksikDiller = projeDilSunuculari(dizin).filter((dil) => !diller.includes(dil));
+  const tarama = projeDilTaramasi(dizin);
+  const eksikDiller = tarama.diller.filter((dil) => !diller.includes(dil));
   const kapsamUyarisi = eksikDiller.length
-    ? 'eksik dil sunucusu: ' + eksikDiller.join(', ') + ' (proje dosyalarında var; language_servers: ' + diller.join(', ') + '); serena-proje.mjs --proje <dizin> çalıştırıp yeni oturum aç'
+    ? 'eksik dil sunucusu: ' + eksikDiller.join(', ') + ' (proje dosyalarında var; language_servers: ' + diller.join(', ') + (tarama.kesildi ? '; tarama sınırlandı, liste eksik olabilir' : '') + '); serena-proje.mjs --proje <dizin> çalıştır ve yeni oturum aç (activate_project project.yml\'i yeniden okumaz; ölçüm 2026-12-27)'
     : '';
   return { durum: 'yapilandirilmis', not: 'dil sunucuları: ' + diller.join(', ') + '; ' + SERENA_HAZIR_NOTU, excludedNotu, kapsamUyarisi };
 }
@@ -262,6 +263,29 @@ function dizinCoz(dizin, varsayilanDizin) {
   return secili;
 }
 
+// Git deposu tespiti: dizinden yukarı ilk .git (dizin ya da dosya); alt dizinden çalıştırılan köprü de depoyu bulsun diye tam zincir taranır.
+export function gitDeposuMu(dizin) {
+  let suAn = path.resolve(dizin);
+  while (true) {
+    if (fs.existsSync(path.join(suAn, '.git'))) return true;
+    const ust = path.dirname(suAn);
+    if (ust === suAn) return false;
+    suAn = ust;
+  }
+}
+
+// Ölçüm (2026-12-27, ripwire 0.7.3): git dışı dizinde dosyasız `--test-gate` ve `--quality-delta` çıkış 1 verir; dosya kipli `--test-gate=F1` git dışında da çalışır.
+const UYGULANAMAZ_ETIKETI = '[uygulanamaz] ';
+const KALITE_GITDISI_NOTU = 'git deposu değil: HEAD\'e göre kalite farkı ölçülemez; değişen dosyalarla `kapi` kullan.';
+const KAPI_GITDISI_NOTU = 'dosya listesi gerekli: git deposu olmadığından dosyasız `kapi` git diff kipine düşemez; değişen dosyaları `dosyalar` ile ver.';
+
+// Git dışı dizinde HEAD tabanlı kapı ham hataya düşmeden açık yapılandırılmış sonuç döner; dosya kipli kapi null ile normal akışa bırakılır.
+function kapiGitdisiSonucu(eylem, istek) {
+  if (eylem === 'kapi' && dosyaListesi(istek.dosyalar).length) return null;
+  const metin = eylem === 'kalite_kapi' ? KALITE_GITDISI_NOTU : KAPI_GITDISI_NOTU;
+  return { arac: 'ripwire', eylem, kod: 0, durum: 'uygulanamaz', cikti: UYGULANAMAZ_ETIKETI + metin };
+}
+
 function aracCoz(bulFn, ad) {
   const arac = bulFn(ad);
   if (!arac) throw new Error(ad + ' bulunamadı; KURULUM.md\'deki ' + ad + ' satırını kur (PATH ya da ' + (ad === 'ripwire' ? 'RIPWIRE_BIN' : 'TRAIL_BIN') + ').');
@@ -324,6 +348,11 @@ async function ripwireUygula(baglam, istek = {}) {
   const eylem = String(istek.eylem || '');
   if (!RIPWIRE_EYLEMLERI.includes(eylem)) throw new Error('ripwire eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + RIPWIRE_EYLEMLERI.join(', '));
   const dizin = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  if ((eylem === 'kapi' || eylem === 'kalite_kapi') && !gitDeposuMu(dizin)) {
+    if (eylem === 'kalite_kapi') kaliteTabanAl(istek.taban);
+    const gitdisi = kapiGitdisiSonucu(eylem, istek);
+    if (gitdisi) return gitdisi;
+  }
   let arac = null;
   const aracGerek = () => arac || (arac = aracCoz(baglam.bulFn, 'ripwire'));
   const argumanlar = await ripwireArgumanlari(baglam, eylem, istek, dizin, aracGerek);

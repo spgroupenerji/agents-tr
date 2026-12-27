@@ -94,6 +94,7 @@ function kokOrtami(t) {
   fs.mkdirSync(path.join(kok, 'yerel'), { recursive: true });
   fs.mkdirSync(path.join(kok, 'tarayici'), { recursive: true });
   fs.writeFileSync(path.join(kok, 'yerel', 'yerel-araclar.mjs'), '// fixture');
+  fs.writeFileSync(path.join(kok, 'yerel', 'ag-kancasi.mjs'), '// fixture');
   for (const ad of ['tarayici.mjs', 'cekirdek.mjs', 'komut.mjs', 'disarida.mjs']) fs.writeFileSync(path.join(kok, 'tarayici', ad), '// fixture');
   fs.writeFileSync(path.join(kok, 'kapanis-denetle.mjs'), '// fixture');
   const appdata = geciciDizin(t, 'yaz-npm');
@@ -328,7 +329,7 @@ test('antigravityKancalariBirlestir: fastsh-enforce aynen kalır; agents-tr-kapa
   const bos = antigravityKancalariBirlestir({ 'fastsh-enforce': fastshEnforce }, hedef);
   assert.deepEqual(bos.kancalar['fastsh-enforce'], fastshEnforce);
   assert.deepEqual(bos.kancalar['agents-tr-kapanis'], hedef['agents-tr-kapanis']);
-  assert.deepEqual(bos.eklenen, ['agents-tr-kapanis']);
+  assert.deepEqual(bos.eklenen, ['agents-tr-kapanis', 'agents-tr-cwd']);
   assert.equal(bos.guncellenen.length, 0);
 
   const eski = { 'agents-tr-kapanis': { Stop: [{ type: 'command', command: '"C:\\eski\\node.exe" "C:\\eski\\kapanis.mjs"' }] } };

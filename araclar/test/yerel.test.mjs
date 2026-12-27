@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SUPERPOWERS_BECERILERI, aracKomutu, hazirlikOlc, kisalt, varsayilanCalistir, yerelAraclar } from '../yerel/yerel-cekirdek.mjs';
-import { ARACLAR, duzenKapisi, kancaCiktisi, talimatMetni } from '../yerel/yerel-araclar.mjs';
+import { ARACLAR, duzenKapisi, kancaCiktisi, talimatMetni, talimatYinelemeHatasi } from '../yerel/yerel-araclar.mjs';
 import { komutYoluBul } from '../tarayici/komut.mjs';
 import * as modul from '../yerel/araclar.mjs';
 
@@ -95,22 +95,24 @@ test('ripwire etki ve test_sec: sembol ve dosya listesi doğrulanır', async () 
   await assert.rejects(araclar.ripwire({ eylem: 'test_sec', dosyalar: [], dizin: os.tmpdir() }), /en az bir dosya/);
 });
 
-test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar verilirse --test-gate=liste', async () => {
+test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar verilirse --test-gate=liste', async (t) => {
+  const d = geciciDizin(t);
+  fs.mkdirSync(path.join(d, '.git'));
   const s = sahte([{ kod: 4, cikti: 'kapsanmayan etki' }]);
   const araclar = yerelAraclar(s);
-  const sonuc = await araclar.ripwire({ eylem: 'kapi', dizin: os.tmpdir() });
+  const sonuc = await araclar.ripwire({ eylem: 'kapi', dizin: d });
   assert.equal(sonuc.kod, 4);
   assert.match(sonuc.cikti, /kapsanmayan etki/);
   const s2 = sahte([{ cikti: 'ok' }]);
-  await yerelAraclar(s2).ripwire({ eylem: 'kapi', dosyalar: ['a.js'], dizin: os.tmpdir() });
-  assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', os.tmpdir(), '--test-gate=a.js']);
+  await yerelAraclar(s2).ripwire({ eylem: 'kapi', dosyalar: ['a.js'], dizin: d });
+  assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', d, '--test-gate=a.js']);
   await assert.rejects(
-    yerelAraclar(sahte()).ripwire({ eylem: 'test_sec', dosyalar: Array.from({ length: 21 }, (_, i) => 'a' + i + '.js'), dizin: os.tmpdir() }),
+    yerelAraclar(sahte()).ripwire({ eylem: 'test_sec', dosyalar: Array.from({ length: 21 }, (_, i) => 'a' + i + '.js'), dizin: d }),
     /dosyasız `kapi`/
   );
 });
 
-test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez, argümanlar doğru', async () => {
+test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez, argümanlar doğru', async (t) => {
   const sema = ARACLAR.find((a) => a.name === 'ripwire').inputSchema;
   assert.deepEqual(sema.properties.eylem.enum, ['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri']);
   assert.equal(typeof sema.properties.taban, 'object');
@@ -123,7 +125,8 @@ test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez,
     { cikti: 'silme' }
   ]);
   const araclar = yerelAraclar(s);
-  const d = os.tmpdir();
+  const d = geciciDizin(t);
+  fs.mkdirSync(path.join(d, '.git'));
   const duzen = await araclar.ripwire({ eylem: 'duzen_kontrol', sembol: 'Sinif.metot', dizin: d });
   assert.equal(duzen.eylem, 'duzen_kontrol');
   assert.equal(duzen.cikti, 'duzen');
@@ -148,9 +151,11 @@ test('ripwire duzen_kontrol/kalite_kapi/silme_kontrol: yetenek denetimi bir kez,
   await assert.rejects(araclar.ripwire({ eylem: 'kalite_kapi', taban: '--x', dizin: d }), /taban.*geçersiz/);
 });
 
-test('ripwire yeni eylem: desteklemeyen sürümde net Türkçe hata, ikinci komut koşmaz', async () => {
+test('ripwire yeni eylem: desteklemeyen sürümde net Türkçe hata, ikinci komut koşmaz', async (t) => {
+  const d = geciciDizin(t);
+  fs.mkdirSync(path.join(d, '.git'));
   const s = sahte([{ cikti: '--for --impact --affected --test-gate' }]);
-  await assert.rejects(yerelAraclar(s).ripwire({ eylem: 'kalite_kapi', dizin: os.tmpdir() }), /desteklemiyor.*destekleyen bir sürüme/);
+  await assert.rejects(yerelAraclar(s).ripwire({ eylem: 'kalite_kapi', dizin: d }), /desteklemiyor.*destekleyen bir sürüme/);
   assert.equal(s.komutlar.length, 1);
   const s2 = sahte([{ kod: 1, cikti: 'yardım okunamadı' }]);
   await assert.rejects(yerelAraclar(s2).ripwire({ eylem: 'silme_kontrol', sembol: 'Foo', dizin: os.tmpdir() }), /yetenek denetimi başarısız/);
@@ -385,7 +390,7 @@ test('hazirlikOlc: kapsam uyarısı ortak dil tablosunu kullanır; betik dosyas�
     return hazirlikOlc({ home, dizin, bul: sahteAracBul(), env: {}, platform: 'win32' }).uyarilar.filter((u) => u.startsWith('serena: '));
   };
   assert.deepEqual(kapsamUyarilari('pkg/main.go'), [
-    'serena: eksik dil sunucusu: go (proje dosyalarında var; language_servers: typescript); serena-proje.mjs --proje <dizin> çalıştırıp yeni oturum aç'
+    'serena: eksik dil sunucusu: go (proje dosyalarında var; language_servers: typescript); serena-proje.mjs --proje <dizin> çalıştır ve yeni oturum aç (activate_project project.yml\'i yeniden okumaz; ölçüm 2026-12-27)'
   ]);
   assert.deepEqual(kapsamUyarilari('pkg/a.ts', 'pkg/b.sh', 'pkg/c.ps1', 'pkg/d.xyzabc'), []);
   assert.deepEqual(kapsamUyarilari('pkg/a.m', 'pkg/b.vue'), []);
@@ -434,6 +439,8 @@ test('code-mode modülü: öğrenme işlevleri dışa aktarılır, harita/cagri 
 
 test('code-mode sarmalayıcıları doğru köprü eylemini çağırır', async (t) => {
   const dizin = geciciDizin(t);
+  // kapi/kaliteKapi HEAD tabanlı kapılardır: hedef dizin git deposu olmalı (git dışında uygulanamaz sonucu döner).
+  fs.mkdirSync(path.join(dizin, '.git'));
   const sahteArac = path.join(dizin, 'sahte-arac.mjs');
   fs.writeFileSync(sahteArac, "const a=process.argv.slice(2); if(a.includes('--help')) console.log('--for --impact --affected --test-gate --edit-check --quality-delta --safe-delete'); else console.log(JSON.stringify({ args: a }));\n");
   const eskiRipwire = process.env.RIPWIRE_BIN;
@@ -498,8 +505,8 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   gonder({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } } });
   await bekle(() => satirlar.length >= 1, 'initialize yanıtı');
   assert.equal(satirlar[0].id, 1);
-  assert.match(satirlar[0].result.instructions, /ripwire/);
-  assert.match(satirlar[0].result.instructions, /araclar\.mjs/);
+  assert.match(satirlar[0].result.instructions, /yerel_durum/);
+  assert.match(satirlar[0].result.instructions, /canli-dogrulanmadi/);
   assert.doesNotMatch(satirlar[0].result.instructions, /ToolSearch/);
   gonder({ jsonrpc: '2.0', method: 'notifications/initialized' });
   gonder({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
@@ -516,8 +523,13 @@ test('MCP sunucusu: initialize, tools/list ve tools/call', async (t) => {
   const hata = satirlar.find((s) => s.id === 4).result;
   assert.equal(hata.isError, true);
   assert.match(hata.content[0].text, /trail bulunamadı/);
+  const gitdisi = fs.mkdtempSync(path.join(os.tmpdir(), 'yerel-gitdisi-'));
+  t.after(() => fs.rmSync(gitdisi, { recursive: true, force: true }));
+  gonder({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'ripwire', arguments: { eylem: 'kalite_kapi', dizin: gitdisi } } });
+  await bekle(() => satirlar.some((s) => s.id === 5), 'uygulanamaz yanıtı');
+  assert.match(satirlar.find((s) => s.id === 5).result.content[0].text, /kod: 0\ndurum: uygulanamaz\n---\n\[uygulanamaz\] git deposu değil/);
   const kayitlar = fs.readFileSync(kullanimYolu, 'utf8').trim().split('\n').map((s) => JSON.parse(s));
-  assert.equal(kayitlar.length, 2);
+  assert.equal(kayitlar.length, 3);
   assert.equal(kayitlar.find((k) => k.arac === 'ripwire').platform, 'test');
   assert.equal(kayitlar.find((k) => k.arac === 'ripwire').hata, false);
   assert.equal(kayitlar.find((k) => k.arac === 'trail').hata, true);
@@ -583,6 +595,29 @@ test('talimatMetni: depo dosyasının Türkçe bölümüyle bayt eşittir, Engli
   assert.ok(metin.includes('canli-dogrulanmadi'), 'hazırlık sözleşmesi eksik');
   assert.ok(!metin.includes('## English'));
   assert.ok(!metin.includes('ToolSearch'));
+});
+
+test('talimatMetni: Türkçe bölüm araç sırasını yinelemez ve 600 baytın altında kalır', () => {
+  const metin = talimatMetni();
+  assert.ok(!metin.includes('Araç sırası'), 'yineleme: Araç sırası');
+  assert.ok(!metin.includes('Yapısal erişim basamakları'), 'yineleme: basamaklar');
+  const bayt = Buffer.byteLength(metin);
+  assert.ok(bayt < 600, 'Türkçe bölüm ' + bayt + ' baytla 600 sınırını aşıyor');
+});
+
+test('talimatYinelemeHatasi: sıra başlığı ve basamak ifadesi yineleme sayılır, kısa yönlendirme sayılmaz', () => {
+  assert.match(talimatYinelemeHatasi('giriş\n## Araç sırası\n1. Trail'), /yineleyemez/);
+  assert.match(talimatYinelemeHatasi('**Araç sırası** — aynı soruya ikinci araç çağrılmaz'), /yineleyemez/);
+  assert.match(talimatYinelemeHatasi('**Yapısal erişim basamakları** listesi:'), /yineleyemez/);
+  assert.equal(talimatYinelemeHatasi('Araç kullanım sırası, erişim basamakları ve düşüş ilkesi bloğundadır.'), '');
+});
+
+test('kancaCiktisi: tam çıktı dinamik satırlar + talimatla hazırlık kanıtı sözleşmesini taşır', () => {
+  const baglam = kancaCiktisi({ hook_event_name: 'SessionStart', source: 'startup' }).additionalContext;
+  assert.ok(baglam.startsWith('## Bu oturum için hazırlık\n'), baglam.slice(0, 120));
+  assert.ok(baglam.endsWith('\n\n' + talimatMetni()));
+  assert.ok(baglam.includes('yerel_durum'), 'hazırlık sözleşmesi: yerel_durum');
+  assert.ok(baglam.includes('canli-dogrulanmadi'), 'hazırlık sözleşmesi: canli-dogrulanmadi');
 });
 
 // --talimat'ı kopya ağaçta koşturur: çözüm yolları betiğin kendi dizinine göredir, depoyu kirletmemek için yerel/ + tarayici/ kopyalanır.

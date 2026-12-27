@@ -45,6 +45,7 @@ function baglamKur(t) {
   fs.mkdirSync(path.join(kok, 'yerel'), { recursive: true });
   fs.mkdirSync(path.join(kok, 'tarayici'), { recursive: true });
   fs.writeFileSync(path.join(kok, 'yerel', 'yerel-araclar.mjs'), '// fixture');
+  fs.writeFileSync(path.join(kok, 'yerel', 'ag-kancasi.mjs'), '// fixture');
   fs.writeFileSync(path.join(kok, 'kapanis-denetle.mjs'), '// fixture');
   const appdata = geciciDizin(t, 'tarif-npm');
   for (const [paket, girdi] of NPM_PAKETLERI) {
@@ -222,16 +223,26 @@ test('zcodeKancalari: yedi grup, matcher/tür/args/timeout birebir, kapanış de
   });
 });
 
-test('antigravityKancalari: tek anahtar, tek kanca, tırnaklı komut satırı', (t) => {
+test('antigravityKancalari: iki anahtar, tırnaklı komut satırı, cwd kancası matcher taşır', (t) => {
   const b = baglamKur(t);
   const k = antigravityKancalari(b);
-  assert.deepEqual(Object.keys(k), ['agents-tr-kapanis']);
+  assert.deepEqual(Object.keys(k), ['agents-tr-kapanis', 'agents-tr-cwd']);
   assert.deepEqual(Object.keys(k['agents-tr-kapanis']), ['Stop']);
   const liste = k['agents-tr-kapanis'].Stop;
   assert.equal(liste.length, 1);
   assert.deepEqual(liste[0], {
     type: 'command',
     command: '"' + process.execPath + '" "' + path.join(b.kok, 'kapanis-denetle.mjs') + '"'
+  });
+  assert.deepEqual(Object.keys(k['agents-tr-cwd']), ['PreToolUse']);
+  const cwdListe = k['agents-tr-cwd'].PreToolUse;
+  assert.equal(cwdListe.length, 1);
+  assert.equal(cwdListe[0].matcher, 'call_mcp_tool|mcp_.*');
+  assert.equal(cwdListe[0].hooks.length, 1);
+  assert.deepEqual(cwdListe[0].hooks[0], {
+    type: 'command',
+    command: '"' + process.execPath + '" "' + path.join(b.kok, 'yerel', 'ag-kancasi.mjs') + '"',
+    timeout: 5
   });
 });
 

@@ -15,6 +15,15 @@ const TALIMAT_ADAYLARI = [
   ['../../01-yuklenecekler/arac-talimati.md', (dizin) => path.join(dizin, '..', '..', '01-yuklenecekler', 'arac-talimati.md')],
 ];
 
+// Araç sırasının tek statik kaynağı İngilizce kural bloğudur; Türkçe bölüm sıra/basamak yinelemesi taşıyamaz.
+const TALIMAT_YINELEME_DESENI = /(^|\n)#{2,6}\s*Araç sırası|\*\*Araç sırası\*\*/;
+const TALIMAT_YINELEME_IFADESI = 'Yapısal erişim basamakları';
+
+export function talimatYinelemeHatasi(metin) {
+  if (TALIMAT_YINELEME_DESENI.test(metin) || metin.includes(TALIMAT_YINELEME_IFADESI)) return 'Türkçe bölüm araç sırasını yineleyemez: "Araç sırası" başlığı ve "Yapısal erişim basamakları" yalnız İngilizce kural bloğunda (## Tool order (agents-tr)) bulunur.';
+  return '';
+}
+
 // Bölümü dolu olan dosyanın metnini döndürür; okunamayan ya da bölümü eksik dosya boş dizgi verir.
 function talimatBolumu(yol) {
   let ham;
@@ -28,7 +37,11 @@ function talimatBolumu(yol) {
 export function talimatMetni({ betikDizini = path.dirname(fileURLToPath(import.meta.url)) } = {}) {
   for (const [, coz] of TALIMAT_ADAYLARI) {
     const metin = talimatBolumu(coz(betikDizini));
-    if (metin) return metin;
+    if (metin) {
+      const yineleme = talimatYinelemeHatasi(metin);
+      if (yineleme) throw new Error(yineleme);
+      return metin;
+    }
   }
   throw new Error('Talimat dosyası bulunamadı: "' + TALIMAT_BASLIGI + '" bölümü dolu olan arac-talimati.md şu yollardan birinde olmalı: ' + TALIMAT_ADAYLARI.map(([aciklama]) => aciklama).join(' ya da '));
 }
@@ -301,10 +314,10 @@ export const ARACLAR = Object.freeze([
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri'], description: 'kod_ara/oneri: görev metni; etki/duzen_kontrol/silme_kontrol: sembol; test_sec: dosyalar; kapi: dosyalar (boşsa git diff); kalite_kapi: taban (boşsa çalışma ağacı/HEAD)' },
+        eylem: { type: 'string', enum: ['kod_ara', 'etki', 'test_sec', 'kapi', 'duzen_kontrol', 'kalite_kapi', 'silme_kontrol', 'oneri'], description: 'kod_ara/oneri: görev metni; etki/duzen_kontrol/silme_kontrol: sembol; test_sec: dosyalar; kapi: dosyalar (boşsa git diff; git deposu yoksa dosyalar zorunlu); kalite_kapi: taban (boşsa çalışma ağacı/HEAD; git deposu gerektirir, yoksa uygulanamaz döner)' },
         gorev: { type: 'string', description: 'kod_ara ve oneri için görev metni (en çok 2000 karakter)' },
         sembol: { type: 'string', description: 'etki, duzen_kontrol ve silme_kontrol için sembol (Class.method ya da ad)' },
-        dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20; 20+ dosyada dosyasız kapi git diff kullanır)' },
+        dosyalar: { type: 'array', items: { type: 'string' }, description: 'test_sec/kapi için değişen dosyalar (en çok 20; 20+ dosyada dosyasız kapi git diff kullanır; dosya kipi git deposu dışında da çalışır)' },
         taban: { type: 'string', description: 'kalite_kapi için karşılaştırma git ref üssü: tek ref (ör. main, origin/main) çalışma ağacı vs o ref (`main..`) olur, aralık (A..B) doğrudan verilir; boşsa çalışma ağacı vs HEAD' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },
         tam: { type: 'boolean', description: 'kısaltmadan tam çıktı (kanıt gerektiren sayı/liste için)' }
@@ -380,7 +393,7 @@ async function isle(mesaj) {
     const bas = Date.now();
     try {
       const sonuc = ad === 'yerel_durum' ? await araclar.durum(argumanlar) : ad === 'ripwire' ? await araclar.ripwire(argumanlar) : await araclar.trail(argumanlar);
-      const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + '\n---\n' + sonuc.cikti;
+      const metin = ad === 'yerel_durum' ? JSON.stringify(sonuc, null, 2) : 'arac: ' + sonuc.arac + '\neylem: ' + sonuc.eylem + '\nkod: ' + sonuc.kod + (sonuc.durum ? '\ndurum: ' + sonuc.durum : '') + '\n---\n' + sonuc.cikti;
       if (ad !== 'yerel_durum') kullanimYaz(kullanimKaydi(ad, sonuc.eylem || argumanlar.eylem || '', bas, sonuc.kod, metin, false));
       return { content: [{ type: 'text', text: metin }] };
     } catch (e) {

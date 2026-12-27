@@ -7,13 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { icerikleriUret, PAKET_DOSYALARI, EK_HAM_DOSYALAR, SITE_EK_DOSYALAR } from './llms-uret.mjs';
 import { configDogrula } from './tarayici/cekirdek.mjs';
 import { aracKomutu } from './yerel/yerel-cekirdek.mjs';
-import { talimatMetni } from './yerel/yerel-araclar.mjs';
+import { kancaCiktisi, talimatMetni, talimatYinelemeHatasi } from './yerel/yerel-araclar.mjs';
 import { katalogOku, paketCakismalari } from './proje-kur.mjs';
 import { manifestPaketOku } from './skills-yukle.mjs';
 import { manifestDogrula } from './kurulum.mjs';
 import { bolumleriOku } from './cli-proje.mjs';
 import { TURKIYE_OFSET_MS } from './surum.mjs';
-import { PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
+import { AG_CWD_ESLESME, PLATFORM_ADLARI, PLATFORM_YOLLARI, kuralBlokMetni, TALIMAT_ESLESME } from './mcp-tarifleri.mjs';
 import { ANTIGRAVITY_KURAL_SINIRI_BAYT, antigravityKuralBirlestir, kuralDosyasiAyrist } from './kural-sozlesme.mjs';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +56,7 @@ const KANCA_IZIN_TABLOLARI = Object.freeze({
   }),
   Antigravity: Object.freeze({
     fastsh: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: 'run_command' }), args: Object.freeze(['hook', 'antigravity']) }),
+    agcwd: Object.freeze({ olaylar: Object.freeze(['PreToolUse']), eslesme: Object.freeze({ PreToolUse: AG_CWD_ESLESME }) }),
     kapanis: Object.freeze({ olaylar: Object.freeze(['Stop']) })
   })
 });
@@ -63,6 +64,21 @@ const KANCA_IZIN_TABLOLARI = Object.freeze({
 const KURAL_DOSYA_GORELI = { zcode: ['.zcode', 'AGENTS.md'], antigravity: ['.gemini', 'AGENTS.md'], opencode: ['.config', 'opencode', 'AGENTS.md'] };
 const KURAL_IZINLI_BLOKLAR = { zcode: ['agents-tr:tools', 'fastsh'], antigravity: ['agents-tr:tools'], opencode: ['agents-tr:tools', 'fastsh'] };
 const PLATFORM_ANAHTARI = { ZCode: 'zcode', Antigravity: 'antigravity', OpenCode: 'opencode' };
+const komutParcalari = (komut) => [...String(komut || '').matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
+const komutTabani = (yol) => basename(String(yol || '')).toLowerCase();
+// Antigravity yönetilen kanca sınıflarının biçim kuralları: komut türü, parça sayısı, yorumlayıcı ve betik yolu, eşleşme.
+const ANTIGRAVITY_KANCA_BETIGI = Object.freeze({ agcwd: 'ag-kancasi.mjs', kapanis: 'kapanis-denetle.mjs' });
+const ANTIGRAVITY_KANCA_ETIKETI = Object.freeze({ fastsh: 'fastsh', agcwd: 'cwd', kapanis: 'kapanış' });
+function antigravityKancaGecerliMi(sinif, kanca, parcalar, eslesme, kural, olay) {
+  if (kanca.type !== 'command') return false;
+  if (sinif === 'fastsh') {
+    return parcalar.length === 3 && isAbsolute(parcalar[0]) && /^fastsh(\.exe)?$/i.test(komutTabani(parcalar[0])) && parcalar[1] === 'hook' && parcalar[2] === 'antigravity' && eslesme === kural.eslesme[olay];
+  }
+  const betik = parcalar.find((p) => komutTabani(p) === ANTIGRAVITY_KANCA_BETIGI[sinif]);
+  if (!betik || !isAbsolute(betik)) return false;
+  if (sinif === 'agcwd') return parcalar.length === 2 && isAbsolute(parcalar[0]) && eslesme === kural.eslesme[olay];
+  return true;
+}
 // ZCode'un sunucu şeması katıdır: listede olmayan bir alan sunucunun tamamının yüklenmesini engeller (resmî diagnosing-mcp becerisi, 2026-11-29).
 const ZCODE_IZINLI_ALANLAR = ['type', 'command', 'args', 'cwd', 'env', 'enabled', 'timeoutMs', 'url', 'headers'];
 const ANAYASA_KARAKTER_SINIRI = 24000;
@@ -512,8 +528,12 @@ function hazirlikDenetle() {
   const cekirdek = readFileSync(join(KOK, 'araclar', 'yerel', 'yerel-cekirdek.mjs'), 'utf8');
   if (!cekirdek.includes('export function hazirlikOlc')) hata('Hazırlık kanıtı üreticisi eksik');
   const talimat = talimatMetni();
-  if (!talimat.includes('canli-dogrulanmadi') || !talimat.includes('yerel_durum')) hata('Köprü talimatı hazırlık kanıtı sözleşmesini taşımıyor');
-  if (/en ucuza|kapanışta kullanmadığın/i.test(talimat)) hata('Köprü talimatı kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
+  // Sözleşme kancanın tam çıktısını kollar: dinamik hazırlık satırları + talimat; yineleme denetimi yalnız statik Türkçe bölüme bakar.
+  const kanca = kancaCiktisi({ hook_event_name: 'SessionStart', source: 'startup' }).additionalContext;
+  if (!kanca.includes('canli-dogrulanmadi') || !kanca.includes('yerel_durum')) hata('Köprü talimatı hazırlık kanıtı sözleşmesini taşımıyor');
+  if (/en ucuza|kapanışta kullanmadığın/i.test(kanca)) hata('Köprü talimatı kanıt önceliğiyle çelişen "en ucuza" ifadesi taşıyor');
+  const yineleme = talimatYinelemeHatasi(talimat);
+  if (yineleme) hata(yineleme);
   const roller = readFileSync(join(KOK, '01-yuklenecekler', 'arac-rolleri.md'), 'utf8');
   if (!roller.includes('## Hazırlık kanıtı')) hata('arac-rolleri.md hazırlık kanıtı bölümü yok');
   const kurulum = readFileSync(join(KOK, 'KURULUM.md'), 'utf8');
@@ -689,9 +709,6 @@ async function cevreDenetle() {
   const canliAdaylari = [];
   const semaAdaylari = [];
 
-  const komutParcalari = (komut) => [...String(komut || '').matchAll(/"([^"]+)"|(\S+)/g)].map((m) => m[1] || m[2]);
-  const komutTabani = (yol) => basename(String(yol || '')).toLowerCase();
-
   // Kanca hangi yönetilen araca ait: taban adı (fastsh/serena-hooks/kapanis/hook.mjs/--talimat) önce, sonra yönetilen ad taraması.
   function kancaSinifi(kanca) {
     if (!kanca || typeof kanca !== 'object') return '';
@@ -702,6 +719,7 @@ async function cevreDenetle() {
     if (adlar.some((b) => /^fastsh(\.exe)?$/.test(b))) return 'fastsh';
     if (adlar.some((b) => b.startsWith('serena-hooks'))) return 'serena';
     if (adlar.some((b) => b === 'kapanis-denetle.mjs')) return 'kapanis';
+    if (adlar.some((b) => b === 'ag-kancasi.mjs')) return 'agcwd';
     if (komut.includes('context-mode') || adlar.some((b) => b === 'hook.mjs')) return 'context-mode';
     if (args.includes('--talimat') || adlar.some((b) => b === 'yerel-araclar.mjs')) return 'kopru';
     const metin = JSON.stringify(kanca).toLowerCase();
@@ -1085,11 +1103,11 @@ async function cevreDenetle() {
     if (contextModeEtkin && hooks.enabled === true && !contextModeVar) hata('ZCode: context-mode kancası yok; context-mode setup --agents zcode ile kurulmalı');
   }
 
-  // Antigravity hooks.json: izin tablosu yalnız fastsh-enforce ve agents-tr-kapanis taşır; tablo dışı yönetilen kanca hata.
+  // Antigravity hooks.json: izin tablosu fastsh-enforce, agents-tr-cwd ve agents-tr-kapanis taşır; tablo dışı yönetilen kanca hata.
   function antigravityKancalariDenetle(veri, yol) {
     if (!veri || typeof veri !== 'object' || Array.isArray(veri)) { hata('Antigravity: hooks.json beklenmeyen biçim: ' + yol); return; }
     const tablo = KANCA_IZIN_TABLOLARI.Antigravity;
-    let kapanisVar = false;
+    const bulunan = new Set();
     for (const [ad, olaylar] of Object.entries(veri)) {
       const olayNesnesi = olaylar && typeof olaylar === 'object' && !Array.isArray(olaylar) ? olaylar : {};
       for (const [olay, girdiler] of Object.entries(olayNesnesi)) {
@@ -1106,21 +1124,14 @@ async function cevreDenetle() {
             if (!kural) { hata('Antigravity: tablo dışı yönetilen kanca (' + yol + '): ' + sinif + ' / ' + olay); continue; }
             if (!kural.olaylar.includes(olay)) { hata('Antigravity: ' + sinif + ' kancası tabloda ' + olay + ' olayında yok (' + yol + ')'); continue; }
             const komut = kanca && typeof kanca.command === 'string' ? kanca.command : '';
-            const parcalar = komutParcalari(komut);
-            if (sinif === 'fastsh') {
-              const gecerli = kanca.type === 'command' && parcalar.length === 3 && isAbsolute(parcalar[0]) && /^fastsh(\.exe)?$/i.test(komutTabani(parcalar[0])) && parcalar[1] === 'hook' && parcalar[2] === 'antigravity' && eslesme === kural.eslesme[olay];
-              if (!gecerli) hata('Antigravity: fastsh kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)'));
-            } else {
-              const betik = parcalar.find((p) => komutTabani(p) === 'kapanis-denetle.mjs');
-              const gecerli = kanca.type === 'command' && betik && isAbsolute(betik);
-              if (!gecerli) hata('Antigravity: kapanış kancası doğrulanamadı (' + yol + '): ' + (komut || '(komut yok)'));
-              else kapanisVar = true;
-            }
+            if (antigravityKancaGecerliMi(sinif, kanca, komutParcalari(komut), eslesme, kural, olay)) bulunan.add(sinif);
+            else hata('Antigravity: ' + ANTIGRAVITY_KANCA_ETIKETI[sinif] + ' kancası doğrulanamadı (' + yol + '): ' + olay + ' / ' + (eslesme || '(eşleşme yok)') + ' / ' + (komut || '(komut yok)'));
           }
         }
       }
     }
-    if (!kapanisVar) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+    if (!bulunan.has('kapanis')) hata('Antigravity kapanış kancası yok: ~/.gemini/config/hooks.json içine kapanis-denetle.mjs Stop girdisi eklenmeli');
+    if (!bulunan.has('agcwd')) hata('Antigravity cwd kancası yok: ~/.gemini/config/hooks.json içine agents-tr-cwd (PreToolUse, ' + AG_CWD_ESLESME + ') girdisi eklenmeli (agents-tr sync)');
   }
 
   function antigravityKuralMetni(platform, yol, hatalar) {

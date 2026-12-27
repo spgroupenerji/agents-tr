@@ -134,8 +134,8 @@ export function dosyaYedek(yol, damga) {
   return hedef;
 }
 
-export async function jsonAl(url, { fetchFn = fetch, token = '', basliklar = {} } = {}) {
-  const metin = await indirMetin(url, { fetchFn, token, basliklar });
+export async function jsonAl(url, { fetchFn = fetch } = {}) {
+  const metin = await indirMetin(url, { fetchFn });
   try { return JSON.parse(metin); } catch { throw new Error('Geçersiz JSON yanıtı: ' + url); }
 }
 
@@ -162,23 +162,20 @@ export async function webVarMi(url, { fetchFn = fetch, token = '' } = {}) {
   return yanit.status === 200 || yanit.status === 301 || yanit.status === 302 || yanit.status === 303 || yanit.status === 307 || yanit.status === 308;
 }
 
-export async function indirDosya(url, hedef, { beklenenSha256 = '', fetchFn = fetch, token = '', basliklar = {} } = {}) {
+export async function indirDosya(url, hedef, { fetchFn = fetch, token = '' } = {}) {
   const yanit = await fetchFn(url, {
     redirect: 'follow',
-    headers: { 'User-Agent': 'agents-tr', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...basliklar }
+    headers: { 'User-Agent': 'agents-tr', ...(token ? { Authorization: 'Bearer ' + token } : {}) }
   });
   if (!yanit.ok) throw new Error('İndirme başarısız (HTTP ' + yanit.status + '): ' + url);
   const veri = Buffer.from(await yanit.arrayBuffer());
   const ozet = sha256Tampon(veri);
-  if (beklenenSha256 && ozet.toLowerCase() !== beklenenSha256.toLowerCase()) {
-    throw new Error('SHA-256 eşleşmedi: ' + path.basename(hedef) + ' (' + ozet + ' ≠ ' + beklenenSha256 + ')');
-  }
   atomikYaz(hedef, veri);
   return { boyut: veri.length, sha256: ozet };
 }
 
-export async function indirMetin(url, { fetchFn = fetch, token = '', basliklar = {} } = {}) {
-  const yanit = await fetchFn(url, { redirect: 'follow', headers: { 'User-Agent': 'agents-tr', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...basliklar } });
+export async function indirMetin(url, { fetchFn = fetch, token = '' } = {}) {
+  const yanit = await fetchFn(url, { redirect: 'follow', headers: { 'User-Agent': 'agents-tr', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
   if (!yanit.ok) throw new Error('İndirme başarısız (HTTP ' + yanit.status + '): ' + url);
   return yanit.text();
 }

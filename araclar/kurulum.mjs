@@ -193,16 +193,16 @@ function beceriTespiti(bilesen, ev, durum) {
   return false;
 }
 
-export async function opsiyonellerTespit({ manifest, ev, kok, env, os, durum }) {
-  const kurulu = kuruluDurumlariTopla({ manifest, ev, kok, env, os });
+export async function opsiyonellerTespit({ manifest, ev, kok, env, os, durum, kurulu = null }) {
+  const gorunum = kurulu || kuruluDurumlariTopla({ manifest, ev, kok, env, os });
   const sonuc = [];
   for (const opsiyon of manifest.opsiyoneller) {
     const secili = opsiyon.bilesenler.some((id) => {
       const b = manifest.bilesenler.find((x) => x.id === id);
       if (!b) return false;
-      if (b.tur === 'npm') return Boolean(kurulu.npm[b.paket]);
-      if (b.tur === 'uv') return Boolean(kurulu.uv[b.paket]);
-      if (b.tur === 'release') return Boolean(kurulu.release[b.id] && kurulu.release[b.id].var);
+      if (b.tur === 'npm') return Boolean(gorunum.npm[b.paket]);
+      if (b.tur === 'uv') return Boolean(gorunum.uv[b.paket]);
+      if (b.tur === 'release') return Boolean(gorunum.release[b.id] && gorunum.release[b.id].var);
       if (b.tur === 'skill-git') return beceriTespiti(b, ev, durum) || (b.tespitBeceri || []).some((ad) => fs.existsSync(path.join(ev, '.agents', 'skills', ad, 'SKILL.md')));
       return false;
     });
@@ -258,10 +258,10 @@ function chromeYoluCoz(deger, adaylar) {
   return metin;
 }
 
-export async function opsiyonellerKarar({ manifest, ev, kok, env = process.env, os = process.platform, secim = null, durum, tespit = false, sor }) {
+export async function opsiyonellerKarar({ manifest, ev, kok, env = process.env, os = process.platform, secim = null, durum, tespit = false, sor, kurulu = null }) {
   if (secim !== null) return opsiyonellerCoz(manifest, secim);
   if (durum && Array.isArray(durum.opsiyoneller)) return durum.opsiyoneller;
-  if (tespit) return opsiyonellerTespit({ manifest, ev, kok, env, os, durum });
+  if (tespit) return opsiyonellerTespit({ manifest, ev, kok, env, os, durum, kurulu });
   if (typeof sor === 'function') {
     const idler = manifest.opsiyoneller.map((o) => o.id);
     const cevap = await sor('Opsiyonel paketler (' + idler.join(', ') + ') — hepsi / hic / ad,ad [hic]: ');
@@ -311,44 +311,39 @@ export async function hedefleriCoz({ manifest, secim = [], os = process.platform
   return hedefler;
 }
 
-function durumHesabi(b, hedef, kurulu, durum, ev, env, arch, os) {
+// Bileşen başına tek karar: kurulu sürüm ve beceri varlığı yalnız burada okunur; uygulama adımı paketDegistir'e uyar, yeniden algılamaz.
+function durumHesabi(b, hedef, kurulu, durum) {
   const kayit = durum.bilesenler[b.id] || null;
-  if (b.tur === 'npm') {
-    const kuruluSurum = kurulu.npm[b.paket] ? kurulu.npm[b.paket].surum : '';
-    const adlar = bilinenBeceriAdlari(b.beceriler);
-    const beceriEksik = adlar.length > 0 && !beceriHedefleriVarMi(kurulu.beceriKok, adlar);
-    if (!kuruluSurum) return { durum: 'kur', kurulu: '', hedef: hedef.surum, beceriEksik, not: b.kutuphane ? 'genel npm kütüphanesi' : '' };
-    const karsilastir = surumKarsilastir(kuruluSurum, hedef.surum);
-    if (karsilastir < 0) return { durum: 'guncelle', kurulu: kuruluSurum, hedef: hedef.surum, beceriEksik };
-    if (beceriEksik) return { durum: 'guncelle', kurulu: kuruluSurum, hedef: hedef.surum, beceriEksik, not: 'paket güncel, beceri eksik' };
-    return { durum: 'ayni', kurulu: kuruluSurum, hedef: hedef.surum, beceriEksik: false, not: karsilastir > 0 ? 'kurulu sürüm hedeften yeni; düşürülmez' : '' };
+  if (b.tur === 'skill-git') {
+    const adlar = kayit && Array.isArray(kayit.beceriler) ? kayit.beceriler : [];
+    const beceriVar = adlar.length > 0 && beceriHedefleriVarMi(kurulu.beceriKok, adlar);
+    if (!kayit) return { durum: 'kur', kurulu: '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: true, not: 'ilk kurulum' };
+    const ayniEtiket = hedef.etiket ? kayit.etiket === hedef.etiket : kayit.commit === hedef.commit;
+    if (beceriVar && ayniEtiket) return { durum: 'ayni', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: false };
+    return { durum: 'guncelle', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: !beceriVar };
   }
-  if (b.tur === 'uv') {
-    const kuruluSurum = kurulu.uv[b.paket] || '';
-    if (!kuruluSurum) return { durum: 'kur', kurulu: '', hedef: hedef.surum };
-    const karsilastir = surumKarsilastir(kuruluSurum, hedef.surum);
-    if (karsilastir < 0) return { durum: 'guncelle', kurulu: kuruluSurum, hedef: hedef.surum };
-    return { durum: 'ayni', kurulu: kuruluSurum, hedef: hedef.surum, not: karsilastir > 0 ? 'kurulu sürüm hedeften yeni; düşürülmez' : '' };
-  }
-  if (b.tur === 'release') {
-    const bilgi = kurulu.release[b.id] || { var: false, surum: '', yol: hedefYol(b, { ev, env, os, arch }) };
-    const beceriEksik = b.beceriler ? !(kayit && Array.isArray(kayit.beceriler) && kayit.beceriler.length && beceriHedefleriVarMi(kurulu.beceriKok, kayit.beceriler)) : false;
-    const kuruluSurum = bilgi.surum || (kayit && kayit.surum) || '';
-    if (!bilgi.var) return { durum: 'kur', kurulu: '', hedef: hedef.surum, etiket: hedef.etiket, beceriEksik };
-    const karsilastir = kuruluSurum ? surumKarsilastir(kuruluSurum, hedef.surum) : -1;
-    if (karsilastir < 0) return { durum: 'guncelle', kurulu: kuruluSurum, hedef: hedef.surum, etiket: hedef.etiket, beceriEksik };
-    if (beceriEksik) return { durum: 'guncelle', kurulu: kuruluSurum, hedef: hedef.surum, etiket: hedef.etiket, beceriEksik, not: 'ikili güncel, beceri eksik' };
-    return { durum: 'ayni', kurulu: kuruluSurum, hedef: hedef.surum, etiket: hedef.etiket, beceriEksik: false, not: karsilastir > 0 ? 'kurulu sürüm hedeften yeni; düşürülmez' : '' };
-  }
-  const adlar = kayit && Array.isArray(kayit.beceriler) ? kayit.beceriler : [];
-  const beceriVar = adlar.length > 0 && beceriHedefleriVarMi(kurulu.beceriKok, adlar);
-  if (!kayit) return { durum: 'kur', kurulu: '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: true, not: 'ilk kurulum' };
-  const ayniEtiket = hedef.etiket ? kayit.etiket === hedef.etiket : kayit.commit === hedef.commit;
-  if (beceriVar && ayniEtiket) return { durum: 'ayni', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: false };
-  return { durum: 'guncelle', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: !beceriVar };
+  const npmMi = b.tur === 'npm';
+  const releaseMi = b.tur === 'release';
+  const algilanan = npmMi ? (kurulu.npm[b.paket] ? kurulu.npm[b.paket].surum : '')
+    : releaseMi ? (kurulu.release[b.id] ? kurulu.release[b.id].surum : '')
+    : (kurulu.uv[b.paket] || '');
+  const kuruluMu = releaseMi ? Boolean(kurulu.release[b.id] && kurulu.release[b.id].var) : Boolean(algilanan);
+  const kayitli = releaseMi && kayit && kayit.surum ? kayit.surum : '';
+  const adlar = npmMi ? bilinenBeceriAdlari(b.beceriler) : releaseMi && kayit && Array.isArray(kayit.beceriler) ? kayit.beceriler : [];
+  const beceriBeklenir = npmMi ? adlar.length > 0 : releaseMi ? Boolean(b.beceriler) : false;
+  const beceriEksik = beceriBeklenir && !(adlar.length > 0 && beceriHedefleriVarMi(kurulu.beceriKok, adlar));
+  const ortak = {
+    kurulu: algilanan || kayitli, hedef: hedef.surum, ...(releaseMi ? { etiket: hedef.etiket } : {}), beceriEksik,
+    paketDegistir: !kuruluMu || !algilanan || surumKarsilastir(algilanan, hedef.surum) < 0
+  };
+  if (!kuruluMu) return { durum: 'kur', ...ortak, kurulu: '', not: npmMi && b.kutuphane ? 'genel npm kütüphanesi' : '' };
+  const karsilastir = surumKarsilastir(ortak.kurulu, hedef.surum);
+  if (karsilastir < 0) return { durum: 'guncelle', ...ortak };
+  if (beceriEksik) return { durum: 'guncelle', ...ortak, not: releaseMi ? 'ikili güncel, beceri eksik' : 'paket güncel, beceri eksik' };
+  return { durum: 'ayni', ...ortak, beceriEksik: false, not: karsilastir > 0 ? 'kurulu sürüm hedeften yeni; düşürülmez' : '' };
 }
 
-export function kurulumPlaniOlustur({ manifest, ev, kok, env = process.env, os = process.platform, arch = process.arch, platformlar = [], secim = [], hedefler, kurulu, durum, chrome = {} }) {
+export function kurulumPlaniOlustur({ manifest, ev, os = process.platform, arch = process.arch, platformlar = [], secim = [], hedefler, kurulu, durum, chrome = {} }) {
   const bilesenler = [];
   const atlananlar = [];
   for (const b of manifest.bilesenler) {
@@ -362,7 +357,7 @@ export function kurulumPlaniOlustur({ manifest, ev, kok, env = process.env, os =
       bilesenler.push({ id: b.id, ad: b.ad, tur: b.tur, kapsam: b.kapsam, durum: 'hata', hata: hedef.hata });
       continue;
     }
-    const hesap = durumHesabi(b, hedef, kurulu, durum, ev, env, arch, os);
+    const hesap = durumHesabi(b, hedef, kurulu, durum);
     bilesenler.push({ id: b.id, ad: b.ad, tur: b.tur, kapsam: b.kapsam, ...hesap, paket: b.paket || b.repo || '', mcpAd: b.mcpAd || '' });
   }
   const tarayiciYolu = path.join(ev, ...manifest.tarayici.ayarYolu);
@@ -429,9 +424,7 @@ function npmGirdiYolu(npmKok, paket, girdi) {
   throw new Error('npm paketi girdisi bulunamadı: ' + paket + ' (' + girdi + ')');
 }
 
-async function npmKur({ b, hedef, env, npmKok, veri }) {
-  const kuruluSurum = npmPaketSurumu(npmPaketDizini(npmKok, b.paket));
-  if (kuruluSurum && surumKarsilastir(kuruluSurum, hedef.surum) >= 0) return { atlandi: true, surum: kuruluSurum };
+async function npmKur({ b, hedef, env, npmKok }) {
   const sonuc = npmCalistir(['install', '-g', '--ignore-scripts', b.paket + '@' + hedef.surum], {
     env: ortamKur({ npm_config_update_notifier: 'false', DO_NOT_TRACK: '1', ...(b.ortam || {}) }, env), timeout: KURULUM_ZAMAN_ASIMI
   });
@@ -444,8 +437,6 @@ async function npmKur({ b, hedef, env, npmKok, veri }) {
 async function uvKur({ b, hedef, env, ev, os }) {
   const uvYolu = komutYolu('uv', { env, kok: ev, os });
   if (!uvYolu) throw new Error('uv komutu bulunamadı');
-  const mevcut = await kuruluUvSurumu(uvYolu, b.paket, env);
-  if (mevcut && surumKarsilastir(mevcut, hedef.surum) >= 0) return { atlandi: true, surum: mevcut };
   const args = ['tool', 'install'];
   if (b.python) args.push('-p', b.python);
   args.push(b.spec + '==' + hedef.surum, ...(b.ekArgumanlar || []));
@@ -672,7 +663,7 @@ export async function tarayiciAyari({ manifest, ev, env = process.env, os = proc
 
 async function npmBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   const { env, ev, os, kurulu } = baglam;
-  const sonuc = await npmKur({ b, hedef: hedefBilgi, env, npmKok: kurulu.npmKok });
+  const sonuc = oge.paketDegistir ? await npmKur({ b, hedef: hedefBilgi, env, npmKok: kurulu.npmKok }) : { atlandi: true };
   const eski = yeniDurum.bilesenler[b.id] || {};
   const kayit = { ...eski, id: b.id, ad: b.ad, tur: 'npm', surum: hedefBilgi.surum, kuruldu: eski.kuruldu || new Date().toISOString() };
   const beceriGerek = Boolean(b.beceriler) && (oge.durum !== 'ayni' || oge.beceriEksik || kayit.becerilerSurum !== hedefBilgi.surum || !Array.isArray(kayit.beceriler) || !kayit.beceriler.length);
@@ -693,9 +684,7 @@ async function npmBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
       if (sonucIslem.kod !== 0) throw new Error(b.id + ' kurulum sonrası komut başarısız: ' + (sonucIslem.hata || sonucIslem.cikti));
       kayit.sonIslemler = { ...(kayit.sonIslemler || {}), [anahtar]: true };
     } else if (islem.tip === 'context-mode-setup') {
-      if (!(islem.platformlar || []).some((p) => baglam.platformlar.includes(p))) continue;
-      await contextModeKur({ ev, env, npmKok: kurulu.npmKok, platformlar: baglam.platformlar });
-      kayit.sonIslemler = { ...(kayit.sonIslemler || {}), contextModeSetup: true };
+      if ((islem.platformlar || []).some((p) => baglam.platformlar.includes(p))) await contextModeKur({ ev, env, npmKok: kurulu.npmKok, platformlar: baglam.platformlar });
     }
   }
   yeniDurum.bilesenler[b.id] = kayit;
@@ -703,14 +692,11 @@ async function npmBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
 }
 
 async function uvBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
-  const sonuc = await uvKur({ b, hedef: hedefBilgi, env: baglam.env, ev: baglam.ev, os: baglam.os });
+  const sonuc = oge.paketDegistir ? await uvKur({ b, hedef: hedefBilgi, env: baglam.env, ev: baglam.ev, os: baglam.os }) : { atlandi: true };
   const eski = yeniDurum.bilesenler[b.id] || {};
   const kayit = { ...eski, id: b.id, ad: b.ad, tur: 'uv', surum: hedefBilgi.surum, kuruldu: eski.kuruldu || new Date().toISOString() };
   for (const islem of b.kurulumSonrasi || []) {
-    if (islem.tip === 'serena-init') {
-      await serenaInitKur({ env: ortamKur(islem.ortam || {}, baglam.env), ev: baglam.ev, os: baglam.os });
-      kayit.sonIslemler = { ...(kayit.sonIslemler || {}), serenaInit: true };
-    }
+    if (islem.tip === 'serena-init') await serenaInitKur({ env: ortamKur(islem.ortam || {}, baglam.env), ev: baglam.ev, os: baglam.os });
   }
   yeniDurum.bilesenler[b.id] = kayit;
   return { id: b.id, islem: sonuc.atlandi ? 'ayni' : oge.durum, surum: hedefBilgi.surum };
@@ -722,10 +708,7 @@ async function releaseBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   let kayit = { ...eski };
   const yol = hedefYol(b, { ev, env, os, arch });
   eskiIkiliTemizle(yol);
-  const kuruluSurum = ikiliSurum(yol, env);
-  const beceriVar = b.beceriler ? (Array.isArray(kayit.beceriler) && kayit.beceriler.length && beceriHedefleriVarMi(beceriKok, kayit.beceriler)) : true;
-  const surumEski = !kuruluSurum || surumKarsilastir(kuruluSurum, hedefBilgi.surum) < 0;
-  const yenile = surumEski || Boolean(oge.beceriEksik) || (b.beceriler && !beceriVar);
+  const yenile = oge.paketDegistir || Boolean(oge.beceriEksik);
   let kok = '';
   if (yenile) {
     const dizin = path.join(geciciKok, b.id + '-gecici');
@@ -770,26 +753,19 @@ function skillGitBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   return { id: b.id, islem: oge.durum, surum: kayit.surum, beceri: br.beceriler };
 }
 
-async function bilesenUygula(baglam, b, oge, yeniDurum) {
-  let hedefBilgi = baglam.hedefler && baglam.hedefler[b.id] ? baglam.hedefler[b.id] : null;
-  if (!hedefBilgi) {
-    const cozulen = await hedefleriCoz({ manifest: { ...baglam.manifest, bilesenler: [b] }, secim: baglam.plan.opsiyoneller || [], os: baglam.os, arch: baglam.arch, env: baglam.env, fetchFn: baglam.fetchFn, token: baglam.token });
-    hedefBilgi = cozulen[b.id];
-  }
-  if (!hedefBilgi || hedefBilgi.durum !== 'hedef') throw new Error((hedefBilgi && hedefBilgi.hata) || 'Hedef bilgisi yok: ' + b.id);
+async function bilesenUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   if (b.tur === 'npm') return npmBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum);
   if (b.tur === 'uv') return uvBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum);
   if (b.tur === 'release') return releaseBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum);
   return skillGitBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum);
 }
 
-export async function kurulumUygula({ manifest, plan, ev, kok, depo, env = process.env, os = process.platform, arch = process.arch, platformlar = [], fetchFn = fetch, token = '', chrome = {}, sor, durum = durumOku(kok), hedefler = null }) {
+async function kurulumUygula({ manifest, plan, ev, kok, depo, env = process.env, os = process.platform, arch = process.arch, platformlar = [], fetchFn = fetch, token = '', chrome = {}, sor, durum = durumOku(kok), hedefler, kurulu }) {
   const yeniDurum = {
     surum: DURUM_SURUM, os, arch, platformlar: [...platformlar],
     opsiyoneller: [...(plan.opsiyoneller || [])],
     bilesenler: { ...durum.bilesenler }, tarayici: durum.tarayici || null, guncelleme: new Date().toISOString()
   };
-  const kurulu = kuruluDurumlariTopla({ manifest, ev, kok, env, os, arch });
   const hatalar = [];
   const uygulanan = [];
   const geciciKok = fs.mkdtempSync(path.join(osMod.tmpdir(), 'agents-tr-kurulum-'));
@@ -802,7 +778,7 @@ export async function kurulumUygula({ manifest, plan, ev, kok, depo, env = proce
         hatalar.push({ id: oge.id, ad: oge.ad, kapsam: oge.kapsam, hata: oge.hata });
         continue;
       }
-      try { uygulanan.push(await bilesenUygula(baglam, b, oge, yeniDurum)); }
+      try { uygulanan.push(await bilesenUygula(baglam, b, oge, hedefler[oge.id], yeniDurum)); }
       catch (hata) { hatalar.push({ id: b.id, ad: b.ad, kapsam: b.kapsam, hata: hataMesaji(hata) }); }
     }
     const chromeDevtoolsSurum = (yeniDurum.bilesenler['chrome-devtools'] && yeniDurum.bilesenler['chrome-devtools'].surum) || '';
@@ -825,14 +801,16 @@ export async function kurulumCalistir(secenek = {}) {
   const osAdi = secenek.os || process.platform;
   const arch = secenek.arch || process.arch;
   const platformlar = Array.isArray(secenek.platformlar) ? secenek.platformlar : [];
-  const sor = secenek.sor;
+  const fetchFn = secenek.fetchFn || fetch;
+  const token = secenek.token || env.GITHUB_TOKEN || env.GH_TOKEN || '';
   const durum = durumOku(kok);
-  const secim = await opsiyonellerKarar({ manifest, ev, kok, env, os: osAdi, secim: secenek.opsiyoneller === undefined ? null : opsiyonellerCoz(manifest, secenek.opsiyoneller), durum, tespit: secenek.tespit === true, sor });
-  const hedefler = await hedefleriCoz({ manifest, os: osAdi, arch, env, secim, fetchFn: secenek.fetchFn || fetch, token: secenek.token || env.GITHUB_TOKEN || env.GH_TOKEN || '' });
+  const secimHam = secenek.opsiyoneller === undefined ? null : opsiyonellerCoz(manifest, secenek.opsiyoneller);
   const kurulu = kuruluDurumlariTopla({ manifest, ev, kok, env, os: osAdi, arch });
+  const secim = await opsiyonellerKarar({ manifest, ev, kok, env, os: osAdi, secim: secimHam, durum, tespit: secenek.tespit === true, sor: secenek.sor, kurulu });
+  const hedefler = await hedefleriCoz({ manifest, os: osAdi, arch, env, secim, fetchFn, token });
   const chrome = secenek.chrome || {};
-  const plan = kurulumPlaniOlustur({ manifest, ev, kok, env, os: osAdi, arch, platformlar, secim, hedefler, kurulu, durum, chrome });
+  const plan = kurulumPlaniOlustur({ manifest, ev, os: osAdi, arch, platformlar, secim, hedefler, kurulu, durum, chrome });
   if (secenek.kuruCalisma) return { kuruCalisma: true, ...plan };
-  const sonuc = await kurulumUygula({ manifest, plan, ev, kok, depo: secenek.depo, env, os: osAdi, arch, platformlar, fetchFn: secenek.fetchFn || fetch, token: secenek.token || env.GITHUB_TOKEN || env.GH_TOKEN || '', chrome, sor, durum, hedefler });
+  const sonuc = await kurulumUygula({ manifest, plan, ev, kok, depo: secenek.depo, env, os: osAdi, arch, platformlar, fetchFn, token, chrome, sor: secenek.sor, durum, hedefler, kurulu });
   return { ...sonuc, plan };
 }

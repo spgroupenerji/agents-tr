@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { PLATFORM_ADLARI, PLATFORM_YOLLARI } from './mcp-tarifleri.mjs';
+import { OPSIYONEL_SUNUCULAR, PLATFORM_ADLARI, PLATFORM_YOLLARI } from './mcp-tarifleri.mjs';
 import { UYARLANAN_BECERILER } from './beceri-uyarla.mjs';
 import { damgaUret } from './surum.mjs';
 import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from './cli-kopya.mjs';
@@ -23,7 +23,6 @@ const KULLANIM = [
   PROJE_KULLANIM,
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
 ].join('\n');
-const MCP_OPSIYONEL_IDLERI = Object.freeze(['officecli', 'docling']);
 
 function varsayilanlar(ev) {
   return { ev, kok: path.join(ev, '.agents', 'agents-tr'), depo: path.join(ev, '.agents', 'agents-tr-repo') };
@@ -75,7 +74,7 @@ function hataOzeti(sonuc) {
 
 function mcpOpsiyonelleri(secim) {
   if (!Array.isArray(secim)) return undefined;
-  const secili = secim.filter((id) => MCP_OPSIYONEL_IDLERI.includes(id));
+  const secili = secim.filter((id) => OPSIYONEL_SUNUCULAR.includes(id));
   return secili.length ? secili.join(',') : 'hic';
 }
 
@@ -381,7 +380,6 @@ const SECENEKLER = Object.freeze({
   depo: { type: 'string' },
   kaynak: { type: 'string' },
   tag: { type: 'string' },
-  surum: { type: 'string' },
   ev: { type: 'string' },
   kok: { type: 'string' },
   platform: { type: 'string' },
@@ -429,7 +427,7 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
       aracYok: degerler['arac-yok'] === true, sor: etkilesim.sor, tespit: true
     });
   }
-  if (komut === 'runtime') return runtimeCalistir({ ev, kok, depo: degerler.depo, surum: degerler.tag || degerler.surum || '', kuruCalisma: degerler.check === true || degerler['kuru-calisma'] === true });
+  if (komut === 'runtime') return runtimeCalistir({ ev, kok, depo: degerler.depo, surum: degerler.tag, kuruCalisma: degerler.check === true || degerler['kuru-calisma'] === true });
   if (komut === 'status') return statusCalistir({ depo, ev, kok, platform: degerler.platform, proje: degerler.proje });
   if (komut === 'doctor') return doctorCalistir({ depo, ev, platform: degerler.platform, canli: degerler.canli === true, json: degerler.json === true });
   if (komut === 'init') {

@@ -490,6 +490,7 @@ const FASTSH_ZCODE_KANCASI = { type: 'process', command: kalici('fastsh.exe'), a
 const serenaZcodeKancasi = (eylem) => ({ type: 'process', command: kalici('serena-hooks.exe'), args: [eylem, '--client', 'zcode'], timeoutMs: 5000 });
 const kapanisZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('kapanis-denetle.mjs')], timeoutMs: 5000 });
 const AG_FASTSH_KANCASI = { type: 'command', command: '"' + kalici('fastsh.exe') + '" hook antigravity', timeout: 5 };
+const AG_CWD_KANCASI = { type: 'command', command: '"' + NODE_YOLU + '" "' + kalici('yerel', 'ag-kancasi.mjs') + '"', timeout: 5 };
 const AG_KAPANIS_KANCASI = { type: 'command', command: '"' + NODE_YOLU + '" "' + kalici('kapanis-denetle.mjs') + '"' };
 const duzenZcodeKancasi = () => ({ type: 'process', command: NODE_YOLU, args: [kalici('yerel', 'yerel-araclar.mjs'), '--duzen-kapisi'], timeoutMs: 5000 });
 const tamZcodeOlaylari = () => ({
@@ -628,13 +629,14 @@ test('kanca izin tablosu: yönetilen araç adı geçmeyen kullanıcı kancası b
   assert.match(sonuc.cikti, /ZCode: kullanıcı kancası/);
 });
 
-test('kanca izin tablosu: Antigravity hooks.json yalnız fastsh-enforce ve agents-tr-kapanis taşır', (t) => {
-  const agConfig = (ekAnahtarlar = {}) => ({
+test('kanca izin tablosu: Antigravity hooks.json fastsh-enforce, agents-tr-cwd ve agents-tr-kapanis taşır', (t) => {
+  const agConfig = (ekAnahtarlar = {}, cwdKancasi = AG_CWD_KANCASI, cwdEslesme = 'call_mcp_tool|mcp_.*') => ({
     '.gemini/antigravity': null,
     '.agents/agents-tr/kapanis-denetle.mjs': '',
     '.gemini/config/mcp_config.json': JSON.stringify({ mcpServers: { 'yerel-araclar': { command: 'node', args: [kalici('yerel', 'yerel-araclar.mjs')], timeoutSeconds: 300 } } }),
     '.gemini/config/hooks.json': JSON.stringify({
       'fastsh-enforce': { PreToolUse: [{ matcher: 'run_command', hooks: [AG_FASTSH_KANCASI] }] },
+      'agents-tr-cwd': { PreToolUse: [{ matcher: cwdEslesme, hooks: [cwdKancasi] }] },
       'agents-tr-kapanis': { Stop: [{ type: 'command', command: AG_KAPANIS_KANCASI.command }] },
       ...ekAnahtarlar
     }),
@@ -645,6 +647,9 @@ test('kanca izin tablosu: Antigravity hooks.json yalnız fastsh-enforce ve agent
   const ekli = cevreDenetimi(t, agConfig({ 'serena-ek': { PreToolUse: [{ hooks: [serenaZcodeKancasi('remind')], matcher: 'Read|Bash' }] } }));
   assert.equal(ekli.kod, 1);
   assert.match(ekli.cikti, /Antigravity: tablo dışı yönetilen kanca/);
+  const yanlisEslesme = cevreDenetimi(t, agConfig({}, AG_CWD_KANCASI, 'run_command'));
+  assert.equal(yanlisEslesme.kod, 1);
+  assert.match(yanlisEslesme.cikti, /Antigravity: cwd kancası doğrulanamadı/);
   const kapanissiz = cevreDenetimi(t, {
     '.gemini/antigravity': null,
     '.agents/agents-tr/kapanis-denetle.mjs': '',
@@ -654,6 +659,7 @@ test('kanca izin tablosu: Antigravity hooks.json yalnız fastsh-enforce ve agent
   });
   assert.equal(kapanissiz.kod, 1);
   assert.match(kapanissiz.cikti, /Antigravity kapanış kancası yok/);
+  assert.match(kapanissiz.cikti, /Antigravity cwd kancası yok/);
 });
 
 test('kural dosyası sözleşmesi: önek + izinli bloklar hatasız ve bloklar rapora yazılır', (t) => {
@@ -664,6 +670,11 @@ test('kural dosyası sözleşmesi: önek + izinli bloklar hatasız ve bloklar ra
   assert.ok(kayit, sonuc.cikti);
   assert.deepEqual(kayit.bloklar, ['fastsh', 'agents-tr:tools']);
   assert.equal(kayit.hataSayisi, 0);
+});
+
+test('kural dosyası sözleşmesi: agents-tr:tools bloğu iki Code Mode notunu İngilizce alt başlıkla taşır', () => {
+  assert.ok(TOOLS_BLOKU.includes('### ZCode bridge note — Code Mode'), 'ZCode köprüsü Code Mode notu eksik');
+  assert.ok(TOOLS_BLOKU.includes('### OpenCode Code Mode note'), 'OpenCode Code Mode notu eksik');
 });
 
 test('kural dosyası sözleşmesi: önek tek karakter farklıysa hata', (t) => {

@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612261630"
+version: "v202612270419"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -37,7 +37,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 | Olay | Kanca | Koşul | Karar |
 | --- | --- | --- | --- |
-| SessionStart (`startup\|resume\|fork\|clear\|compact`) | köprü `--talimat` | her zaman | `additionalContext`: araç sırası |
+| SessionStart (`startup\|resume\|fork\|clear\|compact`) | köprü `--talimat` | her zaman | `additionalContext`: oturuma özgü hazırlık kanıtı ve kısa yönlendirme; araç sırası yinelenmez (kural dosyasındaki statik `agents-tr:tools` bloğunda) |
 | | context-mode `hook.mjs --agent zcode` | her zaman | `additionalContext`: durum/ipucu; önceki oturum varsa `ctx_resume` çağrısı |
 | | Serena `activate --client zcode` | her zaman | `additionalContext`: projeyi etkinleştir, kılavuzu oku |
 | UserPromptSubmit | context-mode | her zaman | eşleşen günlük ipucu |
@@ -55,7 +55,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 Çakışma kuralı (ZCode): aynı olayda birden çok kanca bulunabilir; her kanca farklı bir koşula karar verir. Aynı koşula iki kanca karar veriyorsa öncelik sırası yazılır ve düşük önceliğinkinin koşulu daraltılır ya da kaldırılır.
 
-**Diğer platformlar:** Antigravity'de yalnız `fastsh-enforce` (PreToolUse, `run_command`) ve `agents-tr-kapanis` (Stop) kurulur — farklı olay/karar, çakışma yok; OpenCode'da kanca kurulmaz.
+**Diğer platformlar:** Antigravity'de `fastsh-enforce` (PreToolUse, `run_command`), `agents-tr-cwd` (PreToolUse, `call_mcp_tool|mcp_.*`; fastsh çağrısında eksik `cwd`'yi oturum çalışma diziniyle tamamlar, her durumda `allow` döner, asla engellemez) ve `agents-tr-kapanis` (Stop) kurulur — farklı olay/eşleşme, çakışma yok; OpenCode'da kanca kurulmaz.
 
 **Bilinen sürtünmeler:** fastsh üzerinden yapılan `rg`/`cat` Serena `remind`'ine görünmez (yalnız `Read|Bash` sayar) — kabul edilmiş sınırlama; rol sırası blokunda sembol işinde Serena açıkça birinci sıradadır. Kanca gecikmeleri (2026-12-19, örnek yüklerle üçer kez): fastsh ≈ 95 ms · Serena `remind` ≈ 205 ms, `activate` ≈ 195 ms · context-mode ≈ 115 ms; bir `Bash` çağrısında üçü birlikte en çok ≈ 0,4 s (zaman aşımı 5 s, upstream değeri). ZCode kancaları yalnız oturum açılışında yüklenir (2026-12-19, ZCode 4.2.1 ölçümü); doğrulama yeni oturumda yapılır.
 
@@ -96,7 +96,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 ## Araç sırası
 
-Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.md](arac-talimati.md)'dir: Türkçe bölüm köprü `--talimat` çıktısının, İngilizce bölüm kural dosyası blokunun kaynağıdır; sıra metni burada kopyalanmaz.
+Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.md](arac-talimati.md)'dir: İngilizce bölüm her platformda kural dosyasına yazılan `agents-tr:tools` bloğunun (araç sırası ve Code Mode notları), Türkçe bölüm yalnız ZCode köprü `--talimat` kancasının kısa yönlendirme metninin kaynağıdır; sıra metni burada kopyalanmaz.
 
 ## Yüzey önceliği ve beceri yapısı
 
@@ -121,4 +121,4 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 - Ölçüm: `node araclar/dogrula.mjs --cevre` her platformun etkin ve kapalı sunucularını listeler; sürümsüz paket, yinelenen sunucu, köprü kopyası hash'i, anayasa boyutu, sunucu başına izinli `--agent` değeri ve ağır sunucularda `eager`/`codemode: false`/`toolLoading` yükleme modu denetlenir. `--canli` çekirdek MCP'leri (`yerel-araclar`, `context-mode`, `serena`) el sıkışmayla dener; `--sema` etkin stdio sunucularının araç sayısını ve şema baytını ölçer; `--json` makine okunur rapor verir.
 - Beceri yüzeyi: her platform yalnız tek beceri dizini okur ([KURULUM.md](../KURULUM.md) §0, 10); `dogrula --cevre` her beceri kökünün sayısını ve yinelenen adları listeler.
 - Yerel araç köprüsü tek yüzeydir: 3 kaba araç (`yerel_durum`, `ripwire`, `trail` — `trail` yalnız `kontrol`/`not`) ≈ 3,6 KB şema (2026-12-20 ölçümü); Trail'in resmî `trail mcp` girdisi ayrıca her platformda tarifeyle kayıtlıdır; code-mode modülü (`araclar.mjs`) katalog maliyeti taşımaz.
-- Talimatın tek kaynağı `01-yuklenecekler/arac-talimati.md`'dir: Türkçe bölüm köprü `--talimat` çıktısının, İngilizce bölüm kural dosyası blokunun kaynağıdır; kurulumda `~/.agents/agents-tr/yerel/arac-talimati.md` kopyası bayt eşit alınır ve `dogrula --cevre` hash denetler. DSH 0.1.2-rc.1'de şemalar tam gönderilir; 0.3.0-rc.2+ sürümde `toolLoading: on-demand` ile araç başına katalog satırı görünür ve şema `load_tools` ile gelir. ZCode MCP araç şemalarını oturumda erteler (2026-12-20 canlı oturumda doğrulandı) ve şema çağrıdan önce araç aramasıyla yüklenir; talimat ZCode'da `SessionStart` kancasıyla (eşleşme `startup|resume|fork|clear|compact`) modele ulaşır; Antigravity ve OpenCode'da kanca kurulmaz.
+- Talimatın tek kaynağı `01-yuklenecekler/arac-talimati.md`'dir: İngilizce bölüm her platformda kural dosyasına yazılan `agents-tr:tools` bloğunun (araç sırası ve Code Mode notları), Türkçe bölüm yalnız ZCode köprü `--talimat` kancasının kısa yönlendirme metninin kaynağıdır; kurulumda `~/.agents/agents-tr/yerel/arac-talimati.md` kopyası bayt eşit alınır ve `dogrula --cevre` hash denetler. DSH 0.1.2-rc.1'de şemalar tam gönderilir; 0.3.0-rc.2+ sürümde `toolLoading: on-demand` ile araç başına katalog satırı görünür ve şema `load_tools` ile gelir. ZCode MCP araç şemalarını oturumda erteler (2026-12-20 canlı oturumda doğrulandı) ve şema çağrıdan önce araç aramasıyla yüklenir; talimat ZCode'da `SessionStart` kancasıyla (eşleşme `startup|resume|fork|clear|compact`) modele ulaşır; Antigravity ve OpenCode'da talimat enjeksiyon kancası kurulmaz.

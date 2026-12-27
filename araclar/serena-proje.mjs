@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { damgaUret } from './surum.mjs';
-import { SERENA_ZORUNLU_HARICLER, projeDilSunuculari } from './yerel/serena-sabitleri.mjs';
+import { SERENA_ZORUNLU_HARICLER, projeDilTaramasi } from './yerel/serena-sabitleri.mjs';
 
 export { SERENA_ZORUNLU_HARICLER };
 // Dil verilmezse hiçbir sunucu zorlanmaz: typescript yalnız TS/JS uzantısı algılanınca seçilir, bilinmeyen dile yanlış sunucu yazılmaz.
@@ -108,7 +108,8 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
   const mevcutVar = fs.existsSync(dosya);
   const mevcut = mevcutVar ? fs.readFileSync(dosya, 'utf8') : '';
   const taban = mevcutVar ? mevcut : 'project_name: ' + JSON.stringify(path.basename(kok)) + '\nencoding: "utf-8"\n';
-  const seciliDiller = diller || projeDilSunuculari(kok);
+  const tarama = diller ? { diller, kesildi: false } : projeDilTaramasi(kok);
+  const seciliDiller = tarama.diller;
   const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller: seciliDiller, haricler });
   const memoriesVar = fs.existsSync(path.join(serenaDizini, 'memories'));
   let yedek = '';
@@ -132,7 +133,8 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
     memoriesSilindi,
     memoriesSilinecek: memoriesVar && Boolean(kuruCalisma),
     diller: seciliDiller,
-    algilanamadi: !diller && !seciliDiller.length
+    algilanamadi: !diller && !seciliDiller.length,
+    taramaKesildi: tarama.kesildi
   };
 }
 
@@ -146,6 +148,7 @@ function yazdir(sonuc, json) {
     : (sonuc.degisti ? 'güncellendi' : 'değişiklik yok');
   process.stdout.write('Serena proje yapılandırması: ' + sonuc.dosya + ' — ' + durum + '\n');
   if (sonuc.algilanamadi) process.stdout.write('Uyarı: proje dil sunucusu algılanamadı; typescript varsayılanı yazılmadı (language_servers boş bırakılır, mevcut değerler korunur)\n');
+  if (sonuc.taramaKesildi) process.stdout.write('Uyarı: dil taraması sınırlandı (4000 dosya / 2000 klasör); dil listesi eksik olabilir\n');
   if (sonuc.yedek) process.stdout.write('Yedek: ' + sonuc.yedek + '\n');
   if (sonuc.memoriesSilindi) process.stdout.write('Temizlendi: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');
   if (sonuc.memoriesSilinecek) process.stdout.write('Temizlenecek: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');

@@ -196,10 +196,17 @@ export function zcodeKancalari(baglam) {
   };
 }
 
-// Antigravity kapanış kancası: üst düzey anahtar, tırnaklı komut satırı.
+// Antigravity PreToolUse cwd kancası eşleşmesi: lazy call_mcp_tool ve eager mcp_<sunucu>_<araç> çağrılarını kapsar (resmî docs/hooks matcher örneği).
+export const AG_CWD_ESLESME = 'call_mcp_tool|mcp_.*';
+
+// Antigravity kancaları: kapanış denetçisi (Stop) ve fastsh cwd kancası (PreToolUse); üst düzey anahtar, tırnaklı komut satırı.
 export function antigravityKancalari(baglam) {
   const komutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('kapanis-denetle.mjs')) + '"';
-  return { 'agents-tr-kapanis': { Stop: [{ type: 'command', command: komutSatiri }] } };
+  const cwdKomutSatiri = '"' + process.execPath + '" "' + kokBetigi(baglam.kok, path.join('yerel', 'ag-kancasi.mjs')) + '"';
+  return {
+    'agents-tr-kapanis': { Stop: [{ type: 'command', command: komutSatiri }] },
+    'agents-tr-cwd': { PreToolUse: [{ matcher: AG_CWD_ESLESME, hooks: [{ type: 'command', command: cwdKomutSatiri, timeout: 5 }] }] }
+  };
 }
 
 // Talimat dosyasının İngilizce bölüm gövdesini işaretli kural bloğuna çevirir; gövde "## Tool order" başlığıyla birlikte alınır.

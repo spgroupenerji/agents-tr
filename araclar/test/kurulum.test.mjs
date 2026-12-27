@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { dosyaYaz as yaz } from './yardimci.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,10 +19,6 @@ function gecici(t, onek = 'kurulum-test-') {
   return dizin;
 }
 
-function yaz(dosya, icerik) {
-  fs.mkdirSync(path.dirname(dosya), { recursive: true });
-  fs.writeFileSync(dosya, icerik, 'utf8');
-}
 
 function gitDepo(t, hazirla) {
   const dizin = gecici(t, 'kurulum-git-');
@@ -162,6 +159,7 @@ test('plan: npm, uv, release ve beceri durumları; beceri eksiği güncelleme sa
   const plan = kurulumPlaniOlustur({ manifest, ev, kok, env: {}, os: 'linux', arch: 'x64', platformlar: [], secim: [], hedefler, kurulu, durum, chrome: {} });
   const durumlar = Object.fromEntries(plan.bilesenler.map((b) => [b.id, b.durum]));
   assert.deepEqual(durumlar, { a: 'guncelle', b: 'ayni', c: 'guncelle', r: 'guncelle', w: 'atla', g: 'ayni', 'ek-npm': 'atla' });
+  assert.deepEqual(Object.fromEntries(plan.bilesenler.filter((x) => x.paketDegistir !== undefined).map((x) => [x.id, x.paketDegistir])), { a: true, b: false, c: true, r: true });
   assert.equal(plan.ozet.kur, 0);
   assert.equal(plan.ozet.guncelle, 3);
   fs.rmSync(path.join(beceriKok, 'skill-b', 'SKILL.md'));
@@ -169,6 +167,7 @@ test('plan: npm, uv, release ve beceri durumları; beceri eksiği güncelleme sa
   const b = plan2.bilesenler.find((x) => x.id === 'b');
   assert.equal(b.durum, 'guncelle');
   assert.equal(b.beceriEksik, true);
+  assert.equal(b.paketDegistir, false);
   assert.equal(plan.tarayici.degisir, true);
 });
 
