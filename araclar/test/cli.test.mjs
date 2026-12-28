@@ -209,6 +209,12 @@ test('cli status: salt okunur rapor verir; doctor dogrula çıkışını taşır
   const o = ortam(t, fixture);
   let r = cli(syncArgs(o, ['--json']), { log: o.log });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+  yaz(path.join(o.kok, 'kurulum-durum.json'), JSON.stringify({
+    surum: 1,
+    opsiyoneller: ['officecli', 'obsidian-skills'],
+    bilesenler: { context7: { surum: '1.0.0' } },
+    tarayici: { durum: 'korundu' }
+  }, null, 2) + '\n');
   r = cli(['status', '--depo', o.depo, '--ev', o.ev, '--kok', o.kok, '--proje', o.proje, '--platform', 'zcode', '--maskesiz', '--json'], { log: o.log });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const durum = JSON.parse(r.stdout);
@@ -216,6 +222,11 @@ test('cli status: salt okunur rapor verir; doctor dogrula çıkışını taşır
   assert.equal(durum.tag, o.tag);
   assert.equal(durum.runtime.eklenecek, 0);
   assert.equal(durum.runtime.guncellenecek, 0);
+  r = cli(['status', '--depo', o.depo, '--ev', o.ev, '--kok', o.kok, '--proje', o.proje, '--platform', 'zcode', '--maskesiz'], { log: o.log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Kurulum: 1 kayıtlı bileşen — opsiyonel: officecli, obsidian-skills/);
+  assert.match(r.stdout, /Tarayıcı: korundu/);
+  assert.doesNotMatch(r.stdout, /opsiyonel: hic|0 satır işlendi/);
 
   r = cli(['doctor', '--depo', o.depo, '--ev', o.ev, '--kok', o.kok, '--platform', 'zcode'], { log: o.log });
   assert.equal(r.status, 0, r.stdout + r.stderr);

@@ -7591,12 +7591,24 @@ export function runtimeCalistir(secenek = {}) {
   return { kuruCalisma: false, kaynak, kok, tag, runtime: { eklenen: sonuc.eklenen, guncellenen: sonuc.guncellenen, ayni: sonuc.ayni, silinen: sonuc.silinen } };
 }
 
+function durumKurulumSatirlari(k) {
+  const opsiyoneller = (k.opsiyoneller || []).join(', ') || 'hic';
+  const satirlar = ['Kurulum: ' + k.bilesenSayisi + ' kayıtlı bileşen — opsiyonel: ' + opsiyoneller];
+  if (typeof k.tarayici === 'string' && k.tarayici) satirlar.push('Tarayıcı: ' + k.tarayici);
+  return satirlar;
+}
+
+function planKurulumSatirlari(k) {
+  const opsiyoneller = (k.opsiyoneller || []).join(', ') || 'hic';
+  const satirlar = ['Kurulum planı: kur ' + k.ozet.kur + ', güncelle ' + k.ozet.guncelle + ', aynı ' + k.ozet.ayni + ', atla ' + k.ozet.atla + ', hata ' + k.ozet.hata + ' — opsiyonel: ' + opsiyoneller];
+  for (const b of k.bilesenler.filter((x) => x.durum === 'hata')) satirlar.push('Kurulum hatası: ' + b.id + ' — ' + b.hata);
+  return satirlar;
+}
+
 function kurulumRaporSatirlari(k) {
-  const satirlar = [];
-  if (k.ozet) {
-    satirlar.push('Kurulum planı: kur ' + k.ozet.kur + ', güncelle ' + k.ozet.guncelle + ', aynı ' + k.ozet.ayni + ', atla ' + k.ozet.atla + ', hata ' + k.ozet.hata + ' — opsiyonel: ' + ((k.opsiyoneller || []).join(', ') || 'hic'));
-    for (const b of k.bilesenler.filter((x) => x.durum === 'hata')) satirlar.push('Kurulum hatası: ' + b.id + ' — ' + b.hata);
-  } else {
+  if (k.bilesenSayisi !== undefined) return durumKurulumSatirlari(k);
+  const satirlar = k.ozet ? planKurulumSatirlari(k) : [];
+  if (!k.ozet) {
     const uygulanan = (k.uygulanan || []).filter((u) => u.islem !== 'ayni').length;
     const hatalar = k.hatalar || [];
     satirlar.push('Kurulum: ' + uygulanan + ' satır işlendi, ' + hatalar.length + ' hata — opsiyonel: ' + (((k.durum || {}).opsiyoneller || []).join(', ') || 'hic'));
