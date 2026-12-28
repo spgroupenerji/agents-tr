@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612280429"
+version: "v202612280444"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -216,8 +216,8 @@ Diğer platformlar için `--platform <ad,ad>` (ör. `antigravity`) verilir; maki
 Bu oturumda agents-tr kurulum ve araç duman testini salt okunur çalıştır (`<etkin platform>`: zcode veya opencode). Dosya değiştirme, commit/push yapma, secret veya kişisel veri okuma/yazma; ev dizini yollarını `$HOME` / `%USERPROFILE%` olarak maskele.
 1) Terminal: `agents-tr status --platform <etkin platform>`, `node "$HOME/.agents/agents-tr-repo/araclar/dogrula.mjs" --cevre --canli --sema --platform <etkin platform>`, `node "$HOME/.agents/agents-tr/yerel/yerel-araclar.mjs" --kendini-dene` ve `node "$HOME/.agents/agents-tr/olcum.mjs" --kapanis --platform <etkin platform>` (oturum kaydı yoksa `ATLANDI`).
 2) Kural ve kanca: bağlamda `agents-tr:tools` bloğunun (platformuna göre `fastsh` / ZCode köprü notu / OpenCode Code Mode notu) bulunduğunu doğrula. ZCode/Antigravity'de `SessionStart` (`## Bu oturum için hazırlık`) enjeksiyonunu denetle; OpenCode'da kanca yok (`ATLANDI`).
-3) Canlı araç çağrıları (yalnız okuma): `yerel-araclar` → `yerel_durum`, `trail(eylem:"oku")` ve repo indeksliyse `trail(eylem:"harita")`; `ripwire(eylem:"oneri", gorev:"durum kontrolü")`; `serena` → `initial_instructions` (kod projesi değilse `ATLANDI`); `context7` → `resolve-library-id` tek kısa sorgu; `context-mode` → `ctx_execute` (`echo ok`); Windows'ta `fastsh` → `run_batch` ile `jobs` + `after` sıralı küçük `echo` denemesi (OpenCode'da MCP çağrılarını Code Mode `execute` + `search` üzerinden yap).
-Çıktıyı yalnız tek `Madde | Durum | Kanıt` tablosuyla (`GEÇTİ` / `KALDI` / `ATLANDI`, en çok 12 satır), varsa kısa hata özetiyle ve tek `Sonuç:` satırıyla raporla. Eksik veya hata varsa düzeltme yapma; kök neden adayını belirt.
+3) Canlı araç çağrıları (yalnız okuma): önce `yerel-araclar` → `yerel_durum` ve `trail(eylem:"oku")`; `trail(eylem:"harita")` yalnız `yerel_durum` `trail: indeksli` dönerse (yoksa boş `.trail/cache` oluşur → `ATLANDI`); `ripwire(eylem:"oneri", gorev:"durum kontrolü")`; `serena` → `initial_instructions` (kod projesi değilse `ATLANDI`); `context7` → `resolve-library-id` tek kısa sorgu; `context-mode` → `ctx_execute` (`echo ok`); Windows'ta `fastsh` → `run_batch` ile `jobs` + `after` sıralı küçük `echo` denemesi (OpenCode'da MCP çağrılarını Code Mode `execute` + `search` üzerinden yap).
+Çıktıyı yalnız tek `Madde | Durum | Kanıt` tablosuyla (`GEÇTİ` / `KALDI` / `ATLANDI`, en çok 12 satır), varsa kısa hata özetiyle ve tek `Sonuç:` satırıyla raporla; ZCode/Antigravity'de `≥10` araç çağrısı yaparsan §2.8 kapanış biçimini ekle. Eksik veya hata varsa düzeltme yapma; kök neden adayını belirt.
 ```
 
 Proje kaydı `.agents/tr-yukleme.json` dosyasındadır; `kaldir` yalnız bu kaydın sahip olduğu dosya ve girdileri siler; mevcut kayıt `--guncelle` ile yenilenir; `--platform` verilmezse etkin platform proje işaretleri/ortamdan algılanır, algılanamazsa komut hata verir. `dogrula --cevre --json` raporu MCP `args` değerlerini yazmaz, yalnız argüman sayısını taşır.
@@ -303,7 +303,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612280429 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612280444 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612280113 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612280113 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |

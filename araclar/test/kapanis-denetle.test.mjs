@@ -105,6 +105,17 @@ test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
   assert.equal(raporDenetle(govdedeAnilan).gecerli, true, raporDenetle(govdedeAnilan).nedenler.join('; '));
 });
 
+test('tabloDenetle: tek boş satır sonrası toplam kabul edilir, iki boş satır ve ara metin reddedilir', () => {
+  const tekBos = UYUMLU.replace('\n**Toplam:**', '\n\n**Toplam:**');
+  const tekBosSonuc = raporDenetle(tekBos);
+  assert.equal(tekBosSonuc.gecerli, true, tekBosSonuc.nedenler.join('; '));
+  assert.equal(tekBosSonuc.tablo.toplam, true);
+  const ikiBos = UYUMLU.replace('\n**Toplam:**', '\n\n\n**Toplam:**');
+  assert.ok(raporDenetle(ikiBos).nedenler.includes('ölçüm tablosunda toplam satırı yok'));
+  const araMetin = UYUMLU.replace('\n**Toplam:**', '\nara not\n**Toplam:**');
+  assert.ok(raporDenetle(araMetin).nedenler.includes('ölçüm tablosunda toplam satırı yok'));
+});
+
 test('tabloDenetle: sekizden fazla veri satırı sınırı aşar', () => {
   const satirlar = ['| Araç | Çağrı | Tespit |', '| --- | --- | --- |'];
   for (let i = 0; i < 9; i++) satirlar.push('| araç' + i + ' | 1 | — |');

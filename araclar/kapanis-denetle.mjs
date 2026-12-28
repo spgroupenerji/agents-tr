@@ -54,7 +54,9 @@ export function tabloDenetle(metin) {
     if (TOPLAM_SATIRI.test(s)) { toplam = true; break; }
     veri++;
   }
-  if (!toplam && i < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[i].trim())) toplam = true;
+  // GFM uyumu: tablo bitişi ile toplam satırı arasında en fazla bir boş satır kabul edilir.
+  const sonraki = i < satirlar.length && !satirlar[i].trim() ? i + 1 : i;
+  if (!toplam && sonraki < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[sonraki].trim())) toplam = true;
   return { var: true, toplam, satir: veri, baslik };
 }
 
