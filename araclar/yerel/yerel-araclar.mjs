@@ -104,7 +104,8 @@ function kancalarSonradanDegisti(girdi, home, ilkGorulme) {
 
 function kancaGirdisiCoz(girdi) {
   const veri = girdi !== null && typeof girdi === 'object' && !Array.isArray(girdi) ? girdi : {};
-  const antigravity = Object.hasOwn(veri, 'hookEventName') || Array.isArray(veri.workspacePaths);
+  // ZCode girdisi hookEventName'i yayılımla, hook_event_name'i takma adla ikisi birden taşır; Antigravity yalnız camelCase ya da workspacePaths gönderir.
+  const antigravity = Array.isArray(veri.workspacePaths) || (Object.hasOwn(veri, 'hookEventName') && !Object.hasOwn(veri, 'hook_event_name'));
   const olay = typeof veri.hook_event_name === 'string' && veri.hook_event_name
     ? veri.hook_event_name
     : (typeof veri.hookEventName === 'string' && veri.hookEventName ? veri.hookEventName : 'SessionStart');

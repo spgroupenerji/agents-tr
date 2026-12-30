@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { katalogOku, kayitBul, paketCakismalari, planCikar, kur, durum, kaldir, temizle, calistirVarsayilan } from '../proje-kur.mjs';
-import { manifestOku } from '../skills-yukle.mjs';
+import { manifestOku, manifestYaz } from '../skills-yukle.mjs';
 
 function gecici(t) {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'proje-kur-'));
@@ -111,6 +112,35 @@ test('kur: kopyala adımı beceriyi yükler, manifest yazar ve ikinci çalışt�
   const silme = kaldir({ ad: 'demo', proje, platform: 'zcode', calistir });
   assert.deepEqual(silme.silinen, ['demo']);
   assert.ok(!fs.existsSync(path.join(proje, '.agents', 'skills', 'demo')));
+});
+
+test('kur: kopyala yolunda SKILL.md yoksa beceri adıyla arar (upstream düzen değişimi)', async (t) => {
+  const kok = gecici(t);
+  const kaynak = path.join(kok, 'kaynak');
+  // Upstream düzeni değişti: beceri kökte değil skills/<ad> altında; kayıt hâlâ kökü ve köke göre haric listesini gösteriyor.
+  fs.mkdirSync(path.join(kaynak, 'skills', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(kaynak, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n', 'utf8');
+  fs.mkdirSync(path.join(kaynak, 'skills', 'demo', 'docs'));
+  fs.writeFileSync(path.join(kaynak, 'skills', 'demo', 'docs', 'kullanım.md'), 'belge\n', 'utf8');
+  fs.writeFileSync(path.join(kaynak, 'README.md'), 'kök dosya\n', 'utf8');
+  execFileSync('git', ['init', '-q'], { cwd: kaynak });
+  execFileSync('git', ['add', '.'], { cwd: kaynak });
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'ilk'], { cwd: kaynak });
+  const proje = path.join(kok, 'proje');
+  fs.mkdirSync(proje, { recursive: true });
+  const { calistir } = sahteCalistir();
+  const kayit = { ad: 'demo', repo: kaynak, adimlar: [{ tip: 'kopyala', repo: kaynak, yol: '.', beceri: 'demo', haric: ['skills', 'docs'] }], dogrula: [{ tip: 'dosya', yol: '.agents/skills/demo/SKILL.md' }] };
+  const sonuc = await kur({ kayit, proje, platform: 'zcode', calistir });
+  assert.equal(sonuc.durum, 'kuruldu');
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'skills', 'demo', 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(proje, '.agents', 'skills', 'demo', 'README.md')));
+  // Eski köke göre yazılmış haric listesi yeni köke uygulanmaz; yedek arama dosya düşürmez.
+  assert.ok(fs.existsSync(path.join(proje, '.agents', 'skills', 'demo', 'docs', 'kullanım.md')));
+
+  const diger = path.join(kok, 'proje2');
+  fs.mkdirSync(diger, { recursive: true });
+  const bulunmayan = { ...kayit, adimlar: [{ tip: 'kopyala', repo: kaynak, yol: 'taşındı', beceri: 'yok-boyle-beceri' }] };
+  await assert.rejects(kur({ kayit: bulunmayan, proje: diger, platform: 'zcode', calistir }), /SKILL.md yok: taşındı \(beceri bulunamadı: yok-boyle-beceri\)/);
 });
 
 test('kur: pip ve mcp adımları venv yolunu ve proje MCP girdisini yazar', async (t) => {
@@ -911,6 +941,106 @@ test('obsidian kancası: --ara çıktısı 12000 baytı aşmaz', (t) => {
   const sonuc = ortam.calistir(['--ara', 'aranacak']);
   assert.equal(sonuc.status, 0, sonuc.stderr);
   assert.ok(Buffer.byteLength(sonuc.stdout, 'utf8') <= 12000);
+});
+
+test('durum: yarım kalan kayıt dosyalar tamamsa ok sayar, kayıtlı durumu ayrı verir', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  const hedefKok = path.join(proje, '.agents');
+  fs.mkdirSync(path.join(hedefKok, 'skills', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(hedefKok, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n', 'utf8');
+  manifestYaz(hedefKok, { surum: 1, paketler: { demo: { tur: 'proje-kur', kaynak: 'https://ornek/demo', durum: 'yarim', beceriler: ['demo'] } } });
+  const katalog = { surum: 1, kayitlar: [{ ad: 'demo', bolum: '10', repo: '', adimlar: [{ tip: 'komut', komut: ['true'] }], dogrula: [{ tip: 'dosya', yol: '.agents/skills/demo/SKILL.md' }] }] };
+  const [k] = durum({ proje, platform: 'zcode', katalog });
+  assert.equal(k.durum, 'ok');
+  assert.equal(k.kayit, 'yarim');
+  assert.deepEqual(k.eksik, []);
+});
+
+test('durum: yarım kayıt katalogda bulunmuyorsa kanıtsız ok demez', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  const hedefKok = path.join(proje, '.agents');
+  fs.mkdirSync(path.join(hedefKok, 'skills', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(hedefKok, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n', 'utf8');
+  manifestYaz(hedefKok, { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'yarim', beceriler: ['demo'] } } });
+  const [k] = durum({ proje, platform: 'zcode', katalog: { surum: 1, kayitlar: [] } });
+  assert.equal(k.durum, 'yarim');
+  assert.deepEqual(k.eksik, ['katalog kaydı yok: doğrulama yalnız kur --guncelle ile koşturulur']);
+});
+
+test('durum: yarım kayıtta beceri dosyası eksikse yarım ve gerekçeyle kalır', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  manifestYaz(path.join(proje, '.agents'), { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'yarim', beceriler: ['demo'] } } });
+  const [k] = durum({ proje, platform: 'zcode' });
+  assert.equal(k.durum, 'yarim');
+  assert.deepEqual(k.eksik, ['skills/demo', 'katalog kaydı yok: doğrulama yalnız kur --guncelle ile koşturulur']);
+});
+
+test('durum: katalog doğrulamaları yeniden koşturulur, eksik kalan adımlar gerekçe olarak listelenir', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  const hedefKok = path.join(proje, '.agents');
+  fs.mkdirSync(path.join(hedefKok, 'skills', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(hedefKok, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n', 'utf8');
+  manifestYaz(hedefKok, { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'dogrulama-hatasi', beceriler: ['demo'] } } });
+  const katalog = { surum: 1, kayitlar: [{ ad: 'demo', bolum: '10', repo: '', adimlar: [{ tip: 'komut', komut: ['true'] }], dogrula: [
+    { tip: 'dosya', yol: '.agents/skills/demo/SKILL.md' },
+    { tip: 'icerik', dosya: '.agents/skills/demo/SKILL.md', desen: 'name: baska' },
+    { tip: 'dosya', yol: '.agents/skills/demo/EKSIK.md' }
+  ] }] };
+  const [k] = durum({ proje, platform: 'zcode', katalog });
+  assert.equal(k.durum, 'dogrulama-hatasi');
+  assert.deepEqual(k.eksik, ['dogrula/içerik: desen bulunamadı: name: baska', 'dogrula/dosya yok: .agents/skills/demo/EKSIK.md']);
+});
+
+test('durum: ok kayıt için katalog doğrulamaları koşturulmaz, komut çalıştırmaz', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  manifestYaz(path.join(proje, '.agents'), { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'ok', beceriler: [] } } });
+  const katalog = { surum: 1, kayitlar: [{ ad: 'demo', bolum: '10', repo: '', adimlar: [{ tip: 'komut', komut: ['true'] }], dogrula: [{ tip: 'dosya', yol: '.agents/skills/demo/YOK.md' }, { tip: 'komut', komut: ['yanlis'] }] }] };
+  const { calistir, cagrilar } = sahteCalistir();
+  const [k] = durum({ proje, platform: 'zcode', katalog, calistir });
+  assert.equal(k.durum, 'ok');
+  assert.deepEqual(k.eksik, []);
+  assert.equal(cagrilar.length, 0);
+});
+
+test('durum: yalnız mcp doğrulaması olan tamamlanmamış kayıt kanıtsız ok olmaz', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  manifestYaz(path.join(proje, '.agents'), { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'dogrulama-hatasi', beceriler: [] } } });
+  const katalog = { surum: 1, kayitlar: [{ ad: 'demo', bolum: '10', repo: '', adimlar: [{ tip: 'komut', komut: ['true'] }], dogrula: [{ tip: 'mcp', ad: 'demo-mcp' }] }] };
+  const [k] = durum({ proje, platform: 'zcode', katalog });
+  assert.equal(k.durum, 'dogrulama-hatasi');
+  assert.deepEqual(k.eksik, ['dogrula/mcp:demo-mcp (el sıkışması yalnız kur --guncelle ile koşturulur)']);
+});
+
+test('durum: tur alanı olmayan yarım kayıt katalogla doğrulanır, takılan komut zaman aşımıyla gerekçe olur', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  manifestYaz(path.join(proje, '.agents'), { surum: 1, paketler: { demo: { durum: 'yarim', beceriler: [] } } });
+  const katalog = { surum: 1, kayitlar: [{ ad: 'demo', bolum: '10', repo: '', adimlar: [{ tip: 'komut', komut: ['true'] }], dogrula: [{ tip: 'komut', komut: [process.execPath, '-e', 'setTimeout(() => {}, 5000)'] }] }] };
+  const [k] = durum({ proje, platform: 'zcode', katalog, komutZamanAsimiMs: 200 });
+  assert.equal(k.durum, 'yarim');
+  assert.equal(k.eksik.length, 1);
+  assert.match(k.eksik[0], /^dogrula\/.*(ETIMEDOUT|timed out)/i);
+});
+
+test('durum: beceri dosyası değişmişse degisen olarak raporlar', (t) => {
+  const kok = gecici(t);
+  const proje = path.join(kok, 'proje');
+  const hedefKok = path.join(proje, '.agents');
+  const skillYolu = path.join(hedefKok, 'skills', 'demo', 'SKILL.md');
+  fs.mkdirSync(path.dirname(skillYolu), { recursive: true });
+  fs.writeFileSync(skillYolu, '---\nname: demo\n---\n', 'utf8');
+  const ozet = createHash('sha256').update(fs.readFileSync(skillYolu)).digest('hex');
+  manifestYaz(hedefKok, { surum: 1, paketler: { demo: { tur: 'proje-kur', durum: 'ok', beceriler: ['demo'], ozetler: { demo: { 'SKILL.md': ozet } } } } });
+  assert.deepEqual(durum({ proje, platform: 'zcode' })[0].degisen, []);
+  // Resmi kurulum aracı (npx ffmpeg-skill setup) SKILL.md'yi kişiselleştirir; kayıtlı özet artık tutmaz.
+  fs.appendFileSync(skillYolu, 'kişisel yol\n', 'utf8');
+  assert.deepEqual(durum({ proje, platform: 'zcode' })[0].degisen, ['skills/demo']);
 });
 
 test('durum: bozuk ya da dizin olan şablon hedefi çökertmez', async (t) => {

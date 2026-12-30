@@ -277,6 +277,28 @@ test('kancaCiktisi ve --talimat: aktif öğrenmeleri ekler, Antigravity injectSt
   assert.equal(agJson.hookSpecificOutput, undefined);
 });
 
+test('kancaCiktisi: ZCode girdisi (hookEventName ile hook_event_name birlikte) ZCode zarfı döndürür', async (t) => {
+  const ev = geciciDizin(t);
+  const koku = path.join(ev, 'repo');
+  fs.mkdirSync(koku, { recursive: true });
+  // ZCode girdisi hookEventName'i yayılımla, hook_event_name'i takma adla ikisi birden taşır; yalnız hookEventName Antigravity sayılır.
+  const zcGirdi = { hookEventName: 'SessionStart', hook_event_name: 'SessionStart', cwd: koku, session_id: 'zc-1', source: 'startup' };
+  const kancaBaglami = { home: ev, bul: sahteAracBul(['trail']) };
+  assert.equal(kancaCiktisi(zcGirdi, kancaBaglami).platform, 'zcode');
+  assert.equal(kancaCiktisi({ hookEventName: 'SessionStart', cwd: koku }, kancaBaglami).platform, 'antigravity');
+
+  const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');
+  const ortam = { ...process.env, USERPROFILE: ev, HOME: ev };
+  delete ortam.HOMEDRIVE;
+  delete ortam.HOMEPATH;
+  const zcSurec = await surecCalistir(betik, ['--talimat'], JSON.stringify(zcGirdi), ortam);
+  assert.equal(zcSurec.kod, 0, zcSurec.hataCiktisi);
+  const zcJson = JSON.parse(zcSurec.cikti);
+  assert.equal(zcJson.injectSteps, undefined);
+  assert.equal(zcJson.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(zcJson.hookSpecificOutput.additionalContext, /## Bu oturum için hazırlık/);
+});
+
 test('trail: kontrol ve not doğru argümanlarla çalışır, bilinmeyen eylem reddedilir', async () => {
   const s = sahte([{ cikti: '[]' }]);
   const araclar = yerelAraclar(s);

@@ -194,7 +194,7 @@ export async function projeKur({ bolumler, katalog, secim, proje, platform, pake
     sonuc.hata = e instanceof Error ? e.message : String(e);
     sonuc.kod = 1;
   }
-  sonuc.durum = durum({ proje, platform });
+  sonuc.durum = durum({ proje, platform, katalog });
   return sonuc;
 }
 
@@ -242,7 +242,7 @@ const kayitBozukMu = (k) => k.durum !== 'ok' || k.eksik.length;
 
 function kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar, tumBolumler, katalog, ev }) {
   if (alt === 'durum') {
-    const kayitlar = durum({ proje, platform });
+    const kayitlar = durum({ proje, platform, katalog });
     const yukluAdlar = new Set(kayitlar.map((k) => k.ad));
     const aktifNo = new Set(katalog.kayitlar.filter((k) => yukluAdlar.has(k.ad)).map((k) => k.bolum));
     const globalKontrol = globalBeceriKontrolEt(tumBolumler.filter((b) => aktifNo.has(b.no)), ev);
@@ -331,7 +331,9 @@ function kurSatirlari(sonuc) {
 function durumSatiri(k) {
   const eksik = k.eksik.length ? ' — eksik: ' + ETIKET(k.eksik) : '';
   const degisen = k.degisen.length ? ' — değişen: ' + ETIKET(k.degisen) : '';
-  return '  ' + k.ad + ' — ' + k.durum + (eksik || degisen ? eksik + degisen : ' — tam');
+  // Kayıt yarım kalmış ama dosyalar tamsa durum ok'dur; kayıt yalnız kur --guncelle ile tazelenir.
+  const kayit = k.kayit && k.kayit !== k.durum ? ' (kayıt: ' + k.kayit + '; kur --guncelle tazeler)' : '';
+  return '  ' + k.ad + ' — ' + k.durum + (eksik || degisen ? eksik + degisen : ' — tam') + kayit;
 }
 
 function kaldirSatiri(k) {

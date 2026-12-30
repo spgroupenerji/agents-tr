@@ -223,3 +223,10 @@ test('global beceri ön kontrolü: eksikse plan/kur/durum uyarır ve kurulumu s�
   const durumTam = await projeCalistir({ ...ortak, altKomut: 'durum' });
   assert.doesNotMatch(projeRaporMetni(durumTam), /Global obsidian-skills eksik/);
 });
+
+test('proje durum: kaydı yarım ama dosyaları tam olan kayıt için tazeleme notu yazar', () => {
+  const durumlar = [{ ad: 'demo', durum: 'ok', kayit: 'yarim', eksik: [], degisen: [] }, { ad: 'diger', durum: 'ok', kayit: 'ok', eksik: [], degisen: [] }];
+  const metin = projeRaporMetni({ komut: 'durum', proje: 'p', durum: durumlar, globalKontrol: [] });
+  assert.match(metin, /demo — ok — tam \(kayıt: yarim; kur --guncelle tazeler\)/);
+  assert.match(metin, /diger — ok — tam$/);
+});

@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "guncelleme": "2026-12-26",
+  "guncelleme": "2026-12-30",
   "kayitlar": [
     {
       "ad": "geo-optimizer",
@@ -231,41 +231,13 @@
       "bolum": "10",
       "repo": "https://github.com/kajisho5/ffmpeg-skill",
       "kapsam": "proje",
-      "sinir": "FFmpeg 6.1+ ve ffprobe PATH'te; Python 3.10+ standart kütüphane; Node 16+ yalnız npx kurulumu için; ağ (klon); bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru ilk kullanımda model indirir; MCP sunucusu paket içinde, proje MCP girdisi ayrıca elle bağlanır.",
+      "sinir": "FFmpeg 6.1+ ve ffprobe PATH'te; Node 18+ npx ffmpeg-skill için; ağ (klon/npx); bulut/API anahtarı yok; isteğe bağlı yerel ASR motoru (`npx ffmpeg-skill setup speech`) 250 MB model indirir; telemetri: doğrulanmalı.",
       "adimlar": [
         {
           "tip": "kopyala",
           "repo": "https://github.com/kajisho5/ffmpeg-skill",
-          "yol": ".",
-          "beceri": "ffmpeg-skill",
-          "haric": [
-            ".agents",
-            ".claude",
-            ".claude-plugin",
-            ".clusterfuzzlite",
-            ".codex-plugin",
-            ".cursor-plugin",
-            ".github",
-            "assets",
-            "benchmarks",
-            "bin",
-            "brand",
-            "changelog.d",
-            "demos",
-            "docs/caption-delivery",
-            "docs/demos",
-            "docs/defect-ledger",
-            "docs/design-decisions.d",
-            "docs/use-cases",
-            "evals",
-            "examples",
-            "fuzz",
-            "site",
-            "skills",
-            "tests",
-            "CHANGELOG.md",
-            "README.ja.md"
-          ]
+          "yol": "skills/ffmpeg-skill",
+          "beceri": "ffmpeg-skill"
         }
       ],
       "dogrula": [
@@ -274,24 +246,9 @@
           "yol": ".agents/skills/ffmpeg-skill/SKILL.md"
         },
         {
-          "tip": "dosya",
-          "yol": ".agents/skills/ffmpeg-skill/scripts/probe.py"
-        },
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/ffmpeg-skill/scripts/_contract.py"
-        },
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/ffmpeg-skill/mcp/server.py"
-        },
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/ffmpeg-skill/docs/contract.md"
-        },
-        {
-          "tip": "dosya",
-          "yol": ".agents/skills/ffmpeg-skill/references/workflow.md"
+          "tip": "icerik",
+          "dosya": ".agents/skills/ffmpeg-skill/SKILL.md",
+          "desen": "name: ffmpeg-skill"
         },
         {
           "tip": "komut",
@@ -312,7 +269,7 @@
         {
           "tip": "kopyala",
           "repo": "https://github.com/wrong-nebula/sculta",
-          "yol": ".",
+          "yol": "skills/sculta",
           "beceri": "sculta"
         },
         {

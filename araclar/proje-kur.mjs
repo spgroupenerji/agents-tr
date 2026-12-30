@@ -551,24 +551,31 @@ function adimKanca(adim, baglam) {
   return { ad: adim.ad, platform: baglam.platform };
 }
 
+// Kopyala kaynağı: önce kayıttaki yol; upstream düzenü değişip SKILL.md taşındıysa adla arama devralır, kayıt tek düzene bağlı kalmaz.
+function kopyalaKaynagi(gecici, adim) {
+  if (adim.yol) {
+    const yol = hedefYol(gecici, adim.yol);
+    if (beceriDiziniMi(yol)) return yol;
+    const adla = adim.beceri ? beceriBul(gecici, adim.beceri) : '';
+    if (adla) return adla;
+    throw new Error('kopyala: SKILL.md yok: ' + adim.yol + (adim.beceri ? ' (beceri bulunamadı: ' + adim.beceri + ')' : ''));
+  }
+  const adla = adim.beceri ? beceriBul(gecici, adim.beceri) : '';
+  if (adim.beceri && !adla) throw new Error('kopyala: beceri bulunamadı: ' + adim.beceri);
+  if (adla) return adla;
+  if (beceriDiziniMi(gecici)) return gecici;
+  const bulunan = beceriDizinleri(gecici);
+  if (bulunan.length !== 1) throw new Error('kopyala: yol ya da beceri belirtilmeli (' + adim.repo + ')');
+  return bulunan[0];
+}
+
 function adimKopyala(adim, baglam) {
   const gecici = klonla(adim.repo);
   try {
-    let kaynak;
-    if (adim.yol) {
-      kaynak = hedefYol(gecici, adim.yol);
-      if (!beceriDiziniMi(kaynak)) throw new Error('kopyala: SKILL.md yok: ' + adim.yol);
-    } else if (adim.beceri) {
-      kaynak = beceriBul(gecici, adim.beceri);
-      if (!kaynak) throw new Error('kopyala: beceri bulunamadı: ' + adim.beceri);
-    } else if (beceriDiziniMi(gecici)) {
-      kaynak = gecici;
-    } else {
-      const bulunan = beceriDizinleri(gecici);
-      if (bulunan.length !== 1) throw new Error('kopyala: yol ya da beceri belirtilmeli (' + adim.repo + ')');
-      kaynak = bulunan[0];
-    }
+    const kaynak = kopyalaKaynagi(gecici, adim);
     const beceri = adim.beceri || path.basename(kaynak);
+    // Yedek arama kök değiştirdi; eski köke göre yazılmış haric listesi dosya düşürmesin diye uygulanmaz.
+    const yedek = Boolean(adim.yol) && kaynak !== hedefYol(gecici, adim.yol);
     const tasinan = [];
     const atlanan = [];
     beceriKopyala({
@@ -580,7 +587,7 @@ function adimKopyala(adim, baglam) {
       tasinan,
       atlanan,
       kuruCalisma: baglam.kuruCalisma,
-      haric: adim.haric || [],
+      haric: yedek ? [] : (adim.haric || []),
       zorla: baglam.zorla,
       ozetler: baglam.ozetler || (baglam.ozetler = {})
     });
@@ -901,11 +908,7 @@ export async function kur({ kayit, proje, platform = '', kuruCalisma = false, gu
     if (adim.platform && adim.platform !== p) { dogrulama.push({ tip: adim.tip, sonuc: 'atlandi', mesaj: 'platform: ' + adim.platform }); continue; }
     try {
       if (adim.tip === 'mcp') await dogrulaMcp(adim, baglam);
-      else if (adim.tip === 'dosya') dogrulaDosya(adim, baglam);
-      else if (adim.tip === 'komut') dogrulaKomut(adim, baglam);
-      else if (adim.tip === 'json') dogrulaJson(adim, baglam);
-      else if (adim.tip === 'icerik') dogrulaIcerik(adim, baglam);
-      else throw new Error('bilinmeyen doğrulama: ' + adim.tip);
+      else dogrulaEszamanli(adim, baglam);
       dogrulama.push({ tip: adim.tip, sonuc: 'ok' });
     } catch (e) {
       hata = e;
@@ -961,25 +964,83 @@ function dosyaButunlukDurumu(yol, beklenen) {
   }
 }
 
-export function durum({ proje, platform = '' }) {
+// Kurulumun tamamlanmadığını gösteren kayıt durumları; dosyalar ve doğrulamalar tamsa durum ok sayılır.
+const TAMAMLANMAMIS_DURUMLAR = new Set(['kuruluyor', 'yarim', 'dogrulama-hatasi']);
+// Durum komutundaki doğrulama komutları sınırlı süreyle koşturulur; takılan komut gerekçeye dönüşür, durum bekletmez.
+const DURUM_KOMUT_ZAMAN_ASIMI_MS = 15000;
+
+// mcp doğrulaması el sıkışması istediği için eşzamanlı koşturulamaz; yalnız kur içinde çalışır.
+function dogrulaEszamanli(adim, baglam) {
+  if (adim.tip === 'dosya') return dogrulaDosya(adim, baglam);
+  if (adim.tip === 'icerik') return dogrulaIcerik(adim, baglam);
+  if (adim.tip === 'json') return dogrulaJson(adim, baglam);
+  if (adim.tip === 'komut') return dogrulaKomut(adim, baglam);
+  throw new Error('bilinmeyen doğrulama: ' + adim.tip);
+}
+
+// Beceri dizinleri: SKILL.md varlığı ve kayıtlı özetle farkı (resmi kurulum aracı dosyayı kişiselleştirebilir).
+function beceriEksikVeDegisen(hedefKok, kayit, eksik, degisen) {
+  for (const beceri of kayit.beceriler || []) {
+    const dizin = path.join(hedefKok, 'skills', beceri);
+    if (!fs.existsSync(path.join(dizin, 'SKILL.md'))) eksik.push('skills/' + beceri);
+    else if (kayit.ozetler?.[beceri] && ozetDegistiMi(dizin, kayit.ozetler[beceri])) degisen.push('skills/' + beceri);
+  }
+}
+
+// Kaydın eşzamanlı doğrulamaları yeniden koşturulur; yarım kalan ya da sonra bozulan kurulum düşen adımla görünür.
+function eszamanliDogrulamalar(adimlar, platform, baglam, eksik) {
+  for (const adim of adimlar) {
+    if (adim.platform && adim.platform !== platform) continue;
+    if (adim.tip === 'mcp') continue;
+    try {
+      dogrulaEszamanli(adim, baglam);
+    } catch (e) {
+      eksik.push('dogrula/' + (e instanceof Error ? e.message : String(e)));
+    }
+  }
+}
+
+// mcp el sıkışması eşzamanlı koşturulamaz; tamamlanmamış kurulumda kanıtsız ok iddiası kalmasın diye gerekçe yazılır.
+function mcpDogrulamaGerekcesi(adimlar, platform, eksik) {
+  for (const adim of adimlar) {
+    if (adim.tip !== 'mcp' || (adim.platform && adim.platform !== platform)) continue;
+    eksik.push('dogrula/mcp:' + adim.ad + ' (el sıkışması yalnız kur --guncelle ile koşturulur)');
+  }
+}
+
+// Katalogda kaydı olmayan tamamlanmamış kurulumun doğrulamaları koşturulamaz; ok iddiası kanıtsız kalır.
+function tamamlanmamisDogrulama(katalogKaydi, platform, baglam, eksik) {
+  if (!katalogKaydi) {
+    eksik.push('katalog kaydı yok: doğrulama yalnız kur --guncelle ile koşturulur');
+    return;
+  }
+  const dogrulalar = katalogKaydi.dogrula || [];
+  eszamanliDogrulamalar(dogrulalar, platform, baglam, eksik);
+  mcpDogrulamaGerekcesi(dogrulalar, platform, eksik);
+}
+
+function npmPaketiVarMi(hedefProje, paket) {
+  try {
+    const pj = jsonOku(path.join(hedefProje, 'package.json'));
+    return !!(pj && ((pj.dependencies || {})[paket] || (pj.devDependencies || {})[paket]));
+  } catch {
+    return false;
+  }
+}
+
+export function durum({ proje, platform = '', katalog = null, calistir = calistirVarsayilan, komutZamanAsimiMs = DURUM_KOMUT_ZAMAN_ASIMI_MS }) {
   const hedefProje = kok(proje || depoKoku());
   const hedefKok = path.join(hedefProje, '.agents');
   const p = platformAlgila({ proje: hedefProje, platform });
   const manifest = manifestOku(hedefKok);
+  const baglam = { proje: hedefProje, platform: p, calistir: (komut, args, secenek) => calistir(komut, args, { ...secenek, timeout: komutZamanAsimiMs }) };
   return Object.entries(manifest.paketler).map(([ad, kayit]) => {
     const eksik = [];
     const degisen = [];
-    for (const beceri of kayit.beceriler || []) if (!fs.existsSync(path.join(hedefKok, 'skills', beceri, 'SKILL.md'))) eksik.push('skills/' + beceri);
+    beceriEksikVeDegisen(hedefKok, kayit, eksik, degisen);
     for (const m of kayit.mcp || []) if (m.platform === p && !mcpGirdiVarMi(hedefProje, p, m.ad)) eksik.push('mcp/' + m.ad);
     for (const pk of kayit.pipPaketleri || []) if (!fs.existsSync(venvPython(hedefProje, pk.venv))) eksik.push('venv/' + pk.venv);
-    for (const paket of kayit.npmPaketleri || []) {
-      let varMi = false;
-      try {
-        const pj = jsonOku(path.join(hedefProje, 'package.json'));
-        varMi = !!(pj && ((pj.dependencies || {})[paket] || (pj.devDependencies || {})[paket]));
-      } catch { varMi = false; }
-      if (!varMi) eksik.push('npm/' + paket);
-    }
+    for (const paket of kayit.npmPaketleri || []) if (!npmPaketiVarMi(hedefProje, paket)) eksik.push('npm/' + paket);
     for (const yol of kayit.indirilenler || []) if (!fs.existsSync(hedefYol(hedefProje, yol))) eksik.push('indir/' + yol);
     for (const dosya of kayit.dosyalar || []) {
       const sonuc = dosyaButunlukDurumu(hedefYol(hedefProje, dosya.hedef), dosya.sha256);
@@ -993,7 +1054,12 @@ export function durum({ proje, platform = '' }) {
       if (!fs.existsSync(yol) || !fs.readFileSync(yol, 'utf8').includes(bas) || !fs.readFileSync(yol, 'utf8').includes(son)) eksik.push('kural/' + kural.ad);
     }
     for (const kanca of kayit.kancalar || []) if ((kanca.platform || p) === p && !kancaVarMi(hedefProje, p, kanca.ad)) eksik.push('kanca/' + kanca.ad);
-    return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: kayit.durum || 'ok', eksik, degisen };
+    const kayitli = kayit.durum || 'ok';
+    const tamamlanmamis = TAMAMLANMAMIS_DURUMLAR.has(kayitli);
+    // Katalog doğrulamaları yalnız tamamlanmamış kayıtta koşturulur; ok kaydın varlık denetimleri yukarıdadır.
+    const katalogKaydi = katalog && manifestKayitTuru(kayit) === 'proje-kur' ? katalog.kayitlar.find((k) => k.ad === ad) : null;
+    if (tamamlanmamis) tamamlanmamisDogrulama(katalogKaydi, p, baglam, eksik);
+    return { ad, kaynak: kayit.kaynak, surum: kayit.surum, yol: kayit.yol, durum: eksik.length || !tamamlanmamis ? kayitli : 'ok', kayit: kayitli, eksik, degisen };
   });
 }
 
