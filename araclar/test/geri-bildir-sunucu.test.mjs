@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVerify, generateKeyPairSync } from 'node:crypto';
-import { imzaHesapla, imzaIsareti, isKanatiBul, parcalaraBol, sha256Hex } from '../geri-bildir-ortak.mjs';
+import { GONDERIM_EN_FAZLA_BAYT, PARCA_BAYT, imzaHesapla, imzaIsareti, isKanatiBul, parcalaraBol, sha256Hex } from '../geri-bildir-ortak.mjs';
 import { HIZ_SINIRI_SAAT, belirtecOnbelleginiSifirla, istekIsle } from '../geri-bildir-sunucu/worker.mjs';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', {
@@ -101,6 +101,8 @@ test('/bilgi: sözleşme sınırlarını ve gizliDepo durumunu döndürür', asy
   assert.equal(b.durum, 200);
   assert.equal(b.govde.surum, 1);
   assert.equal(b.govde.gizliDepo, false);
+  assert.equal(b.govde.parcaBayt, PARCA_BAYT);
+  assert.equal(b.govde.enFazlaBayt, GONDERIM_EN_FAZLA_BAYT);
   assert.ok(b.govde.parcaBayt > 0 && b.govde.enFazlaBayt > b.govde.parcaBayt && b.govde.isKanitiZorluk > 0);
   const g = await cagir(ortamKur({ RAPOR_REPO: 'rsahip/rdepo' }), { simdi: SIMDI }, '/bilgi', undefined, { yontem: 'GET' });
   assert.equal(g.govde.gizliDepo, true);
@@ -131,7 +133,7 @@ test('akis: baslat, parça, tamamla → GitHub App belirteciyle sorun açılır,
   const ortam = ortamKur();
   const gh = sahteGithub();
   const bag = { fetch: gh.fetch, simdi: SIMDI };
-  const parca = raporKur({ id: ID1, icerik: 'uzun içerik ' + 'x'.repeat(300000) });
+  const parca = raporKur({ id: ID1, icerik: 'uzun içerik ' + 'x'.repeat(40000) });
   assert.ok(parca.parcalar.length >= 3);
   const { tamamla } = await gonder(ortam, bag, parca, ID1);
   assert.equal(tamamla.durum, 200);
@@ -346,4 +348,74 @@ test('sayfalama: aynı imza ikinci sayfada bulunur, yeni sorun açılmaz', async
   const sayfaCagrilari = gh.cagrilar.filter((c) => c.yol.startsWith('/repos/sahip/depo/issues?'));
   assert.match(sayfaCagrilari[0].yol, /page=1/);
   assert.match(sayfaCagrilari[1].yol, /page=2/);
+});
+
+test('64 KB sınırı: sınıra yakın rapor çok parçayla işlenir, sınır üstü reddedilir', async () => {
+  belirtecOnbelleginiSifirla();
+  const ortam = ortamKur();
+  const gh = sahteGithub();
+  const bag = { fetch: gh.fetch, simdi: SIMDI };
+  const yakin = raporKur({ id: ID1, icerik: 'x'.repeat(45000) });
+  assert.ok(yakin.ham.length <= GONDERIM_EN_FAZLA_BAYT);
+  assert.equal(yakin.parcalar.length, 3);
+  const { tamamla } = await gonder(ortam, bag, yakin, ID1);
+  assert.equal(tamamla.durum, 200);
+  const yorumlar = gh.cagrilar.filter((c) => /\/issues\/7\/comments$/.test(c.yol));
+  assert.ok(yorumlar.length >= 1 && yorumlar.length <= 2);
+  const asan = raporKur({ id: ID2, icerik: 'x'.repeat(GONDERIM_EN_FAZLA_BAYT) });
+  assert.ok(asan.ham.length > GONDERIM_EN_FAZLA_BAYT);
+  const red = await cagir(ortam, bag, '/rapor/baslat', asan.baslat);
+  assert.equal(red.durum, 413);
+  assert.equal(red.govde.hata.kod, 'boyut');
+  const eksi = await cagir(ortam, bag, '/rapor/baslat', { ...asan.baslat, toplamBayt: 0 });
+  assert.equal(eksi.durum, 413);
+});
+
+test('metinParcalari: yorum sınırı vekil çiftinin ortasına düşse de emoji bölünmez', async () => {
+  belirtecOnbelleginiSifirla();
+  const ortam = ortamKur();
+  const gh = sahteGithub();
+  const bag = { fetch: gh.fetch, simdi: SIMDI };
+  const baslangic = raporKur({ id: ID1, icerik: '😀' + 'b'.repeat(20) });
+  const emojiIndeksi = JSON.stringify(baslangic.rapor, null, 2).indexOf('😀');
+  const icerik = 'a'.repeat(59799 - emojiIndeksi) + '😀' + 'b'.repeat(20);
+  const parca = raporKur({ id: ID1, icerik });
+  assert.ok(parca.parcalar.length >= 3);
+  const { tamamla } = await gonder(ortam, bag, parca, ID1);
+  assert.equal(tamamla.durum, 200, JSON.stringify(tamamla));
+  const govdeler = gh.cagrilar.filter((c) => /\/issues\/7\/comments$/.test(c.yol)).map((c) => c.govde.body);
+  assert.equal(govdeler.length, 2);
+  const bolumler = govdeler.map((g) => g.replace(/^```json\n/, '').replace(/\n```$/, ''));
+  assert.equal(bolumler.join(''), JSON.stringify(parca.rapor, null, 2));
+  for (const b of bolumler) {
+    assert.ok(!/[\uD800-\uDBFF]$/.test(b), 'yüksek vekil parça sonunda kaldı');
+    assert.ok(!/^[\uDC00-\uDFFF]/.test(b), 'düşük vekil parça başında kaldı');
+  }
+});
+
+function sinirRaporu(id, hedefBayt) {
+  const bos = raporKur({ id, icerik: '' });
+  return raporKur({ id, icerik: 'a'.repeat(hedefBayt - bos.ham.length) });
+}
+
+test('tam sınır: 65536 bayt kabul, 65537 bayt reddedilir ve 128 KB gövde sınırı uygulanır', async () => {
+  belirtecOnbelleginiSifirla();
+  const ortam = ortamKur();
+  const gh = sahteGithub();
+  const bag = { fetch: gh.fetch, simdi: SIMDI };
+  const tam = sinirRaporu(ID1, GONDERIM_EN_FAZLA_BAYT);
+  assert.equal(tam.ham.length, GONDERIM_EN_FAZLA_BAYT);
+  assert.equal(tam.parcalar.length, 4);
+  const { tamamla } = await gonder(ortam, bag, tam, ID1);
+  assert.equal(tamamla.durum, 200, JSON.stringify(tamamla));
+  const arti = sinirRaporu(ID2, GONDERIM_EN_FAZLA_BAYT + 1);
+  assert.equal(arti.ham.length, GONDERIM_EN_FAZLA_BAYT + 1);
+  const red = await cagir(ortam, bag, '/rapor/baslat', arti.baslat);
+  assert.equal(red.durum, 413);
+  assert.equal(red.govde.hata.kod, 'boyut');
+  const govde = JSON.stringify({ surum: 1, id: ID1, web: '', doldur: 'a'.repeat(140000) });
+  const buyuk = await istekIsle(new Request('https://aktarici.example/rapor/baslat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, body: govde
+  }), ortam, bag);
+  assert.equal(buyuk.status, 413);
 });

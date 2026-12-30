@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
-  BASLIK_EN_FAZLA, BILDIRIM_SURUMU, DOSYA_ADI_EN_FAZLA, DOSYA_EN_FAZLA_ADET, IS_KANITI_ZORLUK, OZET_EN_FAZLA,
-  PARCA_BAYT, TOPLAM_EN_FAZLA_BAYT, imzaHesapla, isKanatiBul, kodluHata, metinMaskele, parcalaraBol, sha256Hex
+  BASLIK_EN_FAZLA, BILDIRIM_SURUMU, DOSYA_ADI_EN_FAZLA, DOSYA_EN_FAZLA_ADET, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK,
+  OZET_EN_FAZLA, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, isKanatiBul, kodluHata, metinMaskele, parcalaraBol, sha256Hex
 } from './geri-bildir-ortak.mjs';
 
 export const VARSAYILAN_SUNUCU = '';
@@ -49,9 +49,10 @@ export function raporOlustur({ baslik = '', ozet = '', dosyalar = [], ortam = {}
     ortam, dosyalar: temizDosyalar, imza: imzaHesapla(baslikTemiz + '\n' + ozetTemiz)
   };
   const ham = Buffer.from(JSON.stringify(rapor), 'utf8');
-  if (ham.length > TOPLAM_EN_FAZLA_BAYT) throw new Error('rapor boyutu sınırı aşıldı: ' + ham.length + ' bayt (en çok ' + TOPLAM_EN_FAZLA_BAYT + ')');
-  const parcalar = parcalaraBol(ham);
   const toplamSha256 = sha256Hex(ham);
+  // Gönderim sınırı aşılırsa rapor yine kurulur; istemci tam kopyayı yerelde tutar, ağa çıkmaz.
+  if (ham.length > GONDERIM_EN_FAZLA_BAYT) return { rapor, ham, parcalar: [], toplamSha256, baslat: null };
+  const parcalar = parcalaraBol(ham);
   const baslat = {
     surum: BILDIRIM_SURUMU, id, baslik: rapor.baslik, ozet: rapor.ozet, ortam,
     dosyalar: temizDosyalar.map((d) => ({ ad: d.ad, boyut: Buffer.byteLength(d.icerik, 'utf8'), sha256: sha256Hex(Buffer.from(d.icerik, 'utf8')) })),
@@ -162,6 +163,10 @@ function surumOku(ev) {
   try { return fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'surum.txt'), 'utf8').trim(); } catch { return ''; }
 }
 
+function girdiBoyutuDogrula(toplam, yol) {
+  if (toplam > YEREL_EN_FAZLA_BAYT) throw kodluHata(1, 'boyut', 'yerel rapor girdisi sınırı aşıyor (en çok ' + YEREL_EN_FAZLA_BAYT + ' bayt): ' + yol);
+}
+
 function raporGirdisiOku(secenek) {
   let toplam = 0;
   const dosyalar = (secenek.dosyalar || []).map((yol) => {
@@ -170,13 +175,17 @@ function raporGirdisiOku(secenek) {
       throw kodluHata(1, 'dosya', 'dosya okunamadı: ' + yol + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
     }
     toplam += boyut;
-    if (boyut > TOPLAM_EN_FAZLA_BAYT || toplam > TOPLAM_EN_FAZLA_BAYT) throw kodluHata(1, 'boyut', 'dosya boyutu sınırı aşıyor: ' + yol);
+    girdiBoyutuDogrula(toplam, yol);
     try { return { ad: path.basename(yol), icerik: fs.readFileSync(yol, 'utf8') }; } catch (e) {
       throw kodluHata(1, 'dosya', 'dosya okunamadı: ' + yol + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
     }
   });
   let ozet = String(secenek.ozet || '');
   if (secenek.ozetDosya) {
+    let boyut;
+    try { boyut = fs.statSync(secenek.ozetDosya).size; } catch { throw kodluHata(1, 'ozet', 'özet dosyası okunamadı: ' + secenek.ozetDosya); }
+    toplam += boyut;
+    girdiBoyutuDogrula(toplam, secenek.ozetDosya);
     try { ozet = fs.readFileSync(secenek.ozetDosya, 'utf8'); } catch { throw kodluHata(1, 'ozet', 'özet dosyası okunamadı: ' + secenek.ozetDosya); }
   }
   return { dosyalar, ozet };
@@ -237,10 +246,17 @@ export async function geriBildirCalistir(secenek = {}, calisma = {}) {
     jsonYolu, baglanti,
     satirlar: [
       'Ajan raporu hazır: ' + parca.rapor.baslik,
-      '  dosya: ' + parca.rapor.dosyalar.length + ' · boyut: ' + parca.ham.length + ' bayt · parça: ' + parca.parcalar.length,
+      '  dosya: ' + parca.rapor.dosyalar.length + ' · boyut: ' + parca.ham.length + ' bayt'
+        + (parca.baslat ? ' · parça: ' + parca.parcalar.length : ' · gönderim sınırı: ' + GONDERIM_EN_FAZLA_BAYT + ' bayt'),
       '  yerel kopya: ' + jsonYolu,
       '  aktarıcı: ' + (sunucu || 'tanımsız')
     ]
   };
+  if (!parca.baslat) {
+    return sonucKur(ortak, {
+      kod: 2, durum: 'gonderilmedi',
+      neden: 'rapor boyutu ' + parca.ham.length + ' bayt; gönderim sınırı ' + GONDERIM_EN_FAZLA_BAYT + ' bayt; tam kopya yerelde ve hazır bağlantıda'
+    });
+  }
   return gonderimYap({ secenek, parca, ortak, sunucu, sor: calisma.sor, bagimlilik: bagimlilikAl(calisma) });
 }

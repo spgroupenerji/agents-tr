@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
-import { imzaHesapla, sha256Hex } from '../geri-bildir-ortak.mjs';
+import { GONDERIM_EN_FAZLA_BAYT, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, sha256Hex } from '../geri-bildir-ortak.mjs';
 import { geriBildirCalistir, onHazirBaglanti, raporGonder, raporOlustur, sunucuAdresi } from '../geri-bildir.mjs';
 import { istekIsle } from '../geri-bildir-sunucu/worker.mjs';
 
@@ -218,4 +218,99 @@ test('raporGonder: geçici 503 yanıtında tekrar dener ve tamamlar', async () =
   });
   assert.equal(sonuc.url, 'https://github.com/sahip/depo/issues/7');
   assert.deepEqual(bekleSayaci, [300, 600]);
+});
+
+test('raporOlustur: 16 KB parçalarla birden çok parça; 64 KB üstünde baslat yok, içerik eksilmez', () => {
+  const kucuk = raporOlustur({ baslik: 'deneme', ozet: 'd', dosyalar: [{ ad: 'a.log', icerik: 'x'.repeat(20000) }], id: '33333333-3333-4333-8333-333333333333' });
+  assert.ok(kucuk.parcalar.length >= 2);
+  assert.equal(kucuk.baslat.parcaSayisi, kucuk.parcalar.length);
+  assert.equal(sha256Hex(Buffer.concat(kucuk.parcalar)), kucuk.baslat.toplamSha256);
+  const buyukIcerik = 'y'.repeat(GONDERIM_EN_FAZLA_BAYT);
+  const buyuk = raporOlustur({ baslik: 'deneme', ozet: 'd', dosyalar: [{ ad: 'a.log', icerik: buyukIcerik }], id: '44444444-4444-4444-8444-444444444444' });
+  assert.ok(buyuk.ham.length > GONDERIM_EN_FAZLA_BAYT);
+  assert.equal(buyuk.baslat, null);
+  assert.deepEqual(buyuk.parcalar, []);
+  assert.equal(buyuk.rapor.dosyalar[0].icerik, buyukIcerik);
+  assert.equal(buyuk.toplamSha256, sha256Hex(buyuk.ham));
+});
+
+test('geriBildirCalistir: 64 KB üstü rapor ağa çıkmaz, tam kopya ve hazır bağlantı verir', async (t) => {
+  const ev = gecici(t);
+  const sunucu = sahteAktarici();
+  const icerik = 'z'.repeat(70000) + '\nSON-SATIR-70000\n';
+  const log = path.join(ev, 'buyuk.log');
+  fs.writeFileSync(log, icerik, 'utf8');
+  const sonuc = await geriBildirCalistir(
+    { konu: 'Büyük rapor', dosyalar: [log], onay: true, sunucu: 'https://aktarici.example', ev },
+    { fetch: sunucu.fetch, bekle: async () => {} }
+  );
+  assert.equal(sonuc.kod, 2);
+  assert.equal(sonuc.durum, 'gonderilmedi');
+  assert.equal(sunucu.cagrilar.length, 0);
+  assert.match(sonuc.metin, /gönderim sınırı/);
+  assert.match(sonuc.metin, /hazır bağlantı: https:\/\/github\.com\//);
+  assert.ok(fs.existsSync(sonuc.yerel));
+  const yerel = JSON.parse(fs.readFileSync(sonuc.yerel, 'utf8'));
+  assert.equal(yerel.dosyalar[0].icerik, icerik);
+  const md = fs.readFileSync(sonuc.yerel.replace(/\.json$/, '.md'), 'utf8');
+  assert.match(md, /SON-SATIR-70000/);
+});
+
+test('geriBildirCalistir: yerel girdi sınırı aşılırsa kesmez, açık hata verir', async (t) => {
+  const ev = gecici(t);
+  const sunucu = sahteAktarici();
+  const log = path.join(ev, 'cok-buyuk.log');
+  fs.writeFileSync(log, '');
+  fs.truncateSync(log, YEREL_EN_FAZLA_BAYT + 1);
+  const sonuc = await geriBildirCalistir(
+    { konu: 'Çok büyük', dosyalar: [log], onay: true, sunucu: 'https://aktarici.example', ev },
+    { fetch: sunucu.fetch, bekle: async () => {} }
+  );
+  assert.equal(sonuc.kod, 1);
+  assert.equal(sonuc.durum, 'hata');
+  assert.equal(sunucu.cagrilar.length, 0);
+  assert.match(sonuc.metin, /yerel rapor girdisi sınırı/);
+});
+
+test('geriBildirCalistir: özet dosyası ve çok dosya toplamı yerel sınırı aşarsa reddedilir', async (t) => {
+  const ev = gecici(t);
+  const sunucu = sahteAktarici();
+  const ozetDosya = path.join(ev, 'ozet.txt');
+  fs.writeFileSync(ozetDosya, '');
+  fs.truncateSync(ozetDosya, YEREL_EN_FAZLA_BAYT + 1);
+  const ozetSonuc = await geriBildirCalistir(
+    { konu: 'Özet', ozetDosya, onay: true, sunucu: 'https://aktarici.example', ev },
+    { fetch: sunucu.fetch, bekle: async () => {} }
+  );
+  assert.equal(ozetSonuc.kod, 1);
+  assert.match(ozetSonuc.metin, /yerel rapor girdisi sınırı/);
+  const bir = path.join(ev, 'bir.log');
+  const iki = path.join(ev, 'iki.log');
+  fs.writeFileSync(bir, '');
+  fs.truncateSync(bir, 9 * 1024 * 1024);
+  fs.writeFileSync(iki, '');
+  fs.truncateSync(iki, 2 * 1024 * 1024);
+  const toplamSonuc = await geriBildirCalistir(
+    { konu: 'Toplam', dosyalar: [bir, iki], onay: true, sunucu: 'https://aktarici.example', ev },
+    { fetch: sunucu.fetch, bekle: async () => {} }
+  );
+  assert.equal(toplamSonuc.kod, 1);
+  assert.match(toplamSonuc.metin, /yerel rapor girdisi sınırı/);
+  assert.equal(sunucu.cagrilar.length, 0);
+});
+
+test('sınır: tam 64 KB gönderilebilir, 64 KB + 1 bayt gönderilemez; 51 dosya reddedilir', () => {
+  const simdi = new Date('2026-12-31T10:00:00Z');
+  const id = '55555555-5555-4555-8555-555555555555';
+  const taban = raporOlustur({ baslik: 'sınır', ozet: '', dosyalar: [{ ad: 'a.log', icerik: '' }], id, simdi });
+  const eklenecek = GONDERIM_EN_FAZLA_BAYT - taban.ham.length;
+  const tam = raporOlustur({ baslik: 'sınır', ozet: '', dosyalar: [{ ad: 'a.log', icerik: 'a'.repeat(eklenecek) }], id, simdi });
+  assert.equal(tam.ham.length, GONDERIM_EN_FAZLA_BAYT);
+  assert.equal(tam.parcalar.length, GONDERIM_EN_FAZLA_BAYT / PARCA_BAYT);
+  assert.equal(tam.baslat.parcaSayisi, tam.parcalar.length);
+  const arti = raporOlustur({ baslik: 'sınır', ozet: '', dosyalar: [{ ad: 'a.log', icerik: 'a'.repeat(eklenecek + 1) }], id, simdi });
+  assert.equal(arti.ham.length, GONDERIM_EN_FAZLA_BAYT + 1);
+  assert.equal(arti.baslat, null);
+  const dosyalar = Array.from({ length: 51 }, (_, i) => ({ ad: 'd' + i + '.log', icerik: 'x' }));
+  assert.throws(() => raporOlustur({ baslik: 'x', dosyalar }), /dosya sayısı/);
 });

@@ -1,6 +1,6 @@
 ---
 description: "Araç kullanım sırasının tek kaynağı: İngilizce bölüm kural dosyalarına yazılan yönetilen blok (araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode); Türkçe bölüm ZCode köprü kancasının kısa yönlendirme metni."
-version: "v202612310031"
+version: "v202612310108"
 ---
 
 # Araç Talimatı
@@ -42,7 +42,7 @@ This server is the local surface of the repo tools: `yerel_durum`, `ripwire`, an
 
 OpenCode (no hooks) applies this order manually; Antigravity receives `SessionStart` (`agents-tr-talimat`) readiness + active learnings and `PreToolUse` (`agents-tr-cwd`). Call `get_diagnostics_for_file` after every code edit.
 
-Prefer Read/Grep/ripwire/Trail over Bash for file reading/search; run Windows command-line work through fastsh. At close measure structural tool usage with `node ~/.agents/agents-tr/olcum.mjs --kapanis`; report 0 structural calls as a deviation. Tool failure you cannot fix: offer `agents-tr geri-bildir --konu <title> [files...]` (saved locally and masked before anything is sent; sent only with user consent; no token needed).
+Prefer Read/Grep/ripwire/Trail over Bash for file reading/search; run Windows command-line work through fastsh. At close measure structural tool usage with `node ~/.agents/agents-tr/olcum.mjs --kapanis`; report 0 structural calls as a deviation. Tool failure you cannot fix: offer `agents-tr geri-bildir --konu <title> [files...]` (full copy kept locally, masked; sent only with user consent and at most 64 KB; no token needed).
 
 ### ZCode bridge note — Code Mode
 

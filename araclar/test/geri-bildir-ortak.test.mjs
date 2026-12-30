@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
 import {
-  BILDIRIM_SURUMU, IS_KANITI_ZORLUK, PARCA_BAYT, degerMaskele, imzaBul, imzaHesapla, imzaIsareti,
-  isKanatiBul, isKanatiGecerliMi, metinMaskele, parcalaraBol, sha256Hex
+  BILDIRIM_SURUMU, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, degerMaskele,
+  imzaBul, imzaHesapla, imzaIsareti, isKanatiBul, isKanatiGecerliMi, metinMaskele, metinParcalari, parcalaraBol, sha256Hex
 } from '../geri-bildir-ortak.mjs';
 
 test('metinMaskele: sır biçimleri maskelenir, zararsız içerik ve yapı korunur', () => {
@@ -106,4 +107,45 @@ test('metinMaskele: kapanmamış çok sayıda PEM başlığı hızlı işlenir v
   const sonuc = metinMaskele(metin);
   assert.doesNotMatch(sonuc, /PRIVATE KEY-----/);
   assert.match(sonuc, /\[MASKELI/);
+});
+
+test('sınırlar: gönderim 64 KB, parça 16 KB, yerel girdi 10 MB', () => {
+  assert.equal(GONDERIM_EN_FAZLA_BAYT, 64 * 1024);
+  assert.equal(PARCA_BAYT, 16 * 1024);
+  assert.equal(YEREL_EN_FAZLA_BAYT, 10 * 1024 * 1024);
+  assert.equal(GONDERIM_EN_FAZLA_BAYT % PARCA_BAYT, 0);
+});
+
+test('metinMaskele: yalın token biçimleri, JWT ve URL kullanıcı bilgisi maskelenir; zararsız metin korunur', () => {
+  const jwt = 'eyJ' + 'A'.repeat(12) + '.' + 'B'.repeat(12) + '.' + 'C'.repeat(12);
+  const metin = [
+    'ghp_' + 'A'.repeat(36), 'gho_' + 'B'.repeat(36), 'ghu_' + 'C'.repeat(36), 'ghs_' + 'D'.repeat(36), 'ghr_' + 'E'.repeat(36),
+    'github_pat_' + 'F'.repeat(30), 'sk-' + 'G'.repeat(25), 'AKIAIOSFODNN7EXAMPLE', 'ASIAIOSFODNN7EXAMPLE',
+    'xoxb-1234567890-abcdef', 'xoxp-1234567890-abcdef', jwt,
+    'Basic dXNlcjpwYXNzd29yZA==', 'https://kullanici@ornek.test/yol', 'https://kullanici:sifre@ornek.test/yol',
+    'zararsız metin user@example.com'
+  ].join('\n');
+  const sonuc = metinMaskele(metin);
+  assert.doesNotMatch(sonuc, /gh[pousr]_|github_pat_|sk-G|AKIA|ASIA|xox[baprs]-|eyJA{12}|dXNlcjpwYXNzd29yZA|kullanici/);
+  assert.match(sonuc, /zararsız metin user@example\.com/);
+  assert.equal((sonuc.match(/\[MASKELI\]@ornek\.test\/yol/g) || []).length, 2);
+});
+
+test('metinMaskele: JWT benzeri tekrarlar karesel geri izlemeye girmez', () => {
+  for (const metin of ['eyJ-'.repeat(20000), '-eyJ'.repeat(16000), 'eyJ'.repeat(3000), 'eyJ' + 'A'.repeat(100000)]) {
+    const bas = performance.now();
+    metinMaskele(metin);
+    const sure = performance.now() - bas;
+    assert.ok(sure < 500, 'süre ' + sure.toFixed(1) + ' ms');
+  }
+});
+
+test('metinParcalari: sınırda vekil çifti bölmez, geçersiz sınırı reddeder', () => {
+  const metin = 'abcd😀efg😀hij';
+  const parcalar = metinParcalari(metin, 5);
+  assert.equal(parcalar.join(''), metin);
+  assert.ok(parcalar.every((p) => p.length <= 5));
+  assert.ok(parcalar.every((p) => !/[\uD800-\uDBFF]$/.test(p) && !/^[\uDC00-\uDFFF]/.test(p)));
+  assert.deepEqual(metinParcalari('', 5), []);
+  for (const sinir of [0, -1, 1, 2.5, Number.NaN]) assert.throws(() => metinParcalari('abc', sinir), RangeError);
 });

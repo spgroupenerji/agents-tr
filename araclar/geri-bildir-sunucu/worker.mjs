@@ -3,13 +3,13 @@
 import { createSign } from 'node:crypto';
 import {
   BASLIK_EN_FAZLA, BILDIRIM_ETIKETI, BILDIRIM_SURUMU, DOSYA_ADI_EN_FAZLA, DOSYA_EN_FAZLA_ADET, IS_KANITI_ZORLUK,
-  OZET_EN_FAZLA, PARCA_BAYT, SHA256_DESENI, TOPLAM_EN_FAZLA_BAYT, UUID_DESENI, YORUM_EN_FAZLA_KARAKTER,
-  base64Url, degerMaskele, imzaBul, imzaHesapla, imzaIsareti, isKanatiGecerliMi, kodluHata, metinMaskele, sha256Hex
+  OZET_EN_FAZLA, PARCA_BAYT, SHA256_DESENI, GONDERIM_EN_FAZLA_BAYT, UUID_DESENI, YORUM_EN_FAZLA_KARAKTER,
+  base64Url, degerMaskele, imzaBul, imzaHesapla, imzaIsareti, isKanatiGecerliMi, kodluHata, metinMaskele, metinParcalari, sha256Hex
 } from '../geri-bildir-ortak.mjs';
 
 export const RAPOR_TTL_SN = 86400;
 export const HIZ_SINIRI_SAAT = 20;
-const GOVDE_EN_FAZLA_KARAKTER = 2 * 1024 * 1024;
+const GOVDE_EN_FAZLA_KARAKTER = 128 * 1024;
 
 export default {
   async fetch(istek, ortam) {
@@ -43,12 +43,14 @@ function json(durum, govde) {
 
 function bilgi(ortam) {
   return {
-    surum: BILDIRIM_SURUMU, parcaBayt: PARCA_BAYT, enFazlaBayt: TOPLAM_EN_FAZLA_BAYT,
+    surum: BILDIRIM_SURUMU, parcaBayt: PARCA_BAYT, enFazlaBayt: GONDERIM_EN_FAZLA_BAYT,
     isKanitiZorluk: IS_KANITI_ZORLUK, etiket: BILDIRIM_ETIKETI, gizliDepo: Boolean(ortam.RAPOR_REPO)
   };
 }
 
 async function govdeOku(istek) {
+  const uzunluk = istek.headers.get('content-length');
+  if (uzunluk !== null && Number(uzunluk) > GOVDE_EN_FAZLA_KARAKTER) throw kodluHata(413, 'boyut', 'gövde çok büyük');
   const metin = await istek.text();
   if (metin.length > GOVDE_EN_FAZLA_KARAKTER) throw kodluHata(413, 'boyut', 'gövde çok büyük');
   try { return JSON.parse(metin); } catch { throw kodluHata(400, 'govde', 'gövde JSON değil'); }
@@ -80,7 +82,7 @@ function baslatIcerigiDogrula(govde) {
 }
 
 function baslatBoyutDogrula(govde) {
-  if (!Number.isInteger(govde.toplamBayt) || govde.toplamBayt <= 0 || govde.toplamBayt > TOPLAM_EN_FAZLA_BAYT) throw kodluHata(413, 'boyut', 'rapor boyutu sınırın dışında');
+  if (!Number.isInteger(govde.toplamBayt) || govde.toplamBayt <= 0 || govde.toplamBayt > GONDERIM_EN_FAZLA_BAYT) throw kodluHata(413, 'boyut', 'rapor boyutu sınırın dışında');
   if (typeof govde.toplamSha256 !== 'string' || !SHA256_DESENI.test(govde.toplamSha256)) throw kodluHata(400, 'ozet', 'toplam özet geçersiz');
   const parcaSayisi = Math.ceil(govde.toplamBayt / PARCA_BAYT);
   if (govde.parcaSayisi !== parcaSayisi) throw kodluHata(400, 'parca', 'parça sayısı tutmuyor');
@@ -173,17 +175,6 @@ function dosyaMetaDogrula(meta, rapor) {
       throw kodluHata(400, 'bozuk', 'dosya özeti tutmuyor: ' + d.ad);
     }
   }
-}
-
-function metinParcalari(metin, sinir) {
-  const dizi = [];
-  let parca = '';
-  for (const karakter of metin) {
-    if (parca.length + karakter.length > sinir) { dizi.push(parca); parca = ''; }
-    parca += karakter;
-  }
-  if (parca) dizi.push(parca);
-  return dizi;
 }
 
 function sorunGovdesi(meta, tamBolum) {
