@@ -56,6 +56,7 @@ export function klonla({ kaynak = VARSAYILAN_KAYNAK, depo, tag = '', env } = {})
   if (!etiketler.has(secilen)) throw new Error('Etiket kaynakta yok: ' + secilen + ' (' + kaynak + ')');
   const beklenen = etiketler.get(secilen);
   gitBekle(['clone', '--depth', '1', '--branch', secilen, kaynak, hedef], { env }, 'Kaynak klonlanamadı');
+  gitBekle(['fetch', '--depth', '1', 'origin', '+refs/tags/*:refs/tags/*'], { cwd: hedef, env }, 'Yayın etiketleri alınamadı');
   const durum = git(['status', '--porcelain', '--untracked-files=all'], { cwd: hedef, env });
   if (durum.kod !== 0 || durum.cikti) throw new Error('Klon temiz değil: ' + (durum.hata || durum.cikti));
   const head = gitBekle(['rev-parse', 'HEAD'], { cwd: hedef, env }, 'Klon HEAD okunamadı').cikti;

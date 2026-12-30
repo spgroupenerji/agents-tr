@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const KOK = fileURLToPath(new URL('../..', import.meta.url));
 const CLI = path.join(KOK, 'araclar', 'cli.mjs');
@@ -39,7 +39,7 @@ function fixtureDepo(t, { etiket = 'v202612260900' } = {}) {
       "if (args[0] === 'uygula' && ev) { const hedef = path.join(ev, '.zcode', 'cli', 'config.json'); fs.mkdirSync(path.dirname(hedef), { recursive: true }); fs.writeFileSync(hedef, JSON.stringify({ stub: args }) + '\\n'); }"
     ].join('\n')),
     'araclar/serena-proje.mjs': stub('serena-proje', "if (process.env.STUB_SERENA_FAIL === '1') process.exit(1);"),
-    'araclar/beceri-uyarla.mjs': stub('beceri-uyarla', ''),
+    'araclar/beceri-uyarla.mjs': stub('beceri-uyarla', "if (process.env.STUB_BECERI_YAZ === '1') { const kok = args[args.indexOf('--kok') + 1]; for (const [ad, goreli] of [['yeni-beceri', 'SKILL.md'], ['yeni-beceri', 'references/a.md'], ['eski-beceri', 'SKILL.md'], ['eski-beceri', 'references/b.md']]) { const hedef = path.join(kok, ad, goreli); fs.mkdirSync(path.dirname(hedef), { recursive: true }); fs.writeFileSync(hedef, goreli); } }"),
     'araclar/dogrula.mjs': stub('dogrula', "if (process.env.STUB_DOGRULA_FAIL === '1') { console.error('dogrula hata'); process.exit(1); } console.log('Doğrulama geçti');")
   };
   for (const [goreli, icerik] of Object.entries(stubDosyalar)) yaz(path.join(depo, goreli), icerik);
@@ -204,6 +204,17 @@ test('cli sync: doğrulama hatasında snapshot geri yüklenir (eski runtime ve c
   assert.equal(fs.existsSync(path.join(o.kok, 'surum.txt')), false);
 });
 
+test('cli sync: doğrulama hatasında kurulumun yarattığı beceri dizini tamamen geri alınır, önceden var olan dizin korunur', (t) => {
+  const fixture = fixtureDepo(t);
+  const o = ortam(t, fixture);
+  const beceriKok = path.join(o.ev, '.agents', 'skills');
+  yaz(path.join(beceriKok, 'eski-beceri', 'SKILL.md'), 'eski\n');
+  const r = cli(syncArgs(o), { log: o.log, env: { STUB_DOGRULA_FAIL: '1', STUB_BECERI_YAZ: '1' } });
+  assert.notEqual(r.status, 0);
+  assert.equal(fs.existsSync(path.join(beceriKok, 'yeni-beceri')), false);
+  assert.equal(fs.existsSync(path.join(beceriKok, 'eski-beceri', 'SKILL.md')), true);
+});
+
 test('cli status: salt okunur rapor verir; doctor dogrula çıkışını taşır', (t) => {
   const fixture = fixtureDepo(t);
   const o = ortam(t, fixture);
@@ -232,6 +243,26 @@ test('cli status: salt okunur rapor verir; doctor dogrula çıkışını taşır
   assert.equal(r.status, 0, r.stdout + r.stderr);
   r = cli(['doctor', '--depo', o.depo, '--ev', o.ev, '--kok', o.kok, '--platform', 'zcode'], { log: o.log, env: { STUB_DOGRULA_FAIL: '1' } });
   assert.notEqual(r.status, 0);
+});
+
+test('cli init: kalıcı klon tüm yayın etiketlerini getirir; sığ klon yalnız seçilen etiketi getirir', (t) => {
+  const IKINCI_ETIKET = 'v202612270900';
+  const fixture = fixtureDepo(t);
+  const git = (args) => {
+    const sonuc = spawnSync('git', args, { cwd: fixture.depo, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: path.join(fixture.kok, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' } });
+    assert.equal(sonuc.status, 0, sonuc.stderr + sonuc.stdout);
+    return sonuc.stdout;
+  };
+  yaz(path.join(fixture.depo, 'ikinci.md'), 'ikinci\n');
+  git(['add', '-A']);
+  git(['commit', '-m', 'ikinci']);
+  git(['tag', IKINCI_ETIKET]);
+  const klon = path.join(geciciDizin(t, 'cli-klon-'), 'agents-tr-repo');
+  const log = path.join(geciciDizin(t, 'cli-log-'), 'stub.log');
+  const r = cli(['init', '--depo', klon, '--kaynak', pathToFileURL(fixture.depo).href, '--tag', IKINCI_ETIKET, '--ev', geciciDizin(t, 'cli-ev-'), '--kok', geciciDizin(t, 'cli-kok-'), '--proje', geciciDizin(t, 'cli-proje-'), '--platform', 'zcode', '--shim-yok', '--maskesiz', '--json'], { log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const etiketler = spawnSync('git', ['tag', '--list'], { cwd: klon, encoding: 'utf8' }).stdout.trim().split('\n').sort();
+  assert.deepEqual(etiketler, [fixture.etiket, IKINCI_ETIKET].sort());
 });
 
 test('cli init: etiketli kalıcı klon açar, runtime ve configleri senkronlar, şim etiketlemeyi seçer', (t) => {

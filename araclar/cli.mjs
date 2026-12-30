@@ -114,8 +114,24 @@ function dogrulaArgs({ platformlar = [], canli = false, json = false } = {}) {
   return ['--cevre', ...(platformlar.length ? ['--platform', platformlar.join(',')] : []), ...(canli ? ['--canli'] : []), ...(json ? ['--json'] : [])];
 }
 
-function yedekAl({ kok, yollar, damga }) {
+function beceriDizinleri(beceriKok) {
+  return beceriKok && fs.existsSync(beceriKok) ? fs.readdirSync(beceriKok) : [];
+}
+
+// Yedek anında olmayan beceri dizinleri kurulumun yarattığıdır; geri alma onları köküyle kaldırır.
+function yeniBeceriDizinleriniKaldir(beceriKok, oncekiBeceriler, hatalar) {
+  for (const ad of beceriDizinleri(beceriKok).filter((oge) => !oncekiBeceriler.includes(oge))) {
+    try {
+      fs.rmSync(path.join(beceriKok, ad), { recursive: true, force: true });
+    } catch (hata) {
+      hatalar.push(path.join(beceriKok, ad) + ': ' + (hata instanceof Error ? hata.message : String(hata)));
+    }
+  }
+}
+
+function yedekAl({ kok, yollar, damga, beceriKok = '' }) {
   const dizin = path.join(kok, 'yedek', 'cli-' + damga + '-' + process.pid);
+  const oncekiBeceriler = beceriDizinleri(beceriKok);
   const tekil = [...new Set(yollar.filter(Boolean).map((y) => path.resolve(y)))];
   const kayitlar = [];
   let yedekli = 0;
@@ -148,6 +164,7 @@ function yedekAl({ kok, yollar, damga }) {
         hatalar.push(kayit.yol + ': ' + (hata instanceof Error ? hata.message : String(hata)));
       }
     }
+    yeniBeceriDizinleriniKaldir(beceriKok, oncekiBeceriler, hatalar);
     return hatalar;
   };
   return { dizin: yedekli ? dizin : '', kayitlar, yedekli, geriYukle };
@@ -225,7 +242,7 @@ async function syncPlanla(ortam, secenek) {
 }
 
 async function syncUygula(ortam, secenek) {
-  const yedek = yedekAl({ kok: ortam.kok, yollar: hedefYollari({ depo: ortam.depo, kok: ortam.kok, ev: ortam.ev, platformlar: ortam.platformlar, proje: ortam.proje }), damga: damgaUret() });
+  const yedek = yedekAl({ kok: ortam.kok, yollar: hedefYollari({ depo: ortam.depo, kok: ortam.kok, ev: ortam.ev, platformlar: ortam.platformlar, proje: ortam.proje }), damga: damgaUret(), beceriKok: path.join(ortam.ev, '.agents', 'skills') });
   try {
     const kurulum = await syncKurulumCalistir(ortam, secenek, false);
     if (kurulum && kurulum.kritikHatalar && kurulum.kritikHatalar.length) {
