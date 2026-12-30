@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import {
-  BILDIRIM_SURUMU, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, degerMaskele,
-  imzaBul, imzaHesapla, imzaIsareti, isKanatiBul, isKanatiGecerliMi, metinMaskele, metinParcalari, parcalaraBol, sha256Hex
+  BILDIRIM_SURUMU, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, baslikTemizle, degerMaskele,
+  imzaBul, imzaHesapla, imzaIsareti, isKanatiBul, isKanatiGecerliMi, jsonKodBlogu, kodBlogu, metinGorunumTemizle, metinMaskele,
+  metinParcalari, ortamDogrula, parcalaraBol, raporKimligiBul, sha256Hex, uuidTemizle
 } from '../geri-bildir-ortak.mjs';
 
 test('metinMaskele: sır biçimleri maskelenir, zararsız içerik ve yapı korunur', () => {
@@ -69,6 +70,15 @@ test('imzaHesapla: aynı hata farklı kimliklerle aynı imzayı verir; imza işa
   assert.notEqual(a, imzaHesapla('baska hata'));
   assert.equal(a.length, 16);
   assert.equal(imzaBul('govde\n' + imzaIsareti(a)), a);
+  const kimlik = '11111111-1111-4111-8111-111111111111';
+  const isaret = imzaIsareti(a, kimlik);
+  assert.equal(imzaBul('govde\n' + isaret + '\n'), a);
+  assert.equal(raporKimligiBul('govde\n' + isaret + '\n'), kimlik);
+  assert.equal(imzaBul('govde\n' + imzaIsareti(a, kimlik.toUpperCase()) + '\n'), a);
+  assert.equal(raporKimligiBul('govde\n' + imzaIsareti(a, kimlik.toUpperCase()) + '\n'), kimlik);
+  assert.equal(raporKimligiBul(imzaIsareti(a)), '');
+  assert.equal(uuidTemizle(kimlik.toUpperCase()), kimlik);
+  assert.throws(() => uuidTemizle('gecersiz'), /id geçersiz/);
   assert.equal(imzaBul(imzaIsareti(a) + '\nson'), '');
   assert.equal(imzaBul('isaretsiz'), '');
   assert.equal(BILDIRIM_SURUMU, 1);
@@ -100,6 +110,108 @@ test('degerMaskele: iç içe nesne ve dizilerdeki metinleri maskeler, yapıyı k
   assert.equal(temiz.dizi[1].icerik, '[MASKELI]');
   assert.equal(temiz.sayi, 5);
   assert.doesNotMatch(JSON.stringify(temiz), /abcdef123456|ghp_abc/);
+});
+
+test('degerMaskele: __proto__ anahtarı prototipi kirletmez, kendi özelliği olarak maskelenir', () => {
+  const veri = JSON.parse('{"__proto__":{"token":"abcdef123456"},"normal":"x"}');
+  const temiz = degerMaskele(veri);
+  assert.equal(Object.getPrototypeOf(temiz), Object.prototype);
+  assert.equal(({}).token, undefined);
+  assert.equal(temiz.normal, 'x');
+  assert.equal(temiz.__proto__.token, '[MASKELI]');
+});
+
+test('metinMaskele: yeni sağlayıcı token ve webhook biçimleri maskelenir', () => {
+  const metin = [
+    'glpat-' + 'A'.repeat(24), 'npm_' + 'B'.repeat(36), 'pypi-' + 'C'.repeat(24), 'hf_' + 'D'.repeat(24),
+    'dop_v1_' + 'a'.repeat(64), 'SG.' + 'E'.repeat(20) + '.' + 'F'.repeat(20), 'AIza' + 'G'.repeat(35),
+    'sk_live_' + 'H'.repeat(24), 'ABIA' + 'I'.repeat(16), '123456789:' + 'J'.repeat(35),
+    'xapp-1-A1234567890-abcdef', 'whsec_' + 'K'.repeat(24),
+    'https://hooks.slack.com/services/T000/B000/XYZ', 'https://discord.com/api/webhooks/123456789/abcdefghijk',
+    'Authorization: token abcdefgh12345678', 'Authorization: Basic dXNlcjpwYXNz',
+    'password="correct horse battery staple"', '"password": "correct horse battery staple"',
+    'gizliAnahtar: abcdef123456', 'private_key: abcdef123456', 'access_key=abcdef123456'
+  ].join('\n');
+  const sonuc = metinMaskele(metin);
+  assert.doesNotMatch(sonuc, /glpat-A|npm_B|pypi-C|hf_D|dop_v1_|SG\.EEEE|AIzaG|sk_live_H|ABIAIIII|123456789:J|hooks\.slack\.com|discord\.com\/api\/webhooks|abcdefgh12345678|dXNlcjpwYXNz|correct horse|battery staple|xapp-1|whsec_K|abcdef123456/);
+  assert.match(sonuc, /\[MASKELI\]/);
+  assert.match(sonuc, /password="\[MASKELI\]"/);
+});
+
+test('metinMaskele: PEM blokları 100 üstü ve 20 KB üstü gövdede de tamamen maskelenir', () => {
+  const bloklar = Array.from({ length: 101 }, (_, i) => '-----BEGIN RSA PRIVATE KEY-----\nGIZLI-GOVDE-' + i + '\n-----END RSA PRIVATE KEY-----').join('\n');
+  const sonuc = metinMaskele(bloklar);
+  assert.doesNotMatch(sonuc, /GIZLI-GOVDE/);
+  assert.ok((sonuc.match(/\[MASKELI\]/g) || []).length >= 101);
+  const uzun = '-----BEGIN RSA PRIVATE KEY-----\n' + 'A'.repeat(21000) + '\n-----END RSA PRIVATE KEY-----';
+  assert.doesNotMatch(metinMaskele(uzun), /A{100}/);
+  const kapanmamis = 'ön -----BEGIN PRIVATE KEY-----\nGIZLI-KALAN' + 'B'.repeat(100);
+  const kapanmamisSonuc = metinMaskele(kapanmamis);
+  assert.doesNotMatch(kapanmamisSonuc, /GIZLI-KALAN|BBBB/);
+  assert.match(kapanmamisSonuc, /ön \[MASKELI\]/);
+  const pgp = '-----BEGIN PGP PRIVATE KEY BLOCK-----\nPGP-GIZLI-GOVDE\n-----END PGP PRIVATE KEY BLOCK-----';
+  assert.doesNotMatch(metinMaskele(pgp), /PGP-GIZLI-GOVDE|PGP PRIVATE KEY/);
+});
+
+test('metinMaskele: çok kelimeli, uzun ve ek anahtar adlı sırlar ile uzun URL kullanıcı bilgisi maskelenir', () => {
+  const uzunParola = 'gizli kelime '.repeat(300);
+  const uzunUrl = 'https://kullanici:' + 'p'.repeat(300) + '@ornek.test/yol';
+  const metin = [
+    'password: my secret', 'password="correct horse battery staple"', 'password="' + uzunParola + '"',
+    'pass: abc123', 'pwd=def456', 'cookie: oturum123', 'session=oturum456',
+    'sshKey: abcdef123456', 'signingKey=abcdef123456', 'key: abcdef123456', 'monkey: normal metin',
+    'gizliAnahtar: abcdef123456', 'private_key: abcdef123456', 'access_key=abcdef123456',
+    uzunUrl, 'zararsız: https://ornek.test/yol'
+  ].join('\n');
+  const sonuc = metinMaskele(metin);
+  assert.doesNotMatch(sonuc, /my secret|correct horse|battery staple|gizli kelime|abc123|def456|oturum123|oturum456|abcdef123456|pppppppp|kullanici/);
+  assert.match(sonuc, /password: \[MASKELI\]/);
+  assert.match(sonuc, /password="\[MASKELI\]"/);
+  assert.match(sonuc, /monkey: normal metin/);
+  assert.match(sonuc, /zararsız: https:\/\/ornek\.test\/yol/);
+});
+
+test('güvenli gösterim: başlık tek satır, kod çiti enjeksiyonu engellenir, JSON ters tırnağı korunur', () => {
+  assert.equal(baslikTemizle('  a\nb\tc\u0000\u202e  '), 'a b c');
+  assert.equal(baslikTemizle('x'.repeat(300)).length, 200);
+  assert.equal(metinGorunumTemizle('a\u202eb\r\nc'), 'ab\nc');
+  const zehir = 'önce\n````json\n<script>alert(1)</script> @kullanici\n```\nson';
+  const blok = kodBlogu(zehir);
+  assert.ok(blok.startsWith('````text\n') && blok.endsWith('\n````'));
+  const icerik = blok.slice('````text\n'.length, -'\n````'.length);
+  assert.ok(!/`{4}/.test(icerik));
+  const json = JSON.stringify({ x: '``` kapanış ```` son' });
+  const jsonBlogu = jsonKodBlogu(json);
+  assert.ok(jsonBlogu.startsWith('```json\n') && jsonBlogu.endsWith('\n```'));
+  const jsonIcerik = jsonBlogu.slice('```json\n'.length, -'\n```'.length);
+  assert.ok(!jsonIcerik.includes('`'));
+  assert.deepEqual(JSON.parse(jsonIcerik), { x: '``` kapanış ```` son' });
+  const karmasik = { x: 'a\\`b ```` c } "' };
+  const karmasikBlog = jsonKodBlogu(JSON.stringify(karmasik));
+  assert.deepEqual(JSON.parse(karmasikBlog.slice('```json\n'.length, -'\n```'.length)), karmasik);
+});
+
+test('metinMaskele: 64 KB günlük ve sır yoğun metin hızlı taranır', () => {
+  for (const metin of ['x'.repeat(64 * 1024), 'token=abcdefgh '.repeat(5000), 'https://k:sifre123@ornek.test/yol '.repeat(1600)]) {
+    const bas = performance.now();
+    metinMaskele(metin);
+    const sure = performance.now() - bas;
+    assert.ok(sure < 100, 'süre ' + sure.toFixed(1) + ' ms');
+  }
+});
+
+test('ortamDogrula: düz anahtar-değer sınırı, prototip ve enjeksiyon reddi', () => {
+  const temiz = ortamDogrula({ node: '24.22.3', platform: 'zcode', sayi: 3, bayrak: true });
+  assert.deepEqual(Object.keys(temiz).sort(), ['bayrak', 'node', 'platform', 'sayi']);
+  assert.equal(temiz.sayi, '3');
+  assert.throws(() => ortamDogrula(JSON.parse('{"constructor":"x"}')), /ortam anahtarı/);
+  assert.throws(() => ortamDogrula(JSON.parse('{"__proto__":"x"}')), /ortam anahtarı/);
+  assert.throws(() => ortamDogrula({ 'a b': 'x' }), /ortam anahtarı/);
+  assert.throws(() => ortamDogrula({ a: { b: 1 } }), /ortam değeri/);
+  assert.throws(() => ortamDogrula({ a: 'x'.repeat(301) }), /ortam değeri/);
+  const cok = Object.fromEntries(Array.from({ length: 25 }, (_, i) => ['k' + i, 'v']));
+  assert.throws(() => ortamDogrula(cok), /ortam kayıt/);
+  assert.deepEqual(ortamDogrula(undefined), {});
 });
 
 test('metinMaskele: kapanmamış çok sayıda PEM başlığı hızlı işlenir ve maskeleme atlanmaz', () => {

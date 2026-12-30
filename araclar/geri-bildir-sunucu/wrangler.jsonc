@@ -1,6 +1,6 @@
 {
   // Ajan geri bildirim aktarıcısı — Cloudflare Workers dağıtım ayarı.
-  // Sırlar: wrangler secret put GITHUB_APP_ID | GITHUB_APP_PRIVATE_KEY | GITHUB_APP_INSTALLATION_ID | RAPOR_REPO
+  // Sırlar: wrangler secret put GITHUB_APP_ID | GITHUB_APP_PRIVATE_KEY | GITHUB_APP_INSTALLATION_ID | RAPOR_ANAHTARI | RAPOR_REPO
   "name": "agents-tr-geri-bildir",
   "main": "worker.mjs",
   "compatibility_date": "2026-01-01",
@@ -8,8 +8,18 @@
   "kv_namespaces": [
     { "binding": "RAPORLAR", "id": "a602c7fbc9744dadab36f62c54794fe7" }
   ],
+  "d1_databases": [
+    {
+      "binding": "SAYACLAR",
+      "database_name": "agents-tr-geri-bildir-sayaclar",
+      "database_id": "96815e4a-c23a-4470-afde-ddff5b8c7b57"
+    }
+  ],
   "vars": {
     "ISSUE_REPO": "spgroupenerji/agents-tr",
     "RAPOR_DIZIN": "raporlar"
+  },
+  "triggers": {
+    "crons": ["23 3 * * *"]
   }
 }

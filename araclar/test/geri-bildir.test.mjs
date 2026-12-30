@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { GONDERIM_EN_FAZLA_BAYT, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, sha256Hex } from '../geri-bildir-ortak.mjs';
-import { VARSAYILAN_SUNUCU, geriBildirCalistir, onHazirBaglanti, raporGonder, raporOlustur, sunucuAdresi } from '../geri-bildir.mjs';
+import { VARSAYILAN_SUNUCU, geriBildirCalistir, onHazirBaglanti, raporGonder, raporMarkdown, raporOlustur, sunucuAdresi } from '../geri-bildir.mjs';
 import { istekIsle } from '../geri-bildir-sunucu/worker.mjs';
 
 const { privateKey } = generateKeyPairSync('rsa', {
@@ -23,8 +23,77 @@ function gecici(t) {
 
 function sahteKv() {
   const m = new Map();
-  return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, String(v)); } };
+  return {
+    m,
+    get: async (k) => (m.has(k) ? m.get(k) : null),
+    put: async (k, v) => { m.set(k, String(v)); },
+    delete: async (k) => { m.delete(k); }
+  };
 }
+
+function sahteD1() {
+  const sayac = new Map();
+  const kilit = new Map();
+  const sonuc = new Map();
+  function calistir(sql, args) {
+    const s = sql.replace(/\s+/g, ' ').trim();
+    if (s.startsWith('INSERT INTO sayac')) {
+      const [anahtar, bitis, sinir] = args;
+      const kayit = sayac.get(anahtar);
+      if (!kayit) { sayac.set(anahtar, { deger: 1, bitis }); return { first: { deger: 1 } }; }
+      if (kayit.deger < sinir) { kayit.deger += 1; kayit.bitis = bitis; return { first: { deger: kayit.deger } }; }
+      return { first: null };
+    }
+    if (s.startsWith('INSERT INTO kilit')) {
+      const [anahtar, sahip, bitis, simdiMs] = args;
+      const kayit = kilit.get(anahtar);
+      if (!kayit || kayit.bitis < simdiMs) { kilit.set(anahtar, { sahip, bitis }); return { first: { sahip } }; }
+      return { first: null };
+    }
+    if (s.startsWith('DELETE FROM sayac')) {
+      for (const [anahtar, kayit] of sayac) if (kayit.bitis < args[0]) sayac.delete(anahtar);
+      return { first: null };
+    }
+    if (s.startsWith('DELETE FROM kilit')) {
+      if (s.includes('bitis <')) {
+        for (const [anahtar, kayit] of kilit) if (kayit.bitis < args[0]) kilit.delete(anahtar);
+        return { first: null };
+      }
+      const kayit = kilit.get(args[0]);
+      if (kayit && kayit.sahip === args[1]) kilit.delete(args[0]);
+      return { first: null };
+    }
+    if (s.startsWith('DELETE FROM sonuc')) {
+      for (const [anahtar, kayit] of sonuc) if (kayit.bitis < args[0]) sonuc.delete(anahtar);
+      return { first: null };
+    }
+    if (s.startsWith('SELECT govde FROM sonuc')) {
+      const kayit = sonuc.get(args[0]);
+      const gecerli = kayit && kayit.bitis > args[1];
+      return { first: gecerli ? { govde: kayit.govde } : null };
+    }
+    if (s.startsWith('INSERT INTO sonuc')) {
+      sonuc.set(args[0], { govde: args[1], bitis: args[2] });
+      return { first: null };
+    }
+    throw new Error('bilinmeyen D1 SQL: ' + s.slice(0, 60));
+  }
+  return {
+    sayac, kilit, sonuc,
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            first: async () => calistir(sql, args).first,
+            run: async () => calistir(sql, args)
+          };
+        }
+      };
+    }
+  };
+}
+
+const TEST_ANAHTARI = Buffer.alloc(32, 9).toString('base64');
 
 function sahteAktarici({ mevcut = [] } = {}) {
   const cagrilar = [];
@@ -40,7 +109,7 @@ function sahteAktarici({ mevcut = [] } = {}) {
     if (/\/issues\/\d+\/comments$/.test(u.pathname) && yontem === 'POST') return new Response(JSON.stringify({ id: 1 }), { status: 201 });
     return new Response('{}', { status: 404 });
   };
-  const ortam = { RAPORLAR: sahteKv(), GITHUB_APP_ID: '123', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_APP_INSTALLATION_ID: '42', ISSUE_REPO: 'sahip/depo', RAPOR_REPO: '' };
+  const ortam = { RAPORLAR: sahteKv(), SAYACLAR: sahteD1(), RAPOR_ANAHTARI: TEST_ANAHTARI, GITHUB_APP_ID: '123', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_APP_INSTALLATION_ID: '42', ISSUE_REPO: 'sahip/depo', RAPOR_REPO: '' };
   const fetch = async (url, sec = {}) => {
     cagrilar.push({ url: String(url), yontem: (sec.method || 'GET').toUpperCase() });
     return istekIsle(new Request(url, sec), ortam, { fetch: ghFetch, simdi: SIMDI });
@@ -319,4 +388,108 @@ test('sınır: tam 64 KB gönderilebilir, 64 KB + 1 bayt gönderilemez; 51 dosya
   assert.equal(arti.baslat, null);
   const dosyalar = Array.from({ length: 51 }, (_, i) => ({ ad: 'd' + i + '.log', icerik: 'x' }));
   assert.throws(() => raporOlustur({ baslik: 'x', dosyalar }), /dosya sayısı/);
+});
+
+test('raporOlustur: çok satırlı/denetim karakterli başlık tek satıra iner, dosya adı maskelenir, yerel Markdown sorumluluk reddi taşır', () => {
+  const { rapor } = raporOlustur({
+    baslik: '  Hata\nsatır\u0000\x07  devam  ', ozet: '',
+    dosyalar: [{ ad: 'ghp_' + 'A'.repeat(36) + '.log', icerik: 'x' }],
+    id: '66666666-6666-4666-8666-666666666666', simdi: new Date('2026-12-31T10:00:00Z')
+  });
+  assert.equal(rapor.baslik, 'Hata satır devam');
+  assert.equal(rapor.dosyalar[0].ad, '[MASKELI].log');
+  const md = raporMarkdown(rapor);
+  assert.match(md, /Güvenilmeyen içerik — sorumluluk reddi/);
+  assert.match(md, /sorumluluk gönderene aittir/);
+  assert.match(md, /````text/);
+});
+
+test('raporOlustur: ortam içindeki gizli anahtar değerleri maskelenir', () => {
+  const { rapor } = raporOlustur({
+    baslik: 'x', ozet: 'y', ortam: { apiKey: 'abcdef123456', node: '24.22.3' },
+    id: '67676767-6767-4767-8767-676767676767', simdi: new Date('2026-12-31T10:00:00Z')
+  });
+  assert.equal(rapor.ortam.apiKey, '[MASKELI]');
+  assert.equal(rapor.ortam.node, '24.22.3');
+});
+
+test('onHazirBaglanti: sorumluluk reddi ve güvenilmeyen içerik uyarısını taşır', () => {
+  const url = new URL(onHazirBaglanti({ depo: 'sahip/depo', baslik: 'Başlık', ozet: 'Özet' }));
+  assert.match(url.searchParams.get('body'), /Güvenilmeyen içerik — sorumluluk reddi/);
+  assert.match(url.searchParams.get('body'), /sorumluluk gönderene aittir/);
+});
+
+test('onHazirBaglanti: özet kod çitinde, başlıkta HTML/mention etkisizleştirilir', () => {
+  const url = new URL(onHazirBaglanti({
+    depo: 'sahip/depo', baslik: '<img src=x> @kullanici',
+    ozet: '```\n<script>alert(1)</script> @kullanici [tikla](https://kotu.example)'
+  }));
+  const body = url.searchParams.get('body');
+  assert.match(body, /````text/);
+  const govdeDisi = body.replace(/````text\n[\s\S]*?\n````/g, '');
+  assert.doesNotMatch(govdeDisi, /<script>|@kullanici|kotu\.example/);
+  const baslik = url.searchParams.get('title');
+  assert.doesNotMatch(baslik, /<img|@kullanici/);
+});
+
+test('raporMarkdown: başlık ve dosya adı ham Markdown/HTML/mention taşımaz', () => {
+  const { rapor } = raporOlustur({
+    baslik: '<img src=x> @kullanici', ozet: '<script>alert(1)</script> @kullanici',
+    dosyalar: [{ ad: '<b>@kullanici</b>.log', icerik: '<svg onload=alert(1)>' }],
+    id: '68686868-6868-4868-8868-686868686868', simdi: new Date('2026-12-31T10:00:00Z')
+  });
+  const md = raporMarkdown(rapor);
+  assert.match(md, /^# Ajan raporu\n/);
+  const govdeDisi = md.replace(/````text\n[\s\S]*?\n````/g, '');
+  assert.doesNotMatch(govdeDisi, /<img|<script|<svg|<b>|@kullanici/);
+});
+
+test('raporGonder: isleniyor 409 yanıtında daha uzun bekleyerek tekrar dener', async () => {
+  const parca = raporOlustur({ baslik: 'deneme', ozet: 'deneme', id: '69696969-6969-4969-8969-696969696969' });
+  let kalan = 2;
+  const beklemeler = [];
+  const fetch = async (url, sec = {}) => {
+    const adres = String(url);
+    if (adres.endsWith('/bilgi')) {
+      return new Response(JSON.stringify({ surum: 1, parcaBayt: PARCA_BAYT, enFazlaBayt: GONDERIM_EN_FAZLA_BAYT, isKanitiZorluk: 4 }), { status: 200 });
+    }
+    if (adres.endsWith('/rapor/tamamla')) {
+      if (kalan > 0) {
+        kalan--;
+        return new Response(JSON.stringify({ hata: { kod: 'isleniyor', mesaj: 'işleniyor' } }), { status: 409 });
+      }
+      return new Response(JSON.stringify({ url: 'https://github.com/sahip/depo/issues/7' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  const sonuc = await raporGonder({
+    sunucu: 'https://aktarici.example', parca,
+    bagimlilik: { fetch, bekle: async (ms) => { beklemeler.push(ms); } }
+  });
+  assert.equal(sonuc.url, 'https://github.com/sahip/depo/issues/7');
+  assert.deepEqual(beklemeler, [500, 1000]);
+});
+
+test('raporGonder: sunucunun daha küçük boyut sınırı ve geçersiz iş kanıtı zorluğu reddedilir', async () => {
+  const parca = raporOlustur({ baslik: 'deneme', ozet: 'deneme', id: '77777777-7777-4777-8777-777777777777' });
+  const bilgi = (ek = {}) => ({ surum: 1, parcaBayt: PARCA_BAYT, enFazlaBayt: GONDERIM_EN_FAZLA_BAYT, isKanitiZorluk: 4, ...ek });
+  const sahte = (ek) => async (url) => new Response(JSON.stringify({ url }), { status: 200 });
+  await assert.rejects(() => raporGonder({ sunucu: 'https://aktarici.example', parca, bilgi: bilgi({ enFazlaBayt: 10 }), bagimlilik: { fetch: sahte(), bekle: async () => {} } }), /sınırını aşıyor/);
+  await assert.rejects(() => raporGonder({ sunucu: 'https://aktarici.example', parca, bilgi: bilgi({ isKanitiZorluk: 99 }), bagimlilik: { fetch: sahte(), bekle: async () => {} } }), /zorluğu geçersiz/);
+});
+
+test('geriBildirCalistir: 51 dosya ağa çıkmadan reddedilir; çıktı sınır ve sorumluluk satırlarını taşır', async (t) => {
+  const ev = gecici(t);
+  const sunucu = sahteAktarici();
+  const cok = await geriBildirCalistir(
+    { konu: 'x', dosyalar: Array.from({ length: 51 }, (_, i) => 'yok' + i), onay: true, sunucu: 'https://aktarici.example', ev },
+    { fetch: sunucu.fetch, bekle: async () => {} }
+  );
+  assert.equal(cok.kod, 1);
+  assert.match(cok.metin, /dosya sayısı sınırı/);
+  const hazir = await geriBildirCalistir({ konu: 'deneme', hazirla: true, ev }, { fetch: sunucu.fetch });
+  assert.match(hazir.metin, /sınır: gönderim 65536 bayt/);
+  assert.match(hazir.metin, /sorumluluk: rapor gönüllüdür/);
+  assert.match(hazir.metin, /uyarı: özet boş/);
+  assert.equal(sunucu.cagrilar.length, 0);
 });

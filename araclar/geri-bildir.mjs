@@ -4,14 +4,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
-  BASLIK_EN_FAZLA, BILDIRIM_SURUMU, DOSYA_ADI_EN_FAZLA, DOSYA_EN_FAZLA_ADET, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK,
-  OZET_EN_FAZLA, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, isKanatiBul, kodluHata, metinMaskele, parcalaraBol, sha256Hex
+  BASLIK_EN_FAZLA, BILDIRIM_SURUMU, DOSYA_EN_FAZLA_ADET, GONDERIM_EN_FAZLA_BAYT, IS_KANITI_ZORLUK, IS_KANITI_ZORLUK_EN_FAZLA,
+  OZET_EN_FAZLA, PARCA_BAYT, SORUMLULUK_REDDI, YEREL_EN_FAZLA_BAYT, baslikGosterimTemizle, baslikTemizle, dosyaAdiTemizle,
+  imzaHesapla, isKanatiBul, kodBlogu, kodluHata, metinKirp, metinMarkdownKacisla, metinMaskele, ortamDogrula, parcalaraBol,
+  sha256Hex, uuidTemizle
 } from './geri-bildir-ortak.mjs';
 
 export const VARSAYILAN_SUNUCU = 'https://agents-tr-geri-bildir.spgroup-enerji.workers.dev';
 export const VARSAYILAN_DEPO = 'spgroupenerji/agents-tr';
 export const ISTEK_ZAMAN_ASIMI_MS = 20000;
 export const DENEME_SAYISI = 3;
+export const ISLENIYOR_DENEME_SAYISI = 6;
 
 export function ayarOku(ev = os.homedir()) {
   try {
@@ -36,17 +39,19 @@ export function ortamTopla({ surum = '', simdi = new Date() } = {}) {
 }
 
 export function raporOlustur({ baslik = '', ozet = '', dosyalar = [], ortam = {}, id = randomUUID(), simdi = new Date(), evKullanici = true } = {}) {
-  const ozetTemiz = metinMaskele(String(ozet || ''), { evKullanici }).slice(0, OZET_EN_FAZLA);
-  let baslikTemiz = metinMaskele(String(baslik || '').trim(), { evKullanici }).slice(0, BASLIK_EN_FAZLA);
-  if (!baslikTemiz) baslikTemiz = (ozetTemiz.split('\n')[0] || 'Ajan raporu').slice(0, 80);
+  const ozetTemiz = metinKirp(metinMaskele(String(ozet || ''), { evKullanici }), OZET_EN_FAZLA);
+  let baslikTemiz = baslikTemizle(metinMaskele(String(baslik || '').trim(), { evKullanici }));
+  if (!baslikTemiz) baslikTemiz = metinKirp(baslikTemizle(ozetTemiz.split('\n')[0] || 'Ajan raporu'), 80) || 'Ajan raporu';
   if (dosyalar.length > DOSYA_EN_FAZLA_ADET) throw new Error('dosya sayısı sınırı aşıldı: ' + DOSYA_EN_FAZLA_ADET);
   const temizDosyalar = dosyalar.map((d) => ({
-    ad: path.basename(String(d.ad || 'dosya')).slice(0, DOSYA_ADI_EN_FAZLA) || 'dosya',
+    ad: dosyaAdiTemizle(metinMaskele(path.basename(String(d.ad || 'dosya')), { evKullanici })),
     icerik: metinMaskele(String(d.icerik ?? ''), { evKullanici })
   }));
+  const ortamTemiz = ortamDogrula(ortam);
+  const kimlik = uuidTemizle(id);
   const rapor = {
-    surum: BILDIRIM_SURUMU, id, damga: simdi.toISOString(), baslik: baslikTemiz, ozet: ozetTemiz,
-    ortam, dosyalar: temizDosyalar, imza: imzaHesapla(baslikTemiz + '\n' + ozetTemiz)
+    surum: BILDIRIM_SURUMU, id: kimlik, damga: simdi.toISOString(), baslik: baslikTemiz, ozet: ozetTemiz,
+    ortam: ortamTemiz, dosyalar: temizDosyalar, imza: imzaHesapla(baslikTemiz + '\n' + ozetTemiz)
   };
   const ham = Buffer.from(JSON.stringify(rapor), 'utf8');
   const toplamSha256 = sha256Hex(ham);
@@ -54,7 +59,7 @@ export function raporOlustur({ baslik = '', ozet = '', dosyalar = [], ortam = {}
   if (ham.length > GONDERIM_EN_FAZLA_BAYT) return { rapor, ham, parcalar: [], toplamSha256, baslat: null };
   const parcalar = parcalaraBol(ham);
   const baslat = {
-    surum: BILDIRIM_SURUMU, id, baslik: rapor.baslik, ozet: rapor.ozet, ortam,
+    surum: BILDIRIM_SURUMU, id: kimlik, baslik: rapor.baslik, ozet: rapor.ozet, ortam: rapor.ortam,
     dosyalar: temizDosyalar.map((d) => ({ ad: d.ad, boyut: Buffer.byteLength(d.icerik, 'utf8'), sha256: sha256Hex(Buffer.from(d.icerik, 'utf8')) })),
     toplamBayt: ham.length, toplamSha256, parcaSayisi: parcalar.length
   };
@@ -63,15 +68,17 @@ export function raporOlustur({ baslik = '', ozet = '', dosyalar = [], ortam = {}
 
 export function raporMarkdown(rapor) {
   const satirlar = [
-    '# Ajan raporu — ' + rapor.baslik, '',
+    '# Ajan raporu', '',
+    '> **Güvenilmeyen içerik — sorumluluk reddi:** ' + SORUMLULUK_REDDI, '',
     'Kimlik: ' + rapor.id + ' · Tarih: ' + rapor.damga + ' · İmza: ' + rapor.imza, '',
-    '## Özet', '', rapor.ozet || '(özet yok)', '',
-    '## Ortam', '', ...Object.entries(rapor.ortam || {}).map(([k, v]) => '- ' + k + ': ' + v), '',
+    '## Başlık', '', kodBlogu(rapor.baslik), '',
+    '## Özet', '', kodBlogu(rapor.ozet || '(özet yok — belirti, beklenen sonuç ve tekrar adımları eklenmemiş)'), '',
+    '## Ortam', '', kodBlogu(Object.entries(rapor.ortam || {}).map(([k, v]) => k + ': ' + v).join('\n') || '(yok)'), '',
     '## Dosyalar', ''
   ];
   if (!rapor.dosyalar.length) satirlar.push('(dosya yok)');
   for (const d of rapor.dosyalar) {
-    satirlar.push('### ' + d.ad + ' (' + Buffer.byteLength(d.icerik, 'utf8') + ' bayt)', '', '```text', d.icerik.replace(/```/g, 'ˋˋˋ'), '```', '');
+    satirlar.push('### ' + metinMarkdownKacisla(d.ad) + ' (' + Buffer.byteLength(d.icerik, 'utf8') + ' bayt)', '', kodBlogu(d.icerik), '');
   }
   return satirlar.join('\n') + '\n';
 }
@@ -86,10 +93,18 @@ export function yerelYaz(dizin, rapor, ham) {
   return { jsonYolu, mdYolu };
 }
 
+function depoYolu(depo) {
+  const temiz = String(depo || '').replace(/^\/+|\/+$/g, '');
+  const parca = temiz.split('/');
+  if (parca.length !== 2 || parca.some((p) => p === '.' || p === '..') || !/^[A-Za-z0-9_.-]{1,100}$/.test(parca[0]) || !/^[A-Za-z0-9_.-]{1,100}$/.test(parca[1])) return VARSAYILAN_DEPO;
+  return temiz;
+}
+
 export function onHazirBaglanti({ depo = VARSAYILAN_DEPO, baslik = '', ozet = '' } = {}) {
-  const url = 'https://github.com/' + String(depo).replace(/^\/+|\/+$/g, '') + '/issues/new';
-  const govde = (String(ozet || '') + '\n\nTam rapor yerel dosyada; ekte/yanıtta paylaşılır. (agents-tr geri-bildir)').slice(0, 1500);
-  const sorgu = new URLSearchParams({ title: ('[ajan-raporu] ' + String(baslik || '')).slice(0, BASLIK_EN_FAZLA), body: govde });
+  const url = 'https://github.com/' + depoYolu(depo) + '/issues/new';
+  const ozetGuvenli = kodBlogu(metinKirp(String(ozet || ''), 1000));
+  const govde = '> **Güvenilmeyen içerik — sorumluluk reddi:** ' + SORUMLULUK_REDDI + '\n\n' + ozetGuvenli + '\n\nTam rapor yerel dosyada; ekte/yanıtta paylaşılır. (agents-tr geri-bildir)';
+  const sorgu = new URLSearchParams({ title: ('[ajan-raporu] ' + baslikGosterimTemizle(baslik)).slice(0, BASLIK_EN_FAZLA + 14), body: metinKirp(govde, 2600) });
   return url + '?' + sorgu.toString();
 }
 
@@ -109,21 +124,35 @@ async function tekIstek(bag, url, { yontem = 'GET', govde } = {}) {
     const mesaj = (veri && veri.hata && veri.hata.mesaj) || ('HTTP ' + yanit.status);
     const kod = (veri && veri.hata && veri.hata.kod) || 'http';
     const e = kodluHata(yanit.status, kod, mesaj);
-    e.yenidenDenenir = yanit.status >= 500 || yanit.status === 429;
+    e.yenidenDenenir = yanit.status >= 500 || yanit.status === 429 || kod === 'isleniyor';
     throw e;
   } finally {
     clearTimeout(zaman);
   }
 }
 
+function yenidenDenenirMi(e) {
+  return !e || !e.kod || e.yenidenDenenir === true;
+}
+
+function denemeSiniri(e) {
+  return e && e.kod === 'isleniyor' ? ISLENIYOR_DENEME_SAYISI : DENEME_SAYISI;
+}
+
+function beklemeSuresi(e, deneme) {
+  if (e && e.kod === 'isleniyor') return Math.min(4000, 500 * 2 ** (deneme - 1));
+  return 300 * 2 ** (deneme - 1);
+}
+
 async function istekAt(bag, url, secenek = {}) {
   let sonHata;
-  for (let deneme = 0; deneme < DENEME_SAYISI; deneme++) {
+  for (let deneme = 1; ; deneme++) {
     try { return await tekIstek(bag, url, secenek); } catch (e) {
-      if (e && e.kod && !e.yenidenDenenir) throw e;
+      if (!yenidenDenenirMi(e)) throw e;
       sonHata = e;
     }
-    if (deneme + 1 < DENEME_SAYISI) await bag.bekle(300 * 2 ** deneme);
+    if (deneme >= denemeSiniri(sonHata)) break;
+    await bag.bekle(beklemeSuresi(sonHata, deneme));
   }
   throw sonHata || kodluHata(0, 'ag', 'aktarıcıya ulaşılamadı');
 }
@@ -146,7 +175,13 @@ export async function raporGonder({ sunucu, parca, bilgi = null, bagimlilik = {}
   const kok = String(sunucu || '').replace(/\/+$/, '');
   const bilgiVerisi = bilgi || await bilgiAl(kok, bag);
   if (bilgiVerisi.parcaBayt !== PARCA_BAYT) throw kodluHata(0, 'surum', 'aktarıcı parça boyu uyumsuz');
-  const iskanat = isKanatiBul(parca.rapor.id, bilgiVerisi.isKanitiZorluk ?? IS_KANITI_ZORLUK);
+  const sunucuEnFazla = Number(bilgiVerisi.enFazlaBayt);
+  if (Number.isFinite(sunucuEnFazla) && sunucuEnFazla > 0 && parca.ham.length > sunucuEnFazla) {
+    throw kodluHata(0, 'boyut', 'rapor aktarıcı sınırını aşıyor (en çok ' + sunucuEnFazla + ' bayt)');
+  }
+  const zorluk = bilgiVerisi.isKanitiZorluk === undefined ? IS_KANITI_ZORLUK : bilgiVerisi.isKanitiZorluk;
+  if (!Number.isInteger(zorluk) || zorluk < 1 || zorluk > IS_KANITI_ZORLUK_EN_FAZLA) throw kodluHata(0, 'surum', 'aktarıcı iş kanıtı zorluğu geçersiz');
+  const iskanat = isKanatiBul(parca.rapor.id, zorluk);
   await istekAt(bag, kok + '/rapor/baslat', { yontem: 'POST', govde: { ...parca.baslat, iskanat } });
   for (let i = 0; i < parca.parcalar.length; i++) {
     await istekAt(bag, kok + '/rapor/parca', {
@@ -169,7 +204,11 @@ function girdiBoyutuDogrula(toplam, yol) {
 
 function raporGirdisiOku(secenek) {
   let toplam = 0;
-  const dosyalar = (secenek.dosyalar || []).map((yol) => {
+  const girdiDosyalar = secenek.dosyalar || [];
+  if (girdiDosyalar.length > DOSYA_EN_FAZLA_ADET) {
+    throw kodluHata(1, 'dosya', 'dosya sayısı sınırı aşıldı: ' + DOSYA_EN_FAZLA_ADET);
+  }
+  const dosyalar = girdiDosyalar.map((yol) => {
     let boyut;
     try { boyut = fs.statSync(yol).size; } catch (e) {
       throw kodluHata(1, 'dosya', 'dosya okunamadı: ' + yol + ' (' + (e instanceof Error ? e.message : String(e)) + ')');
@@ -206,7 +245,7 @@ async function gonderimYap({ secenek, parca, ortak, sunucu, sor, bagimlilik }) {
   if (!onay && typeof sor !== 'function') return sonucKur(ortak, { kod: 2, durum: 'gonderilmedi', neden: 'onay yok: --onay verin ya da uçbirimde açın' });
   if (!onay) {
     // Onay ağ çağrısından önce alınır; reddedilen raporda hiçbir istek çıkmaz.
-    const cevap = await sor('Rapor herkese açık bir GitHub sorununda yayınlanacak (ham loglar aktarıcı ayarına göre özel depoda ya da sorun yorumlarında tutulur). Gönderilsin mi? (e/H) ');
+    const cevap = await sor('Rapor herkese açık bir GitHub sorununda yayınlanacak (ham loglar aktarıcı ayarına göre özel depoda ya da sorun yorumlarında tutulur). ' + SORUMLULUK_REDDI + ' Gönderilsin mi? (e/H) ');
     if (!/^e(vet)?$/i.test(String(cevap || '').trim())) return sonucKur(ortak, { kod: 2, durum: 'gonderilmedi', neden: 'onaylanmadı' });
   }
   let bilgi;
@@ -246,12 +285,15 @@ export async function geriBildirCalistir(secenek = {}, calisma = {}) {
     jsonYolu, baglanti,
     satirlar: [
       'Ajan raporu hazır: ' + parca.rapor.baslik,
-      '  dosya: ' + parca.rapor.dosyalar.length + ' · boyut: ' + parca.ham.length + ' bayt'
+      '  dosya: ' + parca.rapor.dosyalar.length + ' (en çok ' + DOSYA_EN_FAZLA_ADET + ') · boyut: ' + parca.ham.length + ' bayt'
         + (parca.baslat ? ' · parça: ' + parca.parcalar.length : ' · gönderim sınırı: ' + GONDERIM_EN_FAZLA_BAYT + ' bayt'),
       '  yerel kopya: ' + jsonYolu,
-      '  aktarıcı: ' + (sunucu || 'tanımsız')
+      '  aktarıcı: ' + (sunucu || 'tanımsız'),
+      '  sınır: gönderim ' + GONDERIM_EN_FAZLA_BAYT + ' bayt · dosya ' + DOSYA_EN_FAZLA_ADET + ' · yerel girdi ' + YEREL_EN_FAZLA_BAYT + ' bayt · başlık ' + BASLIK_EN_FAZLA + ' · özet ' + OZET_EN_FAZLA,
+      '  sorumluluk: rapor gönüllüdür, herkese açık yayınlanabilir; gizli bilgi veya kişisel veri içermemeli'
     ]
   };
+  if (!girdi.ozet.trim()) ortak.satirlar.push('  uyarı: özet boş; belirti, beklenen sonuç ve tekrar adımlarını --ozet ile ekleyin');
   if (!parca.baslat) {
     return sonucKur(ortak, {
       kod: 2, durum: 'gonderilmedi',

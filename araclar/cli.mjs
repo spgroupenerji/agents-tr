@@ -23,6 +23,7 @@ const KULLANIM = [
   '  doctor  --platform a,b [--canli] [--json]',
   PROJE_KULLANIM,
   '  geri-bildir --konu <başlık> [--ozet <metin>|--ozet-dosya <yol>] [dosya...] [--onay] [--hazirla] [--sunucu <url>] [--json]',
+  '           sınır: 64 KB gönderim, 50 dosya, 10 MB yerel girdi, başlık 200, özet 20.000; rapor herkese açıktır, gizli/kişisel veri içermemeli; özet: belirti; beklenen; tekrar; etki',
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
 ].join('\n');
 
