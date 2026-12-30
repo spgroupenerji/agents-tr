@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612310108"
+version: "v202612310145"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -303,11 +303,11 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612310108 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612310145 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612280113 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612280113 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612310108 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
+| [`KURULUM.md`](KURULUM.md) | v202612310145 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612270419 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612261533 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-14), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612270419 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |

@@ -8,7 +8,7 @@ import {
   OZET_EN_FAZLA, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, isKanatiBul, kodluHata, metinMaskele, parcalaraBol, sha256Hex
 } from './geri-bildir-ortak.mjs';
 
-export const VARSAYILAN_SUNUCU = '';
+export const VARSAYILAN_SUNUCU = 'https://agents-tr-geri-bildir.spgroup-enerji.workers.dev';
 export const VARSAYILAN_DEPO = 'spgroupenerji/agents-tr';
 export const ISTEK_ZAMAN_ASIMI_MS = 20000;
 export const DENEME_SAYISI = 3;

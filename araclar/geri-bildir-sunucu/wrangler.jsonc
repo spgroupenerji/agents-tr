@@ -6,7 +6,7 @@
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "kv_namespaces": [
-    { "binding": "RAPORLAR", "id": "KV_KIMLIGI_BURAYA" }
+    { "binding": "RAPORLAR", "id": "a602c7fbc9744dadab36f62c54794fe7" }
   ],
   "vars": {
     "ISSUE_REPO": "spgroupenerji/agents-tr",

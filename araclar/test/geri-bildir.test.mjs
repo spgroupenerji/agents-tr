@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { GONDERIM_EN_FAZLA_BAYT, PARCA_BAYT, YEREL_EN_FAZLA_BAYT, imzaHesapla, sha256Hex } from '../geri-bildir-ortak.mjs';
-import { geriBildirCalistir, onHazirBaglanti, raporGonder, raporOlustur, sunucuAdresi } from '../geri-bildir.mjs';
+import { VARSAYILAN_SUNUCU, geriBildirCalistir, onHazirBaglanti, raporGonder, raporOlustur, sunucuAdresi } from '../geri-bildir.mjs';
 import { istekIsle } from '../geri-bildir-sunucu/worker.mjs';
 
 const { privateKey } = generateKeyPairSync('rsa', {
@@ -84,7 +84,8 @@ test('sunucuAdresi: bayrak > ortam değişkeni > ayar dosyası > varsayılan', (
   assert.equal(sunucuAdresi({ ev, env: {} }), 'https://dosya.example');
   assert.equal(sunucuAdresi({ ev, env: { AGENTS_TR_GERI_BILDIR_SUNUCU: 'https://ortam.example' } }), 'https://ortam.example');
   assert.equal(sunucuAdresi({ ev, env: { AGENTS_TR_GERI_BILDIR_SUNUCU: 'https://ortam.example' }, bayrak: 'https://bayrak.example' }), 'https://bayrak.example');
-  assert.equal(sunucuAdresi({ ev: gecici(t), env: {} }), '');
+  assert.equal(sunucuAdresi({ ev: gecici(t), env: {} }), VARSAYILAN_SUNUCU);
+  assert.equal(VARSAYILAN_SUNUCU, 'https://agents-tr-geri-bildir.spgroup-enerji.workers.dev');
 });
 
 test('geriBildirCalistir: --onay ile uçtan uca gönderim; sırlar iki tarafta maskeli, yerel kopya tam', async (t) => {
@@ -177,13 +178,18 @@ test('geriBildirCalistir: --hazirla ağa çıkmaz, yerel kopya ve hazır bağlan
   assert.ok(fs.existsSync(sonuc.yerel));
 });
 
-test('geriBildirCalistir: aktarıcı adresi tanımsızsa ağa çıkmaz, kod 2', async (t) => {
+test('geriBildirCalistir: sunucu verilmezse varsayılan Workers adresini kullanır', async (t) => {
   const ev = gecici(t);
-  const sunucu = sahteAktarici();
-  const sonuc = await geriBildirCalistir({ konu: 'deneme', onay: true, sunucu: '', ev }, { fetch: sunucu.fetch });
-  assert.equal(sonuc.kod, 2);
-  assert.equal(sunucu.cagrilar.length, 0);
-  assert.match(sonuc.metin, /aktarıcı adresi tanımsız/);
+  const cagrilar = [];
+  const fetch = async (url) => {
+    cagrilar.push(String(url));
+    throw new Error('ağ yok');
+  };
+  const sonuc = await geriBildirCalistir({ konu: 'deneme', onay: true, ev }, { fetch, bekle: async () => {} });
+  assert.equal(sonuc.kod, 1);
+  assert.ok(cagrilar.length >= 1);
+  assert.equal(cagrilar[0], VARSAYILAN_SUNUCU + '/bilgi');
+  assert.match(sonuc.metin, /aktarıcıya ulaşılamadı/);
 });
 
 test('geriBildirCalistir: aktarıcıya ulaşılamazsa kod 1, yerel kopya ve hazır bağlantı korunur', async (t) => {
