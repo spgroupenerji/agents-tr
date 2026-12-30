@@ -15,10 +15,10 @@ import { KULLANIM as PROJE_KULLANIM, projeCalistir, projeRaporMetni } from './cl
 
 const KULLANIM = [
   'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje> [seçenekler]',
-  '  init    --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
+  '  init    [--tag <etiket>] --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
   '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...|--opsiyoneller-ekle ad,ad] [--arac-yok] [--check] [--json]',
   '  runtime --tag <vYYYYMMDDHHMM> [--kok <dizin>] [--check]',
-  '  status  --platform a,b --proje <dizin> [--json]',
+  '  status  [--platform a,b] --proje <dizin> [--json]',
   '  doctor  --platform a,b [--canli] [--json]',
   PROJE_KULLANIM,
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
@@ -114,8 +114,15 @@ function dogrulaArgs({ platformlar = [], canli = false, json = false } = {}) {
   return ['--cevre', ...(platformlar.length ? ['--platform', platformlar.join(',')] : []), ...(canli ? ['--canli'] : []), ...(json ? ['--json'] : [])];
 }
 
+// Yalnız ENOENT "kök yok" sayılır; başka bir okuma hatası yedek anında patlar ki geri alma yanlışlıkla tüm becerileri silmesin.
 function beceriDizinleri(beceriKok) {
-  return beceriKok && fs.existsSync(beceriKok) ? fs.readdirSync(beceriKok) : [];
+  if (!beceriKok) return [];
+  try {
+    return fs.readdirSync(beceriKok);
+  } catch (hata) {
+    if (hata.code === 'ENOENT') return [];
+    throw hata;
+  }
 }
 
 // Yedek anında olmayan beceri dizinleri kurulumun yarattığıdır; geri alma onları köküyle kaldırır.

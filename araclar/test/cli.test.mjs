@@ -215,6 +215,15 @@ test('cli sync: doğrulama hatasında kurulumun yarattığı beceri dizini tamam
   assert.equal(fs.existsSync(path.join(beceriKok, 'eski-beceri', 'SKILL.md')), true);
 });
 
+test('cli sync: beceri kökü yokken doğrulama hatası kurulumun yarattığı tüm beceri dizinlerini kaldırır', (t) => {
+  const fixture = fixtureDepo(t);
+  const o = ortam(t, fixture);
+  const beceriKok = path.join(o.ev, '.agents', 'skills');
+  const r = cli(syncArgs(o), { log: o.log, env: { STUB_DOGRULA_FAIL: '1', STUB_BECERI_YAZ: '1' } });
+  assert.notEqual(r.status, 0);
+  assert.deepEqual(fs.existsSync(beceriKok) ? fs.readdirSync(beceriKok) : [], []);
+});
+
 test('cli status: salt okunur rapor verir; doctor dogrula çıkışını taşır', (t) => {
   const fixture = fixtureDepo(t);
   const o = ortam(t, fixture);
