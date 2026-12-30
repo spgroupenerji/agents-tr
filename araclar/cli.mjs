@@ -12,15 +12,17 @@ import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from 
 import { VARSAYILAN_KAYNAK, depoBilgisi, etiketGecerliMi, kaynakHazirla, klonla, shimKur } from './cli-depo.mjs';
 import { DURUM_ADI, durumOku, gereksinimDenetle, kurulumCalistir, manifestOku } from './kurulum.mjs';
 import { KULLANIM as PROJE_KULLANIM, projeCalistir, projeRaporMetni } from './cli-proje.mjs';
+import { geriBildirCalistir } from './geri-bildir.mjs';
 
 const KULLANIM = [
-  'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje> [seçenekler]',
+  'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje|geri-bildir> [seçenekler]',
   '  init    [--tag <etiket>] --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
   '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...|--opsiyoneller-ekle ad,ad] [--arac-yok] [--check] [--json]',
   '  runtime --tag <vYYYYMMDDHHMM> [--kok <dizin>] [--check]',
   '  status  [--platform a,b] --proje <dizin> [--json]',
   '  doctor  --platform a,b [--canli] [--json]',
   PROJE_KULLANIM,
+  '  geri-bildir --konu <başlık> [--ozet <metin>|--ozet-dosya <yol>] [dosya...] [--onay] [--hazirla] [--sunucu <url>] [--json]',
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
 ].join('\n');
 
@@ -391,6 +393,7 @@ function kurulumRaporSatirlari(k) {
 function insanRapor(komut, sonuc) {
   if (komut === 'doctor') return (sonuc.cikti + (sonuc.hata ? '\n' + sonuc.hata : '')).trim();
   if (komut === 'proje') return projeRaporMetni(sonuc);
+  if (komut === 'geri-bildir') return sonuc.metin;
   const satirlar = [];
   if (komut === 'status') satirlar.push('agents-tr durum — ' + sonuc.depo + ' — etiket: ' + (sonuc.tag || '(yok)') + ' — ' + (sonuc.temiz ? 'temiz' : 'KİRLİ'));
   else if (komut === 'runtime') satirlar.push('agents-tr runtime — ' + sonuc.tag + ' — ' + sonuc.kaynak);
@@ -433,6 +436,12 @@ const SECENEKLER = Object.freeze({
   'arac-yok': { type: 'boolean' },
   etkilesimsiz: { type: 'boolean' },
   json: { type: 'boolean' },
+  konu: { type: 'string' },
+  ozet: { type: 'string' },
+  'ozet-dosya': { type: 'string' },
+  onay: { type: 'boolean' },
+  sunucu: { type: 'string' },
+  hazirla: { type: 'boolean' },
   maskesiz: { type: 'boolean' },
   'shim-yok': { type: 'boolean' },
   canli: { type: 'boolean' },
@@ -474,6 +483,12 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
       shimKur: degerler['shim-yok'] !== true, aracYok: degerler['arac-yok'] === true
     });
   }
+  if (komut === 'geri-bildir') {
+    return geriBildirCalistir({
+      konu: degerler.konu, ozet: degerler.ozet, ozetDosya: degerler['ozet-dosya'], dosyalar: positionals.slice(1),
+      onay: degerler.onay === true, sunucu: degerler.sunucu, hazirla: degerler.hazirla === true, ev
+    }, { sor: etkilesim.sor });
+  }
   console.error('Bilinmeyen komut: ' + komut + '\n' + KULLANIM);
   process.exit(2);
 }
@@ -493,7 +508,7 @@ async function ana() {
     const sonuc = await komutYurut(komut, degerler, ev, kok, depo, etkilesim, cozum.positionals);
     if (degerler.json) process.stdout.write(maskele(JSON.stringify(sonuc, null, 2), ev, degerler.maskesiz === true) + '\n');
     else process.stdout.write(maskele(insanRapor(komut, sonuc), ev, degerler.maskesiz === true) + '\n');
-    if (komut === 'doctor' || komut === 'proje') process.exitCode = sonuc.kod;
+    if (komut === 'doctor' || komut === 'proje' || komut === 'geri-bildir') process.exitCode = sonuc.kod;
   } catch (hata) {
     console.error('Hata: ' + maskele(hata instanceof Error ? hata.message : String(hata), ev, degerler.maskesiz === true));
     process.exitCode = 1;

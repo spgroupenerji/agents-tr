@@ -366,3 +366,22 @@ test('cli runtime: yalnız runtime kopyalar, config yazmaz; --check hiçbir şey
   assert.equal(fs.existsSync(path.join(ev, '.zcode', 'cli', 'config.json')), false);
   assert.equal(logOku(log).length, 0);
 });
+
+test('cli geri-bildir: --hazirla yerel kopya ve hazır bağlantı üretir; kullanım metni komutu anar', (t) => {
+  const ev = geciciDizin(t, 'cli-gb-');
+  const log = path.join(geciciDizin(t, 'cli-gb-log-'), 'stub.log');
+  const dosya = path.join(ev, 'hata.log');
+  fs.writeFileSync(dosya, 'HATA: örnek token=ghp_abcdefghijklmnopqrstuvwxyz0123456789\n', 'utf8');
+  const sonuc = cli(['geri-bildir', '--hazirla', '--konu', 'Deneme', '--ev', ev, dosya], { log });
+  assert.equal(sonuc.status, 0, sonuc.stderr);
+  assert.match(sonuc.stdout, /hazır bağlantı: https:\/\/github\.com\/spgroupenerji\/agents-tr\/issues\/new\?/);
+  assert.match(sonuc.stdout, /yerel kopya: %USERPROFILE%/);
+  const yollar = fs.readdirSync(path.join(ev, '.agents', 'agents-tr', 'geri-bildir'));
+  assert.ok(yollar.some((ad) => ad.endsWith('.json')));
+  const md = fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'geri-bildir', yollar.find((ad) => ad.endsWith('.md'))), 'utf8');
+  assert.doesNotMatch(md, /ghp_abcdef/);
+  assert.match(md, /\[MASKELI\]/);
+  const yardim = cli(['--help']);
+  assert.match(yardim.stdout, /geri-bildir/);
+  assert.equal(logOku(log).length, 0);
+});

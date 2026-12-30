@@ -1,6 +1,6 @@
 ---
 description: "Ajan gömme ve kurulum protokolü: agents-tr CLI manifestinin çalıştırılabilir kurulum sözleşmesinin referansı; anayasa, zorunlu çekirdek ve 02-opsiyoneller seçiminin platformun global ortamına kurulum adımları."
-version: "v202612301812"
+version: "v202612310031"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -215,3 +215,14 @@ Kurulum ve doğrulama bitince kurulumun ürettiği her atık silinir ve raporlan
 ## 11. Kurulum girişi
 
 Global kurulum ve güncelleme için tek kullanıcı istemi [README.md § Kurulum komutları](README.md#kurulum-komutları) bölümündedir; ajan bu istemi alır, `~/.agents/agents-tr-repo` kalıcı klonunun varlığına göre ilk kurulumda `agents-tr init`, güncellemede `agents-tr sync` komutlarını kendisi çalıştırır ve `status`/`doctor` ile doğrular; kullanıcıya elle uygulanacak komut listesi verilmez. Proje bölümleri için tek istem şablonu ve kayıt defteriyle birebir bölüm tablosu aynı bölümün 2. alt bölümündedir; kurulum `agents-tr proje` komutuyla yapılır ve proje altyapısı CLI paketi içinden okunur. Bu protokol CLI manifestinin sözleşme referansıdır; ikinci kopya tutulmaz.
+
+## 12. Geri bildirim aktarıcısı (isteğe bağlı, kurulum sahibi için)
+
+Ajanların, makinede GitHub kimliği olmadan ve hedef depoya dokunmadan hata raporu gönderebilmesi için `agents-tr geri-bildir` küçük bir aktarıcıya (Cloudflare Worker) konuşur; aktarıcı raporu GitHub App kimliğiyle soruna ve (varsa) özel rapor deposuna çevirir. Aktarıcı adresi tanımsızken istemci yalnız yerel rapor ve hazır bağlantı üretir, hiçbir şey göndermez.
+
+- **Gizlilik:** İstemci tüm metinleri maskeler (token, parola, anahtar, URL kullanıcı bilgisi, ev yolu); sunucu ikinci geçişi başlık, özet, ortam ve dosya adlarında yapısal olarak uygular. Ham rapor (en çok 2 MB) özel depoya (`RAPOR_REPO`) yazılır, sorun yalnız bağlantıyı taşır; aynı imza tekrarında tek satırlık işaret yorumu eklenir. `--onay` yoksa uçbirimde herkese açık uyarısıyla onay istenir; uçbirim yoksa hiçbir ağ çağrısı yapılmaz (çıkış 2).
+- **GitHub App:** Yalnız `agents-tr` deposu (Issues: Read and write) ve özel rapor deposu (Contents: Read and write) üzerine kurulur; App ID, kurulum kimliği ve özel anahtar (PEM) Worker sırrıdır. `ajan-raporu` etiketini aktarıcı kendisi oluşturur.
+- **Worker:** Komutlar `araclar/geri-bildir-sunucu` dizininde çalıştırılır; sıra: `wrangler kv namespace create RAPORLAR` → çıkan kimliği `wrangler.jsonc` `kv_namespaces[0].id` alanına yaz → `wrangler secret put GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, gerekirse `RAPOR_REPO` → `wrangler deploy`. **Ücretli Workers planı gerekir:** ücretsiz planın 10 ms CPU'su tamamla adımındaki ayrıştırma ve maskelemeye yetmez; ücretli plan 30 sn CPU ve istek başına 10.000 alt istek verir.
+- **İstemci yönlendirme:** Adres `~/.agents/agents-tr/geri-bildir.json` dosyasına `{"sunucu": "https://<ad>.<hesap>.workers.dev", "depo": "sahip/ad"}` olarak yazılır ya da `araclar/geri-bildir.mjs` içindeki `VARSAYILAN_SUNUCU` doldurulup yayınlanır; `AGENTS_TR_GERI_BILDIR_SUNUCU`, `AGENTS_TR_GERI_BILDIR_DEPO` ve `--sunucu` geçersiz kılar.
+- **Sınırlar:** 2 MB / 50 dosya / 128 KB parça; saatte IP başına 20 yeni rapor (KV sayacı, en iyi çaba); iş kanıtı (sha256, 4 sıfır önek) ve honeypot; KV günde 1.000 yazma ≈ 55 rapor; base64 içine gömülü sırlar maskelenmez.
+- **Geri alma:** `wrangler delete`, GitHub App'i kaldır, `geri-bildir.json` dosyasını sil; istemci yerel rapora ve hazır bağlantıya düşer.

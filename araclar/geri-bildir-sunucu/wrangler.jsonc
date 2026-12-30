@@ -1,0 +1,15 @@
+{
+  // Ajan geri bildirim aktarıcısı — Cloudflare Workers dağıtım ayarı.
+  // Sırlar: wrangler secret put GITHUB_APP_ID | GITHUB_APP_PRIVATE_KEY | GITHUB_APP_INSTALLATION_ID | RAPOR_REPO
+  "name": "agents-tr-geri-bildir",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [
+    { "binding": "RAPORLAR", "id": "KV_KIMLIGI_BURAYA" }
+  ],
+  "vars": {
+    "ISSUE_REPO": "spgroupenerji/agents-tr",
+    "RAPOR_DIZIN": "raporlar"
+  }
+}

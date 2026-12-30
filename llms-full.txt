@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612301812 | AGENTS-en=v202612280113 | README=v202612301812
+Sürümler: KURULUM=v202612310031 | AGENTS-en=v202612280113 | README=v202612301812
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -22,7 +22,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: agents-tr CLI manifestinin çalıştırılabilir kurulum sözleşmesinin referansı; anayasa, zorunlu çekirdek ve 02-opsiyoneller seçiminin platformun global ortamına kurulum adımları."
-version: "v202612301812"
+version: "v202612310031"
 ---
 
 # Ajan Gömme ve Kurulum Protokolü
@@ -237,6 +237,17 @@ Kurulum ve doğrulama bitince kurulumun ürettiği her atık silinir ve raporlan
 ## 11. Kurulum girişi
 
 Global kurulum ve güncelleme için tek kullanıcı istemi [README.md § Kurulum komutları](README.md#kurulum-komutları) bölümündedir; ajan bu istemi alır, `~/.agents/agents-tr-repo` kalıcı klonunun varlığına göre ilk kurulumda `agents-tr init`, güncellemede `agents-tr sync` komutlarını kendisi çalıştırır ve `status`/`doctor` ile doğrular; kullanıcıya elle uygulanacak komut listesi verilmez. Proje bölümleri için tek istem şablonu ve kayıt defteriyle birebir bölüm tablosu aynı bölümün 2. alt bölümündedir; kurulum `agents-tr proje` komutuyla yapılır ve proje altyapısı CLI paketi içinden okunur. Bu protokol CLI manifestinin sözleşme referansıdır; ikinci kopya tutulmaz.
+
+## 12. Geri bildirim aktarıcısı (isteğe bağlı, kurulum sahibi için)
+
+Ajanların, makinede GitHub kimliği olmadan ve hedef depoya dokunmadan hata raporu gönderebilmesi için `agents-tr geri-bildir` küçük bir aktarıcıya (Cloudflare Worker) konuşur; aktarıcı raporu GitHub App kimliğiyle soruna ve (varsa) özel rapor deposuna çevirir. Aktarıcı adresi tanımsızken istemci yalnız yerel rapor ve hazır bağlantı üretir, hiçbir şey göndermez.
+
+- **Gizlilik:** İstemci tüm metinleri maskeler (token, parola, anahtar, URL kullanıcı bilgisi, ev yolu); sunucu ikinci geçişi başlık, özet, ortam ve dosya adlarında yapısal olarak uygular. Ham rapor (en çok 2 MB) özel depoya (`RAPOR_REPO`) yazılır, sorun yalnız bağlantıyı taşır; aynı imza tekrarında tek satırlık işaret yorumu eklenir. `--onay` yoksa uçbirimde herkese açık uyarısıyla onay istenir; uçbirim yoksa hiçbir ağ çağrısı yapılmaz (çıkış 2).
+- **GitHub App:** Yalnız `agents-tr` deposu (Issues: Read and write) ve özel rapor deposu (Contents: Read and write) üzerine kurulur; App ID, kurulum kimliği ve özel anahtar (PEM) Worker sırrıdır. `ajan-raporu` etiketini aktarıcı kendisi oluşturur.
+- **Worker:** Komutlar `araclar/geri-bildir-sunucu` dizininde çalıştırılır; sıra: `wrangler kv namespace create RAPORLAR` → çıkan kimliği `wrangler.jsonc` `kv_namespaces[0].id` alanına yaz → `wrangler secret put GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, gerekirse `RAPOR_REPO` → `wrangler deploy`. **Ücretli Workers planı gerekir:** ücretsiz planın 10 ms CPU'su tamamla adımındaki ayrıştırma ve maskelemeye yetmez; ücretli plan 30 sn CPU ve istek başına 10.000 alt istek verir.
+- **İstemci yönlendirme:** Adres `~/.agents/agents-tr/geri-bildir.json` dosyasına `{"sunucu": "https://<ad>.<hesap>.workers.dev", "depo": "sahip/ad"}` olarak yazılır ya da `araclar/geri-bildir.mjs` içindeki `VARSAYILAN_SUNUCU` doldurulup yayınlanır; `AGENTS_TR_GERI_BILDIR_SUNUCU`, `AGENTS_TR_GERI_BILDIR_DEPO` ve `--sunucu` geçersiz kılar.
+- **Sınırlar:** 2 MB / 50 dosya / 128 KB parça; saatte IP başına 20 yeni rapor (KV sayacı, en iyi çaba); iş kanıtı (sha256, 4 sıfır önek) ve honeypot; KV günde 1.000 yazma ≈ 55 rapor; base64 içine gömülü sırlar maskelenmez.
+- **Geri alma:** `wrangler delete`, GitHub App'i kaldır, `geri-bildir.json` dosyasını sil; istemci yerel rapora ve hazır bağlantıya düşer.
 
 ================================================================================
 DOSYA: README.md
@@ -551,7 +562,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612280113 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612280113 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
-| [`KURULUM.md`](KURULUM.md) | v202612301812 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
+| [`KURULUM.md`](KURULUM.md) | v202612310031 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612270419 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
 | [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612261533 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-14), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
 | [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612270419 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on iki hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
@@ -562,7 +573,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612280113 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612280113 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
-| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612310007 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
+| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612310031 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612260125 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612280113 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
@@ -685,6 +696,10 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/proje-kur.mjs` | Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kurar ve doğrular (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca); komut yüzeyi `araclar/cli-proje.mjs` |
 | `araclar/skills-yukle.mjs` | Beceri paketi motoru: bölüm paketini ve seçilen becerileri hedef projeye kopyalar, ortak `tr-yukleme.json` manifestini yazar; komut yüzeyi `araclar/cli-proje.mjs` |
 | `araclar/olcum.mjs` | Platform oturum kayıtlarından araç, hata, bağlam ve token özeti (salt okunur) |
+| `araclar/geri-bildir.mjs` | Ajan geri bildirimi istemcisi: rapor kurar, yerel tam kopyayı yazar, onayla aktarıcıya parçalı gönderir, olmazsa hazır bağlantı verir |
+| `araclar/geri-bildir-ortak.mjs` | Geri bildirim ortak modülü: sır maskeleme, parçalama, iş kanıtı ve hata imzası |
+| `araclar/geri-bildir-sunucu/worker.mjs` | Geri bildirim aktarıcısı (Cloudflare Worker): token'sız raporu GitHub sorununa ve özel depoya çevirir |
+| `araclar/geri-bildir-sunucu/wrangler.jsonc` | Cloudflare Workers dağıtım ayarı: KV bağlaması, uyumluluk bayrakları ve ortam değişkeni varsayılanları |
 | `araclar/serena-proje.mjs` | Serena proje yapılandırması yazıcısı: `language_servers`, sekiz `excluded_tools`, `.serena/memories/` temizliği; idempotent, yedekli, `--kuru-calisma` |
 | `araclar/yerel/serena-sabitleri.mjs` | Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı |
 | `araclar/beceri-uyarla.mjs` | Kurulu tarayıcı/ripwire becerilerine `agents-tr:uyarlama` bloğunu ekleyen yönetilen uyarlama yazıcısı; `--denetle` |
@@ -3861,7 +3876,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: İngilizce bölüm kural dosyalarına yazılan yönetilen blok (araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode); Türkçe bölüm ZCode köprü kancasının kısa yönlendirme metni."
-version: "v202612310007"
+version: "v202612310031"
 ---
 
 # Araç Talimatı
@@ -3903,7 +3918,7 @@ This server is the local surface of the repo tools: `yerel_durum`, `ripwire`, an
 
 OpenCode (no hooks) applies this order manually; Antigravity receives `SessionStart` (`agents-tr-talimat`) readiness + active learnings and `PreToolUse` (`agents-tr-cwd`). Call `get_diagnostics_for_file` after every code edit.
 
-Prefer Read/Grep/ripwire/Trail over Bash for file reading/search; run Windows command-line work through fastsh. At close measure structural tool usage with `node ~/.agents/agents-tr/olcum.mjs --kapanis`; report 0 structural calls as a deviation.
+Prefer Read/Grep/ripwire/Trail over Bash for file reading/search; run Windows command-line work through fastsh. At close measure structural tool usage with `node ~/.agents/agents-tr/olcum.mjs --kapanis`; report 0 structural calls as a deviation. Tool failure you cannot fix: offer `agents-tr geri-bildir --konu <title> [files...]` (saved locally and masked before anything is sent; sent only with user consent; no token needed).
 
 ### ZCode bridge note — Code Mode
 
@@ -7268,15 +7283,17 @@ import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from 
 import { VARSAYILAN_KAYNAK, depoBilgisi, etiketGecerliMi, kaynakHazirla, klonla, shimKur } from './cli-depo.mjs';
 import { DURUM_ADI, durumOku, gereksinimDenetle, kurulumCalistir, manifestOku } from './kurulum.mjs';
 import { KULLANIM as PROJE_KULLANIM, projeCalistir, projeRaporMetni } from './cli-proje.mjs';
+import { geriBildirCalistir } from './geri-bildir.mjs';
 
 const KULLANIM = [
-  'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje> [seçenekler]',
+  'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje|geri-bildir> [seçenekler]',
   '  init    [--tag <etiket>] --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
   '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...|--opsiyoneller-ekle ad,ad] [--arac-yok] [--check] [--json]',
   '  runtime --tag <vYYYYMMDDHHMM> [--kok <dizin>] [--check]',
   '  status  [--platform a,b] --proje <dizin> [--json]',
   '  doctor  --platform a,b [--canli] [--json]',
   PROJE_KULLANIM,
+  '  geri-bildir --konu <başlık> [--ozet <metin>|--ozet-dosya <yol>] [dosya...] [--onay] [--hazirla] [--sunucu <url>] [--json]',
   '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
 ].join('\n');
 
@@ -7647,6 +7664,7 @@ function kurulumRaporSatirlari(k) {
 function insanRapor(komut, sonuc) {
   if (komut === 'doctor') return (sonuc.cikti + (sonuc.hata ? '\n' + sonuc.hata : '')).trim();
   if (komut === 'proje') return projeRaporMetni(sonuc);
+  if (komut === 'geri-bildir') return sonuc.metin;
   const satirlar = [];
   if (komut === 'status') satirlar.push('agents-tr durum — ' + sonuc.depo + ' — etiket: ' + (sonuc.tag || '(yok)') + ' — ' + (sonuc.temiz ? 'temiz' : 'KİRLİ'));
   else if (komut === 'runtime') satirlar.push('agents-tr runtime — ' + sonuc.tag + ' — ' + sonuc.kaynak);
@@ -7689,6 +7707,12 @@ const SECENEKLER = Object.freeze({
   'arac-yok': { type: 'boolean' },
   etkilesimsiz: { type: 'boolean' },
   json: { type: 'boolean' },
+  konu: { type: 'string' },
+  ozet: { type: 'string' },
+  'ozet-dosya': { type: 'string' },
+  onay: { type: 'boolean' },
+  sunucu: { type: 'string' },
+  hazirla: { type: 'boolean' },
   maskesiz: { type: 'boolean' },
   'shim-yok': { type: 'boolean' },
   canli: { type: 'boolean' },
@@ -7730,6 +7754,12 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
       shimKur: degerler['shim-yok'] !== true, aracYok: degerler['arac-yok'] === true
     });
   }
+  if (komut === 'geri-bildir') {
+    return geriBildirCalistir({
+      konu: degerler.konu, ozet: degerler.ozet, ozetDosya: degerler['ozet-dosya'], dosyalar: positionals.slice(1),
+      onay: degerler.onay === true, sunucu: degerler.sunucu, hazirla: degerler.hazirla === true, ev
+    }, { sor: etkilesim.sor });
+  }
   console.error('Bilinmeyen komut: ' + komut + '\n' + KULLANIM);
   process.exit(2);
 }
@@ -7749,7 +7779,7 @@ async function ana() {
     const sonuc = await komutYurut(komut, degerler, ev, kok, depo, etkilesim, cozum.positionals);
     if (degerler.json) process.stdout.write(maskele(JSON.stringify(sonuc, null, 2), ev, degerler.maskesiz === true) + '\n');
     else process.stdout.write(maskele(insanRapor(komut, sonuc), ev, degerler.maskesiz === true) + '\n');
-    if (komut === 'doctor' || komut === 'proje') process.exitCode = sonuc.kod;
+    if (komut === 'doctor' || komut === 'proje' || komut === 'geri-bildir') process.exitCode = sonuc.kod;
   } catch (hata) {
     console.error('Hata: ' + maskele(hata instanceof Error ? hata.message : String(hata), ev, degerler.maskesiz === true));
     process.exitCode = 1;
