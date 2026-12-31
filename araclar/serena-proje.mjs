@@ -2,13 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { damgaUret } from './surum.mjs';
 import { SERENA_ZORUNLU_HARICLER, projeDilTaramasi } from './yerel/serena-sabitleri.mjs';
 
 export { SERENA_ZORUNLU_HARICLER };
 // Dil verilmezse hiçbir sunucu zorlanmaz: typescript yalnız TS/JS uzantısı algılanınca seçilir, bilinmeyen dile yanlış sunucu yazılmaz.
 export const VARSAYILAN_DILLER = Object.freeze([]);
-export const YEDEK_DESENI = /^project\.yml\.yedek-/;
 
 const KULLANIM = 'Kullanım: node araclar/serena-proje.mjs [--proje <dizin>] [--kuru-calisma] [--json]';
 
@@ -80,17 +78,6 @@ export function serenaProjeGuncelle(mevcutMetin, { projeAdi, diller = VARSAYILAN
   return { metin, degisti };
 }
 
-function yedekKirp(dizin) {
-  const adaylar = fs.readdirSync(dizin)
-    .filter((ad) => YEDEK_DESENI.test(ad))
-    .map((ad) => {
-      const yol = path.join(dizin, ad);
-      return { ad, yol, zaman: fs.statSync(yol).mtimeMs };
-    })
-    .sort((a, b) => b.zaman - a.zaman || a.ad.localeCompare(b.ad));
-  for (const aday of adaylar.slice(2)) fs.rmSync(aday.yol, { force: true });
-}
-
 function memoriesTemizle(kok) {
   const hedef = path.join(kok, '.serena', 'memories');
   if (!fs.existsSync(hedef)) return false;
@@ -100,7 +87,7 @@ function memoriesTemizle(kok) {
   return true;
 }
 
-export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false, yedekAl = true } = {}) {
+export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SERENA_ZORUNLU_HARICLER, kuruCalisma = false } = {}) {
   const kok = path.resolve(proje);
   if (!fs.existsSync(kok) || !fs.statSync(kok).isDirectory()) throw new Error('Proje dizini bulunamadı: ' + kok);
   const serenaDizini = path.join(kok, '.serena');
@@ -112,14 +99,8 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
   const seciliDiller = tarama.diller;
   const sonuc = serenaProjeGuncelle(taban, { projeAdi: path.basename(kok), diller: seciliDiller, haricler });
   const memoriesVar = fs.existsSync(path.join(serenaDizini, 'memories'));
-  let yedek = '';
   if (sonuc.degisti && !kuruCalisma) {
     fs.mkdirSync(serenaDizini, { recursive: true });
-    if (mevcutVar && yedekAl) {
-      yedek = path.join(serenaDizini, 'project.yml.yedek-' + damgaUret() + '-' + process.pid);
-      fs.writeFileSync(yedek, mevcut, 'utf8');
-      yedekKirp(serenaDizini);
-    }
     fs.writeFileSync(dosya, sonuc.metin, 'utf8');
   }
   const memoriesSilindi = memoriesVar && !kuruCalisma ? memoriesTemizle(kok) : false;
@@ -129,7 +110,6 @@ export function serenaProjeUygula({ proje = process.cwd(), diller, haricler = SE
     mevcutVar,
     degisti: sonuc.degisti,
     kuruCalisma,
-    yedek,
     memoriesSilindi,
     memoriesSilinecek: memoriesVar && Boolean(kuruCalisma),
     diller: seciliDiller,
@@ -149,7 +129,6 @@ function yazdir(sonuc, json) {
   process.stdout.write('Serena proje yapılandırması: ' + sonuc.dosya + ' — ' + durum + '\n');
   if (sonuc.algilanamadi) process.stdout.write('Uyarı: proje dil sunucusu algılanamadı; typescript varsayılanı yazılmadı (language_servers boş bırakılır, mevcut değerler korunur)\n');
   if (sonuc.taramaKesildi) process.stdout.write('Uyarı: dil taraması sınırlandı (4000 dosya / 2000 klasör); dil listesi eksik olabilir\n');
-  if (sonuc.yedek) process.stdout.write('Yedek: ' + sonuc.yedek + '\n');
   if (sonuc.memoriesSilindi) process.stdout.write('Temizlendi: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');
   if (sonuc.memoriesSilinecek) process.stdout.write('Temizlenecek: ' + path.join(sonuc.proje, '.serena', 'memories') + '\n');
 }

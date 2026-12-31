@@ -7,7 +7,6 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { OPSIYONEL_SUNUCULAR, PLATFORM_ADLARI, PLATFORM_YOLLARI } from './mcp-tarifleri.mjs';
 import { UYARLANAN_BECERILER } from './beceri-uyarla.mjs';
-import { damgaUret } from './surum.mjs';
 import { manifestYolu, runtimeDosyalariKok, runtimeDurumu, runtimeUygula } from './cli-kopya.mjs';
 import { VARSAYILAN_KAYNAK, depoBilgisi, etiketGecerliMi, kaynakHazirla, klonla, shimKur } from './cli-depo.mjs';
 import { DURUM_ADI, durumOku, gereksinimDenetle, kurulumCalistir, manifestOku } from './kurulum.mjs';
@@ -117,7 +116,7 @@ function dogrulaArgs({ platformlar = [], canli = false, json = false } = {}) {
   return ['--cevre', ...(platformlar.length ? ['--platform', platformlar.join(',')] : []), ...(canli ? ['--canli'] : []), ...(json ? ['--json'] : [])];
 }
 
-// Yalnız ENOENT "kök yok" sayılır; başka bir okuma hatası yedek anında patlar ki geri alma yanlışlıkla tüm becerileri silmesin.
+// Yalnız ENOENT "kök yok" sayılır; başka bir okuma hatası geri alma anlık görüntüsü alınırken patlar ki geri alma yanlışlıkla tüm becerileri silmesin.
 function beceriDizinleri(beceriKok) {
   if (!beceriKok) return [];
   try {
@@ -128,7 +127,7 @@ function beceriDizinleri(beceriKok) {
   }
 }
 
-// Yedek anında olmayan beceri dizinleri kurulumun yarattığıdır; geri alma onları köküyle kaldırır.
+// Anlık görüntüde olmayan beceri dizinleri kurulumun yarattığıdır; geri alma onları köküyle kaldırır.
 function yeniBeceriDizinleriniKaldir(beceriKok, oncekiBeceriler, hatalar) {
   for (const ad of beceriDizinleri(beceriKok).filter((oge) => !oncekiBeceriler.includes(oge))) {
     try {
@@ -139,34 +138,31 @@ function yeniBeceriDizinleriniKaldir(beceriKok, oncekiBeceriler, hatalar) {
   }
 }
 
-function yedekAl({ kok, yollar, damga, beceriKok = '' }) {
-  const dizin = path.join(kok, 'yedek', 'cli-' + damga + '-' + process.pid);
+// Disk üzerinde kalıcı yedek bırakmadan geri alma için dosya içeriklerini bellek içinde tutar.
+function geriAlmaAnlikGoruntusuAl({ yollar, beceriKok = '' }) {
   const oncekiBeceriler = beceriDizinleri(beceriKok);
   const tekil = [...new Set(yollar.filter(Boolean).map((y) => path.resolve(y)))];
   const kayitlar = [];
-  let yedekli = 0;
-  for (let i = 0; i < tekil.length; i++) {
-    const yol = tekil[i];
-    let dosyaMi = false;
-    try { dosyaMi = fs.lstatSync(yol).isFile(); } catch { /* yok veya dizin */ }
-    if (dosyaMi) {
-      fs.mkdirSync(path.join(dizin, 'dosyalar'), { recursive: true });
-      const yedek = String(i);
-      fs.copyFileSync(yol, path.join(dizin, 'dosyalar', yedek));
-      kayitlar.push({ yol, vardi: true, yedek });
-      yedekli++;
-    } else {
-      kayitlar.push({ yol, vardi: false });
+  for (const yol of tekil) {
+    let vardi = false;
+    let icerik = null;
+    try {
+      if (fs.lstatSync(yol).isFile()) {
+        icerik = fs.readFileSync(yol);
+        vardi = true;
+      }
+    } catch (hata) {
+      if (hata.code !== 'ENOENT') throw hata;
     }
+    kayitlar.push({ yol, vardi, icerik });
   }
-  if (yedekli) fs.writeFileSync(path.join(dizin, 'kayit.json'), JSON.stringify({ damga, kayitlar }, null, 2) + '\n', 'utf8');
   const geriYukle = () => {
     const hatalar = [];
     for (const kayit of kayitlar) {
       try {
         if (kayit.vardi) {
           fs.mkdirSync(path.dirname(kayit.yol), { recursive: true });
-          fs.copyFileSync(path.join(dizin, 'dosyalar', kayit.yedek), kayit.yol);
+          fs.writeFileSync(kayit.yol, kayit.icerik);
         } else if (fs.existsSync(kayit.yol)) {
           fs.rmSync(kayit.yol, { force: true });
         }
@@ -177,7 +173,35 @@ function yedekAl({ kok, yollar, damga, beceriKok = '' }) {
     yeniBeceriDizinleriniKaldir(beceriKok, oncekiBeceriler, hatalar);
     return hatalar;
   };
-  return { dizin: yedekli ? dizin : '', kayitlar, yedekli, geriYukle };
+  return { kayitlar, geriYukle };
+}
+
+function eskiYedekleriTemizle({ kok, yollar, proje }) {
+  const hatalar = [];
+  const sil = (yol, secenek) => {
+    try {
+      if (fs.existsSync(yol)) fs.rmSync(yol, secenek);
+    } catch (hata) {
+      hatalar.push(yol + ': ' + (hata instanceof Error ? hata.message : String(hata)));
+    }
+  };
+  sil(path.join(kok, 'yedek'), { recursive: true, force: true });
+  const dizinler = new Map();
+  const ekle = (yol) => {
+    const dizin = path.dirname(yol);
+    if (!dizinler.has(dizin)) dizinler.set(dizin, new Set());
+    dizinler.get(dizin).add(path.basename(yol) + '.yedek-');
+  };
+  for (const yol of yollar.filter(Boolean)) ekle(yol);
+  if (proje) ekle(path.join(proje, '.serena', 'project.yml'));
+  for (const [dizin, onekler] of dizinler) {
+    let adlar = [];
+    try { adlar = fs.readdirSync(dizin); } catch { continue; }
+    for (const ad of adlar) {
+      if ([...onekler].some((onek) => ad.startsWith(onek))) sil(path.join(dizin, ad), { force: true });
+    }
+  }
+  return hatalar;
 }
 
 function hedefYollari({ depo, kok, ev, platformlar, proje }) {
@@ -252,7 +276,8 @@ async function syncPlanla(ortam, secenek) {
 }
 
 async function syncUygula(ortam, secenek) {
-  const yedek = yedekAl({ kok: ortam.kok, yollar: hedefYollari({ depo: ortam.depo, kok: ortam.kok, ev: ortam.ev, platformlar: ortam.platformlar, proje: ortam.proje }), damga: damgaUret(), beceriKok: path.join(ortam.ev, '.agents', 'skills') });
+  const hedefler = hedefYollari({ depo: ortam.depo, kok: ortam.kok, ev: ortam.ev, platformlar: ortam.platformlar, proje: ortam.proje });
+  const geriAlma = geriAlmaAnlikGoruntusuAl({ yollar: hedefler, beceriKok: path.join(ortam.ev, '.agents', 'skills') });
   try {
     const kurulum = await syncKurulumCalistir(ortam, secenek, false);
     if (kurulum && kurulum.kritikHatalar && kurulum.kritikHatalar.length) {
@@ -266,16 +291,16 @@ async function syncUygula(ortam, secenek) {
     fs.writeFileSync(path.join(ortam.kok, 'surum.txt'), ortam.kaynak.tag + '\n', 'utf8');
     const dogrula = calistirNode(path.join(ortam.depo, 'araclar', 'dogrula.mjs'), dogrulaArgs({ platformlar: ortam.platformlar, json: true }), { cwd: ortam.depo, env: dogrulaEnv(ortam.ev) });
     if (dogrula.kod !== 0) throw new Error('dogrula başarısız: ' + hataOzeti(dogrula));
+    const temizlikUyarilari = eskiYedekleriTemizle({ kok: ortam.kok, yollar: hedefler, proje: ortam.proje });
     return {
       kuruCalisma: false, ev: ortam.ev, kok: ortam.kok, depo: ortam.depo, tag: ortam.kaynak.tag, commit: ortam.kaynak.commit, platformlar: ortam.platformlar, proje: ortam.proje,
       runtime: { eklenen: runtime.eklenen, guncellenen: runtime.guncellenen, ayni: runtime.ayni, silinen: runtime.silinen },
-      ajanYaz: { kod: ajan.kod }, serena, beceri, dogrulaKod: dogrula.kod, yedek: yedek.dizin, ...(kurulum ? { kurulum } : {})
+      ajanYaz: { kod: ajan.kod }, serena, beceri, dogrulaKod: dogrula.kod, ...(temizlikUyarilari.length ? { temizlikUyarilari } : {}), ...(kurulum ? { kurulum } : {})
     };
   } catch (hata) {
-    const geri = yedek.geriYukle();
+    const geri = geriAlma.geriYukle();
     const ek = geri.length ? '; geri yükleme uyarıları: ' + geri.join('; ') : '';
-    const yedekNotu = yedek.dizin ? '; yedek: ' + yedek.dizin : '';
-    throw new Error((hata instanceof Error ? hata.message : String(hata)) + ek + yedekNotu);
+    throw new Error((hata instanceof Error ? hata.message : String(hata)) + ek);
   }
 }
 
@@ -404,7 +429,7 @@ function insanRapor(komut, sonuc) {
   if (sonuc.ajanYaz) satirlar.push('ajan-yaz: ' + (sonuc.ajanYaz.kod === 0 ? 'tamam' : 'HATA') + (sonuc.ajanYaz.hata ? ' — ' + sonuc.ajanYaz.hata : ''));
   if (sonuc.serena) satirlar.push('serena-proje: ' + (sonuc.serena.hata ? 'HATA — ' + sonuc.serena.hata : (sonuc.serena.degisti ? 'güncellendi' : 'değişiklik yok')));
   if (sonuc.beceri) satirlar.push('beceri-uyarla: ' + (sonuc.beceri.hata ? 'HATA — ' + sonuc.beceri.hata : 'tamam'));
-  if (sonuc.yedek) satirlar.push('Yedek: ' + sonuc.yedek);
+  for (const uyari of sonuc.temizlikUyarilari || []) satirlar.push('Uyarı: ' + uyari);
   if (sonuc.shim) satirlar.push('Komut: agents-tr (' + sonuc.shim.depo + ')');
   return satirlar.join('\n');
 }

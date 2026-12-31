@@ -109,7 +109,7 @@ test('serenaProjeUygula: dosyayı yazar, memories klasörünü kaldırır, deği
   assert.ok(serenaProjeUygula({ proje, diller: ['typescript'] }).degisti === false);
 });
 
-test('serenaProjeUygula: değişen mevcut dosyayı yedekler; --kuru-calisma hiçbir şey yazmaz', (t) => {
+test('serenaProjeUygula: değişen mevcut dosyayı yedeksiz günceller; --kuru-calisma hiçbir şey yazmaz', (t) => {
   const proje = projeDizini(t);
   fs.mkdirSync(path.join(proje, '.serena'), { recursive: true });
   const dosya = path.join(proje, '.serena', 'project.yml');
@@ -119,7 +119,8 @@ test('serenaProjeUygula: değişen mevcut dosyayı yedekler; --kuru-calisma hiç
   assert.ok(fs.readFileSync(dosya, 'utf8').includes('excluded_tools: [onboarding]'));
   const gercek = serenaProjeUygula({ proje, diller: ['typescript'] });
   assert.equal(gercek.degisti, true);
-  assert.ok(gercek.yedek && fs.existsSync(gercek.yedek));
+  assert.equal(Object.hasOwn(gercek, 'yedek'), false);
+  assert.equal(fs.readdirSync(path.join(proje, '.serena')).some((ad) => ad.startsWith('project.yml.yedek-')), false);
   assert.deepEqual(satirListesi(fs.readFileSync(dosya, 'utf8'), 'excluded_tools'), [...SERENA_ZORUNLU_HARICLER]);
 });
 

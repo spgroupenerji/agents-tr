@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612311813"
+version: "v202701010217"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -109,7 +109,7 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 
 1. Aynı olayda birden çok kanca bulunabilir; her kanca farklı bir koşula karar verir (Kanca karar matrisi). Aynı koşula iki kanca karar veriyorsa öncelik sırası yazılır ve düşük önceliğinkinin koşulu daraltılır ya da kaldırılır. Matris dışı kanca kurulmaz.
 2. Aynı kanıt için iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz. Sınır: kod haritası/çağrı zinciri Trail, etki/testler ripwire, kesin sembol/tip/düzenleme Serena; silme kararı önce `ripwire silme_kontrol`, uygulama Serena `safe_delete_symbol`.
-3. Kurulumcu config'e yazmadan önce yedek alır, idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
+3. Kurulumcu config'i idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
 4. Sağlık sessiz kalamaz: kopuk MCP, ölü süreç ve port çakışması raporda görünür.
 5. Tarayıcı işinde ZCode `browser-use`/`computer-use` becerileri ve ham `agent-browser`/`chrome-devtools` çağrılmaz; ilk çağrıdan önce eşleşen tarayıcı becerisi (`agent-browser` / `chrome-devtools-cli`) yüklenir, günlük akış snapshot-önceliklidir ve yalnız `tarayici.mjs ab`/`cd` kullanılır; kurulu becerilerdeki `agents-tr:uyarlama` bloğu bağlayıcıdır.
 

@@ -35,7 +35,7 @@ GEMINI.md
 *.swp
 *.swo
 
-# Geçici ve Yedek Dosyalar
+# Geçici Dosyalar
 _site/
 *.tmp
 *.bak

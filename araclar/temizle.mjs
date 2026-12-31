@@ -14,7 +14,6 @@ const FASTSH_BAK_UZANTI = '.fastsh.bak';
 const FASTSH_BAK_DIZINLERI = Object.freeze([Object.freeze(['.zcode']), Object.freeze(['.zcode', 'cli']), Object.freeze(['.gemini', 'config'])]);
 const CONTEXT_MODE_YEDEKLERI = Object.freeze(['.context-mode', 'backups']);
 const KULLANIM_DIZINI = 'kullanim';
-const YEDEK_DIZINI = 'yedek';
 const FASTSH_KISAYOL_ADI = 'fastsh.lnk';
 const KURAL_SONEKI = 'AGENTS.md';
 const KANCA_DOSYA_SONEKI = 'hooks.json';
@@ -144,8 +143,6 @@ export function temizlikPlani(baglam = {}) {
     const yol = path.join(kullanim, ad);
     if (fs.statSync(yol).isFile()) rapor.push({ tur: 'gunluk', yol, bayt: dosyaBoyutu(yol) });
   }
-  const yedekDizini = path.join(kok, YEDEK_DIZINI);
-  if (fs.existsSync(yedekDizini)) rapor.push({ tur: 'yedek', yol: yedekDizini, bayt: dizinBoyutu(yedekDizini) });
   const kisayolYolu = path.join(ev, 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', FASTSH_KISAYOL_ADI);
   if (fs.existsSync(kisayolYolu)) rapor.push({ tur: 'kisayol', yol: kisayolYolu, bayt: dosyaBoyutu(kisayolYolu) });
   return { ogeler, rapor, hatalar, notlar };
@@ -271,7 +268,6 @@ export function kaldirmaPlani(secenek = {}) {
   const sunucular = manifest.sunucular && typeof manifest.sunucular === 'object' ? manifest.sunucular : {};
   const dosyalar = manifest.dosyalar && typeof manifest.dosyalar === 'object' ? manifest.dosyalar : {};
   const kancalar = manifest.kancalar && typeof manifest.kancalar === 'object' ? manifest.kancalar : {};
-  const yedekler = diziAl(manifest.yedekler);
   const adimlar = [];
   const notlar = [];
   for (const p of platformSiralisi(manifest)) {
@@ -285,8 +281,7 @@ export function kaldirmaPlani(secenek = {}) {
       adimlar.push({ platform: p, tur: 'kanca', hedef: String(kayit), aciklama: (kancaDosyasi ? kancaDosyasi + ' içinde ' : '') + 'bu kanca grubunu kaldırın (upstream kancalarına dokunmayın)' });
     }
     for (const kural of dosyaListesi.filter((y) => y.endsWith(KURAL_SONEKI))) {
-      const yedek = yedekler.find((y) => y && y.platform === p && (y.dosya === kural || String(y.dosya || '').endsWith(kural)));
-      adimlar.push({ platform: p, tur: 'kural', hedef: kural, aciklama: yedek ? 'yedekten geri yükleyin: ' + yedek.yedek : 'yönetilen blokları çıkarın ya da dosyayı silin' });
+      adimlar.push({ platform: p, tur: 'kural', hedef: kural, aciklama: 'yönetilen blokları çıkarın ya da dosyayı silin' });
     }
     for (const oge of diziAl(manifest.pathEkleri)) {
       const parca = pathEkiParcala(oge);

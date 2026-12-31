@@ -528,7 +528,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
   const manifest = JSON.parse(fs.readFileSync(path.join(ortam.kok, 'kurulum.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest).sort(), [
     'araclar', 'dosyalar', 'guncelleme', 'kancalar', 'kisayolar', 'olusturma',
-    'pathEkleri', 'platformlar', 'sunucular', 'surum', 'temizlenenler', 'yedekler'
+    'pathEkleri', 'platformlar', 'sunucular', 'surum', 'temizlenenler'
   ]);
   assert.deepEqual([...manifest.platformlar].sort(), ['antigravity', 'opencode', 'zcode']);
   assert.equal(manifest.sunucular.length, 18);
@@ -565,7 +565,7 @@ test('CLI uygula: mevcut dosyayı yedek almadan günceller; yedek dizini ve mani
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ortam.kok, 'kurulum.json'), 'utf8'));
   assert.equal(manifest.dosyalar.length, 8);
-  assert.deepEqual(manifest.yedekler, []);
+  assert.equal(Object.hasOwn(manifest, 'yedekler'), false);
 });
 
 test('CLI: geçersiz platform çıkış 2; çözülemeyen komut çıkış 1; hiçbir şey yazılmaz', (t) => {

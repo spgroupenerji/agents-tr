@@ -4,12 +4,11 @@ import path from 'node:path';
 import osMod from 'node:os';
 import { fileURLToPath } from 'node:url';
 import {
-  arsivCikar, beceriKaynaklariTopla, becerileriYerlestir, dosyaYedek, gitEtiketleri, gitKlonla, gitRefCoz,
+  arsivCikar, beceriKaynaklariTopla, becerileriYerlestir, gitEtiketleri, gitKlonla, gitRefCoz,
   hataMesaji, indirDosya, indirMetin, jsonAtomikYaz, jsonOku, komutCalistir, komutYolu, npmCalistir,
   npmSurumAl, ortamKur, pypiSurumAl, sha256Bekle, sha256Dosya, surumKarsilastir, tekKokDizin, webVarMi,
   workbuddyBagla, gexe
 } from './kurulum-arac.mjs';
-import { damgaUret } from './surum.mjs';
 
 const BETIK_DIZINI = path.dirname(fileURLToPath(import.meta.url));
 export const MANIFEST_YOLU = path.join(BETIK_DIZINI, 'kurulum-manifesti.json');
@@ -571,10 +570,7 @@ export function fastshKancaDuzelt(ev) {
     liste.unshift(grup);
     degisti = true;
   }
-  if (degisti) {
-    dosyaYedek(yapYolu, damgaUret());
-    jsonAtomikYaz(yapYolu, yap);
-  }
+  if (degisti) jsonAtomikYaz(yapYolu, yap);
   return degisti;
 }
 
@@ -608,7 +604,7 @@ async function fastshKur({ b, hedef, yol, env, platformlar, ev }) {
   return { kuruldu: true };
 }
 
-export async function tarayiciAyari({ manifest, ev, env = process.env, os = process.platform, depo, chrome = {}, sor, damga = damgaUret(), chromeDevtoolsSurum = '' }) {
+export async function tarayiciAyari({ manifest, ev, env = process.env, os = process.platform, depo, chrome = {}, sor, chromeDevtoolsSurum = '' }) {
   const ayarYolu = path.join(ev, ...manifest.tarayici.ayarYolu);
   const mevcut = jsonOku(ayarYolu, null);
   const mevcutVar = fs.existsSync(ayarYolu);
@@ -644,10 +640,7 @@ export async function tarayiciAyari({ manifest, ev, env = process.env, os = proc
   if (yeni.arkaPlanSekmeleri === undefined) yeni.arkaPlanSekmeleri = manifest.tarayici.arkaPlanSekmeleri;
   if (chromeDevtoolsSurum) yeni.chromeDevtoolsSurum = chromeDevtoolsSurum;
   const ayni = mevcutVar && JSON.stringify(mevcut) === JSON.stringify(yeni);
-  if (!ayni) {
-    if (mevcutVar) dosyaYedek(ayarYolu, damga);
-    jsonAtomikYaz(ayarYolu, yeni);
-  }
+  if (!ayni) jsonAtomikYaz(ayarYolu, yeni);
   let kisayolSonuc = '';
   if (kisayol === 'baslat' || kisayol === 'masaustu') {
     const betik = path.join(depo || '', 'araclar', 'tarayici', 'tarayici.mjs');

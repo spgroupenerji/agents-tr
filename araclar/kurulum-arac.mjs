@@ -126,14 +126,6 @@ export function jsonAtomikYaz(yol, veri) {
   atomikYaz(yol, JSON.stringify(veri, null, 2) + '\n');
 }
 
-// Yerel yedek: aynı dizinde <ad>.yedek-<damga>-<pid> açar; var olmayan dosyada yedek açmaz.
-export function dosyaYedek(yol, damga) {
-  if (!fs.existsSync(yol)) return '';
-  const hedef = yol + '.yedek-' + damga + '-' + process.pid;
-  fs.copyFileSync(yol, hedef);
-  return hedef;
-}
-
 export async function jsonAl(url, { fetchFn = fetch } = {}) {
   const metin = await indirMetin(url, { fetchFn });
   try { return JSON.parse(metin); } catch { throw new Error('Geçersiz JSON yanıtı: ' + url); }

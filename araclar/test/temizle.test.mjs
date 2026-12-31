@@ -71,7 +71,6 @@ function evAtigiKur(ev) {
 function kokAtigiKur(kok) {
   dosyaYaz(path.join(kok, 'kullanim', 'kapanis-denetle.jsonl'), '{"oturum":1}\n');
   dosyaYaz(path.join(kok, 'kullanim', 'yerel.jsonl'), '{"oturum":22}\n');
-  dosyaYaz(path.join(kok, 'yedek', '20261219-181500', 'zcode__AGENTS.md'), 'yedek icerik');
 }
 
 function manifestYaz(kok) {
@@ -103,7 +102,6 @@ function manifestYaz(kok) {
     ],
     pathEkleri: [{ platform: 'zcode', dizin: 'C:\\uv\\shims' }, 'C:\\araclar\\bin'],
     kisayolar: ['%USERPROFILE%\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Test Chrome.lnk'],
-    yedekler: [{ platform: 'zcode', dosya: '.zcode/AGENTS.md', yedek: path.join(kok, 'yedek', '20261219-181500', 'zcode__AGENTS.md') }],
     temizlenenler: []
   };
   dosyaYaz(path.join(kok, 'kurulum.json'), JSON.stringify(manifest, null, 2));
@@ -123,7 +121,7 @@ function beklenenKalan(ogeler, once, cevre) {
   }));
 }
 
-test('temizlikPlani: atıkları tür ve bayt doğru listeler, kullanim/yedek/kısayol yalnız raporda kalır ve hiçbir şey silmez', (t) => {
+test('temizlikPlani: atıkları tür ve bayt doğru listeler, kullanim/kısayol yalnız raporda kalır ve hiçbir şey silmez', (t) => {
   const d = duzenekKur(t);
   const boyut = evAtigiKur(d.ev);
   kokAtigiKur(d.kok);
@@ -154,10 +152,8 @@ test('temizlikPlani: atıkları tür ve bayt doğru listeler, kullanim/yedek/kı
   const raporYollari = plan.rapor.map((r) => r.yol);
   assert.ok(raporYollari.includes(path.join(d.kok, 'kullanim', 'kapanis-denetle.jsonl')));
   assert.ok(raporYollari.includes(path.join(d.kok, 'kullanim', 'yerel.jsonl')));
-  assert.ok(raporYollari.includes(path.join(d.kok, 'yedek')));
   assert.ok(raporYollari.includes(path.join(d.ev, 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'fastsh.lnk')));
   assert.ok(!plan.ogeler.some((o) => o.yol.startsWith(path.join(d.kok, 'kullanim'))));
-  assert.ok(!plan.ogeler.some((o) => o.yol === path.join(d.kok, 'yedek')));
   assert.ok(!plan.ogeler.some((o) => o.yol === path.join(d.ev, '.zcode', 'AGENTS.md')));
   assert.ok(!plan.ogeler.some((o) => o.yol.endsWith('fastsh.lnk')));
   assert.deepEqual(dizinOzeti(d.cevre), once);
@@ -210,7 +206,7 @@ test('temizle --plan (CLI): hiçbir dosyayı silmez, hiçbir dosya yazmaz; JSON 
   const cikti = JSON.parse(k.stdout);
   assert.deepEqual(cikti.hatalar, []);
   assert.equal(cikti.ogeler.length, 6);
-  assert.ok(cikti.rapor.length >= 4);
+  assert.ok(cikti.rapor.length >= 2);
   assert.deepEqual(dizinOzeti(d.cevre), once);
 });
 
@@ -246,7 +242,6 @@ test('temizlikUygula: yalnız ogelerdeki yolları siler, manifeste temizlenenler
   assert.ok(fs.existsSync(path.join(d.ev, '.zcode', 'cli', 'config.json')));
   assert.ok(fs.existsSync(path.join(d.ev, '.gemini', 'config', 'mcp_config.json')));
   assert.ok(fs.existsSync(path.join(d.kok, 'kullanim', 'kapanis-denetle.jsonl')));
-  assert.ok(fs.existsSync(path.join(d.kok, 'yedek', '20261219-181500', 'zcode__AGENTS.md')));
   assert.ok(fs.existsSync(path.join(d.ev, 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'fastsh.lnk')));
   const manifest = JSON.parse(fs.readFileSync(path.join(d.kok, 'kurulum.json'), 'utf8'));
   assert.deepEqual(manifest.temizlenenler.map((k) => k.yol).sort(), ogeYollari);
@@ -330,8 +325,7 @@ test('kaldirmaPlani: manifestten platform sıralı 22 adım üretir; araç kald�
   assert.ok(adimlar[3].aciklama.includes('dokunmayın'));
   assert.equal(adimlar[5].tur, 'kural');
   assert.equal(adimlar[5].hedef, '.zcode/AGENTS.md');
-  assert.ok(adimlar[5].aciklama.includes('yedekten geri yükleyin'));
-  assert.ok(adimlar[5].aciklama.includes('zcode__AGENTS.md'));
+  assert.ok(adimlar[5].aciklama.includes('yönetilen blokları çıkarın'));
   assert.equal(adimlar[6].tur, 'path');
   assert.equal(adimlar[6].hedef, 'C:\\uv\\shims');
   assert.equal(adimlar[6].platform, 'zcode');

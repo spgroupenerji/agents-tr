@@ -241,7 +241,7 @@ test('tarayıcı ayarı: seçimsiz atlanır, bayrakla yazılır, mevcut ayar kor
   assert.equal(ikinci.durum, 'yazildi');
   assert.equal(JSON.parse(fs.readFileSync(ayar, 'utf8')).uygulama, chrome1);
   assert.equal(JSON.parse(fs.readFileSync(ayar, 'utf8')).yasakUygulama, chrome1);
-  assert.ok(fs.readdirSync(path.dirname(ayar)).some((ad) => ad.startsWith('tarayici.json.yedek-')));
+  assert.equal(fs.readdirSync(path.dirname(ayar)).some((ad) => ad.includes('.yedek-')), false);
   const hata = await tarayiciAyari({ manifest, ev: gecici(t), env: {}, os: 'linux', chrome: { uygulama: path.join(ev, 'yok.exe') } });
   assert.equal(hata.durum, 'hata');
 });
@@ -272,7 +272,7 @@ test('fastsh kanca düzeltmesi onError alanını kaldırır, grubu ilk sıraya a
   assert.ok(JSON.stringify(liste[0]).includes('fastsh'));
   assert.equal(Object.hasOwn(liste[0].hooks[0], 'onError'), false);
   assert.equal(fastshKancaDuzelt(ev), false);
-  assert.ok(fs.readdirSync(path.dirname(yapYolu)).some((ad) => ad.startsWith('config.json.yedek-')));
+  assert.equal(fs.readdirSync(path.dirname(yapYolu)).some((ad) => ad.includes('.yedek-')), false);
   yaz(path.join(ev, '.zcode', 'eski.fastsh.bak'), 'x');
   yaz(path.join(ev, '.zcode', 'koru.txt'), 'y');
   const silinen = fastshAtikTemizle(ev);

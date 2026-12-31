@@ -32,7 +32,7 @@ const KANCA_KAPANIS_TURU = 'kapanis';
 const SERENA_KANCA_EYLEMLERI = Object.freeze({ activate: 'serena-activate', remind: 'serena-remind', reset: 'serena-reset', cleanup: 'serena-cleanup' });
 export const ZCODE_KAPALI_EKLENTILER = Object.freeze(['browser-use@zcode-plugins-official']);
 const GIRDICI = Object.freeze({ zcode: zcodeGirdisi, antigravity: antigravityGirdisi, opencode: opencodeGirdisi });
-const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'yedekler', 'temizlenenler']);
+const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'temizlenenler']);
 const KIPLER = Object.freeze(['plan', 'uygula', 'kayit']);
 const KULLANIM = 'Kullanım: node araclar/ajan-yaz.mjs <plan|uygula|kayit> [--platform zcode,antigravity,opencode] [--kok <dizin>] [--ev <dizin>] [--depo <dizin>] [--surum <damga>] [--opsiyoneller hepsi|hic|ad,ad] [--arac ad:yöntem[:sürüm]]… [--path-eki <dizin>]… [--kisayol <yol>]… [--beceri-kaynagi <dizin> --kaynak-surum <damga>] [--plan] [--json] [--maskesiz]';
 

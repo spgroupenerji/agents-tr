@@ -202,6 +202,21 @@ test('cli sync: doğrulama hatasında snapshot geri yüklenir (eski runtime ve c
   assert.equal(fs.existsSync(path.join(o.kok, 'tarayici', 'tarayici-fixture.mjs')), false);
   assert.equal(fs.existsSync(path.join(o.kok, 'yerel', 'arac-talimati.md')), false);
   assert.equal(fs.existsSync(path.join(o.kok, 'surum.txt')), false);
+  assert.equal(fs.existsSync(path.join(o.kok, 'yedek')), false);
+});
+
+test('cli sync: eski yedek dizinini ve .yedek- kalıntılarını temizler; kalıcı yedek bırakmaz', (t) => {
+  const fixture = fixtureDepo(t);
+  const o = ortam(t, fixture);
+  yaz(path.join(o.kok, 'yedek', '20261219-181500', 'zcode__AGENTS.md'), 'eski\n');
+  yaz(path.join(o.ev, '.zcode', 'cli', 'config.json.yedek-v202612190000-1'), 'eski\n');
+  yaz(path.join(o.proje, '.serena', 'project.yml.yedek-v202612190000-1'), 'eski\n');
+  const r = cli(syncArgs(o, ['--json']), { log: o.log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.existsSync(path.join(o.kok, 'yedek')), false);
+  assert.equal(fs.existsSync(path.join(o.ev, '.zcode', 'cli', 'config.json.yedek-v202612190000-1')), false);
+  assert.equal(fs.existsSync(path.join(o.proje, '.serena', 'project.yml.yedek-v202612190000-1')), false);
+  assert.equal(Object.hasOwn(JSON.parse(r.stdout), 'yedek'), false);
 });
 
 test('cli sync: doğrulama hatasında kurulumun yarattığı beceri dizini tamamen geri alınır, önceden var olan dizin korunur', (t) => {
