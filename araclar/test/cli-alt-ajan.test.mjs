@@ -855,7 +855,7 @@ test('kurPlani: yalnız kurulu CLI için hedefi planlar, hiçbir dosya yazmaz; k
   for (const hedef of hedefler) assert.equal(fs.existsSync(hedef), false);
   const uygulama = kurUygula(plan);
   assert.equal(uygulama.yazilanlar.length, 3);
-  assert.deepEqual(uygulama.yedekler, []);
+  assert.equal(Object.hasOwn(uygulama, 'yedekler'), false);
   assert.deepEqual(uygulama.silinenler, []);
   const araclarDizini = path.dirname(fileURLToPath(import.meta.url));
   const kaynak = fs.readFileSync(path.resolve(araclarDizini, '..', '..', '04-cli-alt-ajanlar', 'cli-alt-ajan.mjs'));
@@ -869,30 +869,32 @@ test('kurPlani: yalnız kurulu CLI için hedefi planlar, hiçbir dosya yazmaz; k
   assert.equal(manifest.dosyalar.length, 1);
   assert.deepEqual(manifest.dosyalar.map((d) => [d.ajan, d.arac, path.basename(d.hedef)]), [['zcode', 'agy', alt.ad + '.md']]);
   for (const d of manifest.dosyalar) assert.match(d.sha256, /^[0-9a-f]{64}$/);
-  assert.deepEqual(manifest.yedekler, []);
+  assert.equal(Object.hasOwn(manifest, 'yedekler'), false);
   const plan2 = kurPlani({ ajanlar: ['zcode'], kok });
   assert.ok(plan2.kalemler.every((k) => k.eylem === 'ayni'), JSON.stringify(plan2.kalemler.map((k) => [k.hedef, k.eylem])));
 });
 
-test('kur: değiştirilen tanım güncellenir, eski içerik .eski-<damga> yedeğine alınır ve manifestte listelenir', (t) => {
+test('kur: değiştirilen tanım yedeksiz güncellenir; eski .eski-* kalıntısı planlanıp silinir', (t) => {
   const ev = kokAl(t);
   const kok = kurulumKok(ev, ['agy']);
   kurUygula(kurPlani({ ajanlar: ['zcode', 'opencode'], kok }));
   const tanimYolu = path.join(ev, '.zcode', 'agents', ALT_AJANLAR.agy.ad + '.md');
   fs.appendFileSync(tanimYolu, '\nKULLANICI EKLEMESİ\n', 'utf8');
+  const eskiYedek = dosyaYaz(tanimYolu + '.eski-20261220070634', 'eski yedek\n');
   const plan = kurPlani({ ajanlar: ['zcode', 'opencode'], kok });
   const tanimKalemi = plan.kalemler.find((k) => k.hedef === tanimYolu);
   assert.equal(tanimKalemi.eylem, 'guncelle');
-  assert.ok(plan.kalemler.filter((k) => k.hedef !== tanimYolu).every((k) => k.eylem === 'ayni'));
+  const manifestYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json');
+  assert.ok(plan.kalemler.filter((k) => ![tanimYolu, eskiYedek, manifestYolu].includes(k.hedef)).every((k) => k.eylem === 'ayni'));
+  assert.equal(plan.kalemler.find((k) => k.hedef === eskiYedek).eylem, 'sil');
   const uygulama = kurUygula(plan);
-  assert.equal(uygulama.yedekler.length, 1);
-  assert.ok(uygulama.yedekler[0].startsWith(tanimYolu + '.eski-'));
-  const yedekIcerik = fs.readFileSync(uygulama.yedekler[0], 'utf8');
-  assert.ok(yedekIcerik.includes('KULLANICI EKLEMESİ'));
+  assert.equal(Object.hasOwn(uygulama, 'yedekler'), false);
+  assert.equal(fs.existsSync(eskiYedek), false);
+  assert.equal(fs.readdirSync(path.dirname(tanimYolu)).some((ad) => ad.includes('.eski-')), false);
   const yeni = fs.readFileSync(tanimYolu, 'utf8');
   assert.ok(!yeni.includes('KULLANICI EKLEMESİ') && yeni.includes(altAjanGovdesi('agy')));
   const manifest = JSON.parse(fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json'), 'utf8'));
-  assert.deepEqual(manifest.yedekler, uygulama.yedekler);
+  assert.equal(Object.hasOwn(manifest, 'yedekler'), false);
 });
 
 test('kur: bilinmeyen ajan Error; üç ajanın hedefleri tabloyla birebir; ana kur plan/uygula ve kaldir turu', async (t) => {

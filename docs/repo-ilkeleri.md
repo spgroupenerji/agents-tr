@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202701010217"
+version: "v202701010235"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -51,7 +51,7 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anl
 - *Nasıl:* ajan tarafı bir **tutumdur**: "İşimi dokümanına göre doğru yaparım; işi uzatacak şeylerden kaçınırım" — kuralda hafif tutulur (2.4, 4.11, 5.2), kodlama sınırına çevrilmez. Bakım tarafında: sürüme duyarlı karar yazılmadan önce ölçülür; değer tarih ve kaynakla yazılır; kanıtsız iddia `doğrulanmalı`dır.
 
 **İ-06 — Hedef her zaman en yüksek kararlılıktır; her yapının en kararlı hâli kullanılır.** (A7; hedef: H-01, H-10)
-- *Nasıl:* "en yeni" değil "kararlı ve kanıtlı" (anayasa 1.1 sırası); her değişiklik geri alınabilir (`plan` modu, kaldırma listesi, bellek içi geri alma anlık görüntüsü); kalıcı yedek dosyası bırakılmaz; yayınlar etiketlidir.
+- *Nasıl:* "en yeni" değil "kararlı ve kanıtlı" (anayasa 1.1 sırası); her değişiklik geri alınabilir (`plan` modu, kaldırma listesi, bellek içi geri alma anlık görüntüsü); kalıcı yedek veya atık dosyası bırakılmaz; yayınlar etiketlidir.
 
 **İ-07 — Her zaman aynı geçen ve alternatifi olmayan yol tek kez araca kodlanır ve ajana hazır verilir; kural metnine yazılmaz. Karar gereken yer ise hafif kural metniyledir; ajan onu kendi düşünür.** (A8, A10; hedef: H-10, H-11)
 - *Neden:* sabit adım metne yazılırsa ajan onu her seferinde yeniden uygular; kodlanırsa bir kez yapılır, test edilir, her kurulumda aynı çıkar. Tersinde tutumu kodlama sınırına çevirmek kuralı ve bağlamı gereksiz çoğaltır.
@@ -79,7 +79,7 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anl
 **İ-13 — Yerel düzeltme repoya işlenmeden kapanmaz; aynı kurulum her makinede aynı sonucu verir.** (A14; hedef: H-10, H-11; KALICI kullanıcı kuralı 2027-01-01)
 - *Neden:* bir makinede elle yapılan yapılandırma/araç düzeltmesi repo kurulum protokolüne, yazıcı betiğe veya izlenen belgeye işlenmezse başka makinede kurulum aynı yapıyı üretmez; "bende çalışıyor" kurulum sözleşmesini bozar ve açık borç bırakır.
 - *Nasıl:* her yerel yapılandırma/araç değişikliği aynı yayında kurulum protokolüne (`KURULUM.md`), yazıcı betiğe/teste veya belgeye işlenir; mevcut kurulumlar için güncelleme adımı yazılır; doğrulayıcı ve testler yeni durumu denetler; yalnız bu makinede kalan çözüm kapanmış sayılmaz. Repoyu kuran bütün ajanlar farklı bilgisayarlarda aynı sonucu almalıdır; bu kural KALICI öğrenmede ve README/KURULUM'da da yazılıdır.
-- *Bugünkü örnek:* Serena bellek araçlarının `excluded_tools` ile kapatılması ve `.serena/memories/` kaldırılması KURULUM'a ve `serenaProjeDurumu` beklentisine işlendi (2026-12-26); platform/ajan dosya yedekleri kaldırıldı, eski kalıntılar sync ile temizlenir (2027-01-01).
+- *Bugünkü örnek:* Serena bellek araçlarının `excluded_tools` ile kapatılması ve `.serena/memories/` kaldırılması KURULUM'a ve `serenaProjeDurumu` beklentisine işlendi (2026-12-26); platform/ajan dosya yedekleri ve opsiyonel cli-alt-ajan `.eski-*` atıkları kaldırıldı; hiçbir araç kalıcı yedek/atık bırakmaz, eski kalıntılar sync/temizle ile temizlenir (2027-01-01).
 
 **İ-14 — Karmaşa arttıkça hata artar; gereksiz mühendislik ve yapılar tespit edilip daha sade, daha kararlı çözümlere geçilir.** (A15; hedef: H-01, H-10, H-11)
 - *Neden:* gereksiz yapı, ikinci yol ve karmaşa hata yüzeyini büyütür; sade çözüm daha kolay doğrulanır ve daha kararlı kalır.

@@ -27,7 +27,6 @@ const HAM_SINIRI = 4000;
 const AGAC_ZAMAN_ASIMI_MS = 20000;
 const ARAC_DOSYASI_ADI = 'cli-alt-ajan.mjs';
 const MANIFEST_ADI = 'cli-alt-ajan.json';
-const YEDEK_AYIRICI = '.eski-';
 const WIN32_CMD_UZANTISI = /\.(cmd|bat)$/i;
 // Kayda ve sonuca giren olası sırlar [MASKELI] olur; ev yolu maskelemesi ayrıca uygulanır.
 const GIZLI_KALIPLAR = Object.freeze([
@@ -672,6 +671,21 @@ function manifestOku(yol) {
   return veri;
 }
 
+// Eski sürümün hedef dizinlerde bıraktığı .eski-<damga> yedek kalıntılarını plana sil olarak ekler.
+function eskiArtiklariEkle(kalemler, dosyalar) {
+  const dizinler = new Set([...kalemler.map((k) => path.dirname(k.hedef)), ...[...dosyalar.values()].map((d) => path.dirname(d.hedef))]);
+  for (const dizin of dizinler) {
+    let adlar = [];
+    try { adlar = fs.readdirSync(dizin); } catch { continue; }
+    for (const ad of adlar.sort()) {
+      if (!/\.eski-\d{14}$/.test(ad)) continue;
+      const hedef = path.join(dizin, ad);
+      if (kalemler.some((k) => k.hedef === hedef)) continue;
+      kalemler.push({ hedef, eylem: 'sil', ozet: 'eski yedek kalıntısı; silinir', icerik: '' });
+    }
+  }
+}
+
 // Kurulum planı: betik bayt kopyası, kurulu ve seçilen CLI'ler için ayrı adlı alt ajan tanımları (ev sahibi başına) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
 export function kurPlani({ ajanlar, kok = process.env, betikYolu, araclar } = {}) {
   if (!Array.isArray(ajanlar) || ajanlar.length === 0) throw new Error('en az bir ajan verilmeli: ' + AJANLAR.join(', '));
@@ -727,24 +741,23 @@ export function kurPlani({ ajanlar, kok = process.env, betikYolu, araclar } = {}
     if (eski.sha256 && guncel === eski.sha256) kalemler.push({ hedef: eski.hedef, eylem: 'sil', ozet: 'eski tanım (adlandırılmış alt ajana geçildi); silinir', icerik: '' });
     else kalemler.push({ hedef: eski.hedef, eylem: 'birak', ozet: 'eski tanım; kullanıcı değiştirmiş, silinmez', icerik: '' });
   }
+  eskiArtiklariEkle(kalemler, dosyalar);
   const yeniManifest = {
     kurulumZamani: new Date().toISOString(),
     betik: { hedef: betikHedef, sha256: ozetVeri(betik) },
-    dosyalar: [...dosyalar.values()],
-    yedekler: Array.isArray(onceki?.yedekler) ? onceki.yedekler : []
+    dosyalar: [...dosyalar.values()]
   };
   const ayniManifest = onceki !== null && onceki.betik?.hedef === yeniManifest.betik.hedef && onceki.betik?.sha256 === yeniManifest.betik.sha256
-    && JSON.stringify(onceki.dosyalar || []) === JSON.stringify(yeniManifest.dosyalar) && JSON.stringify(onceki.yedekler || []) === JSON.stringify(yeniManifest.yedekler)
+    && JSON.stringify(onceki.dosyalar || []) === JSON.stringify(yeniManifest.dosyalar) && !Object.hasOwn(onceki, 'yedekler')
     && !kalemler.some((k) => k.eylem === 'sil' || k.eylem === 'birak');
   const manifestIcerik = JSON.stringify(ayniManifest ? onceki : yeniManifest, null, 2);
   kalemler.push({ hedef: manifestYolu, eylem: kalemDurumu(manifestYolu, manifestIcerik), ozet: 'kurulum manifesti', icerik: manifestIcerik });
   return { kalemler, manifestYolu };
 }
 
-// Kurulumu uygular: guncelle kalemlerin eski içeriği .eski-<damga> yedeğine alınır; sil kalemleri silinir; yedekler manifeste yazılır.
+// Kurulumu uygular: guncelle kalemleri yerinde yazar, sil kalemlerini siler; kalıcı yedek/atık bırakmaz.
 export function kurUygula(plan) {
   const yazilanlar = [];
-  const yedekler = [];
   const silinenler = [];
   let manifestKalem = null;
   for (const kalem of plan.kalemler) {
@@ -759,25 +772,16 @@ export function kurUygula(plan) {
       continue;
     }
     fs.mkdirSync(path.dirname(kalem.hedef), { recursive: true });
-    if (kalem.eylem === 'guncelle') {
-      const yedek = `${kalem.hedef}${YEDEK_AYIRICI}${damgaDosyasi()}`;
-      fs.copyFileSync(kalem.hedef, yedek);
-      yedekler.push(yedek);
-    }
     fs.writeFileSync(kalem.hedef, kalem.icerik);
     yazilanlar.push(kalem.hedef);
   }
-  if (manifestKalem && (manifestKalem.eylem !== 'ayni' || yedekler.length || silinenler.length)) {
+  if (manifestKalem && (manifestKalem.eylem !== 'ayni' || silinenler.length)) {
     const veri = JSON.parse(manifestKalem.icerik);
-    if (yedekler.length) {
-      veri.yedekler = [...(Array.isArray(veri.yedekler) ? veri.yedekler : []), ...yedekler];
-      veri.kurulumZamani = new Date().toISOString();
-    }
     fs.mkdirSync(path.dirname(plan.manifestYolu), { recursive: true });
     fs.writeFileSync(plan.manifestYolu, JSON.stringify(veri, null, 2));
     if (manifestKalem.eylem !== 'ayni') yazilanlar.push(plan.manifestYolu);
   }
-  return { yazilanlar, yedekler, silinenler };
+  return { yazilanlar, silinenler };
 }
 
 function kaldirKalemi(hedef, manifest) {
@@ -900,15 +904,14 @@ function kurKomutu(argv, { kok, cikis }) {
   const yazdir = (hedef) => maskele(hedef, evKok);
   if (values.json) {
     const uygulama = values.uygula ? kurUygula(plan) : null;
-    cikis.yaz(JSON.stringify({ ajanlar, kurulu, araclar: araclar === undefined ? null : araclar, kalemler: plan.kalemler.map((k) => ({ hedef: yazdir(k.hedef), eylem: k.eylem, ozet: k.ozet })), uygulandi: Boolean(uygulama), yazilanlar: (uygulama?.yazilanlar || []).map(yazdir), yedekler: (uygulama?.yedekler || []).map(yazdir), silinenler: (uygulama?.silinenler || []).map(yazdir) }, null, 2));
+    cikis.yaz(JSON.stringify({ ajanlar, kurulu, araclar: araclar === undefined ? null : araclar, kalemler: plan.kalemler.map((k) => ({ hedef: yazdir(k.hedef), eylem: k.eylem, ozet: k.ozet })), uygulandi: Boolean(uygulama), yazilanlar: (uygulama?.yazilanlar || []).map(yazdir), silinenler: (uygulama?.silinenler || []).map(yazdir) }, null, 2));
     return CIKIS.TAMAM;
   }
   cikis.yaz('kurulu CLI: ' + (kurulu.length ? kurulu.join(', ') : 'yok'));
   for (const kalem of plan.kalemler) cikis.yaz(`${kalem.eylem.padEnd(9)} ${yazdir(kalem.hedef)} — ${kalem.ozet}`);
   if (values.uygula) {
     const uygulama = kurUygula(plan);
-    cikis.yaz(`uygulandı: ${uygulama.yazilanlar.length} dosya yazıldı, ${uygulama.yedekler.length} yedek, ${uygulama.silinenler.length} eski dosya silindi`);
-    for (const yedek of uygulama.yedekler) cikis.yaz('yedek: ' + yazdir(yedek));
+    cikis.yaz(`uygulandı: ${uygulama.yazilanlar.length} dosya yazıldı, ${uygulama.silinenler.length} eski dosya silindi`);
   } else {
     cikis.yaz('(plan; yazmak için --uygula)');
   }

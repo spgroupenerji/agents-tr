@@ -1,11 +1,11 @@
 ---
 description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve her CLI için ayrı adlı ev sahibi alt ajan tanımları (agy-alt-ajan, opencode-alt-ajan, qodercli-alt-ajan, cline-alt-ajan; normal ajanın bütün araçlarıyla çalışır, ek görevi ikinci görüş). Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202612252236"
+version: "v202701010235"
 ---
 
 # 04. CLI Alt Ajanları
 
-> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede yalnız `agy` 1.6.1 kurulu; **tanım yalnız kurulu ve seçilen CLI için yazılır** — `agy-alt-ajan.md` kuruldu; etkin tanım `agy-alt-ajan.md`'dir; eski tek `cli-alt-ajan.md` etkin değil, yedeği `.eski-*` adıyla durur; kurulu olmayan üç CLI için tanım yoktur (ölçüm 2026-12-20). Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (kaynak 10; bu makinede 2026-12-19'da oturum içinde de görüldü).
+> **Durum (2026-12-20):** mekanizma hazır; **her CLI için ayrı adlı birer alt ajan** tanımlanır: `agy-alt-ajan`, `opencode-alt-ajan`, `qodercli-alt-ajan`, `cline-alt-ajan` (ZCode'da `~/.zcode/agents/<ad>.md`; Antigravity ve OpenCode için aynı adlar kendi dizinlerinde). Bu makinede yalnız `agy` 1.6.1 kurulu; **tanım yalnız kurulu ve seçilen CLI için yazılır** — `agy-alt-ajan.md` kuruldu; etkin tanım `agy-alt-ajan.md`'dir; eski tek `cli-alt-ajan.md` etkin değil ve kaldırılmıştır; kurulu olmayan üç CLI için tanım yoktur (ölçüm 2026-12-20). Alt ajanlar **normal ajanın bütün araçları ve yetkileriyle** çalışır; ek görevleri kendi CLI'leriyle ikinci görüştür. Yeni adlar ZCode araç listesinde yeni oturumda ya da `/reload` sonrası görünür (kaynak 10; bu makinede 2026-12-19'da oturum içinde de görüldü).
 
 ## Amaç
 
@@ -89,13 +89,13 @@ Sınırlar: Kurulu olmayan CLI için tanım yazma, CLI kurma; CLI ayarlarına ya
 
 ## Bu makinede durum (2026-12-20)
 
-- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya; repo dosyasıyla aynı hash), `%USERPROFILE%\.zcode\agents\` altında **yalnız `agy-alt-ajan.md`**; manifest `zcode:agy`. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` bu makinede kurulu değil. Eski tek `cli-alt-ajan.md` etkin değil; yedeği `.eski-*` adıyla durur.
+- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya; repo dosyasıyla aynı hash), `%USERPROFILE%\.zcode\agents\` altında **yalnız `agy-alt-ajan.md`**; manifest `zcode:agy`. `durum`: `agy 1.6.1 — bayraklar tamam`; `opencode`, `qodercli`, `cline` bu makinede kurulu değil. Eski tek `cli-alt-ajan.md` etkin değil ve kaldırılmıştır.
 - **Canlı `sor agy`** (2026-12-20, bu repo üzerinde salt okunur): 106,8 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi; repoyu özetledi. Dosya okuma denemesi (`docs/arac-yapilari-kullanim-tablosu.md` başlığı): 19,7 sn, çıkış 0, ağaç değişmedi, yanıt başlığı döndürdü. 2026-12-19'daki ilk ölçüm (sıfır deneme reposu, iki dosya) 18,1 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi idi. Çalışma dizini dışındaki paket yollarını isteyen denetim isteği başsızda reddedildi (`denied_actions: read_file`, `SUCCESS`, boş yanıt); `sor` bu durumu Türkçe hata ve çıkış 4 ile raporlar.
 - **ZCode alt ajanları:** tanım yeni oturumda ya da `/reload` sonrası görünür; bu makinede kurulu tek CLI `agy` olduğu için yalnız `agy-alt-ajan` tanımı vardır.
 
 ## Güvenlik
 
-- İndirilen betik icra edilmez: etiketli klon → bayt kopya → `~/.agents/agents-tr/` altından koşu; `kur` planı gösterir, `--uygula` olmadan yazmaz; var olan farklı dosya `.eski-<damga>` yedeğine alınır.
+- İndirilen betik icra edilmez: etiketli klon → bayt kopya → `~/.agents/agents-tr/` altından koşu; `kur` planı gösterir, `--uygula` olmadan yazmaz; var olan farklı dosya yedek kopyası açılmadan yerinde güncellenir; eski `.eski-*` kalıntıları plana eklenip silinir, kalıcı atık bırakılmaz.
 - `kaldir` yalnız manifestteki hash'i tutan dosyayı siler; kullanıcının değiştirdiği dosya bırakılır ve manifest korunur.
 - CLI ayarlarına/izin dosyalarına yazılmaz; otomatik onay bayrağı iletilmez; hesap ve oturumlar kullanıcıya aittir.
 - Sürülen CLI'lerin veri paylaşımı kendi ayarlarına bağlıdır (ör. Antigravity'de etkileşim verisi paylaşımı ayarlardan kapatılabilir).
