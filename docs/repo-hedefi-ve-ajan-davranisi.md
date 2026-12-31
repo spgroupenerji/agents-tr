@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612310345"
+version: "v202612310357"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -96,7 +96,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-07 | Yapılandırma yazımı birincil yol `araclar/ajan-yaz.mjs plan|uygula`; elle adım yalnız aracın kapsamadığı platformda ya da araç çalışmadığında yedektir. |
 | E-08 | Kurulumun tek kullanıcı istemi `README.md` "Kurulum komutları" bölümündedir; ajan istemi alınca ilk kurulum/güncellemeyi otomatik ayırt edip `agents-tr init`/`sync`/`runtime` CLI komutlarını çalıştırır; elle komut blokları ve eski global prompt kaldırıldı, `KURULUM.md` §11 ona bağlantı verir. |
 | E-09 | `docs/agents/` altındaki 3 sahipsiz dosya kaldırıldı (kurulu olmayan beceri kümesine, olmayan `GLOSSARY.md`/`docs/kararlar/` yollarına atıf yapıyordu). |
-| E-10 | `AGENTS-tr.md` 23.462/24.000 kod noktası (538 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
+| E-10 | `AGENTS-tr.md` 23.964/24.000 kod noktası (36 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
 | E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca Code Mode notları (ZCode köprüsü ve OpenCode) açık başlıkla durur; OpenCode notu kural bloğunda iki dilde de yer alır. |
 | E-12 | `llms.txt`/`llms-full.txt` güncel kaynak belgelerden üretilir; `dogrula` ve `llms-uret --denetle` ile denetlenir. |
 | E-13 | Doğrulama: `KURULUM.md` Aşama 5 ölçüt tablosu + yeni oturumda ajan içi doğrulama + `olcum.mjs --kapanis`. |
@@ -120,4 +120,4 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 
 Bu bölüm İ-12 uyarınca izlenen açık borçları özetler; borç kapatılmadan veya gerekçeli karar kaydına bağlanmadan hedef tamamlanmış sayılmaz.
 
-Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.986/24.000 (14 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
+Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.964/24.000 (36 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).

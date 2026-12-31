@@ -1,11 +1,11 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202612280113"
+version: "v202612310357"
 ---
 
 # Araç Rolleri ve Sahiplik
 
-Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinci araç yalnız gözlemci kalır; aynı soruya iki araç çağrılmaz.
+Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinci araç yalnız gözlemci kalır; aynı kanıt için iki araç çağrılmaz.
 
 ## Roller
 
@@ -48,7 +48,7 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 | | Serena `remind` | kod dosyası okuma sayacı | sayar |
 | PreToolUse · `WebFetch` | context-mode | `WebFetch` → **deny** (`ctx_index` + `ctx_search` yönlendirmesi) | yönlendirir |
 | PreToolUse · `^(Edit\|Write\|mcp__serena__.*\|mcp__fastsh__.*\|mcp__yerel-araclar__ripwire)$` | köprü `--duzen-kapisi` | Yalnız anlamlı çağrılar işaret koyar: Serena sembol incelemesi (`get_symbols_overview`/`find_symbol`/...) ve ripwire hazırlık eylemi (`kod_ara`/`etki`/`test_sec`); mevcut kod dosyasında Serena incelemesi, tüm kod yazmalarında (yeni dosya ve `run_batch cmds/jobs` dahil) ripwire hazırlığı yoksa her deneme → **deny** (tek-seferlik bypass yok) | sayar; fail-open |
-| PostToolUse | context-mode | ZCode'da etkisiz: ZCode sözleşmesi PostToolUse araç çıktısını değiştirmez ve context-mode 2.2.22/2.2.24 `hook.mjs` `ke()` kümesi `zcode`'u içermez (2026-12-23 ölçümü: >8 KB fastsh çıktısı indekslenmedi, `ctx_stats` 0); büyük çıktı fastsh `max_output_bytes` + taşma dosyasıyla sınırlanır | |
+| PostToolUse | context-mode | ZCode'da etkisiz: ZCode sözleşmesi PostToolUse araç çıktısını değiştirmez; büyük çıktı fastsh `max_output_bytes` + taşma dosyasıyla sınırlanır | |
 | | Serena `reset --client zcode` (`^mcp__serena__.*$`) | başarılı sembol çağrısı → sayacı sıfırla | sessiz |
 | Stop | Serena `cleanup --client zcode` | oturum verisini sil (`~/.serena/hook_data/<oturum>`) | sessiz |
 | | köprü `kapanis-denetle.mjs` | ZCode ve Antigravity kapanış raporu denetimi (karmaşık turda §2.8 biçimi; en fazla iki geri itme) | denetler |
@@ -108,7 +108,7 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 ## Çakışma kuralları
 
 1. Aynı olayda birden çok kanca bulunabilir; her kanca farklı bir koşula karar verir (Kanca karar matrisi). Aynı koşula iki kanca karar veriyorsa öncelik sırası yazılır ve düşük önceliğinkinin koşulu daraltılır ya da kaldırılır. Matris dışı kanca kurulmaz.
-2. Aynı soruya iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz. Sınır: kod haritası/çağrı zinciri Trail, etki/testler ripwire, kesin sembol/tip/düzenleme Serena; silme kararı önce `ripwire silme_kontrol`, uygulama Serena `safe_delete_symbol`.
+2. Aynı kanıt için iki araç cevap verebiliyorsa rol tablosu geçerlidir; ikinci çağrı yapılmaz. Sınır: kod haritası/çağrı zinciri Trail, etki/testler ripwire, kesin sembol/tip/düzenleme Serena; silme kararı önce `ripwire silme_kontrol`, uygulama Serena `safe_delete_symbol`.
 3. Kurulumcu config'e yazmadan önce yedek alır, idempotent yazar, doğrular; kalıntı bırakırsa geri alır.
 4. Sağlık sessiz kalamaz: kopuk MCP, ölü süreç ve port çakışması raporda görünür.
 5. Tarayıcı işinde ZCode `browser-use`/`computer-use` becerileri ve ham `agent-browser`/`chrome-devtools` çağrılmaz; yalnız `tarayici.mjs ab`/`cd` kullanılır; kurulu becerilerdeki `agents-tr:uyarlama` bloğu bağlayıcıdır.

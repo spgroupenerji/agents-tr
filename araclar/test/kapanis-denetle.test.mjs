@@ -170,6 +170,22 @@ test('saySatir: tablo ve toplam satırı sayılmaz', () => {
   assert.equal(saySatir(UYUMLU), 4);
 });
 
+test('raporDenetle: önceki analiz gövdesi ve tablosu kapanış denetimine girmez', () => {
+  const govde = ['## Analiz', '| Olgu | Not |', '| --- | --- |', ...Array.from({ length: 12 }, (_, i) => '| satır' + i + ' | açıklama |'), 'Ayrıntı gövdesi'].join('\n');
+  const sonuc = raporDenetle(govde + '\n\n' + UYUMLU);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+  assert.equal(sonuc.satir, 4);
+  assert.equal(sonuc.tablo.satir, 1);
+  const kotuBaslik = govde + '\n\n' + UYUMLU.replace('| Araç | Çağrı | Tespit |', '| A | B | C |');
+  assert.ok(raporDenetle(kotuBaslik).nedenler.includes('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil'));
+  const sahteBaslik = 'Analiz gövdesi\n**Nasıl geldim?** sahte kapanış\n' + UYUMSUZ;
+  assert.equal(raporDenetle(sahteBaslik).gecerli, false);
+  const govdedenBaslik = ['Analiz gövdesi', '**Nasıl geldim?** gövdeden başlık', 'bu satır kapanışa ait değil', '**Ters giden:** Yok', '**Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok'].join('\n');
+  const govdeSonuc = raporDenetle(govdedenBaslik);
+  assert.equal(govdeSonuc.gecerli, false);
+  assert.ok(govdeSonuc.nedenler.includes('eksik bölüm: nasıl geldim'));
+});
+
 test('sonRaporuBul: son boş olmayan PLANNER_RESPONSE okunur', (t) => {
   const dizin = fs.mkdtempSync(path.join(os.tmpdir(), 'kapanis-'));
   t.after(() => fs.rmSync(dizin, { recursive: true, force: true }));

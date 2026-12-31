@@ -106,6 +106,12 @@ test('ripwire kapi: çıkış kodu 4 bulgu demektir, hata değil; dosyalar veril
   const s2 = sahte([{ cikti: 'ok' }]);
   await yerelAraclar(s2).ripwire({ eylem: 'kapi', dosyalar: ['a.js'], dizin: d });
   assert.deepEqual(s2.komutlar[0], ['/sahte/ripwire', d, '--test-gate=a.js']);
+  const s3 = sahte([{ cikti: 'çağrılmamalı' }]);
+  const belge = await yerelAraclar(s3).ripwire({ eylem: 'kapi', dosyalar: ['README.md', 'docs/x.md'], dizin: d });
+  assert.equal(belge.kod, 0);
+  assert.equal(belge.durum, 'uygulanamaz');
+  assert.match(belge.cikti, /uygulanamaz.*belge/);
+  assert.equal(s3.komutlar.length, 0, 'yalnız belge değişikliğinde ripwire çağrılmamalı');
   await assert.rejects(
     yerelAraclar(sahte()).ripwire({ eylem: 'test_sec', dosyalar: Array.from({ length: 21 }, (_, i) => 'a' + i + '.js'), dizin: d }),
     /dosyasız `kapi`/
@@ -933,9 +939,7 @@ test('kancaCiktisi: hazır olanlar satırları her aracın durumunu ve kısa not
     '## Bu oturum için hazırlık',
     '- Hazır olanlar (' + koku + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `var` — ikili: /sahte/ripwire.',
     '- Destek: superpowers `yok` — superpowers becerileri yok; proje-kur `var` — agents-tr komutu: /sahte/agents-tr.',
-    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.',
-    '- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/grafik ve commit öncesi denetim — köprü `trail` (`oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`).',
-    '- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).'
+    '- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.'
   ]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ev, ...OTURUM_DIZINI_PARCALARI, 'dene-6.json'), 'utf8')), { ilkGorulme: '2026-12-19T20:00:00.000Z' });
   for (const girdi of [null, 'dizgi', 42, []]) {
@@ -985,7 +989,6 @@ test('--talimat canlı bloğu: çalışma dizini repo değilse alttaki git repos
   assert.ok(canli.some((s) => s.startsWith('- Çalışma dizini `' + ev + '` bir repo değil; alttaki repo `' + alt + '` için ölçüldü')), canli.join('\n'));
   assert.ok(canli.includes('- Hazır olanlar (' + alt + ') — yapısal: kod aracı `yok` — ikili bulunamadı; dil sunucusu `yapilandirilmis` — dil sunucuları: typescript; oturumda `initial_instructions` yeterli (proje etkin); proje dışı yüzeyde `activate_project` varsa kullanılır; işlev `serena project health-check` ile kanıtlanır — canli-dogrulanmadi; kapsam aracı `yok` — ikili bulunamadı.'), canli.join('\n'));
   assert.ok(canli.includes('- Yönlendirme: 2. basamak: dil sunucusu sembol araçları — `initial_instructions` (proje etkinse yeterli); proje dışı yüzeyde `activate_project` varsa kullanılır.'), canli.join('\n'));
-  assert.ok(canli.some((s) => s.includes('ertelenmişse')), canli.join('\n'));
 });
 
 test('duzenKapisi: mevcut kod dosyasında Serena incelemesi ve ripwire hazırlığı yoksa her denemede reddeder; hazırlık sonrası geçirir', (t) => {
@@ -1034,6 +1037,25 @@ test('duzenKapisi: mevcut kod dosyasında Serena incelemesi ve ripwire hazırlı
   assert.equal(duzenKapisi({ session_id: 'o-5', tool_name: 'Edit', tool_input: { file_path: basitDosya } }, basitOrtami), null);
   assert.equal(duzenKapisi({ tool_name: 'Edit', tool_input: { file_path: dosya } }, { home: ev }), null);
   assert.equal(duzenKapisi(null, { home: ev }), null);
+});
+
+test('duzenKapisi: get_diagnostics_for_file tek başına Serena incelemesi sayılmaz', (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(repo, '.serena'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.serena', 'project.yml'), 'language_servers:\n- typescript\n');
+  const dosya = path.join(repo, 'araclar', 'ornek.mjs');
+  fs.mkdirSync(path.dirname(dosya), { recursive: true });
+  fs.writeFileSync(dosya, 'export const x = 1;\n');
+  const ortam = { home: ev, bul: (ad) => (ad === 'ripwire' ? { ad } : null) };
+  assert.equal(duzenKapisi({ session_id: 'd-1', tool_name: 'mcp__serena__get_diagnostics_for_file', tool_input: { relative_path: 'araclar/ornek.mjs' } }, { home: ev, cwd: repo }), null);
+  const ret = duzenKapisi({ session_id: 'd-1', tool_name: 'Edit', tool_input: { file_path: dosya } }, ortam);
+  assert.ok(ret);
+  assert.match(JSON.parse(ret).hookSpecificOutput.permissionDecisionReason, /Serena/);
+  assert.equal(duzenKapisi({ session_id: 'd-1', tool_name: 'mcp__serena__get_symbols_overview', tool_input: { relative_path: 'araclar/ornek.mjs' } }, { home: ev, cwd: repo }), null);
+  assert.equal(duzenKapisi({ session_id: 'd-1', tool_name: 'mcp__yerel-araclar__ripwire', tool_input: { eylem: 'etki', sembol: 'x' } }, { home: ev }), null);
+  assert.equal(duzenKapisi({ session_id: 'd-1', tool_name: 'Edit', tool_input: { file_path: dosya } }, ortam), null);
 });
 
 test('duzenKapisi: ripwire eylem bazlı işaretler; fastsh run_batch cmds/jobs yazımları kapıya girer', (t) => {

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { ARAC_ADLARI, aracKomutu, hazirlikOlc, ogrenmeleriOku, serenaProjeDurumu, yerelAraclar } from './yerel-cekirdek.mjs';
+import { ARAC_ADLARI, KOD_UZANTILARI, aracKomutu, hazirlikOlc, ogrenmeleriOku, serenaProjeDurumu, yerelAraclar } from './yerel-cekirdek.mjs';
 
 export const SURUM = '1.0.0';
 export const KULLANIM_YOLU = process.env.YEREL_KULLANIM_YOLU || path.join(os.homedir(), '.agents', 'agents-tr', 'kullanim', 'yerel-araclar.jsonl');
@@ -135,11 +135,6 @@ export function kancaCiktisi(girdi, { home = os.homedir(), bul, simdi = new Date
   satirlar.push('- Destek: ' + [parca('superpowers', 'superpowers'), parca('proje-kur', 'proje-kur')].join('; ') + '.');
   for (const uyari of hazirlik.uyarilar || []) satirlar.push('- UYARI: ' + uyari + '.');
   satirlar.push('- Yönlendirme: ' + hazirlik.yonlendirme + '.');
-  const kanitDurumu = (ad) => (hazirlik.kanit.find((x) => x.ad === ad) || {}).durum;
-  if (kanitDurumu('ripwire') === 'var' || ['indeksli', 'indeksiz', 'proje-yok'].includes(kanitDurumu('trail'))) {
-    satirlar.push('- Değişiklik kapıları (basamaktan bağımsız): köprü `ripwire` — `etki`/`test_sec` → commit/PR öncesi `kapi` (kod aramada Trail yoksa `kod_ara`); karar/grafik ve commit öncesi denetim — köprü `trail` (`oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`).');
-  }
-  satirlar.push('- MCP araç şemaları oturumda ertelenmişse kullanmadan önce araç aramayla yükle (`mcp__serena__*`, `mcp__yerel-araclar__ripwire`, `mcp__yerel-araclar__trail`, `mcp__context-mode__ctx_execute`/`ctx_search`).');
   const ilkGorulme = antigravity ? null : oturumIzle(veri, home, simdi);
   if (!antigravity && kancalarSonradanDegisti(veri, home, ilkGorulme)) satirlar.push("- Kancalar bu oturum başladıktan sonra değişti: ZCode'u yeniden başlatmadan etkin olmaz.");
   const ogrenme = ogrenmeleriOku(olcumDizini, { home, maksBayt: 2000 });
@@ -164,9 +159,9 @@ function altRepoBul(ustDizin) {
 }
 
 // Düzen kapısının kapsadığı kod dosyası uzantıları; belge/yapılandırma dosyaları kapıya girmez.
-const KAPI_KOD_UZANTILARI = Object.freeze(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.jsx', '.py', '.go', '.rs', '.java', '.kt', '.cs', '.c', '.h', '.cc', '.cpp', '.hpp', '.rb', '.php', '.swift', '.sh', '.ps1']);
+const KAPI_KOD_UZANTILARI = KOD_UZANTILARI;
 const SERENA_DUZEN_DESENI = /^mcp__serena__(replace_content|replace_symbol_body|insert_before_symbol|insert_after_symbol|safe_delete_symbol|rename_symbol|replace_in_files)$/;
-const SERENA_INCELEME_DESENI = /^mcp__serena__(get_symbols_overview|find_symbol|find_referencing_symbols|find_implementations|find_declaration|get_diagnostics_for_file)$/;
+const SERENA_INCELEME_DESENI = /^mcp__serena__(get_symbols_overview|find_symbol|find_referencing_symbols|find_implementations|find_declaration)$/;
 const RIPWIRE_HAZIRLIK_EYLEMLERI = Object.freeze(['kod_ara', 'etki', 'test_sec']);
 const FASTSH_YAZMA_DESENLERI = Object.freeze([
   /(?:^|[\s;|&])(?:>>?|tee(?:\s+-a)?)\s*(?:"([^"]+)"|'([^']+)'|([^\s;|&]+))/g,

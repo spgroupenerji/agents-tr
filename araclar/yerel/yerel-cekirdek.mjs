@@ -32,6 +32,8 @@ const TRAIL_GRAFIK_ARACLARI = Object.freeze({
 export const OGRENME_OZET_BAYT = 2000;
 const OGRENME_KARAR_SINIRI = 180;
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
+// Kod dosyası uzantıları: düzen kapısı ve belge-only test kapısı aynı kümeyi kullanır.
+export const KOD_UZANTILARI = Object.freeze(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.jsx', '.py', '.go', '.rs', '.java', '.kt', '.cs', '.c', '.h', '.cc', '.cpp', '.hpp', '.rb', '.php', '.swift', '.sh', '.ps1']);
 export const SUPERPOWERS_BECERILERI = Object.freeze(['using-superpowers', 'brainstorming', 'writing-plans', 'executing-plans', 'test-driven-development', 'systematic-debugging', 'verification-before-completion', 'requesting-code-review', 'receiving-code-review', 'dispatching-parallel-agents', 'subagent-driven-development', 'using-git-worktrees', 'finishing-a-development-branch', 'writing-skills', 'diagnosing-superpowers']);
 
 // Eylem verilmezse niyet alanından çıkarılır: not için baslik/metin.
@@ -364,6 +366,10 @@ async function ripwireUygula(baglam, istek = {}) {
   const eylem = String(istek.eylem || '');
   if (!RIPWIRE_EYLEMLERI.includes(eylem)) throw new Error('ripwire eylemi geçersiz: ' + (eylem || '(boş)') + '; geçerli: ' + RIPWIRE_EYLEMLERI.join(', '));
   const dizin = dizinCoz(istek.dizin, baglam.varsayilanDizin);
+  const belgeListesi = eylem === 'kapi' ? dosyaListesi(istek.dosyalar) : [];
+  if (belgeListesi.length && belgeListesi.every((d) => !KOD_UZANTILARI.includes(path.extname(d).toLowerCase()))) {
+    return { arac: 'ripwire', eylem, kod: 0, durum: 'uygulanamaz', cikti: UYGULANAMAZ_ETIKETI + 'yalnız belge değişikliği: kod dosyası yok; test kapısı gerekmez.' };
+  }
   if ((eylem === 'kapi' || eylem === 'kalite_kapi') && !gitDeposuMu(dizin)) {
     if (eylem === 'kalite_kapi') kaliteTabanAl(istek.taban);
     const gitdisi = kapiGitdisiSonucu(eylem, istek);

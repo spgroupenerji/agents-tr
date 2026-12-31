@@ -779,3 +779,15 @@ test('depo yayın bütünlüğü: damga, katalog ve etiket eşleşir', () => {
   const cikti = (sonuc.stdout + sonuc.stderr).replace(/\r/g, '');
   assert.equal(sonuc.status, 0, 'Gerçek depo doğrulaması geçmedi (yayın etiketi ve surum.txt oluşturulunca yeşil olur):\n' + cikti.slice(0, 2000));
 });
+
+test('gizli tarama: izlenen dosyadaki yüksek güvenli token hatadır', () => {
+  const klon = yayinKlonuKur({ gizliTarama: 1 });
+  const goreli = 'araclar/gizli-ornek.txt';
+  fs.writeFileSync(path.join(klon, goreli), 'x=' + ['gh', 'p_'].join('') + 'a'.repeat(30) + '\n');
+  const eklendi = spawnSync('git', ['add', '--', goreli], { cwd: klon, encoding: 'utf8' });
+  assert.equal(eklendi.status, 0, eklendi.stderr);
+  const sonuc = spawnSync(process.execPath, [path.join(klon, 'araclar', 'dogrula.mjs')], { cwd: klon, encoding: 'utf8' });
+  const cikti = (sonuc.stdout + sonuc.stderr).replace(/\r/g, '');
+  assert.equal(sonuc.status, 1);
+  assert.match(cikti, /Olası gizli sızıntı: araclar\/gizli-ornek\.txt \(GitHub token\)/);
+});

@@ -819,8 +819,10 @@ test('EV_SABLONLARI ve altAjanGovdesi: her CLI için ayrı adlı alt ajan, hedef
     assert.ok(govde.includes('Araç notu: ' + alt.not), arac);
     assert.ok(govde.includes('Çıkış kodunu oku') && govde.includes('durum'), arac);
     assert.ok(!govde.includes('Kendi başına dosya oluşturma'), 'gövde normal ajan yetkilerini kısıtlamamalı');
-    for (const yapi of ['context7', 'Trail-Code', 'ripwire', 'serena', 'context-mode', 'tarayici.mjs ab/cd', 'ponytail', 'simplify-codebase', 'vibesec', 'superpowers', 'fastsh']) {
-      assert.ok(govde.includes(yapi), arac + ': gövde yapıyı anmalı: ' + yapi);
+    assert.ok(govde.includes('agents-tr:tools'), arac + ': araç sırası bloğuna atıf');
+    assert.ok(!govde.includes('oturum hazırlık kanıtı senin için de aynen geçerlidir'), arac + ': alt ajana taşınmayan hazırlık kanıtı iddiası kalmamalı');
+    for (const yapi of ['context7', 'Trail-Code', 'ripwire', 'dil sunucusu (serena)', 'context-mode', 'tarayici.mjs ab/cd', 'ponytail', 'simplify-codebase', 'vibesec', 'superpowers', 'fastsh']) {
+      assert.ok(!govde.includes(yapi), arac + ': gövde araç/skill listesi taşımamalı: ' + yapi);
     }
   }
   for (const ajan of AJANLAR) {

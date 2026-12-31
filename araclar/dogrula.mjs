@@ -145,6 +145,37 @@ const yaz = (m) => { if (!JSON_CIKTISI) console.log(maskele(m)); };
 const uyar = (m) => { rapor.uyarilar.push(maskele(m)); if (!JSON_CIKTISI) console.log('UYARI ' + maskele(m)); };
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
 
+// Gizli sızıntı taraması: izlenen metin dosyalarında yüksek güvenli kalıplar aranır; bulunan değer loglanmaz.
+// Test fikstürleri kasıtlı sahte token'lar taşıdığı için `araclar/test/` taranmaz.
+const GIZLI_DESENLERI = Object.freeze([
+  ['GitHub token', /\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b/],
+  ['API anahtarı (sk-)', /\bsk-[A-Za-z0-9_-]{20,}\b/],
+  ['AWS erişim anahtarı', /\bAKIA[0-9A-Z]{16}\b/],
+  ['Slack token', /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
+  ['Google API anahtarı', /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ['Özel anahtar', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
+  ['Authorization Bearer', /\bAuthorization\s*[:=]\s*["']?Bearer\s+[A-Za-z0-9._~+/-]{20,}/i]
+]);
+const GIZLI_TARAMA_DISI = Object.freeze(['araclar/test/']);
+function gizliTara() {
+  let liste;
+  try { liste = execFileSync('git', ['ls-files', '-z'], { cwd: KOK, encoding: 'buffer' }).toString('utf8').split('\0').filter(Boolean); } catch { return; }
+  for (const goreli of liste) {
+    if (GIZLI_TARAMA_DISI.some((p) => goreli === p.replace(/\/$/, '') || goreli.startsWith(p))) continue;
+    const tam = join(KOK, goreli);
+    let st;
+    try { st = statSync(tam); } catch { continue; }
+    if (!st.isFile() || st.size > 2 * 1024 * 1024) continue;
+    let icerik;
+    try { icerik = readFileSync(tam); } catch { continue; }
+    if (icerik.includes(0)) continue;
+    const metin = icerik.toString('utf8');
+    for (const [ad, desen] of GIZLI_DESENLERI) {
+      if (desen.test(metin)) hata('Olası gizli sızıntı: ' + goreli + ' (' + ad + ')');
+    }
+  }
+}
+
 // Tek tespit işlevi (design §5.6.5): dizin + çalıştırılabilir kanıtıyla kurulu ajan listesi.
 function platformTespiti(ev) {
   const yerelAppData = YEREL_APPDATA_YOLU.trim() ? YEREL_APPDATA_YOLU : join(ev, 'AppData', 'Local');
@@ -611,14 +642,14 @@ if (!tr.includes('Türkçe iletişim')) hata('Türkçe kaynakta Türkçe iletiş
 if (!en.includes('communicate with me in Turkish')) hata('İngilizce çeviride Türkçe iletişim kuralı yok');
 
 for (const [ad, metin] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
-  for (const no of ['1', '10']) {
+  for (const no of ['2.4', '4.1', '4.7', '4.10']) {
     // Blok tarama: kural satırından sonraki kurala kadar tüm gövde denetlenir, ilk satır değil.
-    const baslangic = metin.search(new RegExp('^4\\.' + no + '\\. ', 'm'));
+    const baslangic = metin.search(new RegExp('^' + no.replace('.', '\\.') + '\\. ', 'm'));
     if (baslangic < 0) continue;
     const kalan = metin.slice(baslangic + 1);
     const sonraki = kalan.search(/^\d+\.\d+\. /m);
     const blokMetni = (sonraki >= 0 ? kalan.slice(0, sonraki) : kalan).toLowerCase();
-    for (const arac of ANAYASA_YASAK_ARACLAR) if (blokMetni.includes(arac)) hata('§4.' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
+    for (const arac of ANAYASA_YASAK_ARACLAR) if (blokMetni.includes(arac)) hata('§' + no + ' araç adı taşımamalı: ' + ad + ' -> ' + arac);
   }
 }
 // TR/EN madde gövdeleri boş olamaz: kısa bir çeviri gövdesi de hata sayılır.
@@ -1533,6 +1564,8 @@ async function cevreDenetle() {
 }
 
 if (process.argv.includes('--cevre') || process.argv.includes('--canli') || SEMA) await cevreDenetle();
+
+gizliTara();
 
 if (JSON_CIKTISI) {
   console.log(JSON.stringify(rapor, null, 2));
