@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612270419"
+version: "v202612310316"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -120,4 +120,4 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 
 Bu bölüm İ-12 uyarınca izlenen açık borçları özetler; borç kapatılmadan veya gerekçeli karar kaydına bağlanmadan hedef tamamlanmış sayılmaz.
 
-Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.462/24.000 (538 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
+Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.952/24.000 (48 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
