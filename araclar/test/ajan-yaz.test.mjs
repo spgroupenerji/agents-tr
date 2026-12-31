@@ -541,7 +541,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
   assert.match(r.stdout, /değişiklik yok/);
 });
 
-test('CLI uygula: yedek yalnız değişen ve önceden var olan dosya için; hedef başına en yeni 2 yedek kalır', async (t) => {
+test('CLI uygula: mevcut dosyayı yedek almadan günceller; yedek dizini ve manifest yedeği oluşmaz', (t) => {
   const ortam = kokOrtami(t);
   const ev = geciciDizin(t, 'yaz-ev');
   const depo = depoOrtami(t);
@@ -551,41 +551,21 @@ test('CLI uygula: yedek yalnız değişen ve önceden var olan dosya için; hede
   fs.mkdirSync(path.dirname(configYolu), { recursive: true });
   fs.writeFileSync(configYolu, ilkIcerik);
 
-  const yedekListesi = () => {
-    const kokYedek = path.join(ortam.kok, 'yedek');
-    if (!fs.existsSync(kokYedek)) return [];
-    const satirlar = [];
-    for (const damga of fs.readdirSync(kokYedek).sort()) {
-      const dosya = path.join(kokYedek, damga, 'zcode__config.json');
-      if (fs.existsSync(dosya)) satirlar.push({ damga, dosya, icerik: fs.readFileSync(dosya, 'utf8') });
-    }
-    return satirlar;
-  };
-
-  const bekle = () => new Promise((coz) => setTimeout(coz, 1100));
   let r = cli(argular, ortam);
   assert.equal(r.status, 0, r.stderr);
-  let yedekler = yedekListesi();
-  assert.equal(yedekler.length, 1);
-  assert.equal(yedekler[0].icerik, ilkIcerik);
-  assert.equal(fs.existsSync(path.join(ortam.kok, 'yedek', yedekler[0].damga, 'opencode__AGENTS.md')), false);
+  assert.notEqual(fs.readFileSync(configYolu, 'utf8'), ilkIcerik);
+  assert.equal(fs.existsSync(path.join(ortam.kok, 'yedek')), false);
 
-  for (let tur = 2; tur <= 3; tur++) {
-    await bekle();
-    const zc = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
-    zc.mcp.servers.serena.timeoutMs = tur; // yönetilen girdi bozulur: birleştirme yeniden yazmak zorunda kalır
-    fs.writeFileSync(configYolu, JSON.stringify(zc));
-    r = cli(argular, ortam);
-    assert.equal(r.status, 0, r.stderr);
-  }
-  yedekler = yedekListesi();
-  assert.equal(yedekler.length, 2);
-  assert.equal(yedekler[1].icerik.includes('"timeoutMs":3'), true);
-  assert.equal(yedekler[0].icerik.includes('"timeoutMs":2'), true);
+  const zc = JSON.parse(fs.readFileSync(configYolu, 'utf8'));
+  zc.mcp.servers.serena.timeoutMs = 2;
+  fs.writeFileSync(configYolu, JSON.stringify(zc));
+  r = cli(argular, ortam);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.existsSync(path.join(ortam.kok, 'yedek')), false);
 
   const manifest = JSON.parse(fs.readFileSync(path.join(ortam.kok, 'kurulum.json'), 'utf8'));
   assert.equal(manifest.dosyalar.length, 8);
-  assert.equal(manifest.yedekler.length, 3);
+  assert.deepEqual(manifest.yedekler, []);
 });
 
 test('CLI: geçersiz platform çıkış 2; çözülemeyen komut çıkış 1; hiçbir şey yazılmaz', (t) => {

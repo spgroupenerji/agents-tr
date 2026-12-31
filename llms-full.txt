@@ -4453,7 +4453,6 @@ import {
 } from './mcp-tarifleri.mjs';
 import { ANTIGRAVITY_KURAL_SINIRI_BAYT, anayasayaBenziyor, antigravityKuralBirlestir, antigravityKuralBol, kuralDosyasiAyrist, kuralDosyasiKur } from './kural-sozlesme.mjs';
 
-const YEDEK_SINIRI = 2;
 const KURAL_BLOK_ADI = 'agents-tr:tools';
 const FASTSH_BLOK_BASI = '<!-- fastsh:start -->';
 const FASTSH_ENFORCE_ADI = 'fastsh-enforce';
@@ -4690,39 +4689,6 @@ export function atomicYaz(yol, metin) {
   }
 }
 
-function yedekDami(tarih = new Date()) {
-  const iki = (sayi) => String(sayi).padStart(2, '0');
-  return tarih.getFullYear() + iki(tarih.getMonth() + 1) + iki(tarih.getDate()) + '-' + iki(tarih.getHours()) + iki(tarih.getMinutes()) + iki(tarih.getSeconds());
-}
-
-function yedekleriKirp(kok, ad, enCok) {
-  const kokYedek = path.join(kok, 'yedek');
-  if (!fs.existsSync(kokYedek)) return;
-  const damgalar = fs.readdirSync(kokYedek).sort().reverse();
-  const saklanan = [];
-  for (const damga of damgalar) {
-    const dosya = path.join(kokYedek, damga, ad);
-    if (!fs.existsSync(dosya)) continue;
-    if (saklanan.length < enCok) saklanan.push(dosya);
-    else fs.rmSync(dosya, { force: true });
-  }
-  for (const damga of damgalar) {
-    const dizin = path.join(kokYedek, damga);
-    if (fs.existsSync(dizin) && fs.readdirSync(dizin).length === 0) fs.rmdirSync(dizin);
-  }
-}
-
-// Yalnız önceden var olan dosya yedeklenir: <kok>/yedek/<damga>/<platform>__<dosya adı>; hedef başına en yeni 2 saklanır.
-function yedekle(kok, damga, yol, platform) {
-  const dizin = path.join(kok, 'yedek', damga);
-  fs.mkdirSync(dizin, { recursive: true });
-  const ad = platform + '__' + path.basename(yol);
-  const yedekYolu = path.join(dizin, ad);
-  fs.copyFileSync(yol, yedekYolu);
-  yedekleriKirp(kok, ad, YEDEK_SINIRI);
-  return yedekYolu;
-}
-
 // Kanca, args dizisiyle ya da ZCode biçimindeki tek komut dizgisiyle tanınır; ikisinde de context-mode yolu geçer.
 function contextModeKancasiVar(events) {
   const gruplar = [];
@@ -4761,16 +4727,10 @@ function kuralOgesiniDogrula(oge) {
   return tekrar.durum === 'ayni' ? '' : 'Kural dosyası yazım sonrası hedefe eşit değil: ' + oge.yol;
 }
 
-function kuralDosyaYaz(yol, tur, platform, icerik, { kok, damga, yedekler, yazilan }) {
+function kuralDosyaYaz(yol, tur, platform, icerik, { yazilan }) {
   const mevcutVar = fs.existsSync(yol);
-  let yedekYolu = '';
-  if (mevcutVar) {
-    yedekYolu = yedekle(kok, damga, yol, platform);
-    yedekler.push({ damga, platform, dosya: path.basename(yol), yedek: yedekYolu });
-  }
   atomicYaz(yol, icerik);
   yazilan.push({ platform, tur, durum: mevcutVar ? 'guncelleme' : 'ekleme', yol });
-  return yedekYolu;
 }
 
 function kuralParcaliUygula(oge, hedefMetin, durum) {
@@ -4780,15 +4740,11 @@ function kuralParcaliUygula(oge, hedefMetin, durum) {
   const anaDegisti = mevcutAna !== bol.ana;
   const ekDegisti = mevcutEk !== bol.ek && Boolean(bol.ek);
   if (!anaDegisti && !ekDegisti) return;
-  let yedekYolu = '';
-  if (anaDegisti) yedekYolu = kuralDosyaYaz(oge.yol, oge.tur, oge.platform, bol.ana, durum);
-  if (ekDegisti) {
-    const ekYedek = kuralDosyaYaz(oge.ekYol, 'ekKural', oge.platform, bol.ek, durum);
-    if (!yedekYolu) yedekYolu = ekYedek;
-  }
+  if (anaDegisti) kuralDosyaYaz(oge.yol, oge.tur, oge.platform, bol.ana, durum);
+  if (ekDegisti) kuralDosyaYaz(oge.ekYol, 'ekKural', oge.platform, bol.ek, durum);
   durum.yazilanOgeler.push(oge);
   const sorun = ogeyiDogrula(oge);
-  if (sorun) durum.dogrulama.push({ yol: oge.yol, yedek: yedekYolu, mesaj: sorun });
+  if (sorun) durum.dogrulama.push({ yol: oge.yol, mesaj: sorun });
 }
 
 function kuralYoluOku(oge) {
@@ -5009,10 +4965,8 @@ export function uygula(plan, baglam = {}) {
     const yol = path.join(kok, ...parca.split('/'));
     if (!fs.existsSync(yol)) throw new Error('Önkoşul betiği bulunamadı: ' + parca + ' (aranan: ' + yol + ') — uygula hiçbir şeye yazmadı');
   }
-  const damga = yedekDami();
   const yazilan = [];
   const yazilanOgeler = [];
-  const yedekler = [];
   const atlanan = [];
   const dogrulama = [];
   for (const oge of plan.ogeler) {
@@ -5026,7 +4980,7 @@ export function uygula(plan, baglam = {}) {
       hedefMetin = hesap.metin;
       notlar = hesap.notlar;
       if (oge.ekYol && durum !== 'atlandi') {
-        kuralParcaliUygula(oge, hedefMetin, { kok, damga, yedekler, yazilan, yazilanOgeler, dogrulama });
+        kuralParcaliUygula(oge, hedefMetin, { yazilan, yazilanOgeler, dogrulama });
         continue;
       }
     } else {
@@ -5052,14 +5006,11 @@ export function uygula(plan, baglam = {}) {
       atlanan.push({ platform: oge.platform, tur: oge.tur, yol: oge.yol, notlar });
       continue;
     }
-    let yedekYolu = '';
-    if (mevcutVar) yedekYolu = yedekle(kok, damga, oge.yol, oge.platform);
     atomicYaz(oge.yol, hedefMetin);
     yazilan.push({ platform: oge.platform, tur: oge.tur, durum, yol: oge.yol });
     yazilanOgeler.push(oge);
-    if (yedekYolu) yedekler.push({ damga, platform: oge.platform, dosya: path.basename(oge.yol), yedek: yedekYolu });
     const sorun = ogeyiDogrula(oge);
-    if (sorun) dogrulama.push({ yol: oge.yol, yedek: yedekYolu, mesaj: sorun });
+    if (sorun) dogrulama.push({ yol: oge.yol, mesaj: sorun });
   }
   kurulumGuncelle(kok, (manifest) => {
     if (plan.surum) manifest.surum = plan.surum;
@@ -5072,11 +5023,8 @@ export function uygula(plan, baglam = {}) {
     manifest.sunucular = sunucular.filter((kayit) => !kaldirilanSunucular.has(kayit.ad));
     manifest.dosyalar = dosyalar;
     manifest.kancalar = kancalar;
-    for (const yedek of yedekler) {
-      if (!manifest.yedekler.some((kayit) => kayit.damga === yedek.damga && kayit.yedek === yedek.yedek)) manifest.yedekler.push(yedek);
-    }
   });
-  return { kok, damga, yazilan, yedekler, atlanan, dogrulama };
+  return { kok, yazilan, atlanan, dogrulama };
 }
 
 function manifestNormalle(manifest) {
@@ -5151,12 +5099,11 @@ function planYaz(plan, yaz) {
 
 function uygulaYaz(sonuc, yaz, maskeListesi) {
   for (const oge of sonuc.yazilan) yaz('Yazıldı: ' + oge.platform + ' ' + oge.tur + ' (' + oge.durum + ') — ' + oge.yol);
-  for (const yedek of sonuc.yedekler) yaz('Yedeklendi: ' + yedek.yedek);
   for (const atlanan of sonuc.atlanan) {
     yaz('Atlandı: ' + atlanan.platform + ' ' + atlanan.tur + ' — ' + atlanan.yol + (atlanan.notlar.length ? ' (' + atlanan.notlar.join('; ') + ')' : ''));
   }
   for (const hata of sonuc.dogrulama) {
-    console.error(maskeleMetin('Doğrulama hatası: ' + hata.mesaj + (hata.yedek ? ' — yedek: ' + hata.yedek : ''), maskeListesi));
+    console.error(maskeleMetin('Doğrulama hatası: ' + hata.mesaj, maskeListesi));
   }
   yaz('Doğrulama: ' + (sonuc.dogrulama.length ? 'başarısız' : 'tamam') + ' — yazılan dosya: ' + sonuc.yazilan.length + ', atlanan: ' + sonuc.atlanan.length);
   yaz('Manifest güncellendi: ' + path.join(sonuc.kok, 'kurulum.json'));
