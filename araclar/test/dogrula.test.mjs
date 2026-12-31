@@ -773,11 +773,11 @@ test('boş JSON: 0 baytlık yapılandırma bilgi, bozuk JSON hatadır', (t) => {
   assert.match(bozuk.cikti, /Antigravity: yapılandırma çözülemedi/);
 });
 
-// Tek açık gerçek-depo testi: yayın etiketi + surum.txt depo sahibi commit + tag yapınca yeşil olur.
+// Tek açık gerçek-depo testi: yayın etiketi depo sahibi commit + tag yapınca yeşil olur.
 test('depo yayın bütünlüğü: damga, katalog ve etiket eşleşir', () => {
   const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs')], { cwd: KOK, encoding: 'utf8' });
   const cikti = (sonuc.stdout + sonuc.stderr).replace(/\r/g, '');
-  assert.equal(sonuc.status, 0, 'Gerçek depo doğrulaması geçmedi (yayın etiketi ve surum.txt oluşturulunca yeşil olur):\n' + cikti.slice(0, 2000));
+  assert.equal(sonuc.status, 0, 'Gerçek depo doğrulaması geçmedi (yayın etiketi oluşturulunca yeşil olur):\n' + cikti.slice(0, 2000));
 });
 
 test('gizli tarama: izlenen dosyadaki yüksek güvenli token hatadır', () => {

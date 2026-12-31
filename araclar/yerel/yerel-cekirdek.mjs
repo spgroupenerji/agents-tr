@@ -407,38 +407,78 @@ function kararSatiriCikar(govde) {
   return ilk ? ilk.trim().replace(/^[-*]\s*/, '').trim() : '';
 }
 
+function yamlAlanOku(ust, ad) {
+  const m = ust.match(new RegExp('^' + ad + '\\s*:\\s*(.+)$', 'm'));
+  return m ? tirnakTemizle(m[1]) : '';
+}
+
+// Çok satırlı YAML listesini (`touches:`) ya da satır içi değeri tek dizgeye çevirir.
+function yamlListeOku(ust, ad) {
+  const satirlar = ust.split('\n');
+  const bas = satirlar.findIndex((s) => new RegExp('^' + ad + '\\s*:').test(s));
+  if (bas < 0) return '';
+  const ilk = satirlar[bas].replace(new RegExp('^' + ad + '\\s*:'), '').trim();
+  const degerler = [];
+  if (ilk) {
+    if (ilk.startsWith('[') && ilk.endsWith(']')) degerler.push(...ilk.slice(1, -1).split(',').map((x) => tirnakTemizle(x)));
+    else degerler.push(tirnakTemizle(ilk));
+  }
+  for (let i = bas + 1; i < satirlar.length; i++) {
+    const satir = satirlar[i];
+    if (/^\s*-\s+/.test(satir)) degerler.push(tirnakTemizle(satir.replace(/^\s*-\s+/, '')));
+    else if (satir.trim() && !/^\s/.test(satir)) break;
+  }
+  return degerler.filter(Boolean).join(', ');
+}
+
 function ogrenmeDosyasiOku(yol, dosya, kapsam) {
   let ham;
   try { ham = fs.readFileSync(yol, 'utf8').replace(/\r\n?/g, '\n'); } catch { return null; }
   const fm = ham.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!fm) return null;
-  const alan = (ad) => {
-    const m = fm[1].match(new RegExp('^' + ad + '\\s*:\\s*(.+)$', 'm'));
-    return m ? tirnakTemizle(m[1]) : '';
-  };
-  const baslik = alan('title');
+  const baslik = yamlAlanOku(fm[1], 'title');
   if (!baslik) return null;
-  const durum = alan('status') || 'active';
   const govde = fm[2].trim();
-  const tarih = (dosya.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+  const kind = yamlAlanOku(fm[1], 'kind');
   return {
-    id: alan('id'),
+    id: yamlAlanOku(fm[1], 'id'),
     dosya,
     kapsam,
-    tarih,
+    tarih: (dosya.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || '',
     baslik,
-    durum,
-    replaces: alan('replaces'),
-    touches: alan('touches'),
+    durum: yamlAlanOku(fm[1], 'status') || 'active',
+    standing: yamlAlanOku(fm[1], 'standing') === 'true' || kind === 'guardrail',
+    kind,
+    replaces: yamlAlanOku(fm[1], 'replaces'),
+    touches: yamlListeOku(fm[1], 'touches'),
     karar: kararSatiriCikar(govde),
     govde
   };
 }
 
+function kaliciKayitMi(k) {
+  return k.standing || /^\[?kalici\b/.test(turkceKatla(k.baslik).trim());
+}
+
+function kaliciSiraKarsilastir(a, b) {
+  return (Number(kaliciKayitMi(b)) - Number(kaliciKayitMi(a))) || b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya);
+}
+
+function ogrenmeSorguFiltrele(kayitlar, sorgu) {
+  const katliSorgu = turkceKatla(sorgu).trim();
+  if (!katliSorgu) return kayitlar;
+  const kelimeler = katliSorgu.split(/\s+/).filter(Boolean);
+  return kayitlar.filter((k) => {
+    const hedef = turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' '));
+    return kelimeler.every((kelime) => hedef.includes(kelime));
+  });
+}
+
 function ogrenmeSatiri(kayit) {
   const hamKarar = kayit.karar.replace(/\s+/g, ' ').trim();
   const karar = hamKarar.length > OGRENME_KARAR_SINIRI ? hamKarar.slice(0, OGRENME_KARAR_SINIRI - 1).trimEnd() + '…' : hamKarar;
-  return '- [' + kayit.kapsam + '] ' + kayit.baslik + (karar ? ': ' + karar : '');
+  const isaret = kayit.standing ? ' [always-follow]' : '';
+  return '- [' + kayit.kapsam + ']' + isaret + ' ' + kayit.baslik + (karar ? ': ' + karar : '');
 }
 
 function ogrenmeListesiniSinirla(kayitlar, maksBayt) {
@@ -447,7 +487,7 @@ function ogrenmeListesiniSinirla(kayitlar, maksBayt) {
   for (let i = 0; i < kayitlar.length; i++) {
     const satir = ogrenmeSatiri(kayitlar[i]);
     const kalan = kayitlar.length - i - 1;
-    const dipnot = kalan > 0 ? '\n(+' + kalan + ' diğer; trail eylem="oku" ile ara)' : '';
+    const dipnot = kalan > 0 ? '\n(+' + kalan + ' diğer; trail eylem="oku" sorgu="..." ya da tam: true ile oku)' : '';
     const ekBayt = Buffer.byteLength((satirlar.length ? '\n' : '') + satir, 'utf8');
     if (boyut + ekBayt + Buffer.byteLength(dipnot, 'utf8') > maksBayt) {
       if (!satirlar.length) {
@@ -455,7 +495,7 @@ function ogrenmeListesiniSinirla(kayitlar, maksBayt) {
         satirlar.push(kesik + '…');
       }
       const ekKalan = kayitlar.length - satirlar.length;
-      if (ekKalan > 0) satirlar.push('(+' + ekKalan + ' diğer; trail eylem="oku" ile ara)');
+      if (ekKalan > 0) satirlar.push('(+' + ekKalan + ' diğer; trail eylem="oku" sorgu="..." ya da tam: true ile oku)');
       return { metin: satirlar.join('\n'), gosterilen: satirlar.filter((s) => s.startsWith('- ')).length, kesildi: true };
     }
     satirlar.push(satir);
@@ -486,7 +526,7 @@ export function ogrenmeleriOku(dizin, { home = os.homedir(), sorgu = '', maksBay
   if (home) ekle(home, 'kişisel');
   const aktifler = kaynaklar.filter((k) => k.durum === 'active');
   const devralinanlar = new Set();
-  for (const k of aktifler) {
+  for (const k of kaynaklar) {
     if (!k.replaces) continue;
     for (const parca of k.replaces.split(',').map((s) => tirnakTemizle(s)).filter(Boolean)) {
       devralinanlar.add(parca);
@@ -495,16 +535,8 @@ export function ogrenmeleriOku(dizin, { home = os.homedir(), sorgu = '', maksBay
     }
   }
   let gunceller = aktifler.filter((k) => !devralinanlar.has(k.id) && !devralinanlar.has(k.dosya) && !devralinanlar.has(path.basename(k.dosya, '.md')));
-  const kaliciMi = (k) => /^\[?kalici\b/.test(turkceKatla(k.baslik).trim());
-  gunceller.sort((a, b) => (Number(kaliciMi(b)) - Number(kaliciMi(a))) || b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya));
-  const katliSorgu = turkceKatla(sorgu).trim();
-  if (katliSorgu) {
-    const kelimeler = katliSorgu.split(/\s+/).filter(Boolean);
-    gunceller = gunceller.filter((k) => {
-      const hedef = turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' '));
-      return kelimeler.every((kelime) => hedef.includes(kelime));
-    });
-  }
+  gunceller.sort(kaliciSiraKarsilastir);
+  gunceller = ogrenmeSorguFiltrele(gunceller, sorgu);
   const sinirli = ogrenmeListesiniSinirla(gunceller, maksBayt);
   return { toplam: gunceller.length, gosterilen: sinirli.gosterilen, kesildi: sinirli.kesildi, kayitlar: gunceller, metin: sinirli.metin };
 }
@@ -611,9 +643,10 @@ async function trailGrafikUygula(baglam, eylem, istek, dizin, arac) {
 
 function trailOkuUygula(baglam, istek, dizin) {
   const sorgu = istegeBagliMetinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, null, 'geçersiz (en çok ' + GOREV_SINIRI + ' karakter, satır sonu yok)');
-  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OKU_BAYT;
+  const maksBayt = istek.tam === true ? Infinity : OGRENME_OKU_BAYT;
   const ozet = ogrenmeleriOku(dizin, { home: baglam.home || os.homedir(), sorgu, maksBayt });
-  return { arac: 'trail', eylem: 'oku', kod: 0, cikti: ozet.metin || 'Aktif öğrenme kaydı yok.' };
+  const bosMesaj = sorgu ? 'Sorguya uyan öğrenme kaydı yok.' : 'Aktif öğrenme kaydı yok.';
+  return { arac: 'trail', eylem: 'oku', kod: 0, cikti: ozet.metin || bosMesaj };
 }
 
 async function trailUygula(baglam, istek = {}) {
@@ -627,6 +660,7 @@ async function trailUygula(baglam, istek = {}) {
   if (eylem === 'not') {
     const argumanlar = ['note', '--title', metinAl(istek.baslik, 'baslik', BASLIK_SINIRI, true), '-m', metinAl(istek.metin, 'metin', METIN_SINIRI, true)];
     if (istek.kisisel === true) argumanlar.push('--personal');
+    if (istek.alwaysFollow === true) argumanlar.push('--always-follow');
     const touches = dokunmaAl(istek.touches);
     if (touches) argumanlar.push('--touches', touches);
     const replaces = devralinanAl(istek.replaces);

@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612311741"
+version: "v202612311802"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -90,9 +90,9 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anl
 - *Neden:* sadelik hata payını sıfıra indirir; gereksiz karmaşa hata yüzeyini büyütür; zaman en iyi sonucu verecek biçimde kullanılır.
 - *Nasıl:* anayasa 1.9'da ajan kuralı olarak bağlanır ve H-13 hedefiyle izlenir; her değişiklik "en iyi sonuca yaklaştırıyor mu, gereksiz karmaşa ekliyor mu?" süzgecinden geçirilir; gereksiz katman, ikinci yol ve süs eklenmez, eksik parça bırakılmaz.
 
-**İ-16 — Kullanıcının her kalıcı tercihi ve düzeltmesi aynı işte kurala dönüşür: Trail'de `KALICI:` öğrenmesine yazılır, repo belgesine işlenir ve sonraki oturumlarda uygulanır.** (A17; hedef: H-01, H-07, H-10)
+**İ-16 — Kullanıcının her kalıcı tercihi ve düzeltmesi aynı işte kurala dönüşür: Trail'de `standing`/`KALICI:` öğrenmesine yazılır, repo davranışını değiştiriyorsa repo belgesine işlenir ve sonraki oturumlarda uygulanır.** (A17; hedef: H-01, H-07, H-10)
 - *Neden:* konuşmada kalan ya da özetten düşen tercih her oturumda yeniden hatırlatılır; kendini besleyen yapı, tercihin kalıcı kayda ve davranışa dönüşmesiyle çalışır.
-- *Nasıl:* kalıcı tercih/düzeltme anında `trail not` ile `KALICI:` başlıklı öğrenme yazılır, eski kayıt `replaces` ile devralınır; repo davranışını değiştiren tercih aynı yayında repo kuralına/belgesine işlenir; oturum açılışı KALICI öğrenmeleri önce gösterir ve `trail oku` çok kelimeli AND araması yapar; yayın sonrası `agents-tr sync` her zaman çalıştırılır.
+- *Nasıl:* kalıcı tercih/düzeltme anında `trail not` `alwaysFollow: true` (`--always-follow`; yerel `standing`/`kind: guardrail`) ve `KALICI:` başlığıyla öğrenme yazılır, eski kayıt `replaces` ile devralınır; repo davranışını değiştiren tercih aynı yayında repo kuralına/belgesine işlenir; kancalı platformlarda (ZCode/Antigravity) oturum açılışı standing/KALICI öğrenmeleri önce gösterir, her platformda `trail oku` çok kelimeli AND araması yapar ve `tam: true` tüm listeyi verir; yayın sonrası `agents-tr sync` her zaman çalıştırılır.
 
 ## 3. Hedef başına dikkat noktası ve ders
 

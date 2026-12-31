@@ -351,6 +351,7 @@ export const ARACLAR = Object.freeze([
         baslik: { type: 'string', description: 'not için başlık (en çok 200 karakter)' },
         metin: { type: 'string', description: 'not için gövde: Decided / Tried and ruled out / Watch out' },
         kisisel: { type: 'boolean', description: 'not için: ~/.trail içinde tut, depoya yazma' },
+        alwaysFollow: { type: 'boolean', description: 'not için: kullanıcının her zaman geçerli kuralı (Trail --always-follow; standing/guardrail)' },
         touches: { type: 'string', description: 'not için virgülle ayrılmış dosya ya da file#Symbol bağlantıları (en çok 1000 karakter)' },
         replaces: { type: 'string', description: 'not için devraldığı eski öğrenme dosya adı (.trail/learnings/*.md)' },
         dizin: { type: 'string', description: 'depo kökü, mutlak yol; verilmezse çalışma dizini' },

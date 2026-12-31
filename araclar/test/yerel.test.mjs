@@ -193,25 +193,55 @@ test('ogrenmeleriOku ve trail oku: replaces zinciri, kapsam, Türkçe sorgu ve b
   fs.writeFileSync(path.join(repoOgr, '2026-12-23-arsiv.md'), '---\nid: l-arsiv\ntitle: "Arşiv"\nstatus: superseded\n---\nDecided: görünmemeli\n');
   fs.writeFileSync(path.join(kisiselOgr, '2026-12-24-kisisel.md'), '---\nid: l-kis\ntitle: "Kişisel tercih"\nstatus: active\n---\nDecided: kısa Türkçe yanıt ' + 'x'.repeat(2400) + '\n');
   fs.writeFileSync(path.join(repoOgr, 'bozuk.md'), 'frontmatter yok düz metin');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-18-standing.md'), '---\nid: l-standing\ntitle: "Standing kural"\nstatus: active\nkind: guardrail\nstanding: true\ntouches:\n  - araclar/ornek.mjs\n  - README.md\n---\nDecided: yerel standing kural\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-17-a.md'), '---\nid: l-a\ntitle: "Zincir A"\nstatus: active\nreplaces: l-b\n---\nDecided: a\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-16-b.md'), '---\nid: l-b\ntitle: "Zincir B"\nstatus: superseded\nreplaces: l-c\n---\nDecided: b\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-15-c.md'), '---\nid: l-c\ntitle: "Zincir C"\nstatus: active\n---\nDecided: c\n');
 
   const ozet = ogrenmeleriOku(repo, { home: ev, maksBayt: 2000 });
-  assert.equal(ozet.toplam, 3);
+  assert.equal(ozet.toplam, 5);
   assert.ok(Buffer.byteLength(ozet.metin, 'utf8') <= 2000);
   assert.match(ozet.metin.split('\n')[0], /KALICI:/);
-  assert.match(ozet.metin, /Yayın sonrası push/);
-  assert.doesNotMatch(ozet.metin, /Eski karar|Orta karar|Arşiv/);
+  assert.match(ozet.metin, /\[always-follow\] Standing kural/);
+  assert.ok(ozet.metin.indexOf('Standing kural') < ozet.metin.indexOf('Yayın sonrası push'));
+  assert.match(ozet.metin, /Zincir A/);
+  assert.doesNotMatch(ozet.metin, /Zincir B|Zincir C|Eski karar|Orta karar|Arşiv/);
 
   const aranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'yayin release' });
   assert.equal(aranan.toplam, 1);
   assert.match(aranan.metin, /release sonrası push/);
   const kaliciAranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'kalici zorunlu' });
   assert.equal(kaliciAranan.toplam, 1);
+  const dokunan = ogrenmeleriOku(repo, { home: ev, sorgu: 'araclar/ornek.mjs' });
+  assert.equal(dokunan.toplam, 1);
+  assert.match(dokunan.metin, /Standing kural/);
 
   const araclar = yerelAraclar({ home: ev, bul: sahte().bul, calistir: sahte().calistir });
   const sonuc = await araclar.trail({ eylem: 'oku', dizin: repo, sorgu: 'yayin release' });
   assert.equal(sonuc.kod, 0);
   assert.equal(sonuc.eylem, 'oku');
   assert.match(sonuc.cikti, /Yayın sonrası push/);
+});
+
+test('trail oku: tam: true tüm listeyi döndürür, kesilme notu yol gösterir, eşleşmeyen sorgu ayrı mesaj verir', async (t) => {
+  const ev = geciciDizin(t);
+  const repo = path.join(ev, 'repo');
+  const ogr = path.join(repo, '.trail', 'learnings');
+  fs.mkdirSync(ogr, { recursive: true });
+  for (let i = 0; i < 30; i++) {
+    fs.writeFileSync(path.join(ogr, '2026-12-31-k' + i + '.md'), '---\nid: l-k' + i + '\ntitle: "Kayıt ' + i + ' ' + 'a'.repeat(200) + '"\nstatus: active\n---\nDecided: govde\n');
+  }
+  const araclar = yerelAraclar({ home: ev, bul: sahte().bul, calistir: sahte().calistir });
+  const varsayilan = await araclar.trail({ eylem: 'oku', dizin: repo });
+  assert.ok(Buffer.byteLength(varsayilan.cikti, 'utf8') <= 6000);
+  assert.match(varsayilan.cikti, /trail eylem="oku" sorgu="\.\.\." ya da tam: true ile oku/);
+  const tam = await araclar.trail({ eylem: 'oku', dizin: repo, tam: true });
+  assert.match(tam.cikti, /Kayıt 0 /);
+  assert.match(tam.cikti, /Kayıt 29 /);
+  assert.doesNotMatch(tam.cikti, /diğer;/);
+  const yok = await araclar.trail({ eylem: 'oku', dizin: repo, sorgu: 'olmayan-kelime' });
+  assert.match(yok.cikti, /Sorguya uyan öğrenme kaydı yok/);
+  assert.doesNotMatch(yok.cikti, /Aktif öğrenme kaydı yok/);
 });
 
 test('trail grafik eylemleri: sıcak callTool önbelleklenir, hata/eksikte CLI yedeğine düşer', async (t) => {
@@ -320,6 +350,9 @@ test('trail: kontrol ve not doğru argümanlarla çalışır, bilinmeyen eylem r
   const s2 = sahte([{ cikti: 'yazildi' }]);
   await yerelAraclar(s2).trail({ eylem: 'not', baslik: 'Karar', metin: 'Gövde', kisisel: true, dizin: os.tmpdir() });
   assert.deepEqual(s2.komutlar[0], ['/sahte/trail', 'note', '--title', 'Karar', '-m', 'Gövde', '--personal', os.tmpdir()]);
+  const s3 = sahte([{ cikti: 'yazildi' }]);
+  await yerelAraclar(s3).trail({ eylem: 'not', baslik: 'Kural', metin: 'Gövde', alwaysFollow: true, dizin: os.tmpdir() });
+  assert.deepEqual(s3.komutlar[0], ['/sahte/trail', 'note', '--title', 'Kural', '-m', 'Gövde', '--always-follow', os.tmpdir()]);
   await assert.rejects(yerelAraclar(sahte()).trail({ eylem: 'yok_boyle', dizin: os.tmpdir() }), /eylemi geçersiz/);
 });
 
