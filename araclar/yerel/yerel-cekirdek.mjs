@@ -30,6 +30,7 @@ const TRAIL_GRAFIK_ARACLARI = Object.freeze({
   cagri: 'trail_trace_calls'
 });
 export const OGRENME_OZET_BAYT = 2000;
+export const OGRENME_OKU_BAYT = 6000;
 const OGRENME_KARAR_SINIRI = 180;
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 // Kod dosyası uzantıları: düzen kapısı ve belge-only test kapısı aynı kümeyi kullanır.
@@ -494,10 +495,15 @@ export function ogrenmeleriOku(dizin, { home = os.homedir(), sorgu = '', maksBay
     }
   }
   let gunceller = aktifler.filter((k) => !devralinanlar.has(k.id) && !devralinanlar.has(k.dosya) && !devralinanlar.has(path.basename(k.dosya, '.md')));
-  gunceller.sort((a, b) => (b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya)));
+  const kaliciMi = (k) => /^\[?kalici\b/.test(turkceKatla(k.baslik).trim());
+  gunceller.sort((a, b) => (Number(kaliciMi(b)) - Number(kaliciMi(a))) || b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya));
   const katliSorgu = turkceKatla(sorgu).trim();
   if (katliSorgu) {
-    gunceller = gunceller.filter((k) => turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' ')).includes(katliSorgu));
+    const kelimeler = katliSorgu.split(/\s+/).filter(Boolean);
+    gunceller = gunceller.filter((k) => {
+      const hedef = turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' '));
+      return kelimeler.every((kelime) => hedef.includes(kelime));
+    });
   }
   const sinirli = ogrenmeListesiniSinirla(gunceller, maksBayt);
   return { toplam: gunceller.length, gosterilen: sinirli.gosterilen, kesildi: sinirli.kesildi, kayitlar: gunceller, metin: sinirli.metin };
@@ -605,7 +611,7 @@ async function trailGrafikUygula(baglam, eylem, istek, dizin, arac) {
 
 function trailOkuUygula(baglam, istek, dizin) {
   const sorgu = istegeBagliMetinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, null, 'geçersiz (en çok ' + GOREV_SINIRI + ' karakter, satır sonu yok)');
-  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OZET_BAYT;
+  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OKU_BAYT;
   const ozet = ogrenmeleriOku(dizin, { home: baglam.home || os.homedir(), sorgu, maksBayt });
   return { arac: 'trail', eylem: 'oku', kod: 0, cikti: ozet.metin || 'Aktif öğrenme kaydı yok.' };
 }

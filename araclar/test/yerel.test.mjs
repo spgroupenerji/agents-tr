@@ -187,6 +187,7 @@ test('ogrenmeleriOku ve trail oku: replaces zinciri, kapsam, Türkçe sorgu ve b
   fs.mkdirSync(repoOgr, { recursive: true });
   fs.mkdirSync(kisiselOgr, { recursive: true });
   fs.writeFileSync(path.join(repoOgr, '2026-12-20-eski.md'), '---\nid: l-eski\ntitle: "Eski karar"\nstatus: active\n---\nDecided: eski karar metni\n');
+  fs.writeFileSync(path.join(repoOgr, '2026-12-19-kalici.md'), '---\nid: l-kalici\ntitle: "KALICI: Her zaman uygulanan kural"\nstatus: active\n---\nDecided: zorunlu tercih\n');
   fs.writeFileSync(path.join(repoOgr, '2026-12-21-orta.md'), '---\nid: l-orta\ntitle: "Orta karar"\nstatus: active\nreplaces: l-eski\n---\nDecided: orta karar metni\n');
   fs.writeFileSync(path.join(repoOgr, '2026-12-22-yeni.md'), '---\nid: l-yeni\ntitle: "Yayın sonrası push"\nstatus: active\nreplaces: 2026-12-21-orta.md\n---\nDecided: agents-tr release sonrası push her zaman yapılır\n');
   fs.writeFileSync(path.join(repoOgr, '2026-12-23-arsiv.md'), '---\nid: l-arsiv\ntitle: "Arşiv"\nstatus: superseded\n---\nDecided: görünmemeli\n');
@@ -194,17 +195,20 @@ test('ogrenmeleriOku ve trail oku: replaces zinciri, kapsam, Türkçe sorgu ve b
   fs.writeFileSync(path.join(repoOgr, 'bozuk.md'), 'frontmatter yok düz metin');
 
   const ozet = ogrenmeleriOku(repo, { home: ev, maksBayt: 2000 });
-  assert.equal(ozet.toplam, 2);
+  assert.equal(ozet.toplam, 3);
   assert.ok(Buffer.byteLength(ozet.metin, 'utf8') <= 2000);
+  assert.match(ozet.metin.split('\n')[0], /KALICI:/);
   assert.match(ozet.metin, /Yayın sonrası push/);
   assert.doesNotMatch(ozet.metin, /Eski karar|Orta karar|Arşiv/);
 
-  const aranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'yayin sonrasi' });
+  const aranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'yayin release' });
   assert.equal(aranan.toplam, 1);
   assert.match(aranan.metin, /release sonrası push/);
+  const kaliciAranan = ogrenmeleriOku(repo, { home: ev, sorgu: 'kalici zorunlu' });
+  assert.equal(kaliciAranan.toplam, 1);
 
   const araclar = yerelAraclar({ home: ev, bul: sahte().bul, calistir: sahte().calistir });
-  const sonuc = await araclar.trail({ eylem: 'oku', dizin: repo, sorgu: 'push' });
+  const sonuc = await araclar.trail({ eylem: 'oku', dizin: repo, sorgu: 'yayin release' });
   assert.equal(sonuc.kod, 0);
   assert.equal(sonuc.eylem, 'oku');
   assert.match(sonuc.cikti, /Yayın sonrası push/);
@@ -265,10 +269,12 @@ test('kancaCiktisi ve --talimat: aktif öğrenmeleri ekler, Antigravity injectSt
   const ogr = path.join(koku, '.trail', 'learnings');
   fs.mkdirSync(ogr, { recursive: true });
   fs.writeFileSync(path.join(ogr, '2026-12-26-push.md'), '---\nid: l-push\ntitle: "Push kuralı"\nstatus: active\n---\nDecided: release sonrası push her zaman yapılır\n');
+  fs.writeFileSync(path.join(ogr, '2026-12-01-kalici.md'), '---\nid: l-kalici\ntitle: "KALICI: Kalıcı tercih"\nstatus: active\n---\nDecided: her zaman uygulanır\n');
   const agCikti = kancaCiktisi({ hookEventName: 'SessionStart', workspacePaths: [koku], conversationId: 'ag-1' }, { home: ev, bul: sahteAracBul(['trail']) });
   assert.equal(agCikti.platform, 'antigravity');
   assert.match(agCikti.additionalContext, /## Aktif kararlar \(\.trail\/learnings\)/);
   assert.match(agCikti.additionalContext, /Push kuralı/);
+  assert.ok(agCikti.additionalContext.indexOf('KALICI: Kalıcı tercih') < agCikti.additionalContext.indexOf('Push kuralı'));
   assert.equal(talimatYinelemeHatasi(agCikti.additionalContext), '');
 
   const betik = path.join(KOK, 'araclar', 'yerel', 'yerel-araclar.mjs');

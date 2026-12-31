@@ -1,6 +1,6 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612311531"
+version: "v202612311741"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
@@ -28,7 +28,7 @@ version: "v202612311531"
 
 ## 2. Sahibin ilkeleri
 
-Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09; 2026-12-20 ekleri; A13, A14, A15 ve A16 özetleri). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
+Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09; 2026-12-20 ekleri; A13, A14, A15, A16 ve A17 özetleri). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
 
 **İ-01 — Her araç, upstream'inin önerdiği kurulumla ve en güncel kararlı sürümüyle entegre edilir.** (A1; hedef: H-02…H-09)
 - *Neden:* "yalnız MCP" resmî parçaları (kural, beceri, kanca) söktü: fastsh kancasız iki oturumda hiç kullanılmadı, Serena'nın kancaları hiç kurulmadı, Trail'in ana sorgusu ajan yüzeyinde yoktu.
@@ -72,9 +72,9 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anl
 - *Neden:* proje bazlı kurulan araçları ve kullanıcının kendi proje kurallarını biz kontrol edemeyiz; yapımız onlarla çakışmamalı ve birbirinin işini yapan ikinci yüzey açmamalıdır.
 - *Nasıl:* rol başına tek sahip; aynı soruya ikinci araç çağrılmaz; yerel köprü ripwire ve Trail öğrenmesi için tek yüzey; proje katalogları global kuruluma girmez, yalnız açık proje isteğiyle kurulur; kurulum bilgi yolu ajanın kendi güncel becerisi → resmî doküman → 15-dokumantasyon bağlantısıdır.
 
-**İ-12 — En iyi sonuç her zaman hedeftir; daha iyi kanıtlanan sonuç neyse yapı, belge, kural ve araçlar ona revize edilir; ödün verilmez, borç bırakılmaz ve her kapanan yayın push edilir.** (A13; hedef: H-01, H-10, H-11)
+**İ-12 — En iyi sonuç her zaman hedeftir; daha iyi kanıtlanan sonuç neyse yapı, belge, kural ve araçlar ona revize edilir; ödün verilmez, borç bırakılmaz ve her kapanan yayın push edilip kurulu makineye sync edilir.** (A13; hedef: H-01, H-10, H-11)
 - *Neden:* "şimdilik yeterli" diye donan yapı sessiz borç biriktirir; daha iyi bir yol kanıtlandığında onu ertelemek veya dokunmamak işi eksik bırakır; kabul edilen sonucun kalıcı olması için yayınlanmış olması gerekir.
-- *Nasıl:* her değişiklik "en iyi sonuca yaklaştırıyor mu, borç bırakıyor mu?" sorusuyla değerlendirilir; her açık borç ya aynı işte kapatılır ya da gerekçeli karar kaydına bağlanır; daha iyi yöntem, araç, kanıt veya ölçüm çıkınca ilgili belge, envanter, kural bloku ve testler aynı yayında revize edilir; yayın damga + katalog satırı + release tag ile uzak repoya push edilir; kapanışta kanıt (komut, çıktı, tarih) ve varsa kalan karar açıkça yazılır.
+- *Nasıl:* her değişiklik "en iyi sonuca yaklaştırıyor mu, borç bırakıyor mu?" sorusuyla değerlendirilir; her açık borç ya aynı işte kapatılır ya da gerekçeli karar kaydına bağlanır; daha iyi yöntem, araç, kanıt veya ölçüm çıkınca ilgili belge, envanter, kural bloku ve testler aynı yayında revize edilir; yayın damga + katalog satırı + release tag ile uzak repoya push edilir ve aynı damgayla `agents-tr sync` ile bu makineye uygulanır; kapanışta kanıt (komut, çıktı, tarih) ve varsa kalan karar açıkça yazılır.
 
 **İ-13 — Yerel düzeltme repoya işlenmeden kapanmaz; aynı kurulum her makinede aynı sonucu verir.** (A14; hedef: H-10, H-11)
 - *Neden:* bir makinede elle yapılan yapılandırma/araç düzeltmesi repo kurulum protokolüne, yazıcı betiğe veya izlenen belgeye işlenmezse başka makinede kurulum aynı yapıyı üretmez; "bende çalışıyor" kurulum sözleşmesini bozar ve açık borç bırakır.
@@ -89,6 +89,10 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anl
 **İ-15 — Her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir; her projede alanının zirvesinde, hatasız ve en iyi ürün ortaya konur.** (A16; hedef: H-01, H-10, H-13)
 - *Neden:* sadelik hata payını sıfıra indirir; gereksiz karmaşa hata yüzeyini büyütür; zaman en iyi sonucu verecek biçimde kullanılır.
 - *Nasıl:* anayasa 1.9'da ajan kuralı olarak bağlanır ve H-13 hedefiyle izlenir; her değişiklik "en iyi sonuca yaklaştırıyor mu, gereksiz karmaşa ekliyor mu?" süzgecinden geçirilir; gereksiz katman, ikinci yol ve süs eklenmez, eksik parça bırakılmaz.
+
+**İ-16 — Kullanıcının her kalıcı tercihi ve düzeltmesi aynı işte kurala dönüşür: Trail'de `KALICI:` öğrenmesine yazılır, repo belgesine işlenir ve sonraki oturumlarda uygulanır.** (A17; hedef: H-01, H-07, H-10)
+- *Neden:* konuşmada kalan ya da özetten düşen tercih her oturumda yeniden hatırlatılır; kendini besleyen yapı, tercihin kalıcı kayda ve davranışa dönüşmesiyle çalışır.
+- *Nasıl:* kalıcı tercih/düzeltme anında `trail not` ile `KALICI:` başlıklı öğrenme yazılır, eski kayıt `replaces` ile devralınır; repo davranışını değiştiren tercih aynı yayında repo kuralına/belgesine işlenir; oturum açılışı KALICI öğrenmeleri önce gösterir ve `trail oku` çok kelimeli AND araması yapar; yayın sonrası `agents-tr sync` her zaman çalıştırılır.
 
 ## 3. Hedef başına dikkat noktası ve ders
 
@@ -192,3 +196,5 @@ Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler ko
 - **A15** (İ-14; 2026-12-26 anlatımından özet) Farklı oturumlarda bulunan sorunları en doğru ve mantıklı biçimde çözelim; gereksiz mühendislik yaptıysak, fazla yapılar kurduysak bunları tespit edip daha sade, daha kararlı çözümlere geçelim. Karmaşa arttıkça hata artıyor; bunu önleyelim ve bundan sonra dikkat edelim.
 
 - **A16** (İ-15; 2026-12-31 anlatımından özet) Önceliğimiz her zaman en üst düzey kalite ve kusursuz sonuçtur; gereksiz karmaşadan arındırılmış, yalın ama eksiksiz ürünler geliştiririz, çünkü sadelik hata payını sıfıra indirir. Her projede alanının zirvesinde, hatasız ve en iyi ürünü ortaya koymak için çalışır, zamanı en iyi sonucu alacak şekilde kullanırız; bu vazgeçilmez değer ajanın zihninde, düşüncesinde ve yapısında olmalıdır.
+
+- **A17** (İ-16; 2026-12-31 anlatımından özet) "agents-tr sync çalıştırayım mı?" diye her seferinde sorulmamalı; evet, bu her zaman çalıştırılsın ve sonraki oturumlarda da uygulansın. Ajan her böyle dediğim noktayı hatırlamalı; Trail ile doğru şekilde kaydedip tekrar kullanacak yapıda olmalı ve her yaptığı işte kendini bir üst seviyeye çıkartmalı; sürekli kendini besleyen, geliştiren bir repo yapısı kurduk, bu sonucu almak istiyoruz.

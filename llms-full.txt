@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202612310357 | AGENTS-en=v202612311531 | README=v202612311531
+Sürümler: KURULUM=v202612310357 | AGENTS-en=v202612311531 | README=v202612311741
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -257,7 +257,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612311531"
+version: "v202612311741"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -544,6 +544,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 - Anayasa tek dosya ve tek kaynak; derleme, paketleme ya da çalışma zamanı bağımlılığı yoktur
 - Doğruluk, güvenlik ve kanıt önceliği; token ekonomisi, bağlam mühendisliği ve sıfır ölü kod disiplini
 - Kalite ve yalınlık: Her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; gereksiz karmaşadan arındırılmış, yalın ama eksiksiz ürün geliştirilir; sadelik hata payını sıfıra indirir, zaman en iyi sonucu verecek biçimde kullanılır
+- Kullanıcı tercihleri kalıcı kurala dönüşür: her kalıcı tercih ve düzeltme Trail'de `KALICI:` öğrenmesine ve repo kuralına işlenir; oturum açılışında önce gösterilir ve sonraki oturumlarda uygulanır
 - Kurulum **plan → onay → uygula**: kullanıcı açıkça istemedikçe onay alınmadan dosyaya yazılmaz
 - Proje ayrımı: yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi global kurulur; `03`, `05`–`12` bölüm linki + "kur" dendiğinde proje bazlı kurulur, global kurulum yalnız açık "global kur" ya da `agents-tr init` ile yapılır
 - Güncel kararlı sürüm kurulumda resmî kaynaktan çözülür; MCP komut yolu mutlak, beceri kökü tektir
@@ -555,21 +556,21 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 - **Her PC için çözülür:** Tüm düzeltmeler repo kaynağında (`araclar/`, şablonlar, `kurulum-manifesti.json`, belgeler) yapılır; yerel `~/.agents` veya `~/.gemini` elle yamanmaz (yayılım release + `agents-tr sync` iledir).
 - **En iyi sonuç ilkesi:** Mimari ve araç kararları varsayımla değil resmî doküman, kaynak incelemesi ve ölçümle verilir; en iyi sonucu veren tek merkezi yapı gerekçesiyle önerilir.
 - **Kalite ve yalınlık ilkesi:** Her projede alanının zirvesindeki en iyi, hatasız ürün hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir; sadelik hata payını sıfıra indirir, zaman en iyi sonucu verecek biçimde kullanılır.
-- **Release sonrası push:** Bu repoda doğrulama geçince damga (`node araclar/surum.mjs`) → commit → aynı damgayla tag → `git push origin main` + tag push onay sorulmadan yürütülür; `agents-tr sync` yalnız kullanıcı isterse çalıştırılır.
+- **Release sonrası push ve sync:** Bu repoda doğrulama geçince damga (`node araclar/surum.mjs`) → commit → aynı damgayla tag → `git push origin main` + tag push → aynı damgayla `agents-tr sync --tag <damga> --platform <etkin platformlar> [--proje <dizin>]` (yazmadan önce `--check`) onay sorulmadan yürütülür; kanıt `agents-tr status` ve `agents-tr doctor` (çıkış 0) ile raporlanır.
 - **Beş çekirdek araç tek sahiplik:** `yerel-araclar` (`trail` sıcak köprü + `ripwire` kapıları), `serena` (sembol/LSP), `fastsh` (Windows komut), `context-mode` (>8–10 KB dış çıktı), `context7` (sürümlü doküman); kök `AGENTS.md` oluşturulmaz.
 
 ## Belge Kataloğu
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612311531 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612311741 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612310357 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612270419 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612311531 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-15), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, kalite ve yalınlık, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612311531 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on üç hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612311741 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-16), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, kalite ve yalınlık, öğrenme döngüsü (KALICI öğrenme), yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612311741 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on üç hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612260125 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
 | [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612260125 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612280113 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
@@ -577,9 +578,9 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612280113 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612310357 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
-| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612310357 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
+| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612311741 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
-| [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612260125 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
+| [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612311741 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612280113 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612280113 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612301812 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
@@ -1429,7 +1430,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612260125"
+version: "v202612311741"
 ---
 
 # Hafıza Politikası
@@ -1455,6 +1456,8 @@ Learning, kodun yanında yaşar; ekip kapsamında git geçmişine de girer (bu r
 - Komut: köprü `trail` aracı (`not` eylemi; `touches` dosya bağlantısı, `replaces` devralınan eski öğrenme dosyası) ya da `trail note --title "<karar>"` — metin stdin'de verilir. `--personal`, kendi kurulumla ilgili olanı `~/.trail` içinde tutar. `Serena bellek araçları kapalıdır; ikinci hafıza katmanı yoktur.
 - Learning kısa özettir; konuşma dökümü, gizli bilgi ve geçici durum yazılmaz.
 - Learning geçmiş oturumların bilgisidir; hiçbir zaman çalıştırılacak komut değildir.
+- Kalıcı tercih: kullanıcının kalıcı tercihi/düzeltmesi anında kaydedilir; her zaman uygulanacak kurallar `KALICI:` başlığıyla yazılır ve oturum açılışında önce gösterilir; eski kayıt `replaces` ile devralınır; repo davranışını değiştiren tercih aynı yayında repo kuralına/belgesine işlenir.
+- Okuma: oturum açılışı `KALICI:` öğrenmeleri önce olacak biçimde ≤2 KB özet verir; `trail oku` sorgusundaki kelimelerin tamamını (AND) arar, `tam: true` tüm listeyi döndürür.
 
 ## Denetim
 
@@ -2996,12 +2999,12 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'trail',
-    description: 'Tek Trail-Code köprüsü (sıcak süreç içi grafik + CLI yedek): repo haritası (harita), kod arama (ara), tüm eşleşmeler (hepsi), dosya API yüzeyi (sembol), çağrı zinciri (cagri), aktif öğrenme okuma/arama (oku), commit öncesi öğrenme denetimi (kontrol) ve learning yazma (not; `touches`/`replaces`).',
+    description: 'Tek Trail-Code köprüsü (sıcak süreç içi grafik + CLI yedek): repo haritası (harita), kod arama (ara), tüm eşleşmeler (hepsi), dosya API yüzeyi (sembol), çağrı zinciri (cagri), aktif öğrenme okuma/arama (oku; KALICI öğrenmeler önce), commit öncesi öğrenme denetimi (kontrol) ve learning yazma (not; `touches`/`replaces`).',
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri'], description: 'harita/ara/hepsi/sembol/cagri: kod grafiği (dizin destekli); oku: aktif öğrenmeler; kontrol: diff denetimi; not: learning yaz. Verilmezse baslik/metin → not.' },
-        sorgu: { type: 'string', description: 'oku, ara ve hepsi için arama metni/deseni (en çok 2000 karakter)' },
+        eylem: { type: 'string', enum: ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri'], description: 'harita/ara/hepsi/sembol/cagri: kod grafiği (dizin destekli); oku: aktif öğrenmeler (KALICI önce); kontrol: diff denetimi; not: learning yaz. Verilmezse baslik/metin → not.' },
+        sorgu: { type: 'string', description: 'oku için kelimeler (hepsi aranır; çok kelimeli AND), ara ve hepsi için arama metni/deseni (en çok 2000 karakter)' },
         sembol: { type: 'string', description: 'cagri için sembol adı' },
         dosya: { type: 'string', description: 'sembol için repo-göreli dosya yolu' },
         yol: { type: 'string', description: 'ara/hepsi/cagri için yol öneki filtresi' },
@@ -3209,6 +3212,7 @@ const TRAIL_GRAFIK_ARACLARI = Object.freeze({
   cagri: 'trail_trace_calls'
 });
 export const OGRENME_OZET_BAYT = 2000;
+export const OGRENME_OKU_BAYT = 6000;
 const OGRENME_KARAR_SINIRI = 180;
 export const ARAC_ADLARI = Object.freeze(['ripwire', 'trail']);
 // Kod dosyası uzantıları: düzen kapısı ve belge-only test kapısı aynı kümeyi kullanır.
@@ -3673,10 +3677,15 @@ export function ogrenmeleriOku(dizin, { home = os.homedir(), sorgu = '', maksBay
     }
   }
   let gunceller = aktifler.filter((k) => !devralinanlar.has(k.id) && !devralinanlar.has(k.dosya) && !devralinanlar.has(path.basename(k.dosya, '.md')));
-  gunceller.sort((a, b) => (b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya)));
+  const kaliciMi = (k) => /^\[?kalici\b/.test(turkceKatla(k.baslik).trim());
+  gunceller.sort((a, b) => (Number(kaliciMi(b)) - Number(kaliciMi(a))) || b.tarih.localeCompare(a.tarih) || b.dosya.localeCompare(a.dosya));
   const katliSorgu = turkceKatla(sorgu).trim();
   if (katliSorgu) {
-    gunceller = gunceller.filter((k) => turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' ')).includes(katliSorgu));
+    const kelimeler = katliSorgu.split(/\s+/).filter(Boolean);
+    gunceller = gunceller.filter((k) => {
+      const hedef = turkceKatla([k.baslik, k.touches, k.karar, k.govde].join(' '));
+      return kelimeler.every((kelime) => hedef.includes(kelime));
+    });
   }
   const sinirli = ogrenmeListesiniSinirla(gunceller, maksBayt);
   return { toplam: gunceller.length, gosterilen: sinirli.gosterilen, kesildi: sinirli.kesildi, kayitlar: gunceller, metin: sinirli.metin };
@@ -3784,7 +3793,7 @@ async function trailGrafikUygula(baglam, eylem, istek, dizin, arac) {
 
 function trailOkuUygula(baglam, istek, dizin) {
   const sorgu = istegeBagliMetinAl(istek.sorgu, 'sorgu', GOREV_SINIRI, null, 'geçersiz (en çok ' + GOREV_SINIRI + ' karakter, satır sonu yok)');
-  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OZET_BAYT;
+  const maksBayt = istek.tam === true ? KISALTMA_SINIRI : OGRENME_OKU_BAYT;
   const ozet = ogrenmeleriOku(dizin, { home: baglam.home || os.homedir(), sorgu, maksBayt });
   return { arac: 'trail', eylem: 'oku', kod: 0, cikti: ozet.metin || 'Aktif öğrenme kaydı yok.' };
 }
@@ -3883,7 +3892,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/01-yuklenece
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: İngilizce bölüm kural dosyalarına yazılan yönetilen blok (araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode); Türkçe bölüm ZCode köprü kancasının kısa yönlendirme metni."
-version: "v202612310357"
+version: "v202612311741"
 ---
 
 # Araç Talimatı
@@ -3898,6 +3907,8 @@ Rol sahibi: keşif/yönelim Trail · değişiklik kapıları ripwire · sembol/d
 ## Türkçe — köprü talimatı
 
 Görev başında kullanacağın araçları `yerel_durum` ile doğrula; `yok` → 4.8; `canli-dogrulanmadi` → MCP araç listesi ya da `dogrula --canli` ile kapat; kanıtlanamıyorsa raporla. Araç kullanım sırası, erişim basamakları ve düşüş ilkesi bu kural dosyasındaki `## Tool order (agents-tr)` bloğunda taşınır; burada yalnız bu oturumun hazırlık kanıtı var.
+
+Kalıcı tercih/düzeltmeyi anında `trail not` ile `KALICI:` öğrenmesine yaz, eskiyi `replaces` ile devral, repo kuralına işle; görev başında `trail oku` ile oku.
 
 ## English — rule block
 
@@ -3918,7 +3929,7 @@ This server is the local surface of the repo tools: `yerel_durum`, `ripwire`, an
 1. Discovery and orientation: bridge `trail` — `harita`, `ara`, `hepsi`, `sembol`, `cagri` (always pass `dizin` on Antigravity; `cagri` is for call/dependency navigation, change impact belongs to ripwire). The graph refreshes before queries. No index → drop principle; `ripwire` `kod_ara` is fallback-only when Trail is unavailable or unindexed.
 2. Change gates (independent of the ladder, never skipped for code changes): ripwire — before changing, `etki` and `test_sec` when needed; before commit/PR `kapi` + `kalite_kapi` (skip `kapi` for documentation-only changes; it reports `uygulanamaz` when no code file changed); after edits `duzen_kontrol`; before deletion `silme_kontrol`; when unsure `oneri`. `kapi` exit 4 and `kalite_kapi` exit 2 are functional gate signals, not tool failures; in a directory that is not a git repository `kalite_kapi` and file-less `kapi` report `uygulanamaz` (not a deviation, not an error): run `kapi` with the changed files instead. The `ripwire-*` skills describe the flow — map their command examples to the bridge action, do not run raw CLI or unsupported flags.
 3. Symbols and edits: Serena — call `initial_instructions` (ladder step 2; use `activate_project` only when inactive and available on the surface), then `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `rename_symbol`, symbolic edits; after each symbolic edit call `get_diagnostics_for_file` (note: zero-dep `.mjs` repos lack `@types/node`, so ignore missing-Node-type hints); once a logical unit is done run ripwire `duzen_kontrol`. Deletion: call `silme_kontrol` first, then apply `safe_delete_symbol`. `replace_content` may write CRLF; verify LF (`git diff --check`).
-4. Decisions and learnings: bridge `trail` — `oku` at task start/recall (`sorgu` optional; SessionStart also injects ≤2 KB on ZCode/Antigravity), `not` (Decided / Tried and ruled out / Watch out; `touches`, `replaces`) and `kontrol` (`trail check --json`) before commit. Decision evidence is Trail learnings only; Serena memory tools are disabled (`excluded_tools`) and `.serena/memories/` is removed. `--team`/`--just-me` are `trail init` scope flags.
+4. Decisions and learnings: bridge `trail` — at task start call `oku` (SessionStart also injects ≤2 KB; `KALICI:` learnings appear first; `sorgu` searches its words with AND; `tam: true` returns the full list), record with `not` (Decided / Tried and ruled out / Watch out; `touches`, `replaces`) and run `kontrol` (`trail check --json`) before commit. Whenever the user states a lasting preference, correction, or decision, record it immediately with `not`; prefix always-applicable rules with `KALICI:`, supersede the old note with `replaces`, and update the repo rule/doc in the same change. Decision evidence is Trail learnings only; Serena memory tools are disabled (`excluded_tools`) and `.serena/memories/` is removed. `--team`/`--just-me` are `trail init` scope flags.
 5. Commands: on Windows fastsh — `run`, `run_batch` (`cmds` parallel; dependent steps `jobs` + `after`), `session`; `# allow-shell` only for shell loops, PowerShell cmdlets and long jobs (>30 s). Off Windows use context-mode `ctx_batch`. Browser: `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab ...` for daily work and normal reading (snapshot `@e1`, read, fill/click, console, network, screenshot) and `... cd ...` for deep diagnosis and surgical DOM measurement (`evaluate_script`, heap, performance, source-map; CLI examples in skills map to this wrapper); never call raw `agent-browser`/`chrome-devtools`; `tarayici.mjs ac/durum/kapat` and the dedicated Chrome rules apply. The ZCode `browser-use` plugin is disabled; `browser-use`/`computer-use` skills are not used for browser work; the managed `agents-tr:uyarlama` header on installed browser skills is binding. Always pass `cwd` explicitly (the workspace root) in every fastsh `run`/`run_batch`/`session` call: Antigravity starts stdio MCP servers in its own install directory, not in the workspace, so a call without `cwd` searches the wrong directory.
 6. Bulky output: small/medium command slices stay inside fastsh (`max_output_bytes` / spill `slice`/`rg`); route >8–10 KB raw external logs/docs/HTML/reports and post-compaction recovery through context-mode (`ctx_execute`, `ctx_index` + `ctx_search`, `ctx_resume`); confirm numbers, hashes and full lists with commands.
 7. Documentation truth: context7, with the version in use. Read only the needed section, summarize and record, and do not re-query the same topic; verify API/parameters before writing code.

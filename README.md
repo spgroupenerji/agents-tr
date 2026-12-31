@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612311531"
+version: "v202612311741"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -287,6 +287,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 - Anayasa tek dosya ve tek kaynak; derleme, paketleme ya da çalışma zamanı bağımlılığı yoktur
 - Doğruluk, güvenlik ve kanıt önceliği; token ekonomisi, bağlam mühendisliği ve sıfır ölü kod disiplini
 - Kalite ve yalınlık: Her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; gereksiz karmaşadan arındırılmış, yalın ama eksiksiz ürün geliştirilir; sadelik hata payını sıfıra indirir, zaman en iyi sonucu verecek biçimde kullanılır
+- Kullanıcı tercihleri kalıcı kurala dönüşür: her kalıcı tercih ve düzeltme Trail'de `KALICI:` öğrenmesine ve repo kuralına işlenir; oturum açılışında önce gösterilir ve sonraki oturumlarda uygulanır
 - Kurulum **plan → onay → uygula**: kullanıcı açıkça istemedikçe onay alınmadan dosyaya yazılmaz
 - Proje ayrımı: yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi global kurulur; `03`, `05`–`12` bölüm linki + "kur" dendiğinde proje bazlı kurulur, global kurulum yalnız açık "global kur" ya da `agents-tr init` ile yapılır
 - Güncel kararlı sürüm kurulumda resmî kaynaktan çözülür; MCP komut yolu mutlak, beceri kökü tektir
@@ -298,21 +299,21 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 - **Her PC için çözülür:** Tüm düzeltmeler repo kaynağında (`araclar/`, şablonlar, `kurulum-manifesti.json`, belgeler) yapılır; yerel `~/.agents` veya `~/.gemini` elle yamanmaz (yayılım release + `agents-tr sync` iledir).
 - **En iyi sonuç ilkesi:** Mimari ve araç kararları varsayımla değil resmî doküman, kaynak incelemesi ve ölçümle verilir; en iyi sonucu veren tek merkezi yapı gerekçesiyle önerilir.
 - **Kalite ve yalınlık ilkesi:** Her projede alanının zirvesindeki en iyi, hatasız ürün hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir; sadelik hata payını sıfıra indirir, zaman en iyi sonucu verecek biçimde kullanılır.
-- **Release sonrası push:** Bu repoda doğrulama geçince damga (`node araclar/surum.mjs`) → commit → aynı damgayla tag → `git push origin main` + tag push onay sorulmadan yürütülür; `agents-tr sync` yalnız kullanıcı isterse çalıştırılır.
+- **Release sonrası push ve sync:** Bu repoda doğrulama geçince damga (`node araclar/surum.mjs`) → commit → aynı damgayla tag → `git push origin main` + tag push → aynı damgayla `agents-tr sync --tag <damga> --platform <etkin platformlar> [--proje <dizin>]` (yazmadan önce `--check`) onay sorulmadan yürütülür; kanıt `agents-tr status` ve `agents-tr doctor` (çıkış 0) ile raporlanır.
 - **Beş çekirdek araç tek sahiplik:** `yerel-araclar` (`trail` sıcak köprü + `ripwire` kapıları), `serena` (sembol/LSP), `fastsh` (Windows komut), `context-mode` (>8–10 KB dış çıktı), `context7` (sürümlü doküman); kök `AGENTS.md` oluşturulmaz.
 
 ## Belge Kataloğu
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612311531 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612311741 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202612310357 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedekleme, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202612270419 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
-| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612311531 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-15), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, kalite ve yalınlık, yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
-| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612311531 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on üç hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
+| [`docs/repo-ilkeleri.md`](docs/repo-ilkeleri.md) | v202612311741 | Bu repoyu şekillendirme ilkeleri: katman ayrımı, sahip ilkeleri (İ-01…İ-16), en iyi sonuç ve sürekli revizyon, sadeleştirme ve karmaşayı önleme, kalite ve yalınlık, öğrenme döngüsü (KALICI öğrenme), yerel düzeltmenin repoya işlenmesi, hedef başına dikkat noktaları ve dersler, doğrulanmış tespitler (yeniden araştırma yapma), bilinen tuzaklar, açık borçlar; ajanların okuduğu kural dosyası değildir |
+| [`docs/repo-hedefi-ve-ajan-davranisi.md`](docs/repo-hedefi-ve-ajan-davranisi.md) | v202612311741 | Reponun hedefi ve ajan davranışı — açıklama: en iyi sonucu alacağımız yapıya ulaşma hedefi; tek kurulum istemini ajana verdiğinde ajan neye kavuşur; on üç hedef ve araç gerekçesi; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar (E-01…E-25) ve açık borçlar; kaynak değil açıklamadır |
 | [`docs/arac-yapilari-kullanim-tablosu.md`](docs/arac-yapilari-kullanim-tablosu.md) | v202612260125 | Beş çekirdek aracın (context7, Trail-Code, context-mode, Serena, ripwire) upstream yapılarından hangilerinin kullanıldığı/kullanılmadığı ve nedeni; 2026-12-20 doğrulama turları (üçüncü geçiş dahil) ve geliştirme adayları |
 | [`docs/zcode-antigravity-dogrulama.md`](docs/zcode-antigravity-dogrulama.md) | v202612260125 | ZCode ve Antigravity için kesin olmayan (canlı doğrulanmamış) maddeler, test protokolü, oturumlara yapıştırılacak istem ve sonuç tablosu |
 | [`01-yuklenecekler/`](01-yuklenecekler/) | v202612280113 | Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri açıklamaları |
@@ -320,9 +321,9 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202612280113 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202612252236 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
 | [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202612310357 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
-| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612310357 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
+| [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202612311741 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
-| [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612260125 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
+| [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202612311741 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612280113 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612280113 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612301812 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |

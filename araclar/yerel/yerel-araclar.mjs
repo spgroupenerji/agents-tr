@@ -335,12 +335,12 @@ export const ARACLAR = Object.freeze([
   },
   {
     name: 'trail',
-    description: 'Tek Trail-Code köprüsü (sıcak süreç içi grafik + CLI yedek): repo haritası (harita), kod arama (ara), tüm eşleşmeler (hepsi), dosya API yüzeyi (sembol), çağrı zinciri (cagri), aktif öğrenme okuma/arama (oku), commit öncesi öğrenme denetimi (kontrol) ve learning yazma (not; `touches`/`replaces`).',
+    description: 'Tek Trail-Code köprüsü (sıcak süreç içi grafik + CLI yedek): repo haritası (harita), kod arama (ara), tüm eşleşmeler (hepsi), dosya API yüzeyi (sembol), çağrı zinciri (cagri), aktif öğrenme okuma/arama (oku; KALICI öğrenmeler önce), commit öncesi öğrenme denetimi (kontrol) ve learning yazma (not; `touches`/`replaces`).',
     inputSchema: {
       type: 'object',
       properties: {
-        eylem: { type: 'string', enum: ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri'], description: 'harita/ara/hepsi/sembol/cagri: kod grafiği (dizin destekli); oku: aktif öğrenmeler; kontrol: diff denetimi; not: learning yaz. Verilmezse baslik/metin → not.' },
-        sorgu: { type: 'string', description: 'oku, ara ve hepsi için arama metni/deseni (en çok 2000 karakter)' },
+        eylem: { type: 'string', enum: ['kontrol', 'not', 'oku', 'harita', 'ara', 'hepsi', 'sembol', 'cagri'], description: 'harita/ara/hepsi/sembol/cagri: kod grafiği (dizin destekli); oku: aktif öğrenmeler (KALICI önce); kontrol: diff denetimi; not: learning yaz. Verilmezse baslik/metin → not.' },
+        sorgu: { type: 'string', description: 'oku için kelimeler (hepsi aranır; çok kelimeli AND), ara ve hepsi için arama metni/deseni (en çok 2000 karakter)' },
         sembol: { type: 'string', description: 'cagri için sembol adı' },
         dosya: { type: 'string', description: 'sembol için repo-göreli dosya yolu' },
         yol: { type: 'string', description: 'ara/hepsi/cagri için yol öneki filtresi' },

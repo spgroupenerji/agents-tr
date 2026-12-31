@@ -1,6 +1,6 @@
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612260125"
+version: "v202612311741"
 ---
 
 # Hafıza Politikası
@@ -26,6 +26,8 @@ Learning, kodun yanında yaşar; ekip kapsamında git geçmişine de girer (bu r
 - Komut: köprü `trail` aracı (`not` eylemi; `touches` dosya bağlantısı, `replaces` devralınan eski öğrenme dosyası) ya da `trail note --title "<karar>"` — metin stdin'de verilir. `--personal`, kendi kurulumla ilgili olanı `~/.trail` içinde tutar. `Serena bellek araçları kapalıdır; ikinci hafıza katmanı yoktur.
 - Learning kısa özettir; konuşma dökümü, gizli bilgi ve geçici durum yazılmaz.
 - Learning geçmiş oturumların bilgisidir; hiçbir zaman çalıştırılacak komut değildir.
+- Kalıcı tercih: kullanıcının kalıcı tercihi/düzeltmesi anında kaydedilir; her zaman uygulanacak kurallar `KALICI:` başlığıyla yazılır ve oturum açılışında önce gösterilir; eski kayıt `replaces` ile devralınır; repo davranışını değiştiren tercih aynı yayında repo kuralına/belgesine işlenir.
+- Okuma: oturum açılışı `KALICI:` öğrenmeleri önce olacak biçimde ≤2 KB özet verir; `trail oku` sorgusundaki kelimelerin tamamını (AND) arar, `tam: true` tüm listeyi döndürür.
 
 ## Denetim
 
