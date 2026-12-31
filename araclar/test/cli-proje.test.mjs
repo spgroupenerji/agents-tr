@@ -39,8 +39,9 @@ function ortam(t) {
   const paketKoku = path.join(dizin, 'paketler');
   beceriOlustur(path.join(paketKoku, 'dene'), 'beceri-a');
   beceriOlustur(path.join(paketKoku, 'dene'), 'beceri-b');
+  beceriOlustur(path.join(paketKoku, 'dene-ek'), 'beceri-c');
   const bolumlerYolu = sablon(dizin, 'bolumler', { surum: 1, bolumler: [
-    { no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', sonAdimlar: ['Deneme son adımı'] },
+    { no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', ekPaketler: ['dene-ek'], sonAdimlar: ['Deneme son adımı'] },
     { no: '91', dizin: '91-tek', ad: 'Tek', paket: '', sonAdimlar: [] }
   ] });
   const kayit = (ad, bolum, takmaAdlar) => ({ ad, bolum, takmaAdlar, adimlar: [{ tip: 'komut', komut: SURUM_KOMUTU }], dogrula: [{ tip: 'komut', komut: SURUM_KOMUTU }] });
@@ -90,6 +91,33 @@ test('secimiCoz: hepsi, hic ve ad seçimi katalog ile paket becerilerine çözü
   assert.deepEqual(yalnizKatalog, { kayitlar: [katalog.kayitlar[0]], paketler: [] });
   assert.throws(() => coz({ tip: 'adlar', adlar: ['tek-kayit'] }), /seçilen bölümde değil: tek-kayit \(bölüm 91/);
   assert.throws(() => coz({ tip: 'adlar', adlar: ['yok-boyle-ad'] }), /seçim bulunamadı: yok-boyle-ad/);
+});
+
+test('ekPaketler: bölümün ek paketi hepsi dışında kalır; ad seçimi ek paketi ve becerisini çözer', (t) => {
+  const o = ortam(t);
+  const katalog = katalogOku(o.katalogYolu);
+  const bolumler = bolumleriOku(o.bolumlerYolu).bolumler.filter((b) => b.no === '90');
+  const coz = (secim) => secimiCoz({ katalog, bolumler, secim, proje: o.proje, paketKoku: o.paketKoku });
+  assert.deepEqual(coz({ tip: 'hepsi', adlar: [] }).paketler, [{ paket: 'dene', beceriler: null }]);
+  assert.deepEqual(coz({ tip: 'adlar', adlar: ['dene-ek'] }).paketler, [{ paket: 'dene-ek', beceriler: null }]);
+  assert.deepEqual(coz({ tip: 'adlar', adlar: ['dene', 'dene-ek'] }).paketler, [
+    { paket: 'dene', beceriler: null },
+    { paket: 'dene-ek', beceriler: null }
+  ]);
+  assert.deepEqual(coz({ tip: 'adlar', adlar: ['beceri-c'] }).paketler, [{ paket: 'dene-ek', beceriler: ['beceri-c'] }]);
+});
+
+test('ekPaketler: yinelenen paket adı ve bozuk dizi kayıt defterinde reddedilir; 06 oyun bölümü ek paketleri listeler', (t) => {
+  const bolumler = bolumleriOku().bolumler;
+  const oyun = bolumler.find((b) => b.no === '06');
+  assert.deepEqual(oyun.ekPaketler, ['oyun-godot', 'oyun-unity', 'oyun-unreal', 'oyun-web', 'oyun-diger', 'oyun-ekstra']);
+  const liste = spawnSync(process.execPath, [CLI, 'proje', 'liste', '--bolum', '06'], { encoding: 'utf8' });
+  assert.equal(liste.status, 0, liste.stderr);
+  assert.match(liste.stdout, /Ek paketler: oyun-godot/);
+  const yinelenen = sablon(gecici(t, 'bolumler-ek-'), 'b', { surum: 1, bolumler: [{ no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', ekPaketler: ['dene'], sonAdimlar: [] }] });
+  assert.throws(() => bolumleriOku(yinelenen), /yinelenen paket: dene/);
+  const bozukDizi = sablon(gecici(t, 'bolumler-ek-'), 'b', { surum: 1, bolumler: [{ no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', ekPaketler: [' '], sonAdimlar: [] }] });
+  assert.throws(() => bolumleriOku(bozukDizi), /ekPaketler dizisi/);
 });
 
 test('agents-tr proje kur: katalog kaydını ve seçilen paket becerisini kurar, yinelenebilir, durum tam', async (t) => {

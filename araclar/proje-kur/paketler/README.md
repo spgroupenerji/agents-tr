@@ -1,11 +1,11 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202612280113"
+version: "v202612310335"
 ---
 
 # Beceri Paketleri
 
-Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırların paket manifestlerini tutar. Katalog kayıtları [`../katalog.json`](../katalog.json) ile `agents-tr proje` komutunda önce katalog kaydı olarak, bu paketlerdeki beceriler sonra bölüm paketi olarak kurulur; bölüm–paket eşlemesi [`../bolumler.json`](../bolumler.json) kayıt defterindedir ve `--secim ad,ad` paket içinden tek beceri seçer. Paket komutu ortak `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
+Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı satırların paket manifestlerini tutar. Katalog kayıtları [`../katalog.json`](../katalog.json) ile `agents-tr proje` komutunda önce katalog kaydı olarak, bu paketlerdeki beceriler sonra bölüm paketi olarak kurulur; bölüm–paket eşlemesi [`../bolumler.json`](../bolumler.json) kayıt defterindedir ve `--secim ad,ad` paket içinden tek beceri seçer. Bölüm kayıt defterindeki isteğe bağlı `ekPaketler` bölümün seçimli ek paketlerini listeler: `hepsi` yalnız temel `paket`i kurar, `--secim <ek-paket>` ek paketi bütünüyle kurar, `--secim <beceri>` tek beceriyi seçer. Paket komutu ortak `.agents/tr-yukleme.json` sahipliği nedeniyle `proje-kur` ile kurulmuş becerileri ve yönetilmeyen kullanıcı becerilerini atlar. Her manifest kaynak repoyu ve kopyalanacak beceriyi tanımlar; sürüm ve kurulum yöntemi kurulum anında resmî kaynaktan çözülür.
 
 ## Bölüm-paket eşlemesi
 
@@ -13,7 +13,7 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | --- | --- | --- |
 | `03-obsidian/` | — | `obsidian-skills` (4 seçili beceri) `02-opsiyoneller`de global opsiyoneldir; `obsidian-hafiza` (kanca/kural/şablon) katalog kaydıyla kurulur ve global beceri varlığını denetler |
 | `05-bagimsiz-ve-icerik-araclari/` | — | `turkish-anti-ai-skill` katalog kaydıyla proje becerisi olarak `.agents/skills` altına kurulur; diğer satırlar (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) tek başına ayrı dizinde/izole kurulur, `.agents/skills` içine kopyalanmaz, paket yok |
-| `06-oyun-gelistirme/` | `oyun.json` | oyun ve Three.js becerileri; fizik ve efekt satırları kütüphane/makine |
+| `06-oyun-gelistirme/` | `oyun.json` + `oyun-godot`, `oyun-unity`, `oyun-unreal`, `oyun-web`, `oyun-diger`, `oyun-ekstra` | `oyun` çekirdeği (`router` + `workflows`); ek paketler motora göre seçilir (`oyun-web` = web-engines + Three.js); `oyun-ekstra` = `disciplines` + `genres`; kütüphane/araç satırları dışlanır |
 | `07-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
 | `08-arayuz-tasarimi/` | — | `awesome-design-md` dislanan veri satırı; `impeccable` katalog kaydıyla proje becerisi olarak kurulur; beceri paketi yok |
 | `09-web-kodlama-ve-hareket/` | `web-hareket.json` | `emilkowalski/skills` ve `modern-web-guidance` becerileri paketten gelir; `motion` katalog kaydı, `canvas-ui` elle kurulan dislanan satır |
@@ -38,4 +38,7 @@ agents-tr proje liste --bolum 10
 agents-tr proje plan --bolum 10 --secim hepsi --proje . --platform <etkin platform>
 agents-tr proje kur --bolum 10 --secim video --proje . --platform <etkin platform>
 agents-tr proje kaldir video --proje . --platform <etkin platform>
+
+# Bölüm 06 (oyun): çekirdek + motor paketi (Godot)
+agents-tr proje kur --bolum 06 --secim oyun,oyun-godot --proje . --platform <etkin platform>
 ```

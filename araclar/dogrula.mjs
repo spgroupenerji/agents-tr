@@ -439,7 +439,7 @@ function kayitBolumunuDenetle(kayit, gorulen) {
 function bolumKimliginiDenetle(katalog, gorulen, paketAdlari) {
   for (const kayit of katalog ? [...katalog.kayitlar, ...(katalog.dislananlar || [])] : []) kayitBolumunuDenetle(kayit, gorulen);
   for (const b of PROJE_BOLUMLERI) if (b.paket && !paketAdlari.has(b.paket)) hata('bölüm paketi manifesti yok: ' + b.no + ' -> ' + b.paket);
-  for (const ad of paketAdlari) if (!PROJE_BOLUMLERI.some((b) => b.paket === ad)) hata('paket manifesti bölüm kayıt defterinde tanımsız: ' + ad);
+  for (const ad of paketAdlari) if (!PROJE_BOLUMLERI.some((b) => b.paket === ad || (b.ekPaketler || []).includes(ad))) hata('paket manifesti bölüm kayıt defterinde tanımsız: ' + ad);
 }
 function projeKatalogDenetle() {
   // Sınıflandırma bütünlüğü: her proje satırı katalog kaydı, bölüm paketi ya da gerekçeli dışlananlar listesinde olmalı; tersi de geçerli (hayalet kayıt yok).

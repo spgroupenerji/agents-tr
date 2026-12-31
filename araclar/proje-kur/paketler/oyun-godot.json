@@ -1,0 +1,12 @@
+{
+  "paket": "oyun-godot",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/godot"
+    }
+  ],
+  "yeniden_adlandir": {
+    "godot-export": "godot-export-game"
+  }
+}

@@ -3,15 +3,12 @@
   "kaynaklar": [
     {
       "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
-      "hepsi": true
+      "yol": "router",
+      "beceri": "router"
     },
     {
-      "repo": "https://github.com/CloudAI-X/threejs-skills",
-      "yol": "skills",
-      "hepsi": true
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/workflows"
     }
-  ],
-  "yeniden_adlandir": {
-    "godot-export": "godot-export-game"
-  }
+  ]
 }

@@ -1,0 +1,13 @@
+{
+  "paket": "oyun-web",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/web-engines"
+    },
+    {
+      "repo": "https://github.com/CloudAI-X/threejs-skills",
+      "yol": "skills"
+    }
+  ]
+}

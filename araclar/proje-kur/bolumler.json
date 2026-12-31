@@ -36,7 +36,17 @@
       "dizin": "06-oyun-gelistirme",
       "ad": "Oyun geliştirme",
       "paket": "oyun",
-      "sonAdimlar": []
+      "ekPaketler": [
+        "oyun-godot",
+        "oyun-unity",
+        "oyun-unreal",
+        "oyun-web",
+        "oyun-diger",
+        "oyun-ekstra"
+      ],
+      "sonAdimlar": [
+        "Kurulumdan sonra proje kural dosyasına (AGENTS.md) şu satırı ekle: `Oyun geliştirme görevlerinde önce router becerisini yükle.`"
+      ]
     },
     {
       "no": "07",

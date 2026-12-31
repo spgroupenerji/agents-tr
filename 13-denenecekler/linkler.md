@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612280158"
+version: "v202612310335"
 ---
 
 # Bağlantılar
@@ -88,3 +88,15 @@ version: "v202612280158"
 ## 7. Güvenlik ve Tersine Mühendislik Koruması
 
 - https://github.com/qybaihe/bla
+
+## 8. Oyun Geliştirme Adayları
+
+- https://github.com/TokisanGames/Terrain3D
+- https://github.com/Auburn/FastNoiseLite
+- https://github.com/recastnavigation/recastnavigation
+- https://github.com/guillaumeblanc/ozz-animation
+- https://github.com/assimp/assimp
+- https://github.com/Zylann/godot_voxel
+- https://github.com/armory3d/armory
+- https://github.com/Donchitos/Claude-Code-Game-Studios
+- https://github.com/majidmanzarpour/threejs-game-skills

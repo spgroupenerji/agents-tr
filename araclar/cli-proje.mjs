@@ -29,12 +29,26 @@ function bolumGlobalAlanlariniDogrula(b) {
   if (b.globalBeceriler !== undefined && (!Array.isArray(b.globalBeceriler) || b.globalBeceriler.some((s) => typeof s !== 'string' || !s.trim()))) throw new Error('bölüm globalBeceriler dizisi boş olmayan metinler taşır: ' + b.no);
 }
 
-// Bölüm kayıt defteri tek kaynaktır: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar.
+function metinDizisiMi(deger) {
+  return Array.isArray(deger) && deger.every((s) => typeof s === 'string' && s.trim());
+}
+
+function bolumListeAlanlariniDogrula(b, gorulen) {
+  if (b.sonAdimlar !== undefined && !metinDizisiMi(b.sonAdimlar)) throw new Error('bölüm sonAdimlar dizisi boş olmayan metinler taşır: ' + b.no);
+  if (b.ekPaketler === undefined) return;
+  if (!metinDizisiMi(b.ekPaketler)) throw new Error('bölüm ekPaketler dizisi boş olmayan metinler taşır: ' + b.no);
+  for (const paket of b.ekPaketler) {
+    if (gorulen.paket.has(paket)) throw new Error('bölüm kayıt defterinde yinelenen paket: ' + paket);
+    gorulen.paket.add(paket);
+  }
+}
+
+// Bölüm kayıt defteri tek kaynaktır: numara, dizin, ad, bölüm paketi, ek paketler ve kurulum sonrası adımlar.
 function bolumKaydiniDogrula(b, gorulen) {
   if (!b || !/^\d{2}$/.test(String(b.no)) || typeof b.dizin !== 'string' || !b.dizin || typeof b.ad !== 'string' || !b.ad) throw new Error('bölüm kaydı no (iki hane), dizin ve ad taşır');
   if (!b.dizin.startsWith(b.no + '-')) throw new Error('bölüm dizini numarayla başlamalı: ' + b.no + ' -> ' + b.dizin);
   if (b.paket !== undefined && typeof b.paket !== 'string') throw new Error('bölüm paketi metin olmalı: ' + b.no);
-  if (b.sonAdimlar !== undefined && (!Array.isArray(b.sonAdimlar) || b.sonAdimlar.some((s) => typeof s !== 'string' || !s.trim()))) throw new Error('bölüm sonAdimlar dizisi boş olmayan metinler taşır: ' + b.no);
+  bolumListeAlanlariniDogrula(b, gorulen);
   bolumGlobalAlanlariniDogrula(b);
   for (const [alan, deger] of [['no', b.no], ['dizin', b.dizin], ['paket', b.paket]]) {
     if (!deger) continue;
@@ -118,10 +132,11 @@ function secimAdiniCoz(ad, { katalog, kayitlar, paketler, kaplamaAl, secilenKayi
 
 // Seçimi katalog kayıtlarına ve paket becerilerine çözer; paket beceri adları klon gerektirdiğinden yalnız katalogda bulunmayan ad için çözülür.
 export function secimiCoz({ katalog, bolumler, secim, proje, paketKoku }) {
-  const paketler = bolumler.map((b) => b.paket).filter(Boolean);
+  const temelPaketler = bolumler.map((b) => b.paket).filter(Boolean);
+  const paketler = bolumler.flatMap((b) => [b.paket, ...(b.ekPaketler || [])].filter(Boolean));
   const kayitlar = bolumSatirlari(katalog, 'kayitlar', bolumler);
   if (secim.tip === 'hic') return { kayitlar: [], paketler: [] };
-  if (secim.tip === 'hepsi') return { kayitlar, paketler: paketler.map((paket) => ({ paket, beceriler: null })) };
+  if (secim.tip === 'hepsi') return { kayitlar, paketler: temelPaketler.map((paket) => ({ paket, beceriler: null })) };
   const kaplamalar = new Map();
   // Her paketin beceri adları ilk ihtiyaçta ve bir kez çözülür: yalnız katalog adı içeren seçim klon (ağ) istemez.
   const kaplamaAl = (paket) => {
@@ -206,6 +221,7 @@ export function projeListele({ bolumler, katalog, paketKoku, proje }) {
     dizin: b.dizin,
     paket: b.paket || '',
     paketKaynakSayisi: b.paket ? (manifestPaketOku(paketKoku, b.paket)?.kaynaklar || []).length : 0,
+    ekPaketler: (b.ekPaketler || []).map((paket) => ({ paket, kaynakSayisi: (manifestPaketOku(paketKoku, paket)?.kaynaklar || []).length })),
     katalog: bolumSatirlari(katalog, 'kayitlar', [b]).map((k) => ({ ad: k.ad, takmaAdlar: k.takmaAdlar || [], adimlar: k.adimlar.map((a) => a.tip).join('+'), kapsam: k.kapsam || 'proje', yuklu: Object.hasOwn(manifest.paketler, k.ad) })),
     dislananlar: bolumSatirlari(katalog, 'dislananlar', [b]).map((d) => ({ ad: d.ad, neden: d.neden })),
     sonAdimlar: b.sonAdimlar || []
@@ -286,6 +302,7 @@ function listeSatirlari(sonuc) {
   const satirlar = [];
   for (const b of sonuc.bolumler) {
     satirlar.push('Bölüm ' + b.no + ' — ' + b.ad + ' — dizin: ' + b.dizin + ' — paket: ' + (b.paket ? b.paket + ' (' + b.paketKaynakSayisi + ' kaynak)' : '(yok)'));
+    if (b.ekPaketler?.length) satirlar.push('  Ek paketler: ' + b.ekPaketler.map((p) => p.paket + ' (' + p.kaynakSayisi + ' kaynak)').join(', '));
     satirlar.push('  Katalog (' + b.katalog.length + '): ' + (b.katalog.map((k) => k.ad + ' [' + k.adimlar + '; ' + (k.yuklu ? 'yüklü' : 'yüklü değil') + ']').join(', ') || '(yok)'));
     satirlar.push('  Dışlanan (' + b.dislananlar.length + '): ' + (b.dislananlar.map((d) => d.ad + ' — ' + d.neden).join('; ') || '(yok)'));
     if (b.sonAdimlar.length) satirlar.push('  Son adımlar: ' + b.sonAdimlar.map((s, i) => i + 1 + ') ' + s).join(' '));

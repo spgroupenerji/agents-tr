@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202612310316"
+version: "v202612310335"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -39,7 +39,7 @@ Aşağıda her kurulabilir bölüm için **ayrı, olduğu gibi yapıştırılan 
 | --- | --- | --- | --- |
 | `03` | `03-obsidian` | — | Obsidian hafıza kancası ve kuralı (`obsidian-skills` `02-opsiyoneller`de) |
 | `05` | `05-bagimsiz-ve-icerik-araclari` | — | `turkish-anti-ai-skill`; bağımsız stüdyo satırları makine düzeyinde elle kurulur |
-| `06` | `06-oyun-gelistirme` | `oyun` | Oyun ve Three.js becerileri |
+| `06` | `06-oyun-gelistirme` | `oyun` | Oyun geliştirme: çekirdek + motor seçimli paketler (Three.js dahil) |
 | `07` | `07-tersine-muhendislik` | `tersine-muhendislik` | `leanrea` ve `replica-*` becerileri |
 | `08` | `08-arayuz-tasarimi` | — | `impeccable` tasarım denetimi |
 | `09` | `09-web-kodlama-ve-hareket` | `web-hareket` | `motion`, web hareketi ve modern web kılavuzu |
@@ -84,7 +84,7 @@ Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platf
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 06 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog ya da dışlanan olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
-Bölüm notu (06): katalog kaydı yoktur; `oyun` paketi oyun ve Three.js becerilerini kurar. `joltphysics` (elle derlenen C++ kütüphanesi) ve `effekseer` (makine düzeyi editör) dışlanır, bu istemle kurulmaz.
+Bölüm notu (06): katalog kaydı yoktur; `oyun` paketi çekirdeği (`router` + `skills/workflows`) kurar; motora göre `oyun-godot`, `oyun-unity`, `oyun-unreal`, `oyun-web` (web-engines + Three.js) ya da `oyun-diger` paketlerinden biri ve isteğe bağlı `oyun-ekstra` (`disciplines` + `genres`) `--secim` adlarıyla eklenir (ör. `--secim oyun,oyun-godot` ya da tek beceri adı). Motoru proje dosyalarından tespit et (project.godot → Godot; Assets/ + ProjectSettings → Unity; *.uproject → Unreal; three/phaser/pixi importu → web; diğer → diger), yoksa kullanıcıya sor; kullanıcı `hepsi` derse motoru tespit edip `oyun,oyun-<motor>` seçimini kullan. `joltphysics`, `effekseer`, `meshoptimizer` (elle derlenen C++ kütüphanesi) ve `material-maker` (masaüstü araç) dışlanır, bu istemle kurulmaz; kurulum yalnız proje dizinine yapılır, global yazılmaz.
 Doğrulama ve rapor: `agents-tr proje durum --proje <dizin> --platform <etkin platform>` ile kayıtları ve doğrulama durumunu denetle, çıkış 0 olmalı; planın `sonAdimlar` satırlarını uygula. Sonucu Türkçe raporla: tespit (ilk kurulum / güncelleme / yarım kurulum tamamlama), bölüm ve seçim, kurulan/güncellenen/atlanan satırlar ve gerekçeleri, paket uyarıları, doğrulama sonucu, kullanıcı onayı bekleyenler; secret ve kişisel veri yazma.
 Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/06-oyun-gelistirme/linkler.md
 ```
@@ -303,7 +303,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202612310316 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202612310335 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612310316 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612310316 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -330,8 +330,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
 | [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202612261630 | Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), `turkish-anti-ai-skill` proje becerisi katalog kaydı ve bağımsız stüdyo/uygulama satırları |
 | [`05-bagimsiz-ve-icerik-araclari/linkler.md`](05-bagimsiz-ve-icerik-araclari/linkler.md) | v202612180436 | Bağımsız ve içerik araçları bağlantı listesi |
-| [`06-oyun-gelistirme/`](06-oyun-gelistirme/) | v202612261630 | Oyun geliştirme proje kataloğu |
-| [`06-oyun-gelistirme/linkler.md`](06-oyun-gelistirme/linkler.md) | v202612161809 | Oyun geliştirme bağlantı listesi |
+| [`06-oyun-gelistirme/`](06-oyun-gelistirme/) | v202612310335 | Oyun geliştirme proje kataloğu: çekirdek + motor seçimli paketler, kütüphane/araç dışlananları |
+| [`06-oyun-gelistirme/linkler.md`](06-oyun-gelistirme/linkler.md) | v202612310335 | Oyun geliştirme bağlantı listesi |
 | [`07-tersine-muhendislik/`](07-tersine-muhendislik/) | v202612261630 | Tersine mühendislik proje kataloğu |
 | [`07-tersine-muhendislik/linkler.md`](07-tersine-muhendislik/linkler.md) | v202612161809 | Tersine mühendislik bağlantı listesi |
 | [`08-arayuz-tasarimi/`](08-arayuz-tasarimi/) | v202612261630 | Arayüz tasarımı ve anti-slop denetim proje kataloğu |
@@ -344,10 +344,10 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612261630 | 3B/simulasyon bağlantı listesi |
 | [`12-seo-geo/`](12-seo-geo/) | v202612261630 | SEO, GEO, pazarlama ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612210309 | SEO/GEO proje bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612261630 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, platform MCP şeması, doğrulama, manifest ve geri alma |
-| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612280113 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
-| [`13-denenecekler/`](13-denenecekler/) | v202612252126 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
-| [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612280158 | Aynı havuzun bağlantı listesi |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612310335 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202612310335 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri, motor-seçimli ek paketler ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
+| [`13-denenecekler/`](13-denenecekler/) | v202612310335 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar ve oyun geliştirme adayları; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
+| [`13-denenecekler/linkler.md`](13-denenecekler/linkler.md) | v202612310335 | Aynı havuzun bağlantı listesi |
 | [`14-alternatifler/`](14-alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`14-alternatifler/linkler.md`](14-alternatifler/linkler.md) | v202612280158 | Aynı havuzun bağlantı listesi |
 | [`15-dokumantasyon/`](15-dokumantasyon/) | v202612252236 | Ajan platformları ve araçlar için resmî dokümantasyon (insan referansı): DeepSeek Harness, ZCode, Antigravity, OpenCode, VS Code, Qoder, WorkBuddy, Cline, ChatGPT/Codex ve Gemini CLI |
@@ -414,9 +414,9 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/ajan-yaz.mjs` | Ajan yapılandırması yazıcı: plan | uygula | kayit — MCP girdileri, kancalar ve kural bloğunu tek tarife kaynağından idempotent yazar, kurulum manifestini tutar |
 | `araclar/temizle.mjs` | Kurulum atığı temizliği ve kaldırma listesi: temizle | kaldir (kaldırma yalnız listelenir) |
 | `araclar/proje-kur/katalog.json` | Çalıştırılabilir katalog: bölüm kimliği, adım tipleri, kaynaklar, sürümler ve doğrulama |
-| `araclar/proje-kur/bolumler.json` | Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar |
+| `araclar/proje-kur/bolumler.json` | Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi, ek paketler (`ekPaketler`) ve kurulum sonrası adımlar |
 | `araclar/proje-kur/PROJE-KURULUM.md` | Proje kurulum sözleşmesi: katalog kaydı, adımlar, platform MCP ve kanca, manifest, doğrulama ve geri alma |
-| `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun`, `tersine-muhendislik`, `video`, `uc-boyut`, `seo-geo`) ve bölüm-paket eşlemesi |
+| `araclar/proje-kur/paketler/` | Beceri paketi manifestleri (aktif: `obsidian`, `web-hareket`, `oyun` + `oyun-godot`, `oyun-unity`, `oyun-unreal`, `oyun-web`, `oyun-diger`, `oyun-ekstra`, `tersine-muhendislik`, `video`, `uc-boyut`, `seo-geo`) ve bölüm-paket eşlemesi |
 | `araclar/proje-kur/sablonlar/` | `proje-kur` adımlarının projeye kopyaladığı şablonlar: Obsidian ikinci beyin kancası (`obsidian-kanca.mjs`), kural metni (`obsidian-kural.txt`) ve ayar gizlilik dosyası (`obsidian-gitignore.txt`) |
 | `12-seo-geo/linkler.md` | SEO/GEO bağlantı listesi |
 | `13-denenecekler/README.md` | Manuel havuz: henüz denenmemiş araç ve kaynaklar (açıklamalı) |

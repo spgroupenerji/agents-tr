@@ -1,0 +1,9 @@
+{
+  "paket": "oyun-unity",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/unity"
+    }
+  ]
+}

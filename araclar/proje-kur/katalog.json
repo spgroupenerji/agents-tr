@@ -538,6 +538,18 @@
       "repo": "https://github.com/effekseer/Effekseer"
     },
     {
+      "ad": "meshoptimizer",
+      "bolum": "06",
+      "neden": "C++ kütüphanesi elle derlenir (sabit commit + SHA-256 pinli asset yok); proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/zeux/meshoptimizer"
+    },
+    {
+      "ad": "material-maker",
+      "bolum": "06",
+      "neden": "Masaüstü PBR doku üretim aracı; proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/RodZill4/material-maker"
+    },
+    {
       "ad": "awesome-design-md",
       "bolum": "08",
       "neden": "Veri satırı; hedef .agents/veri altıdır, şemadaki beceri kopyalama hedefine girmez.",

@@ -1,0 +1,13 @@
+{
+  "paket": "oyun-diger",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/other-engines"
+    },
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/ebitengine"
+    }
+  ]
+}

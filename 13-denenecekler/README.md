@@ -1,6 +1,6 @@
 ---
 description: "Denenmemiş ya da zorunlu katalogdan çıkarılmış araç, servis ve kaynak listeleri."
-version: "v202612252126"
+version: "v202612310335"
 ---
 
 # Denemediklerim
@@ -106,3 +106,17 @@ Bir sitenin kendi ağ isteklerinden API istemcisi veya çağrılabilir HTTP API 
 | Repo | Tür | Bağımlılık | Rol | Kurulum | Durum |
 | --- | --- | --- | --- | --- | --- |
 | [qybaihe/bla](https://github.com/qybaihe/bla) | MCP / CLI | — | BLA (Blind LLM Agents): kendi yazılım çıktılarını tersine mühendislik ajanlarına (REA) karşı savunan mavi takım MCP sunucusu ve CLI; JS/TS, Electron ASAR, WASM, Python, native ikili, SQLite, GGUF/Safetensors ve Android DEX için audit → protect → verify, 31 MCP aracı, Vite/Rollup/Webpack/esbuild eklentisi; Node.js ^22.23.4 veya >=24; `npx -y bla-agents@3.10.13 harden .` (dry-run/apply/restore) ve `setup`; API anahtarı ve model gerekmez; MIT. | `npx -y bla-agents@3.10.13 harden .` · `npx -y bla-agents@3.10.13 setup` | denenecek |
+
+## 8. Oyun Geliştirme Adayları
+
+| Repo | Tür | Bağımlılık | Rol | Kurulum | Durum |
+| --- | --- | --- | --- | --- | --- |
+| [TokisanGames/Terrain3D](https://github.com/TokisanGames/Terrain3D) | kütüphane | — | Godot 4 için yüksek performanslı, düzenlenebilir C++ arazi sistemi (GDExtension eklentisi); splatmap, LOD ve açık dünya arazisi; yalnız Godot 4 projelerinde anlamlı (MIT). | — | denenecek |
+| [Auburn/FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | kütüphane | — | Tek başlık prosedürel gürültü kütüphanesi; C++, C#, GLSL, HLSL, JavaScript, Rust dahil tek dosyayla eklenir; Godot 4'te aynı sınıf yerleşik olduğundan asıl değeri özel C++/JS motorlarındadır (MIT). | — | denenecek |
+| [recastnavigation/recastnavigation](https://github.com/recastnavigation/recastnavigation) | kütüphane | — | Endüstri standardı navigasyon-mesh (NavMesh) araç seti; Godot, Unity ve Unreal'da navigasyon yerleşik olduğundan asıl değeri özel C++ motorundadır (Zlib). | — | denenecek |
+| [guillaumeblanc/ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | kütüphane | — | Veri odaklı (SIMD) C++ iskelet animasyon çalışma zamanı ve araç seti; binlerce karakterde yüksek FPS; motorların kendi animasyon sistemi varken asıl değeri özel C++ motorundadır (MIT). | — | denenecek |
+| [assimp/assimp](https://github.com/assimp/assimp) | kütüphane | — | 40+ 3B dosya biçimini içe aktaran Open Asset Import Library; FBX, glTF, OBJ ve daha fazlası; Godot glTF'i yerleşik aldığından asıl değeri özel C++ motorundadır (BSD-3-Clause). | — | denenecek |
+| [Zylann/godot_voxel](https://github.com/Zylann/godot_voxel) | kütüphane | — | Godot 4 için voksel arazi modülü/uzantısı; mağaralar, kazılabilir araziler ve Minecraft/Astroneer tarzı hacimsel dünyalar; modül derlemesi ister, GDExtension desteği yol haritasında; niş (MIT). | — | denenecek |
+| [armory3d/armory](https://github.com/armory3d/armory) | araç / motor | — | Armory oyun motoru ve araç seti (`armortools` bu repoya yönlenir); 3B boyama için ArmorPaint; Substance Painter benzeri kaynaktan derleme ağır, Material Maker dururken ikincil (lisans: doğrulanmalı). | — | denenecek |
+| [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | skill / şablon | — | Claude Code için tam stüdyo şablonu: 49 ajan, 75 iş akışı becerisi, hook ve `project.yaml`; oyun brief'i → oynanabilir tarayıcı oyunu + ekran görüntüsü/QA döngüsü; Claude Code'a özel klonlanan proje şablonu; `.agents/skills`/proje-kur yüzeyine uymaz, ağır (MIT; 45,2 bin yıldız; Python 3 + Bash + Chrome ister). | `git clone` / template | denenecek |
+| [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | skill | — | Three.js tarayıcı oyunu için 10 beceri + `threejs-game-director`: oynanış, AAA görsel/VFX, UI, ses, varlık üretimi ve Playwright smoke/görsel regresyon/bot playtest; `CloudAI-X/threejs-skills`in oyun odaklı adayı (MIT; 4,1 bin yıldız; Node). | `npx skills add majidmanzarpour/threejs-game-skills` | denenecek |

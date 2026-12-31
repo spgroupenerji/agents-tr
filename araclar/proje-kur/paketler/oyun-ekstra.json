@@ -1,0 +1,13 @@
+{
+  "paket": "oyun-ekstra",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/disciplines"
+    },
+    {
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "yol": "skills/genres"
+    }
+  ]
+}
