@@ -16,6 +16,7 @@ export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
 export const KILIT_ZAMAN_ASIMI_MS = 40000;
 export const KILIT_BEKLEME_MS = 25000;
 export const KILIT_OKUMA_DENEMESI = 5;
+export const DOGRULAMA_TTL_MS = 5 * 60 * 1000;
 export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.17.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
@@ -531,6 +532,24 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
     const tekrar = kilidiOku(yol);
     if (tekrar && tekrar.belirtec === belirtec && tekrar.zaman === kilit.zaman) fs.rmSync(yol, { force: true });
   };
+  // Kira sahibi listesini tek yerde günceller: ekleme ve bırakma aynı kilitli yolu paylaşır.
+  const kiraDegistir = async ({ pid, sahip = '', ekle }) => {
+    const kiraSahibi = sahipTemizle(sahip);
+    if (!Number.isInteger(pid) || pid < 1 || !kiraSahibi) return { bulundu: false, degisti: false, kalan: [] };
+    return kilitDolastir(async () => {
+      const liste = kayitlariOku();
+      const kayit = liste.find((k) => k.pid === pid);
+      if (!kayit) return { bulundu: false, degisti: false, kalan: [] };
+      const once = kayit.sahipler || [];
+      const sonra = ekle ? (once.includes(kiraSahibi) ? once : [...once, kiraSahibi]) : once.filter((s) => s !== kiraSahibi);
+      const degisti = sonra.length !== once.length;
+      if (degisti) {
+        kayit.sahipler = sonra;
+        kayitlariYaz(liste);
+      }
+      return { bulundu: true, degisti, kalan: sonra };
+    });
+  };
   // İki denetçi aynı anda ilk örneği açmasın: kayıt dosyasının yanında yalnız özel oluşturma (`wx`) ile alınan, belirteçli kilit; sahibi ölmüş ya da zaman aşımına uğramış kilit yenilenir, okunamayan kilit kısa süre bekletilip düzelmezse kaldırılır.
   const kilitDolastir = async (calistir) => {
     const yol = kayitYolu + '.kilit';
@@ -587,11 +606,18 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
   };
   const yasakUygulamaMi = async (pid) => (config.yasakUygulama ? yolEsit(await ortam.yol(pid), config.yasakUygulama, ortam.platform) : false);
   // Paylaşılan aramada ayrı örnekler, ayrı aramada başka profiller elenir; kalan kayıt canlı ve sağlıklıysa kaydı ve sağlıklı adresi döner.
+  // Uygulama yolu doğrulaması (Windows'ta PowerShell çağrısı) TTL içinde bir kez yapılır; böylece sıcak çağrılar hızlı kalır.
   const kullanilabilirKayit = async (kayit, ayri, profil) => {
     if (ayri ? kayit.mod !== MOD_AYRI || kayit.profil !== profil : kayit.mod === MOD_AYRI) return null;
     if (!(await ortam.canli(kayit.pid))) return null;
     const host = await ortam.saglikli(kayit.port);
-    return host ? { kayit, host } : null;
+    if (!host) return null;
+    if (!kayit.dogrulandi || Date.now() - kayit.dogrulandi >= DOGRULAMA_TTL_MS) {
+      if (!(await ayniUygulama(kayit.pid))) return null;
+      kayit.dogrulandi = Date.now();
+      kayitlariYaz(kayitlariOku().map((k) => (k.pid === kayit.pid ? kayit : k)));
+    }
+    return { kayit, host };
   };
 
   async function baslat(port, profil) {
@@ -634,7 +660,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
       const kayittanAl = async () => {
         for (const kayit of port ? [] : kayitlariOku()) {
           const uygun = await kullanilabilirKayit(kayit, ayri, profil);
-          if (uygun && (ayri || (await ayniUygulama(uygun.kayit.pid)))) return gorunum(kiraEkle(uygun.kayit, kiraSahibi), uygun.host);
+          if (uygun) return gorunum(kiraEkle(uygun.kayit, kiraSahibi), uygun.host);
         }
         return null;
       };
@@ -701,19 +727,16 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
       });
     },
 
+    // Daemon PID'si bilinen kiracının kirasını kilit altında ekler; ikinci bir ac çağrısına gerek kalmaz.
+    async kiraVer({ pid, sahip = '' } = {}) {
+      const sonuc = await kiraDegistir({ pid, sahip, ekle: true });
+      return { kiraEklendi: sonuc.degisti };
+    },
+
     // Oturum kapanırken yalnız kira bırakılır; tarayıcı açık kalır, başka kiracılara dokunulmaz.
     async kiraBirak({ pid, sahip = '' } = {}) {
-      const kiraSahibi = sahipTemizle(sahip);
-      if (!Number.isInteger(pid) || pid < 1 || !kiraSahibi) return { kiraBirakildi: false };
-      return kilitDolastir(async () => {
-        const liste = kayitlariOku();
-        const kayit = liste.find((k) => k.pid === pid);
-        if (!kayit) return { kiraBirakildi: false };
-        const once = (kayit.sahipler || []).length;
-        kayit.sahipler = (kayit.sahipler || []).filter((s) => s !== kiraSahibi);
-        if (kayit.sahipler.length !== once) kayitlariYaz(liste);
-        return { kiraBirakildi: kayit.sahipler.length !== once, kalanKiraci: kayit.sahipler.length, pid };
-      });
+      const sonuc = await kiraDegistir({ pid, sahip, ekle: false });
+      return sonuc.bulundu ? { kiraBirakildi: sonuc.degisti, kalanKiraci: sonuc.kalan.length, pid } : { kiraBirakildi: false };
     },
 
     // Ölü sürece kalan kayıtları budar ve sağ kalan örnekleri raporlar.

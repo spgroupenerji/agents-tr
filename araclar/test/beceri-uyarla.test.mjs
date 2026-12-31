@@ -37,9 +37,14 @@ test('beceriUyarla: frontmatter sonrasına yönetilen bloğu ekler, gövdeyi ve 
   assert.ok(ab.startsWith('---\nname: agent-browser\n---\n\n' + UYARLAMA_BASI));
   assert.ok(ab.includes('tarayici.mjs ab'));
   assert.ok(ab.includes('Doğrudan `agent-browser open` kullan.'));
+  assert.ok(ab.includes('snapshot -i'));
+  assert.ok(ab.includes('Ekran görüntüsü kuralı'));
+  assert.ok(ab.includes('Sekme kurtarma'));
   assert.ok(ab.includes(UYARLAMA_SONU));
   const cd = fs.readFileSync(path.join(kok, 'chrome-devtools-cli', 'SKILL.md'), 'utf8');
   assert.ok(cd.includes('tarayici.mjs cd'));
+  assert.ok(cd.includes('İş bölümü'));
+  assert.ok(cd.includes('take_screenshot'));
   assert.ok(cd.includes('Chrome DevTools MCP sunucusu kayıtlı değildir'));
   assert.equal(fs.readFileSync(path.join(kok, 'ilgisiz', 'SKILL.md'), 'utf8'), '# Dokunma\n');
   const ikinci = beceriUyarla({ kok });

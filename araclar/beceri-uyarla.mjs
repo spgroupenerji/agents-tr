@@ -12,11 +12,16 @@ const TARAYICI_ORTAK = '> **agents-tr uyarlaması (yönetilen blok):** Bu repoda
 export const UYARLANAN_BECERILER = Object.freeze({
   'agent-browser': Object.freeze([
     TARAYICI_ORTAK,
-    '> **agent-browser eşlemesi:** `agent-browser <komut> ...` → `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab <komut> ...` (`skills get core` dahil).'
+    '> **agent-browser eşlemesi:** `agent-browser <komut> ...` → `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab <komut> ...` (`skills get core` dahil).',
+    '> **Günlük akış (önce bunu uygula):** sayfayı metin olarak gör: `ab snapshot -i` (etkileşimli öğeler `@eN` ref\'leriyle gelir); öğeye ref ile dokun: `ab click @e3 --observe`, `ab fill @e2 "metin"`, `ab press Enter`; gezinme ya da sekme değişiminden sonra `snapshot` yenile; bekle: `ab wait --text "..."`; öğe ara: `ab find role button click --name "Gönder"`; çok adımı tek çağrıda topla: `ab batch "snapshot -i" "click @e3 --observe"`; sayfa metni: `ab get text body` ya da `ab read <url>`.',
+    '> **Ekran görüntüsü kuralı:** `screenshot` yalnız kullanıcı isterse ya da DOM\'un gösteremediği durumda (canvas, görsel düzen) alınır; öğe varlığı ve yüklenme kontrolü için asla `screenshot` değil `snapshot`/`wait` kullanılır; snapshot daha hızlıdır ve çok daha az token harcar.',
+    '> **İki araç:** günlük iş, okuma, tıklama/form → `ab`; derin teşhis (konsol, ağ, `evaluate_script`, performans/LCP, heap, source-map) → `cd`; ikisi aynı ayrılmış Chrome\'a bağlanır.',
+    '> **Sekme kurtarma:** sarmalayıcı oturumu `--pin-tab` ile bir sekmeye bağlar; bağlı sekme kapanırsa ilk komut otomatik yeni sekme açıp komutu tekrarlar; yine `tab_gone` görürsen `ab tab new about:blank` çalıştır.'
   ]),
   'chrome-devtools-cli': Object.freeze([
     TARAYICI_ORTAK,
-    '> **chrome-devtools eşlemesi:** `chrome-devtools <araç> ...` → `node ~/.agents/agents-tr/tarayici/tarayici.mjs cd <araç> ...`; `start/status/stop` gerekmez, sarmalayıcı ayrılmış Chrome oturumuna bağlanır.'
+    '> **chrome-devtools eşlemesi:** `chrome-devtools <araç> ...` → `node ~/.agents/agents-tr/tarayici/tarayici.mjs cd <araç> ...`; `start/status/stop` gerekmez, sarmalayıcı ayrılmış Chrome oturumuna bağlanır.',
+    '> **İş bölümü:** günlük gezinme/okuma/tıklama/form → `ab` (`snapshot -i`, `@eN`, `--observe`, `batch`); `cd` yalnız derin teşhis için: `take_snapshot` uid\'leri, `evaluate_script`, `list_console_messages`, `list_network_requests`, `performance_*`, `take_heapsnapshot`, source-map. `take_screenshot` yalnız kullanıcı isterse ya da DOM\'un gösteremediği durumda; öğe/yükleme kontrolü için değil.'
   ]),
   'memory-leak-debugging': Object.freeze([
     TARAYICI_ORTAK,

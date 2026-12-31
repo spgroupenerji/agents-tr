@@ -9,6 +9,7 @@ import {
   cdBaslatArgumanlari,
   cdKomutArgumanlari,
   cdOturumKimligi,
+  cdSahipPid,
   cdpAdresi,
   chromeDevtoolsKomutu,
   disaridaBaslat,
@@ -17,6 +18,7 @@ import {
   oturumAdi,
   shimHedefi,
   shimIcinScript,
+  tabGoneMu,
   winArgumanKacis
 } from '../tarayici/komut.mjs';
 
@@ -116,6 +118,16 @@ test('disaridaBaslat: POSIX dalında detached süreç nesnesi döner, eksik uygu
   const yok = path.join(os.tmpdir(), 'olmayan-uygulama-' + process.pid);
   assert.throws(() => disaridaBaslat(yok, [], { platform: 'linux' }), /bulunamadı ya da çalıştırılamıyor/);
   assert.throws(() => disaridaKomutBaslat(yok, [], { platform: 'linux' }), /bulunamadı ya da çalıştırılamıyor/);
+});
+
+test('tabGoneMu ve cdSahipPid: kapalı sekme hatası ve cd kira sahibi PID çözülür', () => {
+  assert.equal(tabGoneMu('✗ tab_gone: bound tab is gone (target 5C)'), true);
+  assert.equal(tabGoneMu('bound tab is gone'), true);
+  assert.equal(tabGoneMu('ok'), false);
+  assert.equal(tabGoneMu(null), false);
+  assert.equal(cdSahipPid(['ab-23436', 'cd-21384']), 21384);
+  assert.equal(cdSahipPid(['ab-23436']), 0);
+  assert.equal(cdSahipPid(undefined), 0);
 });
 
 test('tarayici.ornek.json geçerli JSON ve configDogrula ile uyumlu alanlar taşır', () => {

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { KILIT_OKUMA_DENEMESI, MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, devtoolsSaglikli, dinleyiciAyristir, sahipTemizle, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
+import { DOGRULAMA_TTL_MS, KILIT_OKUMA_DENEMESI, MOD_AYRI, MOD_ELLE, MOD_PAYLASILAN, argumanlariCoz, configDogrula, devtoolsSaglikli, dinleyiciAyristir, sahipTemizle, tarayiciOlustur } from '../tarayici/cekirdek.mjs';
 
 function kurulum(t, secenek = {}) {
   const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'tarayici-test-'));
@@ -148,6 +148,36 @@ test('devtoolsSaglikli: aynı portta 127.0.0.1 hata verirken ::1 sağlıklıysa 
   assert.ok(await ipv4.dinlendi, '127.0.0.1 üzerinde aynı port dinlenemedi');
   assert.equal(await devtoolsSaglikli(port), '::1');
   assert.equal(await devtoolsSaglikli(1), '');
+});
+
+test('ac: uygulama yolu doğrulaması TTL içinde bir kez yapılır, süre dolunca yenilenir', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1660, port: 9222, mod: MOD_ELLE, profil: '', sahipler: [] }]));
+  k.canlilar.add(1660);
+  k.yollar.set(1660, k.ajanUygulama);
+  k.saglikli.set(9222, '127.0.0.1');
+  let cagri = 0;
+  const asilYol = k.ortam.yol;
+  k.ortam.yol = async (pid) => { cagri++; return asilYol(pid); };
+  await k.denetci.ac({ sahip: 'ab-1' });
+  await k.denetci.ac({ sahip: 'ab-2' });
+  assert.equal(cagri, 1);
+  const kayit = JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'));
+  assert.equal(typeof kayit[0].dogrulandi, 'number');
+  kayit[0].dogrulandi = Date.now() - DOGRULAMA_TTL_MS - 1;
+  fs.writeFileSync(k.kayitYolu, JSON.stringify(kayit));
+  await k.denetci.ac({ sahip: 'ab-3' });
+  assert.equal(cagri, 2);
+});
+
+test('kiraVer: daemon kirasını kilit altında ekler, bilinmeyen PID\'e dokunmaz', async (t) => {
+  const k = kurulum(t);
+  fs.writeFileSync(k.kayitYolu, JSON.stringify([{ pid: 1660, port: 9222, mod: MOD_PAYLASILAN, profil: '', sahipler: [] }]));
+  assert.deepEqual(await k.denetci.kiraVer({ pid: 1660, sahip: 'ab-77' }), { kiraEklendi: true });
+  assert.deepEqual(JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'))[0].sahipler, ['ab-77']);
+  assert.deepEqual(await k.denetci.kiraVer({ pid: 1660, sahip: 'ab-77' }), { kiraEklendi: false });
+  assert.deepEqual(await k.denetci.kiraVer({ pid: 9999, sahip: 'ab-77' }), { kiraEklendi: false });
+  assert.deepEqual(await k.denetci.kiraVer({ pid: 1660, sahip: '' }), { kiraEklendi: false });
 });
 
 test('ac: kayıtlı sağlıklı paylaşılan örnek yeniden kullanılır ve kira eklenir', async (t) => {

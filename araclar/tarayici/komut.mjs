@@ -72,6 +72,18 @@ export function oturumAdi(env = process.env, istek = '') {
   return ham.replace(/[^\w-]/g, '-').slice(0, 48) || VARSAYILAN_OTURUM;
 }
 
+export function tabGoneMu(metin) {
+  return /tab_gone|bound tab is gone/i.test(String(metin || ''));
+}
+
+export function cdSahipPid(sahipler) {
+  for (const sahip of sahipler || []) {
+    const eslesme = /^cd-(\d+)$/.exec(String(sahip));
+    if (eslesme) return Number(eslesme[1]);
+  }
+  return 0;
+}
+
 export function cdpAdresi(host, port) {
   const h = host && host !== '127.0.0.1' ? (String(host).includes(':') ? '[' + host + ']' : String(host)) : '127.0.0.1';
   return 'http://' + h + ':' + port;
