@@ -1,14 +1,14 @@
 ---
 description: "Bu repoyu şekillendirme ilkeleri: katman ayrımı; sahibin ilkeleri; hedef başına dikkat noktaları ve dersler; bilinen tuzaklar; yerel süreç malzemesi ve açık borçlar. Ajanların okuduğu kural dosyası değildir."
-version: "v202612310357"
+version: "v202612311531"
 ---
 
 # Bu Repoyu Şekillendirme İlkeleri
 
-> **Bu dosya neyi ifade eder:** ajanı hedefe ulaştırmaya çalışırken ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), H-01…H-12) **dikkat ettiğimiz noktalar ve çıkardığımız dersler** — kısaca, ki repoyu geliştirirken aynı karmaşa bir daha olmasın.
+> **Bu dosya neyi ifade eder:** ajanı hedefe ulaştırmaya çalışırken ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), H-01…H-13) **dikkat ettiğimiz noktalar ve çıkardığımız dersler** — kısaca, ki repoyu geliştirirken aynı karmaşa bir daha olmasın.
 > **Kim okur:** repoyu revize eden insan ve ajan. **Kim okumaz:** görev başındaki çalışan ajan ve kurulumu yapan ajan — bu dosya hiçbir kural dosyasına yazılmaz ve `llms-full.txt` içeriğine katılmaz.
 > **Terim:** *repo* = Git reposu: projenin dosyaları ve değişiklik geçmişi; yerel kopya ve uzak kopya. Belgelerde "repo" denir, "depo" denmez; kod tanımlayıcıları ve test değişken adları bu terim kuralının dışındadır.
-> **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir; yalnız sürümsüz `docs/README.md` kapsam dışıdır.
+> **Durum:** yürürlükte — son gözden geçirme 2026-12-31. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir; yalnız sürümsüz `docs/README.md` kapsam dışıdır.
 
 ## 1. Katman ayrımı — hangi belge neyi ifade eder
 
@@ -28,7 +28,7 @@ version: "v202612310357"
 
 ## 2. Sahibin ilkeleri
 
-Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25 ve 2026-12-26 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09, 2026-12-20 ekleri ve A13 özet). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
+Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 anlatımları; özgün metin bu dosyanın Ek A'sındadır (İ-09; 2026-12-20 ekleri; A13, A14, A15 ve A16 özetleri). Her ilke **ne**, **neden**, **nasıl** (bugünkü gerçekleşme; ilke değişmeden değişebilir) biçiminde durur; sahibin anlatımında neden geçmeyen ilkede *Neden* maddesi açılmaz (İ-06). Parantezdeki "hedef:" ilkenin hizmet ettiği hedefleri gösterir ([hedef belgesi](repo-hedefi-ve-ajan-davranisi.md), Bölüm 3).
 
 **İ-01 — Her araç, upstream'inin önerdiği kurulumla ve en güncel kararlı sürümüyle entegre edilir.** (A1; hedef: H-02…H-09)
 - *Neden:* "yalnız MCP" resmî parçaları (kural, beceri, kanca) söktü: fastsh kancasız iki oturumda hiç kullanılmadı, Serena'nın kancaları hiç kurulmadı, Trail'in ana sorgusu ajan yüzeyinde yoktu.
@@ -86,6 +86,10 @@ Kaynak: sahibin 2026-12-19, 2026-12-20, 2026-12-25 ve 2026-12-26 anlatımları; 
 - *Nasıl:* her yeni yapı/yol "gerçekten gerekli mi, mevcut yapı yetiyor mu?" sorusuyla denetlenir; gereksiz katman, ikinci yüzey ve çözüm yolu kaldırılır; bir hata yalnız o noktada değil, kaynağındaki karmaşayı azaltacak biçimde çözülür; sadeleştirmenin kanıtı (test, ölçüm) aynı yayında gösterilir.
 - *Bugünkü örnek:* `kalite_kapi` tek refi olduğu gibi ripwire'a iletiyordu (tek ref yalnız o commit'i ölçer); taban `ref..` aralığına çevrildi. Hazırlık denetimi `language_servers` dolu mu diye bakıyor, proje dosyalarının dilini saymıyordu; `serenaProjeDurumu` ile `serenaProjeUygula` aynı sınırlı `projeDilSunuculari` algılamasını kullanır (2026-12-26).
 
+**İ-15 — Her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir; her projede alanının zirvesinde, hatasız ve en iyi ürün ortaya konur.** (A16; hedef: H-01, H-10, H-13)
+- *Neden:* sadelik hata payını sıfıra indirir; gereksiz karmaşa hata yüzeyini büyütür; zaman en iyi sonucu verecek biçimde kullanılır.
+- *Nasıl:* anayasa 1.9'da ajan kuralı olarak bağlanır ve H-13 hedefiyle izlenir; her değişiklik "en iyi sonuca yaklaştırıyor mu, gereksiz karmaşa ekliyor mu?" süzgecinden geçirilir; gereksiz katman, ikinci yol ve süs eklenmez, eksik parça bırakılmaz.
+
 ## 3. Hedef başına dikkat noktası ve ders
 
 Hedef numaraları [hedef belgesinin](repo-hedefi-ve-ajan-davranisi.md) Bölüm 3'ündendir; H numarası hedef kimliğidir, çağrı sırası değildir (çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir). Kanıtlar 2026-12-19 ve 2026-12-20 çalışmalarında ölçüldü; tarih ilgili hücrede yazılıdır.
@@ -99,6 +103,7 @@ Hedef numaraları [hedef belgesinin](repo-hedefi-ve-ajan-davranisi.md) Bölüm 3
 | H-08, H-09 — sessiz düşüş yok, araçlar birlikte | Kancalar olay + koşul matrisiyle kurulur; uyum yeni oturumda ölçülür; açılış eşleyicisi tüm `SessionStart` kaynaklarını kapsar | Kancalar oturum açılışında okunur; oturum başladıktan sonra eklenen kanca koşmadı (2026-12-19). `TALIMAT_ESLESME` `startup`'ı dışarıda bırakınca `session.resumed` ile açılan oturumda köprü talimatı hiç gelmedi → beş değerli eşleşme (`startup/resume/fork/clear/compact`). `yerel_durum` `trail: var` yanlış pozitifi verdi (`.trail` dizini ≠ `graft` indeksi) → indeks ayrımı ve hazırlık kanıtı. fastsh üzerinden yapılan `rg`/`cat` Serena `remind`'ine görünmez (yalnız `Read|Bash` sayar) — kabul edilmiş sürtünme. |
 | H-10 — aynı kurulum ve "kuruldu" kanıtı | Tek gerçek tek yer; sabit yol araç; yazıcılar idempotent; kanıt etiketli klonda | Zaman aşımı değerleri altı belgede elle yazılıydı, ikisi farklıydı → `araclar/mcp-tarifleri.mjs` `ZAMAN_ASIMI_SN` tek kaynak oldu (E-06). "16/16 satır kuruldu" doğruydu ama araç çalışmıyordu; liste komutuna güvenilmez, işlev araç çağrısı/günlük ile doğrulanır. CI iş akışı yalnız `main`'de koştuğu için dalda kalan 42 (ubuntu) / 45 (macos) makineye bağımlı test ancak merge'de göründü: sahte ortam `NPM_PREFIX` vermiyordu (`npmKoku` POSIX'te `/usr/local`), sahte ikililerde çalıştırma biti yoktu, `agy` gerçekten kurulu varsayılıyordu, kısayol testleri Windows'a özgüydü. Ders: testler makine bağımsız yazılır ya da dalda CI (`workflow_dispatch`) koşulur. |
 | H-11, H-12 — isteğe bağlı katman | Yalnız kullanıcı isterse; mekanizma hazır | `04-cli-alt-ajanlar/` opsiyonel paketi uygulandı: yalnız kurulu ve seçilen CLI için ayrı adlı alt ajan tanımı yazılır; bu makinede `agy-alt-ajan` kurulu; `sor agy` 2026-12-20'de çıkış 0 ve ağaç değişmedi (106,8 sn özet; 19,7 sn dosya okuma). Başsız `agy` çalışma dizini dışı okumayı otomatik reddeder (`denied_actions: read_file`, `SUCCESS` ve boş yanıt); `sor` bunu Türkçe hata ve çıkış 4 ile raporlar. Proje katalogları (`03`, `05`–`12`) global kurulmaz; yalnız bölüm linki + açık istek ile `proje-kur`/`skills-yukle` çalışır. |
+| H-13 — kalite ve yalınlık | Her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir | İ-15 ile anayasa 1.9'a bağlandı; yeni kural eklenirken eşdeğer sıkıştırma yapılır ve 24.000 sınırı `dogrula` ile her yayında ölçülür (2026-12-31). |
 | Hepsi — karmaşa olmasın | Yeni karar eski yapıyı kaldırır; durum yazısı kanıtla güncellenir; numara yerine anlamlı ad | 2026-12-20 bağımsız denetimi (3 alt ajan) `docs/` ve ürün belgelerinde bayat durum, çoğaltılmış bağlantı ve çelişkileri çıkardı; bulgular `md/denetim-2026-12-20.md` (yerel) ve bu belgelerdeki düzeltmelerle kapatıldı. Ders: "taslak/onay bekliyor" gibi durum cümlesi kanıtla güncellenmeden bırakılmaz. |
 | Hepsi — güvenlik ve gizlilik | Sır ve kişisel veri yazılmaz (yollar `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%` biçiminde); klonun `.git/config`'i açılmaz; `serena_config.yml` yalnız upstream `serena init` ile şablondan oluşur, araçlarımızca okunmaz/yazılmaz/yedeklenmez; kişisel tarayıcıya dokunulmaz; telemetri kapalı | — |
 
@@ -158,15 +163,15 @@ Sahip kararı (2026-12-19): "bunların takip edilmesine gerek yok". Kalıcı de�
 İ-12 uyarınca açık borç kalıcı değildir: her madde ya kapatılır ya gerekçeli karar kaydına bağlanır; yeni borç yalnız bu listede izlenir.
 
 1. **CI — platform matrisi (kapandı):** Kök neden test altyapısının makineye bağımlı varsayımlarıydı (sahte ortamda `NPM_PREFIX` yokluğu, POSIX sahte ikililerde çalıştırma biti/`node` mutlak yolu, gerçek `agy` varsayımı, Windows-only kısayol testleri, `duzenekKur` symlink yolu); 2026-12-20'de düzeltildi. 2026-12-26: macOS arm64 kuyruğunun kök nedeni `macos-latest` kapasite kısıtıydı; iş 15 dakikada runner alamayınca (`The job was not acquired by Runner of type hosted`) düşüyordu. `.github/workflows/dogrula.yml` standart `macos-26-intel` runner'ına ve aynı dalda yeni push'un eski koşuyu iptal ettiği `concurrency` grubuna alındı; Ubuntu/Windows/macOS Intel × Node 24/26 matrisi 6/6 yeşil (koşu `51925378214`, 2026-12-26).
-2. **Anayasa boyutu:** `AGENTS-tr.md` 23.964/24.000 kod noktası (36 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
+2. **Anayasa boyutu:** `AGENTS-tr.md` 23.987/24.000 kod noktası (13 boşluk); yeni kural tercihen bu boşluktan ya da eşdeğer sıkıştırmayla eklenir. Kural yerine araç veya Hafif kural metni tercih edilir.
 3. **Alt ajan kayıt gizliliği:** Koşu kaydına giren istek/yanıt ve ham çıktı `[MASKELI]` sır kalıpları (GitHub/API belirteçleri, `Authorization`, token/parola/api-key değerleri, URL kimlik bilgileri) ve `%USERPROFILE%`/`%LOCALAPPDATA%`/`%APPDATA%` ev yolu maskesiyle yazılır; ham çıktı kuyruğu 4000 karakterle sınırlıdır; sır/kişisel veri içeren istemler `sor` ile sürülmez (README).
 4. **Platform kapsamı:** `platformlar.md` 10 platformu belgeler; otomatik yazıcılar (`ajan-yaz.mjs`/`mcp-tarifleri.mjs`) ZCode, Antigravity ve OpenCode'u, `proje-kur` proje katalogları bağlamında DSH'yi kapsar (DSH global MCP elle yazılır); diğer satırlar doğrulanmalı/elle kurulum referansıdır. Kapsamı genişletme/daraltma kararı sahip isteğine bağlıdır.
 5. **Antigravity ölçümü:** Konuşma DB'leri protobuf adım/payload taşır; `olcum.mjs` metadata `call` alanından araç adlarını sayar, token ve durum ayrıştırma `doğrulanmalı`dır. ZCode/OpenCode ve köprü JSONL kayıtları tam ölçülür; Antigravity için token/durum okuması şema doğrulanınca ayrı iş olarak açılır.
 6. **Canlı doğrulama:** `context7` canlı kullanımı (H-02) 2026-12-26'da `resolve-library-id` + `query-docs` (`/nodejs/node`, sürüm `24.22.3`) yanıtıyla doğrulandı; yeni oturumda kanca uyumu/`--duzen-kapisi` davranışı (H-09) yeni oturumda kapatılacak; `ctx_purge` yalnız kullanıcı onaylı hassas veri temizliğinde elle çağrılır (günlük akışta kapalı).
 
-## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20 ve 2026-12-25 özetleri)
+## Ek A — Sahibin özgün anlatımı (2026-12-19; 2026-12-20, 2026-12-25, 2026-12-26 ve 2026-12-31 özetleri)
 
-Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12), 2026-12-25 eki (A13) ve 2026-12-26 ekleri (A14, A15) sahibin o günkü anlatımının özetidir.
+Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler korundu; anlaşılmayan ya da bozuk taşınmış yerler köşeli ayraç içindeki `?` ile işaretli. Her paragraf ilgili ilkeyi gösterir. 2026-12-20 ekleri (A11, A12), 2026-12-25 eki (A13), 2026-12-26 ekleri (A14, A15) ve 2026-12-31 eki (A16) sahibin o günkü anlatımının özetidir.
 
 - **A1** (İ-01) Her repoyu kendi önerilen kurulum türüne göre en doğru şekilde kuralım; "yalnızca MCP" gibi yaklaşımlarımız eskide kalmış ve hatalı olduğu durumlar var ve kurduğumuz reponun en güncel halinden faydalanalım.
 - **A2** (İ-02) Her ajana tek tek kurulum yapmak yerine desteklenen ortak noktaları (örneğin skill dizini) seçelim.
@@ -185,3 +190,5 @@ Sahibin kendi sözleriyle. Yalnız yazım ve noktalama düzeltildi; sözceler ko
 - **A14** (İ-13; 2026-12-26 anlatımından özet) Bir yerde düzelttiğimiz şey repoya işlenmeli; repoyu kuran ya da önceden kurmuş ajan güncellerken aynı değişiklikleri yapmalı ki farklı PC'lerde aynı sonuç alınsın; hiçbir düzeltme yalnız makinede kalmamalı.
 
 - **A15** (İ-14; 2026-12-26 anlatımından özet) Farklı oturumlarda bulunan sorunları en doğru ve mantıklı biçimde çözelim; gereksiz mühendislik yaptıysak, fazla yapılar kurduysak bunları tespit edip daha sade, daha kararlı çözümlere geçelim. Karmaşa arttıkça hata artıyor; bunu önleyelim ve bundan sonra dikkat edelim.
+
+- **A16** (İ-15; 2026-12-31 anlatımından özet) Önceliğimiz her zaman en üst düzey kalite ve kusursuz sonuçtur; gereksiz karmaşadan arındırılmış, yalın ama eksiksiz ürünler geliştiririz, çünkü sadelik hata payını sıfıra indirir. Her projede alanının zirvesinde, hatasız ve en iyi ürünü ortaya koymak için çalışır, zamanı en iyi sonucu alacak şekilde kullanırız; bu vazgeçilmez değer ajanın zihninde, düşüncesinde ve yapısında olmalıdır.

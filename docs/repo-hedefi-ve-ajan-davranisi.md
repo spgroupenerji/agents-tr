@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202612310357"
+version: "v202612311531"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -8,13 +8,15 @@ version: "v202612310357"
 > **Bu dosya neyi ifade eder:** kullanıcı README'deki tek kurulum istemini ajana verdiğinde ajan neye kavuşur (CLI manifesti `araclar/kurulum-manifesti.json` kurulumu tek yoldan uygular; `KURULUM.md` §0 sözleşme referansıdır); **ajanı ulaştırmaya çalıştığımız hedefler** nelerdir; her hedefe **hangi araçla, neden o araçla ve nasıl** ulaşıldığı; araçların birbirini engellemeden çalışma sınırları; kurulum bilgi yolu ve açık borçlar.
 > **Kaynak değil, açıklamadır.** Bunları repo yapar ya da yapması hedeflenir (bkz. Bölüm 3, Durum sütunu): ajanın kuralları ana kural dosyasında, araç sırası blokunda, kancalarda ve kurulum protokolünde yaşar. Görev başındaki ajan bu dosyayı okumaz; buradaki hiçbir cümle kural dosyasına yazılmaz.
 > **Terim:** "repo" denir, "depo" denmez; tanımı [ilkeler belgesinin](repo-ilkeleri.md) Terim satırı verir.
-> **Durum:** yürürlükte — son gözden geçirme 2026-12-25. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
+> **Durum:** yürürlükte — son gözden geçirme 2026-12-31. Sürümlü `docs/` belgeleri `araclar/dogrula.mjs` damga/katalog/tag denetimine dahildir (`docs/README.md` sürümsüz olduğu için kapsam dışıdır); `README.md` katalog satırı ve sürüm damgası `dogrula` ile eşitlenir. H numaraları hedef kimliğidir; araç çağrı sırası `01-yuklenecekler/arac-talimati.md`'dedir.
 
 ## 1. Reponun hedefi
 
 Bu repo, ZCode, Antigravity ve OpenCode'da çalışan ajanların (1) uymak zorunda olduğu **ana kural dosyasını** ve (2) **kullanacağı araçları** — hangi soruda hangi araç, hangi sırada, makinede nasıl kurulmuş — tek kaynaktan sağlar; böylece ajan her makinede ve her projede **aynı şekilde, en yüksek verimle ve en yüksek kararlılıkla** çalışır.
 
 **En iyi sonucu alacağımız yapıya ulaşmak:** Bu reponun nihai hedefi özelliklerin çokluğu değil; her aracın rol başına tek sahip olduğu, sık ve alternatifsiz yolların araca kodlandığı, bağlamı şişiren ikinci yüzeylerin açılmadığı, eksiklerin ölçüm ve kanıtla kapatıldığı, ajanın hedef–kritik sınır–doğrulama ölçütüyle kendi en iyi aracını ve kombinasyonunu seçtiği yapıdır. Her değişiklik bu yapıya yaklaştırıp yaklaştırmadığıyla değerlendirilir; yapı dondurulmaz.
+
+**Kalite ve yalınlık:** Hedef her projede alanının zirvesinde, hatasız ve en iyi üründür; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir. Sadelik hata payını sıfıra indirir; zaman en iyi sonucu verecek biçimde kullanılır (İ-15, H-13).
 
 **En iyi sonuç sürekli revize edilir:** Daha iyi bir yöntem, araç, kanıt ya da ölçüm çıktığında hedef, belge, envanter, kural ve testler aynı yayında bu sonuca revize edilir (İ-12). Yerel düzeltme repoya ve kurulum protokolüne işlenmeden kapanmaz; aynı kurulum her makinede aynı sonucu verir (İ-13). Açık borçlar kapatılmadan ve yayın uzak repoya push edilmeden iş tamamlanmış sayılmaz.
 
@@ -30,7 +32,7 @@ Kurulumu ajan README'deki tek istemle yürütür: kalıcı klon yoksa `agents-tr
 
 | Kazanım | Ne sağlar | Hangi hedefte | Reponun neresinde yaşar |
 | --- | --- | --- | --- |
-| Ana kural dosyası | doğru, güvenli, kanıtlı davranışın ölçütleri; öncelik sırası; onay sınırları | H-01, H-08 | her ajanın global kural dosyası: `AGENTS-en.md` (`AGENTS-tr.md`'nin birebir çevirisi) baytlarıyla başlar, ardından yönetilen bloklar gelir |
+| Ana kural dosyası | doğru, güvenli, kanıtlı davranışın ölçütleri; öncelik sırası; onay sınırları | H-01, H-08, H-13 | her ajanın global kural dosyası: `AGENTS-en.md` (`AGENTS-tr.md`'nin birebir çevirisi) baytlarıyla başlar, ardından yönetilen bloklar gelir |
 | Araç sırası | hangi soruda hangi aracın önce çağrılacağı — tek kaynak | H-02…H-08 | `01-yuklenecekler/arac-talimati.md`: İngilizce araç sırası bloğu (Code Mode notları dahil) tüm platformların kural dosyasına; ZCode'da ayrıca köprü `--talimat` kancasıyla oturuma özgü hazırlık kanıtı |
 | Araçlar | her araç upstream'inin önerdiği kurulumla: MCP girdisi, resmî kanca, beceri; zaman aşımı ve platform biçimleri tek tariften | H-02…H-07, H-09 | `01-yuklenecekler/envanter.md`, `platformlar.md`, `araclar/mcp-tarifleri.mjs` |
 | Yerel araç köprüsü | "araç var mı" kanıtını tek çağrıyla verir; ripwire'ın tek ajan yüzeyi ve Trail öğrenmesinin (`trail` yalnız `not`/`kontrol`) yüzeyi | H-04, H-07, H-08 | `araclar/yerel/` |
@@ -56,6 +58,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | H-10 | Ajan her makinede aynı yapıyla çalışır; "kuruldu" raporu işlevin kanıtıdır | yazıcılar, doğrulayıcı, `agents-tr` CLI manifesti, ölçüm | elle kurulum makine başına farklı sonuç verir | kurulum ve güncelleme `agents-tr init`/`sync` ile tek yoldan yapılır; manifest `araclar/kurulum-manifesti.json`, sözleşme referansı `KURULUM.md`; "kuruldu" liste değil işlev çağrısı/günlük kanıtıyla doğrulanır; `olcum --kapanis` kapanış ölçümü verir | CLI ilk kurulum, araç/beceri manifesti, atomik senkron ve geri alma tamam (2026-12-26); testler yeşil; Linux/macOS CI kırılmasının test altyapısı kök nedeni düzeltildi (42/45 makineye bağımlı varsayım) |
 | H-11 | *(isteğe bağlı)* İkinci görüş ve paralel iş için makinede kurulu başka kodlama ajanı CLI'lerini kullanır | CLI alt ajanları (`04-cli-alt-ajanlar/`) | bağımsız bir modelin bakışı kör noktaları gösterir | yalnız kurulu ve seçilen CLI için ayrı adlı tanım yazılır; `sor` başsız ve salt okunur çalışır; sonuç ikinci görüş olarak sunulur | uygulandı; bu makinede `agy-alt-ajan` kurulu; `sor agy` 2026-12-20'de çıkış 0 ve ağaç değişmedi (106,8 sn özet; 19,7 sn dosya okuma). Başsız `agy` çalışma dizini dışındaki okumayı otomatik reddeder (`status: SUCCESS`, boş yanıt, `denied_actions: read_file`); `sor` bunu Türkçe hata ve çıkış 4 ile raporlar. |
 | H-12 | *(isteğe bağlı)* Proje bazlı araçları yalnız çalıştığı projeye kurar | bölüm kayıt defteri + proje katalogları + `araclar/proje-kur/` + `agents-tr proje` | global kurulmaması gereken araçlar vardır | bölüm numarası + seçim (`hepsi|hic|ad,ad`) + açık istek → `agents-tr proje plan` önizleme, `kur` uygular (katalog → paket); onay; global yapılandırmaya yazılmaz | tamam |
+| H-13 | Her projede alanının zirvesinde, hatasız ve en iyi ürünü yalın biçimde ortaya koyar; gereksiz karmaşadan arındırılmıştır | ana kural dosyası (anayasa 1.9) | sadelik hata payını sıfıra indirir; gereksiz karmaşa hata yüzeyini büyütür; zaman en iyi sonucu verecek biçimde kullanılır | her görevde en üst düzey kalite ve kusursuz sonuç hedeflenir; ürün gereksiz karmaşadan arındırılmış, yalın ama eksiksizdir | tamam |
 
 ## 4. Araçların birlikte çalışma sınırları
 
@@ -96,7 +99,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-07 | Yapılandırma yazımı birincil yol `araclar/ajan-yaz.mjs plan|uygula`; elle adım yalnız aracın kapsamadığı platformda ya da araç çalışmadığında yedektir. |
 | E-08 | Kurulumun tek kullanıcı istemi `README.md` "Kurulum komutları" bölümündedir; ajan istemi alınca ilk kurulum/güncellemeyi otomatik ayırt edip `agents-tr init`/`sync`/`runtime` CLI komutlarını çalıştırır; elle komut blokları ve eski global prompt kaldırıldı, `KURULUM.md` §11 ona bağlantı verir. |
 | E-09 | `docs/agents/` altındaki 3 sahipsiz dosya kaldırıldı (kurulu olmayan beceri kümesine, olmayan `GLOSSARY.md`/`docs/kararlar/` yollarına atıf yapıyordu). |
-| E-10 | `AGENTS-tr.md` 23.964/24.000 kod noktası (36 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
+| E-10 | `AGENTS-tr.md` 23.987/24.000 kod noktası (13 boşluk); yeni kural tercihen boşluktan ya da eşdeğer sıkıştırmayla eklenir; kural yerine araç/hafif metin tercih edilir. |
 | E-11 | `arac-talimati.md` ortak çekirdeği Türkçe ve İngilizce aynıdır; Türkçe bölümde ayrıca Code Mode notları (ZCode köprüsü ve OpenCode) açık başlıkla durur; OpenCode notu kural bloğunda iki dilde de yer alır. |
 | E-12 | `llms.txt`/`llms-full.txt` güncel kaynak belgelerden üretilir; `dogrula` ve `llms-uret --denetle` ile denetlenir. |
 | E-13 | Doğrulama: `KURULUM.md` Aşama 5 ölçüt tablosu + yeni oturumda ajan içi doğrulama + `olcum.mjs --kapanis`. |
@@ -120,4 +123,4 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 
 Bu bölüm İ-12 uyarınca izlenen açık borçları özetler; borç kapatılmadan veya gerekçeli karar kaydına bağlanmadan hedef tamamlanmış sayılmaz.
 
-Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.964/24.000 (36 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
+Ayrıntılı açık borç listesi ve dersler [ilkeler belgesi](repo-ilkeleri.md) Bölüm 6'dadır. Beş çekirdek aracın upstream yapı-kullanım denetimi: [arac-yapilari-kullanim-tablosu.md](arac-yapilari-kullanim-tablosu.md). Özet: Linux/macOS CI testlerinin makineye bağımlı varsayımları düzeltildi (2026-12-20; testler yeşil, `pull_request` CI'da); `AGENTS-tr.md` 23.987/24.000 (13 boşluk); alt ajan koşu kaydı sır/ev yolu maskeli, çalışma dizini dışı okuma reddi anlamlı hatayla raporlanır; platform matrisi 10 satır, otomatik yazıcı 3 (DSH global MCP elle; proje-kur DSH proje katalogları); Antigravity DB okuması protobuf nedeniyle kısmi (araç adları metadata `call` alanından sayılır; token/durum `doğrulanmalı`), H-02 context7 canlı kullanımı 2026-12-26'da doğrulandı; H-09 yeni oturum kanca uyumu açık canlı doğrulamadır. CI macOS arm64 kuyruğu `macos-26-intel` + `concurrency` ile kapatıldı (2026-12-26, koşu `51925378214`, 6/6 yeşil). Üçüncü geçiş: `docs/arac-yapilari-kullanim-tablosu.md` (E-21).
