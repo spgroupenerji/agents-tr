@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JSON_GIRINTI, KOMUT_CIKTI_SINIRI_BAYT, argumanlariCoz, configDosyadanOku, gercekOrtam, kisayolSil, kisayolTanimi, kisayolYaz, tarayiciOlustur } from './cekirdek.mjs';
-import { agentBrowserKomutu, chromeDevtoolsKomutu, cdpAdresi, oturumAdi, abKomutArgumanlari, cdKomutArgumanlari, cdOturumKimligi, cdBaslatArgumanlari, cdSahipPid, disaridaKomutBaslat, tabGoneMu } from './komut.mjs';
+import { JSON_GIRINTI, argumanlariCoz, configDosyadanOku, gercekOrtam, kisayolSil, kisayolTanimi, kisayolYaz, tarayiciOlustur } from './cekirdek.mjs';
+import { agentBrowserKomutu, chromeDevtoolsKomutu, cdpAdresi, oturumAdi, abKomutArgumanlari, cdKomutArgumanlari, cdOturumKimligi, cdBaslatArgumanlari, cdKiraSahibi, cdSahipPid, disaridaKomutBaslat, kurtarilabilirMi } from './komut.mjs';
 
 const OTURUM_BEKLEME_MS = 100;
 const OTURUM_BEKLEME_SINIRI_MS = 12000;
+const AB_KUYRUK_SINIRI_BAYT = 8192;
+const AB_KISA_ZAMAN_ASIMI_MS = 5000;
 const AB_YASAK_KOMUTLAR = Object.freeze(['connect']);
 const CD_YASAK_KOMUTLAR = Object.freeze(['start']);
 
@@ -32,17 +34,25 @@ function cikisKodu(sonuc, ad) {
   process.exitCode = sonuc.status === null ? 1 : sonuc.status;
 }
 
+// Komutu canlı akıtır (stdin miras, çıktı sırası korunur); hata tespiti için çıktı kuyruğunun son baytlarını saklar.
 function abCalistir(ab, ad, cdp, args) {
-  return spawnSync(ab.komut, [...ab.args, ...abKomutArgumanlari(ad, cdp, args)], { encoding: 'utf8', maxBuffer: KOMUT_CIKTI_SINIRI_BAYT, windowsHide: true });
-}
-
-function abCiktiYaz(sonuc) {
-  if (sonuc.stdout) process.stdout.write(sonuc.stdout);
-  if (sonuc.stderr) process.stderr.write(sonuc.stderr);
+  return new Promise((cozum, red) => {
+    const cocuk = spawn(ab.komut, [...ab.args, ...abKomutArgumanlari(ad, cdp, args)], { windowsHide: true, stdio: ['inherit', 'pipe', 'pipe'] });
+    const kuyruk = { stdout: '', stderr: '' };
+    for (const [kanal, akim, hedef] of [['stdout', cocuk.stdout, process.stdout], ['stderr', cocuk.stderr, process.stderr]]) {
+      akim.setEncoding('utf8');
+      akim.on('data', (parca) => {
+        kuyruk[kanal] = (kuyruk[kanal] + parca).slice(-AB_KUYRUK_SINIRI_BAYT);
+        hedef.write(parca);
+      });
+    }
+    cocuk.on('error', red);
+    cocuk.on('close', (kod, sinyal) => cozum({ status: kod, signal: sinyal, stdout: kuyruk.stdout, stderr: kuyruk.stderr, error: null }));
+  });
 }
 
 async function abOturumHazirla(ab, ad, cdp) {
-  const bilgiOku = () => sonSatirJson(spawnSync(ab.komut, [...ab.args, '--session', ad, 'session', 'info', '--json'], { encoding: 'utf8', windowsHide: true }).stdout);
+  const bilgiOku = () => sonSatirJson(spawnSync(ab.komut, [...ab.args, '--session', ad, 'session', 'info', '--json'], { encoding: 'utf8', windowsHide: true, timeout: AB_KISA_ZAMAN_ASIMI_MS }).stdout);
   let veri = bilgiOku();
   if (veri && veri.data && veri.data.active === true) return Number(veri.data.pid || 0);
   disaridaKomutBaslat(ab.komut, [...ab.args, ...abKomutArgumanlari(ad, cdp, ['tab'])], { platform: process.platform });
@@ -55,15 +65,16 @@ async function abOturumHazirla(ab, ad, cdp) {
   throw new Error('agent-browser oturumu başlatılamadı: ' + ad);
 }
 
-function abKurtarliCalistir(ab, ad, cdp, args) {
-  let sonuc = abCalistir(ab, ad, cdp, args);
+async function abKurtarliCalistir(ab, ad, cdp, args) {
+  let sonuc = await abCalistir(ab, ad, cdp, args);
   if (sonuc.error) throw new Error('agent-browser çalıştırılamadı: ' + sonuc.error.message);
-  const kurtarilabilir = args[0] !== 'tab' && !args.includes('--no-pin-tab') && (tabGoneMu(sonuc.stderr) || tabGoneMu(sonuc.stdout));
-  if (!kurtarilabilir) return sonuc;
-  const kurtarma = abCalistir(ab, ad, cdp, ['tab', 'new', 'about:blank']);
+  if (!kurtarilabilirMi(sonuc, args)) return sonuc;
+  const kurtarma = await abCalistir(ab, ad, cdp, ['tab', 'new', 'about:blank']);
   if (kurtarma.error || kurtarma.status !== 0) return sonuc;
+  const tekrar = await abCalistir(ab, ad, cdp, args);
+  if (tekrar.error) throw new Error('agent-browser çalıştırılamadı: ' + tekrar.error.message);
   process.stderr.write('[tarayici] bağlı sekme kapalıydı; yeni sekme bağlandı\n');
-  return abCalistir(ab, ad, cdp, args);
+  return tekrar;
 }
 
 async function abKomutu(ham) {
@@ -87,8 +98,7 @@ async function abKomutu(ham) {
   const ad = oturumAdi(process.env, oturum);
   const daemonPid = await abOturumHazirla(ab, ad, cdp);
   if (daemonPid) await denetci.kiraVer({ pid: hedef.pid, sahip: 'ab-' + daemonPid });
-  const sonuc = abKurtarliCalistir(ab, ad, cdp, args);
-  abCiktiYaz(sonuc);
+  const sonuc = await abKurtarliCalistir(ab, ad, cdp, args);
   cikisKodu(sonuc, 'agent-browser');
 }
 
@@ -119,13 +129,13 @@ async function cdKomutu(ham) {
   const cdp = cdpAdresi(hedef.host, hedef.port);
   const beklenen = '--browser-url=' + cdp + '/';
   const durumOku = () => {
-    const sonuc = spawnSync(cd.komut, [...cd.args, 'status', '--sessionId', kimlik], { encoding: 'utf8', windowsHide: true });
+    const sonuc = spawnSync(cd.komut, [...cd.args, 'status', '--sessionId', kimlik], { encoding: 'utf8', windowsHide: true, timeout: AB_KISA_ZAMAN_ASIMI_MS });
     const metin = String(sonuc.stdout || '') + String(sonuc.stderr || '');
     const pid = Number((/pid=(\d+)/.exec(metin) || [])[1] || 0);
     const uygun = metin.includes('daemon is running') && metin.includes(beklenen) && metin.includes('--no-performance-crux') && metin.includes('--no-usage-statistics');
     return { metin, pid, uygun };
   };
-  const cdPid = cdSahipPid(hedef.sahipler);
+  const cdPid = cdSahipPid(hedef.sahipler, kimlik, hedef.port);
   let durum = cdPid && (await ortam.canli(cdPid)) ? { metin: '', pid: cdPid, uygun: true } : durumOku();
   if (!durum.uygun) {
     if (durum.metin.includes('daemon is running')) spawnSync(cd.komut, [...cd.args, 'stop', '--sessionId', kimlik], { stdio: 'ignore', windowsHide: true });
@@ -139,7 +149,7 @@ async function cdKomutu(ham) {
     }
     if (!durum.uygun) throw new Error('chrome-devtools daemon başlatılamadı: ' + kimlik);
   }
-  if (durum.pid) await denetci.kiraVer({ pid: hedef.pid, sahip: 'cd-' + durum.pid });
+  if (durum.pid) await denetci.kiraVer({ pid: hedef.pid, sahip: cdKiraSahibi(kimlik, hedef.port, durum.pid) });
   const sonuc = spawnSync(cd.komut, [...cd.args, ...cdKomutArgumanlari(kimlik, args)], { stdio: 'inherit', windowsHide: true });
   cikisKodu(sonuc, 'chrome-devtools');
 }

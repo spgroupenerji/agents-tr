@@ -7,6 +7,7 @@ import {
   abKomutArgumanlari,
   agentBrowserKomutu,
   cdBaslatArgumanlari,
+  cdKiraSahibi,
   cdKomutArgumanlari,
   cdOturumKimligi,
   cdSahipPid,
@@ -15,6 +16,7 @@ import {
   disaridaBaslat,
   disaridaKomutBaslat,
   komutYoluBul,
+  kurtarilabilirMi,
   oturumAdi,
   shimHedefi,
   shimIcinScript,
@@ -120,14 +122,26 @@ test('disaridaBaslat: POSIX dalında detached süreç nesnesi döner, eksik uygu
   assert.throws(() => disaridaKomutBaslat(yok, [], { platform: 'linux' }), /bulunamadı ya da çalıştırılamıyor/);
 });
 
-test('tabGoneMu ve cdSahipPid: kapalı sekme hatası ve cd kira sahibi PID çözülür', () => {
+test('tabGoneMu, kurtarilabilirMi ve cdSahipPid: yanlış pozitif ve oturum bağı', () => {
   assert.equal(tabGoneMu('✗ tab_gone: bound tab is gone (target 5C)'), true);
   assert.equal(tabGoneMu('bound tab is gone'), true);
   assert.equal(tabGoneMu('ok'), false);
   assert.equal(tabGoneMu(null), false);
-  assert.equal(cdSahipPid(['ab-23436', 'cd-21384']), 21384);
-  assert.equal(cdSahipPid(['ab-23436']), 0);
-  assert.equal(cdSahipPid(undefined), 0);
+  const hata = { status: 1, stdout: '', stderr: '✗ tab_gone: bound tab is gone (target 5C)' };
+  assert.equal(kurtarilabilirMi(hata, ['snapshot', '-i']), true);
+  assert.equal(kurtarilabilirMi({ status: 0, stdout: 'tab_gone', stderr: '' }, ['get', 'text', 'body']), false);
+  assert.equal(kurtarilabilirMi({ status: 1, stdout: '{"success":false,"error":{"code":"tab_gone"}}', stderr: '' }, ['--json', 'snapshot']), true);
+  assert.equal(kurtarilabilirMi({ status: 1, stdout: '', stderr: '✗ error: başka' }, ['snapshot']), false);
+  assert.equal(kurtarilabilirMi(hata, ['tab', 'list']), false);
+  assert.equal(kurtarilabilirMi(hata, ['--json', 'tab', 'list']), false);
+  assert.equal(kurtarilabilirMi(hata, ['snapshot', '--no-pin-tab']), false);
+  const kimlik = cdOturumKimligi('zcode');
+  assert.equal(cdKiraSahibi(kimlik, 9222, 21384), 'cd-' + kimlik + '-9222-21384');
+  assert.equal(cdSahipPid(['ab-23436', cdKiraSahibi(kimlik, 9222, 21384)], kimlik, 9222), 21384);
+  assert.equal(cdSahipPid([cdKiraSahibi(kimlik, 9222, 21384)], cdOturumKimligi('baska'), 9222), 0);
+  assert.equal(cdSahipPid([cdKiraSahibi(kimlik, 9222, 21384)], kimlik, 9223), 0);
+  assert.equal(cdSahipPid(['cd-21384'], kimlik, 9222), 0);
+  assert.equal(cdSahipPid(undefined, kimlik, 9222), 0);
 });
 
 test('tarayici.ornek.json geçerli JSON ve configDogrula ile uyumlu alanlar taşır', () => {

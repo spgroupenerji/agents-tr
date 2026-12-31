@@ -38,6 +38,7 @@ test('beceriUyarla: frontmatter sonrasına yönetilen bloğu ekler, gövdeyi ve 
   assert.ok(ab.includes('tarayici.mjs ab'));
   assert.ok(ab.includes('Doğrudan `agent-browser open` kullan.'));
   assert.ok(ab.includes('snapshot -i'));
+  assert.ok(ab.includes('ab --observe batch "snapshot -i" "click @e3"'));
   assert.ok(ab.includes('Ekran görüntüsü kuralı'));
   assert.ok(ab.includes('Sekme kurtarma'));
   assert.ok(ab.includes(UYARLAMA_SONU));

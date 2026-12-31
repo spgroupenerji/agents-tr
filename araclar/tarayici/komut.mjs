@@ -76,10 +76,31 @@ export function tabGoneMu(metin) {
   return /tab_gone|bound tab is gone/i.test(String(metin || ''));
 }
 
-export function cdSahipPid(sahipler) {
+export function komutAdi(args = []) {
+  for (const arg of args) {
+    if (typeof arg === 'string' && arg && !arg.startsWith('-')) return arg;
+  }
+  return '';
+}
+
+// Yalnız başarısız komutta ve tab_gone hatasında kurtarma yapılır; başarılı çıktıdaki sayfa metni kurtarmayı tetiklemez.
+export function kurtarilabilirMi(sonuc, args = []) {
+  if (!sonuc || sonuc.error || sonuc.status === 0) return false;
+  if (komutAdi(args) === 'tab' || args.includes('--no-pin-tab')) return false;
+  return tabGoneMu(sonuc.stderr) || tabGoneMu(sonuc.stdout);
+}
+
+export function cdKiraSahibi(kimlik, port, pid) {
+  return 'cd-' + kimlik + '-' + port + '-' + pid;
+}
+
+export function cdSahipPid(sahipler, kimlik, port) {
+  const onek = cdKiraSahibi(kimlik, port, '');
   for (const sahip of sahipler || []) {
-    const eslesme = /^cd-(\d+)$/.exec(String(sahip));
-    if (eslesme) return Number(eslesme[1]);
+    const metin = String(sahip);
+    if (!metin.startsWith(onek)) continue;
+    const pid = Number(metin.slice(onek.length));
+    if (Number.isInteger(pid) && pid > 0) return pid;
   }
   return 0;
 }

@@ -164,10 +164,16 @@ test('ac: uygulama yolu doğrulaması TTL içinde bir kez yapılır, süre dolun
   assert.equal(cagri, 1);
   const kayit = JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'));
   assert.equal(typeof kayit[0].dogrulandi, 'number');
+  assert.equal(kayit[0].dogrulananUygulama, k.ajanUygulama);
   kayit[0].dogrulandi = Date.now() - DOGRULAMA_TTL_MS - 1;
   fs.writeFileSync(k.kayitYolu, JSON.stringify(kayit));
   await k.denetci.ac({ sahip: 'ab-3' });
   assert.equal(cagri, 2);
+  const ileri = JSON.parse(fs.readFileSync(k.kayitYolu, 'utf8'));
+  ileri[0].dogrulandi = Date.now() + DOGRULAMA_TTL_MS * 2;
+  fs.writeFileSync(k.kayitYolu, JSON.stringify(ileri));
+  await k.denetci.ac({ sahip: 'ab-4' });
+  assert.equal(cagri, 3);
 });
 
 test('kiraVer: daemon kirasını kilit altında ekler, bilinmeyen PID\'e dokunmaz', async (t) => {

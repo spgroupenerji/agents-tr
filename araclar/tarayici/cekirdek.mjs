@@ -16,7 +16,7 @@ export const DONGU_ADRESLERI = Object.freeze(['127.0.0.1', '::1']);
 export const KILIT_ZAMAN_ASIMI_MS = 40000;
 export const KILIT_BEKLEME_MS = 25000;
 export const KILIT_OKUMA_DENEMESI = 5;
-export const DOGRULAMA_TTL_MS = 5 * 60 * 1000;
+export const DOGRULAMA_TTL_MS = 60 * 1000;
 export const VARSAYILAN_CHROME_DEVTOOLS_SURUM = '1.17.0';
 export const VARSAYILAN_PROFIL_ADI = 'varsayilan';
 export const ACILIS_SURE_MS = 20000;
@@ -612,9 +612,15 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
     if (!(await ortam.canli(kayit.pid))) return null;
     const host = await ortam.saglikli(kayit.port);
     if (!host) return null;
-    if (!kayit.dogrulandi || Date.now() - kayit.dogrulandi >= DOGRULAMA_TTL_MS) {
+    const simdi = Date.now();
+    const dogrulamaGecerli = Number.isFinite(kayit.dogrulandi)
+      && kayit.dogrulandi <= simdi
+      && simdi - kayit.dogrulandi < DOGRULAMA_TTL_MS
+      && kayit.dogrulananUygulama === config.uygulama;
+    if (!dogrulamaGecerli) {
       if (!(await ayniUygulama(kayit.pid))) return null;
-      kayit.dogrulandi = Date.now();
+      kayit.dogrulandi = simdi;
+      kayit.dogrulananUygulama = config.uygulama;
       kayitlariYaz(kayitlariOku().map((k) => (k.pid === kayit.pid ? kayit : k)));
     }
     return { kayit, host };
