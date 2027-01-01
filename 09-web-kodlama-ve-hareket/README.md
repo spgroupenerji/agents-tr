@@ -1,11 +1,11 @@
 ---
 description: "Web platformu doğruluğu, ön yüz hareketi ve canvas efektleri ortak proje kataloğu. 08 arayüz tasarımı ve 10 programatik video bölümlerinin ortak web kodlama katmanıdır; bu dizin yalnız açık taleple projeye kurulur."
-version: "v202701020152"
+version: "v202701020234"
 ---
 
 # 09. Web Kodlama, Hareket ve Görsel Efekt
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0513) tek proje istemine bölüm numarası `09` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0514) tek proje istemine bölüm numarası `09` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 Hyperframes (HTML/CSS/JS) ve Remotion (React) gibi araçlar video çıktısını kod yazarak üretir; canlı web arayüzü projeleriyle ortak olan web platformu, hareket, etkileşim ve canvas/GPU efekti katmanı bu bölümde tutulur. Web arayüzü projeleri 08 + 09, kod tabanlı video projeleri 09 + 10 kurar; araçlar iki bölüme kopyalanmaz.

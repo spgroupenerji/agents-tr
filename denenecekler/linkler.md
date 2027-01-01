@@ -1,6 +1,6 @@
 ---
 description: "Manuel havuzun sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612310335"
+version: "v202701020234"
 ---
 
 # Bağlantılar
@@ -26,6 +26,9 @@ version: "v202612310335"
 - https://github.com/karpathy/autoresearch
 - https://github.com/citrolabs/ego-lite
 - https://github.com/microsoft/playwright-mcp
+- https://github.com/ag-ui-protocol/ag-ui
+- https://github.com/X-PLUG/MobileAgent
+- https://github.com/JetBrains/koog
 
 ## 2. Beceri, Prompt ve Hazır Araç Repoları
 
@@ -45,6 +48,8 @@ version: "v202612310335"
 - https://github.com/latent-spaces/brag
 - https://github.com/deanpeters/Product-Manager-Skills
 - https://github.com/mvanhorn/last30days-skill
+- https://github.com/PatrickJS/awesome-cursorrules
+- https://github.com/sunvali/play-store-review-skill
 
 ## 3. Katalog ve Liste Kaynakları
 

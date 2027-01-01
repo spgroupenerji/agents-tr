@@ -622,44 +622,20 @@
       "repo": "https://github.com/mobile-dev-inc/Maestro"
     },
     {
-      "ad": "awesome-cursorrules",
-      "bolum": "13",
-      "neden": "Cursor `.mdc` kural koleksiyonu; beceri dizini (`SKILL.md`) ve kurulum aracı yoktur, seçilen kurallar projeye elle kopyalanır.",
-      "repo": "https://github.com/PatrickJS/awesome-cursorrules"
-    },
-    {
-      "ad": "ag-ui",
-      "bolum": "13",
-      "neden": "Çok dilli protokol/SDK (TypeScript, Python, .NET resmî; Kotlin, Dart, Swift vb. topluluk); tek sürümlü proje-kur adımına sığmaz, SDK proje yığınına göre elle eklenir.",
-      "repo": "https://github.com/ag-ui-protocol/ag-ui"
-    },
-    {
-      "ad": "mobile-agent",
-      "bolum": "13",
-      "neden": "Python araştırma GUI ajan çatısı; GUI-Owl modelleri ModelScope/DashScope ve API anahtarı, Android emülatör/cihaz ister; sürümlü kurulum adımı yoktur, elle kurulur.",
-      "repo": "https://github.com/X-PLUG/MobileAgent"
-    },
-    {
-      "ad": "koog",
-      "bolum": "13",
-      "neden": "Kotlin Multiplatform ajan çatısı; Gradle/Maven bağımlılığı (`ai.koog:koog-agents`), proje-kur adım şeması npm/pip dışını kapsamaz; build dosyasına elle eklenir.",
-      "repo": "https://github.com/JetBrains/koog"
-    },
-    {
       "ad": "mobsf",
-      "bolum": "13",
+      "bolum": "14",
       "neden": "GPL-3.0 Python/Docker güvenlik analizi servisi; makine düzeyinde çalışır (localhost:8000), proje-kur adım şemasına girmez, elle kurulur.",
       "repo": "https://github.com/MobSF/Mobile-Security-Framework-MobSF"
     },
     {
       "ad": "fastlane",
-      "bolum": "13",
+      "bolum": "14",
       "neden": "Ruby gem CLI (`gem install fastlane` / Bundler); `supply --validate_only` Play API provası yapar; proje-kur adım şeması Ruby gem'ini kapsamaz, elle kurulur.",
       "repo": "https://github.com/fastlane/fastlane"
     },
     {
       "ad": "privado",
-      "bolum": "13",
+      "bolum": "14",
       "neden": "LGPL-3.0 Docker + `install.sh` makine düzeyi CLI; `privado scan` Data Safety raporu üretir; proje-kur adım şemasına girmez, elle kurulur.",
       "repo": "https://github.com/Privado-Inc/privado"
     }

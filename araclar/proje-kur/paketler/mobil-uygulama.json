@@ -5,31 +5,7 @@
       "repo": "https://github.com/callstack/agent-device",
       "yol": "skills",
       "hepsi": true,
-      "uyari": "agent-device becerileri CLI'nin kurulu olmasını bekler: makine düzeyinde `npm install -g agent-device@<sürüm>` (Node.js >=22.12; web otomasyonu >=24) ve MCP istemcisine `agent-device mcp` girdisi elle eklenir."
-    },
-    {
-      "repo": "https://github.com/software-mansion/argent",
-      "yol": "packages/skills/skills",
-      "hepsi": true,
-      "uyari": "argent becerileri CLI'nin kurulu olmasını bekler: `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); kaynak Apache-2.0, `bin/<platform>/simulator-server` ve `bin/darwin/ax-service` ikili dosyaları özel mülktür; telemetri varsayılan açıktır (`argent telemetry disable`)."
-    },
-    {
-      "repo": "https://github.com/new-silvermoon/awesome-android-agent-skills",
-      "yol": ".github/skills",
-      "hepsi": true,
-      "uyari": "17 Android becerisi düz adla `.agents/skills` altına kopyalanır; kök `Agent.md` temel bağlam dosyası paket kapsamı dışındadır, gerekiyorsa proje köküne elle kopyalanır."
-    },
-    {
-      "repo": "https://github.com/mjmirza/app-store-compliance",
-      "yol": "skills",
-      "hepsi": true,
-      "uyari": "İki beceri (`app-store-audit`, `app-store-compliance`) kopyalanır; depodaki `scripts/install.sh --tool <araç>` makine düzeyinde kanca/komut kurar ve paket kapsamı dışındadır; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD)."
-    },
-    {
-      "repo": "https://github.com/sunvali/play-store-review-skill",
-      "yol": "skills",
-      "hepsi": true,
-      "uyari": "Tek beceri (`play-store-review`) `scripts/scan_android.py` ve `references/` ile kopyalanır; Python 3 isteğe bağlıdır (yoksa ajan bulguları elle toplar); politika referansı 29 Ekim 2026 sürümüdür, güncellik `references/deadlines.md` ile denetlenir."
+      "uyari": "agent-device becerileri CLI'nin kurulu olmasını bekler: makine düzeyinde `npm install -g agent-device@<sürüm>` (Node.js >=22.12; web otomasyonu >=24) ve MCP istemcisine `agent-device mcp` girdisi elle eklenir; Android için `mobil-uygulama-android`, React Native/Expo için `mobil-uygulama-argent` ek paketi seçilir."
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "paket": "mobil-uygulama-android",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/new-silvermoon/awesome-android-agent-skills",
+      "yol": ".github/skills",
+      "hepsi": true,
+      "uyari": "17 Android becerisi düz adla `.agents/skills` altına kopyalanır; kök `Agent.md` temel bağlam dosyası paket kapsamı dışındadır, gerekiyorsa proje köküne elle kopyalanır."
+    }
+  ]
+}

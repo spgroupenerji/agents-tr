@@ -1,0 +1,11 @@
+{
+  "paket": "mobil-magaza",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/mjmirza/app-store-compliance",
+      "yol": "skills",
+      "hepsi": true,
+      "uyari": "İki beceri (`app-store-audit`, `app-store-compliance`) kopyalanır; depodaki `scripts/install.sh --tool <araç>` makine düzeyinde kanca/komut kurar ve paket kapsamı dışındadır; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD)."
+    }
+  ]
+}

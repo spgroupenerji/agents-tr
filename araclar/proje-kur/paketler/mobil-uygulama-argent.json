@@ -1,0 +1,11 @@
+{
+  "paket": "mobil-uygulama-argent",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/software-mansion/argent",
+      "yol": "packages/skills/skills",
+      "hepsi": true,
+      "uyari": "argent becerileri CLI'nin kurulu olmasını bekler: `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); kaynak Apache-2.0, `bin/<platform>/simulator-server` ve `bin/darwin/ax-service` ikili dosyaları özel mülktür; telemetri varsayılan açıktır (`argent telemetry disable`)."
+    }
+  ]
+}
