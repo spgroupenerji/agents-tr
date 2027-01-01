@@ -199,23 +199,37 @@ export function cikitiCoz(ad, cikti = {}) {
 
 const CIKIT_OKUYUCULAR = Object.freeze(Object.fromEntries(ARACLAR.map((arac) => [arac, ADAPTORLER[arac].oku])));
 
-// Win32 .cmd/.bat kısayolunu Node hedefi varsa doğrudan betiğe çözer; cmd tırnaklama yalnız geri düşüşte kullanılır.
-function cmdShimCoz(yol) {
+// Win32 .cmd/.bat kısayolunu Node betiği ya da yerel .exe hedefine çözer; cmd tırnaklama yalnız çözülemeyen kısayolda ve güvenli argümanlarda kullanılır.
+function cmdHedefCoz(yol) {
+  let metin;
   try {
-    const metin = fs.readFileSync(yol, 'utf8');
-    const kaliplar = [
-      /["']?%_prog%["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
-      /\bnode(?:\.exe)?["']?\s+"?%~dp0([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
-      /\bnode(?:\.exe)?["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i
-    ];
-    for (const kalip of kaliplar) {
-      const eslesme = metin.match(kalip);
-      if (!eslesme) continue;
-      const hedef = path.resolve(path.dirname(yol), eslesme[1].replace(/\\/g, path.sep));
-      if (fs.existsSync(hedef)) return hedef;
-    }
-  } catch { /* okunamayan kısayol cmd.exe yoluyla denenir */ }
-  return '';
+    metin = fs.readFileSync(yol, 'utf8');
+  } catch (hata) {
+    if (hata && hata.code === 'ENOENT') return null;
+    throw hata;
+  }
+  const jsKaliplari = [
+    /["']?%_prog%["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
+    /\bnode(?:\.exe)?["']?\s+"?%~dp0([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i,
+    /\bnode(?:\.exe)?["']?\s+"?%dp0%[\\/]?([^"\r\n]+?\.(?:js|mjs|cjs))"?\s+%\*/i
+  ];
+  for (const kalip of jsKaliplari) {
+    const eslesme = metin.match(kalip);
+    if (!eslesme) continue;
+    const hedef = path.resolve(path.dirname(yol), eslesme[1].replace(/\\/g, path.sep));
+    if (fs.existsSync(hedef)) return { dosya: process.execPath, onArgumanlar: [hedef] };
+  }
+  const exeKaliplari = [
+    /"?%dp0%[\\/]?([^"\r\n]+?\.exe)"?\s+%\*/i,
+    /"?%~dp0[\\/]?([^"\r\n]+?\.exe)"?\s+%\*/i
+  ];
+  for (const kalip of exeKaliplari) {
+    const eslesme = metin.match(kalip);
+    if (!eslesme) continue;
+    const hedef = path.resolve(path.dirname(yol), eslesme[1].replace(/\\/g, path.sep));
+    if (fs.existsSync(hedef)) return { dosya: hedef, onArgumanlar: [] };
+  }
+  return null;
 }
 
 function cmdGuvenliMi(args) {
@@ -224,9 +238,9 @@ function cmdGuvenliMi(args) {
 
 function baslatmaSec(komut, args, env) {
   const cmdGerekli = WIN32 && WIN32_CMD_UZANTISI.test(komut);
-  const shim = cmdGerekli ? cmdShimCoz(komut) : '';
-  if (cmdGerekli && !shim && !cmdGuvenliMi(args)) return null;
-  if (shim) return { dosya: process.execPath, argumanlar: [shim, ...args], verbatim: false };
+  const hedef = cmdGerekli ? cmdHedefCoz(komut) : null;
+  if (cmdGerekli && !hedef && !cmdGuvenliMi(args)) return null;
+  if (hedef) return { dosya: hedef.dosya, argumanlar: [...hedef.onArgumanlar, ...args], verbatim: false };
   return cmdGerekli ? cmdBaslatma(komut, args, env) : { dosya: komut, argumanlar: args, verbatim: false };
 }
 

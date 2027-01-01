@@ -2,7 +2,7 @@
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
 Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main
-Sürümler: KURULUM=v202701010251 | AGENTS-en=v202612311531 | README=v202701010421
+Sürümler: KURULUM=v202701010251 | AGENTS-en=v202612311531 | README=v202701010433
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -256,7 +256,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/main/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701010421"
+version: "v202701010433"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -564,7 +564,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701010421 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701010433 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -585,9 +585,9 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612280113 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612280113 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612301812 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
-| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202701010421 | CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; CLI başına adaptör (`cli-alt-ajan/<arac>.mjs`) ve belge (`<arac>.md`); her CLI için ayrı adlı ikinci görüş becerisi (`agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus`; `~/.agents/skills/<ad>/SKILL.md`; host alt ajanı açmaz, CLI kendi kotasıyla koşar) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur; seçim toplu listedir; hiç CLI yoksa beceri yazılmaz; OpenCode v2.7.0 `run --help` bayrakları ve cwd kullanımı canlı doğrulandı); eski host alt ajan tanımları manifestte kayıtlı ve hash'i tutuyorsa silinir; opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202701010433 | CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; CLI başına adaptör (`cli-alt-ajan/<arac>.mjs`) ve belge (`<arac>.md`); her CLI için ayrı adlı ikinci görüş becerisi (`agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus`; `~/.agents/skills/<ad>/SKILL.md`; host alt ajanı açmaz, CLI kendi kotasıyla koşar) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur; seçim toplu listedir; hiç CLI yoksa beceri yazılmaz; OpenCode v2.7.0 `run --help` bayrakları ve cwd kullanımı canlı doğrulandı); eski host alt ajan tanımları manifestte kayıtlı ve hash'i tutuyorsa silinir; opsiyonel paket, kendi kurulum promptuyla |
 | [`04-cli-alt-ajanlar/agy.md`](04-cli-alt-ajanlar/agy.md) | v202701010421 | Antigravity CLI (agy) ikinci görüş belgesi: başsız salt okunur çağrı, bayraklar, zarf çözümlemesi, izin reddi, `.serena` yazması ve bu makinedeki durum |
-| [`04-cli-alt-ajanlar/opencode.md`](04-cli-alt-ajanlar/opencode.md) | v202701010421 | OpenCode CLI (opencode) ikinci görüş belgesi: v2.7.0 `run --help` bayrakları, cwd kullanımı, JSON olay çözümlemesi, `.serena` yazması ve bu makinedeki durum |
+| [`04-cli-alt-ajanlar/opencode.md`](04-cli-alt-ajanlar/opencode.md) | v202701010433 | OpenCode CLI (opencode) ikinci görüş belgesi: v2.7.0 `run --help` bayrakları, cwd kullanımı, JSON olay çözümlemesi, `.serena` yazması ve bu makinedeki durum |
 | [`04-cli-alt-ajanlar/qodercli.md`](04-cli-alt-ajanlar/qodercli.md) | v202701010421 | Qoder CLI (qodercli) ikinci görüş belgesi: düz metin yanıt, başarı ölçütü, doğrulanacaklar ve bu makinedeki durum |
 | [`04-cli-alt-ajanlar/cline.md`](04-cli-alt-ajanlar/cline.md) | v202701010421 | Cline CLI (cline) ikinci görüş belgesi: plan modu bayrakları, NDJSON çıktı ve doğrulanacaklar |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |

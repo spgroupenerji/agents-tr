@@ -1106,6 +1106,17 @@ test('calistir: cmd.exe geri düşüşü % veya satır sonu içeren argümanı r
   assert.equal(guvenli.stdout.trim(), '["merhaba"]');
 });
 
+test('calistir: .cmd yerel .exe hedefini doğrudan çözer; % ve satır sonu hedefe bozulmadan gider', async (t) => {
+  if (!WIN32) return t.skip('yalnız Windows .cmd kısayolu');
+  const dizin = kokAl(t);
+  const rel = path.relative(dizin, process.execPath);
+  const komut = dosyaYaz(path.join(dizin, 'dogrudan.cmd'), `@echo off\r\n"%dp0%\\${rel}" %*\r\n`);
+  const deger = '%PATH%\nikinci';
+  const sonuc = await calistir(komut, ['-e', 'console.log(JSON.stringify(process.argv[1] || ""))', deger], { cwd: dizin, env: process.env, zamanAsimiMs: 5000 });
+  assert.equal(sonuc.cikisKodu, 0, JSON.stringify(sonuc));
+  assert.equal(JSON.parse(sonuc.stdout.trim()), deger);
+});
+
 test('calistir: çok baytlı çıktı bayt sınırını aşmaz ve kırpma izi taşır', async () => {
   const sonuc = await calistir(process.execPath, ['-e', "process.stdout.write('ğ'.repeat(1500000));"], { cwd: os.tmpdir(), env: {}, zamanAsimiMs: 10000 });
   assert.equal(sonuc.zamanAsimi, false);
