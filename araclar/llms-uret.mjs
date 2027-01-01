@@ -73,7 +73,6 @@ export const EK_HAM_DOSYALAR = [
   { yol: '04-cli-alt-ajanlar/opencode.md', aciklama: 'OpenCode CLI (opencode) ikinci görüş belgesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
   { yol: '04-cli-alt-ajanlar/qodercli.md', aciklama: 'Qoder CLI (qodercli) ikinci görüş belgesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
   { yol: '04-cli-alt-ajanlar/cline.md', aciklama: 'Cline CLI (cline) ikinci görüş belgesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
-  { yol: '04-cli-alt-ajanlar/linkler.md', aciklama: 'CLI ikinci görüşü bağlantı listesi (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
   { yol: '03-obsidian/README.md', aciklama: 'Obsidian ve ajan ikinci beyni proje kataloğu: beceri paketi, ikinci beyin okuma-yazma sözleşmesi, proje kancası, CLI bayrakları ve yönetilen kural (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },
   { yol: '03-obsidian/linkler.md', aciklama: 'Obsidian becerileri bağlantı listesi (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },
   { yol: '05-bagimsiz-ve-icerik-araclari/README.md', aciklama: 'Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum, turkish-anti-ai-skill katalog kaydı ve bağımsız stüdyo/uygulama satırları (kurulumda okunmaz; yalnız kullanıcı bölüm linki verirse ham erişim)' },

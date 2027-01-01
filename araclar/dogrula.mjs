@@ -29,6 +29,7 @@ function frontmatterDamgasi(metin) {
   return m ? m[1] : null;
 }
 const URL_DESENI = /https?:\/\/[^\s)\]]+/g;
+const DEPO_ADRESI = 'https://github.com/spgroupenerji/agents-tr';
 const YAPI_BASLIGI = '## Repo Yapısı';
 const ANAYASA_YASAK_ARACLAR = ['codegraph', 'gitnexus', 'graphify', 'trail-code', 'ripwire', 'serena', 'trace-mcp', 'context-mode', 'claude-mem', 'context7', 'chrome-devtools'];
 const KAPSAM_DISI_MCP = ['trace-mcp', 'trace', 'claude-mem', 'graft', 'codegraph', 'gitnexus', 'graphify', 'rea', 'plannotator', 'strix', 'geo-mcp', 'geo-optimizer', 'mcp-gsc', 'craft-anything'];
@@ -660,16 +661,20 @@ for (const [ad, metin] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
   }
 }
 
+const disBaglantilar = (metin) => (metin.match(URL_DESENI) || []).filter((url) => url !== DEPO_ADRESI);
 for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
+  if (!/^\d{2}-/.test(d)) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
-  const numarali = /^\d{2}-/.test(d);
-  if (!numarali) continue;
-  if (existsSync(join(KOK, r)) && !existsSync(join(KOK, l))) { hata('Numaralı dizinde linkler.md eksik: ' + d); continue; }
-  if (!existsSync(join(KOK, r)) || !existsSync(join(KOK, l))) continue;
-  const a = oku(r).match(URL_DESENI) || [];
-  const b = oku(l).match(URL_DESENI) || [];
+  if (!existsSync(join(KOK, r))) continue;
+  const a = disBaglantilar(oku(r));
+  if (!existsSync(join(KOK, l))) {
+    if (a.length) hata('Numaralı dizinde linkler.md eksik: ' + d);
+    continue;
+  }
+  if (!a.length) { hata('Numaralı dizinde gereksiz linkler.md (README dış bağlantısı yok): ' + d); continue; }
+  const b = disBaglantilar(oku(l));
   if (JSON.stringify(a) !== JSON.stringify(b)) hata('Bağlantı listesi README ile eşleşmiyor: ' + d);
 }
 

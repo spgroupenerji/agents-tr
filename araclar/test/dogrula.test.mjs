@@ -785,6 +785,32 @@ test('boş JSON: 0 baytlık yapılandırma bilgi, bozuk JSON hatadır', (t) => {
   assert.match(bozuk.cikti, /Antigravity: yapılandırma çözülemedi/);
 });
 
+test('linkler kuralı: dış bağlantısı olmayan bölümde dosya gerekmez, dış bağlantılı bölümde zorunludur', () => {
+  const klon = yayinKlonuKur({ linklerKurali: 1 });
+  const calistir = () => {
+    const sonuc = spawnSync(process.execPath, [path.join(klon, 'araclar', 'dogrula.mjs')], { cwd: klon, encoding: 'utf8' });
+    return { kod: sonuc.status, cikti: (sonuc.stdout + sonuc.stderr).replace(/\r/g, '') };
+  };
+  const temel = calistir();
+  assert.equal(temel.kod, 0, temel.cikti.slice(0, 1500));
+  const gereksiz = path.join(klon, '04-cli-alt-ajanlar', 'linkler.md');
+  fs.writeFileSync(gereksiz, '- https://github.com/spgroupenerji/agents-tr\n', 'utf8');
+  const fazla = calistir();
+  assert.equal(fazla.kod, 1);
+  assert.match(fazla.cikti, /Numaralı dizinde gereksiz linkler\.md/);
+  fs.rmSync(gereksiz);
+  const linkler = path.join(klon, '03-obsidian', 'linkler.md');
+  fs.writeFileSync(linkler, fs.readFileSync(linkler, 'utf8').replace(/https?:\/\/\S+/g, ''), 'utf8');
+  const eslesmez = calistir();
+  assert.equal(eslesmez.kod, 1);
+  assert.match(eslesmez.cikti, /Bağlantı listesi README ile eşleşmiyor: 03-obsidian/);
+  const sil = spawnSync('git', ['rm', '-q', '-f', '--', '03-obsidian/linkler.md'], { cwd: klon, encoding: 'utf8' });
+  assert.equal(sil.status, 0, sil.stderr);
+  const eksik = calistir();
+  assert.equal(eksik.kod, 1);
+  assert.match(eksik.cikti, /Numaralı dizinde linkler\.md eksik: 03-obsidian/);
+});
+
 // Tek açık gerçek-depo testi: yayın etiketi depo sahibi commit + tag yapınca yeşil olur.
 test('depo yayın bütünlüğü: damga, katalog ve etiket eşleşir', () => {
   const sonuc = spawnSync(process.execPath, [path.join(KOK, 'araclar', 'dogrula.mjs')], { cwd: KOK, encoding: 'utf8' });

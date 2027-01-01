@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701010433"
+version: "v202701010445"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -308,7 +308,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701010433 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701010445 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -334,7 +334,6 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`04-cli-alt-ajanlar/opencode.md`](04-cli-alt-ajanlar/opencode.md) | v202701010433 | OpenCode CLI (opencode) ikinci görüş belgesi: v2.7.0 `run --help` bayrakları, cwd kullanımı, JSON olay çözümlemesi, `.serena` yazması ve bu makinedeki durum |
 | [`04-cli-alt-ajanlar/qodercli.md`](04-cli-alt-ajanlar/qodercli.md) | v202701010421 | Qoder CLI (qodercli) ikinci görüş belgesi: düz metin yanıt, başarı ölçütü, doğrulanacaklar ve bu makinedeki durum |
 | [`04-cli-alt-ajanlar/cline.md`](04-cli-alt-ajanlar/cline.md) | v202701010421 | Cline CLI (cline) ikinci görüş belgesi: plan modu bayrakları, NDJSON çıktı ve doğrulanacaklar |
-| [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |
 | [`03-obsidian/`](03-obsidian/) | v202612280113 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
 | [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202612261630 | Bağımsız ve içerik araçları proje kataloğu: seçimli kurulum (hepsini kur yok), `turkish-anti-ai-skill` proje becerisi katalog kaydı ve bağımsız stüdyo/uygulama satırları |
@@ -364,7 +363,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 Katalog tablosu, repodaki her sürümlü belgenin yayın sürümünü listeler; damga belgenin frontmatter'ı, katalog satırı ve aynı adlı release tag'inde birebir aynıdır. Belge, beceri, platform ve bağlantı sayıları sabit değildir; kurulum ve doğrulama sayıları repodaki dosya ve dizinlerden çalışma anında türetir.
 
-Belgeler numaralı konu dizinlerinde tutulur; her dizinin `README.md` dosyası o belgenin sayfasıdır (GitHub'da dizin açıldığında render edilir). Kök `README.md` konu belgelerinin içeriğini kopyalamaz, onlara bağlantı verir; kurulum komutları tek yerde, bu belgenin "Kurulum komutları" bölümündedir. 01–15 dizinlerinin her birinde ayrıca `linkler.md` (`araclar/proje-kur/paketler/` hariç) sade bağlantı listesi bulunur; README ile aynı bağlantı dizisini taşır.
+Belgeler numaralı konu dizinlerinde tutulur; her dizinin `README.md` dosyası o belgenin sayfasıdır (GitHub'da dizin açıldığında render edilir). Kök `README.md` konu belgelerinin içeriğini kopyalamaz, onlara bağlantı verir; kurulum komutları tek yerde, bu belgenin "Kurulum komutları" bölümündedir. 01–15 dizinlerinde README'deki dış (http) bağlantılar (reponun kendi adresi hariç) varsa ayrıca `linkler.md` sade bağlantı listesi bulunur (`araclar/proje-kur/paketler/` hariç); README ile aynı bağlantı dizisini taşır, dış bağlantısı olmayan bölümde bulunmaz.
 
 Repo kökünde `AGENTS.md` adı bilinçli olarak kullanılmaz; kullanılan bazı araçlar kök `AGENTS.md` dosyasını kendiliğinden oluşturur veya okur ve bu ad çakışma yaratır. İngilizce çeviri bu nedenle `AGENTS-en.md` adındadır; kurulumda içeriği, aracın global kural dosyasına olduğu gibi yapıştırılır.
 
@@ -491,7 +490,7 @@ node araclar/llms-uret.mjs --denetle
 node --test "araclar/test/*.test.mjs"
 ```
 
-Her belge geçerli frontmatter ile başlamalı, `version` alanı `vYYYYMMDDHHMM` biçiminde gerçek bir tarih olmalı, katalog ile release tag'i aynı damgayı taşımalı, README'deki Repo Yapısı tablosu izlenen her dosyayı listelemeli, 01–15 dizinlerinin her birinde README ile `linkler.md` aynı dış (http) bağlantı dizisini taşımalı (`araclar/proje-kur/paketler/` hariç), `llms.txt` ve `llms-full.txt` kaynak belgelerle güncel olmalı ve göreli iç linkler çözülmelidir. `AGENTS-tr.md` ile `AGENTS-en.md` aynı damgayı, aynı bölüm ve kural numaralarını taşımalı; İngilizce çeviride Türkçe iletişim kuralı korunmalıdır. Gizli (`.`) dizinlerindeki yerel çalışma dosyaları ile sürümsüz `docs/README.md` damga denetimi kapsamı dışındadır; diğer `docs/` belgeleri kapsamdadır. Betik hata bulursa çıkış kodu 1'dir; son satırı `Doğrulama geçti` olmalıdır.
+Her belge geçerli frontmatter ile başlamalı, `version` alanı `vYYYYMMDDHHMM` biçiminde gerçek bir tarih olmalı, katalog ile release tag'i aynı damgayı taşımalı, README'deki Repo Yapısı tablosu izlenen her dosyayı listelemeli, numaralı dizinlerde README'deki dış (http) bağlantılar (reponun kendi adresi hariç) varsa `linkler.md` aynı diziyi taşımalı (`araclar/proje-kur/paketler/` hariç), yoksa `linkler.md` bulunmamalı, `llms.txt` ve `llms-full.txt` kaynak belgelerle güncel olmalı ve göreli iç linkler çözülmelidir. `AGENTS-tr.md` ile `AGENTS-en.md` aynı damgayı, aynı bölüm ve kural numaralarını taşımalı; İngilizce çeviride Türkçe iletişim kuralı korunmalıdır. Gizli (`.`) dizinlerindeki yerel çalışma dosyaları ile sürümsüz `docs/README.md` damga denetimi kapsamı dışındadır; diğer `docs/` belgeleri kapsamdadır. Betik hata bulursa çıkış kodu 1'dir; son satırı `Doğrulama geçti` olmalıdır.
 
 Bu makinedeki kurulumun repo sınırlarına uyumunu ölçen komut (yalnız okur; MCP yapılandırması, köprü kopyası hash'i, beceri sayısı/yinelenen ad/kırık bağlantı adayları, anayasa boyutu ve `--agent` kuralı; JSON raporu MCP `args` değerlerini yazmaz):
 
@@ -555,7 +554,7 @@ Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Sto
 - Damga; belgenin frontmatter'ı, README katalog satırı ve aynı adlı release tag'inde birebir aynı olur; her yayında tag oluşturulup uzak repoya gönderilir.
 - Tag itildiğinde `.github/workflows/release.yml` GitHub Release'i otomatik oluşturur; yayınlar [Releases](https://github.com/spgroupenerji/agents-tr/releases) sayfasında listelenir, eski etiketler `Tags` altında korunur.
 - Belgeler konu adlı dizinlerde `README.md` olarak tutulur; kök `README.md` konu belgelerinin içeriğini kopyalamaz, onlara bağlantı verir; kurulum komutları bu belgenin "Kurulum komutları" bölümünde tek yerde durur.
-- Her dizindeki `linkler.md`, README ile birebir aynı bağlantı dizisini taşır; bağlantı başına açıklama içermez (bölüm başlıkları korunabilir), yalnız frontmatter'da belge kimliği taşır.
+- README'sinde dış (http) bağlantı bulunan her dizindeki `linkler.md` (reponun kendi adresi hariç) README ile birebir aynı bağlantı dizisini taşır; bağlantı başına açıklama içermez (bölüm başlıkları korunabilir), yalnız frontmatter'da belge kimliği taşır; dış bağlantısı olmayan bölümde bulunmaz.
 - Bağlayıcı repo sınırlarının özeti tek kaynaktadır (`araclar/llms-uret.mjs` içindeki `SINIRLAR`); ayrıntılı biçimi `KURULUM.md` §0 taşır.
 - Değişiklikler tek amaçlı, kısa ve emir kipiyle yazılmış commit mesajlarıyla iletilir.
 - **Repoyu şekillendirme ilkeleri** tek yerde durur: [docs/repo-ilkeleri.md](docs/repo-ilkeleri.md) (bu repoyu revize eden için; ajanların kullandığı kural dosyasına yazılmaz). Reponun hedefi ve ajan davranışı **açıklaması** (ajan neye kavuşur; hedefler ve araçların gerekçesi): [docs/repo-hedefi-ve-ajan-davranisi.md](docs/repo-hedefi-ve-ajan-davranisi.md).
