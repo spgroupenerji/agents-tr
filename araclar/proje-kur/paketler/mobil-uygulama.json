@@ -18,6 +18,18 @@
       "yol": ".github/skills",
       "hepsi": true,
       "uyari": "17 Android becerisi düz adla `.agents/skills` altına kopyalanır; kök `Agent.md` temel bağlam dosyası paket kapsamı dışındadır, gerekiyorsa proje köküne elle kopyalanır."
+    },
+    {
+      "repo": "https://github.com/mjmirza/app-store-compliance",
+      "yol": "skills",
+      "hepsi": true,
+      "uyari": "İki beceri (`app-store-audit`, `app-store-compliance`) kopyalanır; depodaki `scripts/install.sh --tool <araç>` makine düzeyinde kanca/komut kurar ve paket kapsamı dışındadır; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD)."
+    },
+    {
+      "repo": "https://github.com/sunvali/play-store-review-skill",
+      "yol": "skills",
+      "hepsi": true,
+      "uyari": "Tek beceri (`play-store-review`) `scripts/scan_android.py` ve `references/` ile kopyalanır; Python 3 isteğe bağlıdır (yoksa ajan bulguları elle toplar); politika referansı 29 Ekim 2026 sürümüdür, güncellik `references/deadlines.md` ile denetlenir."
     }
   ]
 }

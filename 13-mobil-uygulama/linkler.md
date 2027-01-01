@@ -1,6 +1,6 @@
 ---
 description: "Mobil uygulama geliştirme proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202701020152"
+version: "v202701020206"
 ---
 
 # Bağlantılar
@@ -16,3 +16,8 @@ version: "v202701020152"
 - https://github.com/ag-ui-protocol/ag-ui
 - https://github.com/X-PLUG/MobileAgent
 - https://github.com/JetBrains/koog
+- https://github.com/mjmirza/app-store-compliance
+- https://github.com/sunvali/play-store-review-skill
+- https://github.com/MobSF/Mobile-Security-Framework-MobSF
+- https://github.com/fastlane/fastlane
+- https://github.com/Privado-Inc/privado

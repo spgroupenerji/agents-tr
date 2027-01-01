@@ -644,6 +644,24 @@
       "bolum": "13",
       "neden": "Kotlin Multiplatform ajan çatısı; Gradle/Maven bağımlılığı (`ai.koog:koog-agents`), proje-kur adım şeması npm/pip dışını kapsamaz; build dosyasına elle eklenir.",
       "repo": "https://github.com/JetBrains/koog"
+    },
+    {
+      "ad": "mobsf",
+      "bolum": "13",
+      "neden": "GPL-3.0 Python/Docker güvenlik analizi servisi; makine düzeyinde çalışır (localhost:8000), proje-kur adım şemasına girmez, elle kurulur.",
+      "repo": "https://github.com/MobSF/Mobile-Security-Framework-MobSF"
+    },
+    {
+      "ad": "fastlane",
+      "bolum": "13",
+      "neden": "Ruby gem CLI (`gem install fastlane` / Bundler); `supply --validate_only` Play API provası yapar; proje-kur adım şeması Ruby gem'ini kapsamaz, elle kurulur.",
+      "repo": "https://github.com/fastlane/fastlane"
+    },
+    {
+      "ad": "privado",
+      "bolum": "13",
+      "neden": "LGPL-3.0 Docker + `install.sh` makine düzeyi CLI; `privado scan` Data Safety raporu üretir; proje-kur adım şemasına girmez, elle kurulur.",
+      "repo": "https://github.com/Privado-Inc/privado"
     }
   ]
 }

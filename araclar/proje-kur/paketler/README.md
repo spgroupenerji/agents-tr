@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202701020152"
+version: "v202701020206"
 ---
 
 # Beceri Paketleri
@@ -20,7 +20,7 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | `10-programatik-video/` | `video.json` | `lemo-opuscar`, `kalem` ve `referans` becerileri paketten gelir; `cinetic`, `maskot`, `ffmpeg-skill`, `hyperframes` ve `remotion` katalog kaydıyla kurulur (paket kaynağı katalog kaydıyla aynı adı taşıyamaz) |
 | `11-ucboyut-ve-simulasyon/` | `uc-boyut.json` | `img2threejs`, `teardown` ve `humanoit` (12 `humanoit-*` + MCP becerisi) becerileri paketten gelir; `sculta`, `cpp-3d-styles` ve `mcp-for-blender` katalog stratejisiyle kurulur; humanoit editörü ve MCP eşleştirmesi makine düzeyinde elle yapılır |
 | `12-seo-geo/` | `seo-geo.json` | `marketingskills` 53 becerisi (`hepsi:true`, `skills/` yolu); `geo-optimizer` katalog kaydı, `mcp-gsc` python-venv + python-mcp |
-| `13-mobil-uygulama/` | `mobil-uygulama.json` | `agent-device` (5 beceri), `argent` (6 beceri) ve `awesome-android-agent-skills` (17 beceri) becerileri paketten gelir; `mobile-mcp`, `Maestro`, `awesome-cursorrules`, `ag-ui`, `MobileAgent` ve `koog` dışlanan elle kurulum satırlarıdır |
+| `13-mobil-uygulama/` | `mobil-uygulama.json` | `agent-device` (5 beceri), `argent` (6 beceri), `awesome-android-agent-skills` (17 beceri), `app-store-compliance` (2 beceri: `app-store-audit`, `app-store-compliance`) ve `play-store-review-skill` (1 beceri) becerileri paketten gelir; `mobile-mcp`, `Maestro`, `awesome-cursorrules`, `ag-ui`, `MobileAgent`, `koog`, `MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır |
 
 Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `07` ve `04` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
 

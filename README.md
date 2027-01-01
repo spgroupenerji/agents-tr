@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701020152"
+version: "v202701020206"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -46,7 +46,7 @@ Aşağıda her kurulabilir bölüm için **ayrı, olduğu gibi yapıştırılan 
 | `10` | `10-programatik-video` | `video` | Kodla video motorları ve becerileri |
 | `11` | `11-ucboyut-ve-simulasyon` | `uc-boyut` | 3B modelleme, karakter editörü ve simülasyon |
 | `12` | `12-seo-geo` | `seo-geo` | SEO/GEO ve pazarlama becerileri; `geo-optimizer`, `mcp-gsc` |
-| `13` | `13-mobil-uygulama` | `mobil-uygulama` | Mobil uygulama: cihaz kontrolü, E2E test, mobil beceri paketleri ve uygulama içi ajan çatıları |
+| `13` | `13-mobil-uygulama` | `mobil-uygulama` | Mobil uygulama: cihaz kontrolü, E2E test, mobil beceri paketleri, mağaza uyum denetimi ve uygulama içi ajan çatıları |
 
 **`03` — Obsidian**
 
@@ -183,7 +183,7 @@ Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platf
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 13 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog ya da dışlanan olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme ya da kullanıcı içeriği taşıyan dosyaya dokunma varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
-Bölüm notu (13): `mobil-uygulama` paketi `agent-device`, `argent` ve `awesome-android-agent-skills` becerilerini kurar; `mobile-mcp`, `Maestro`, `awesome-cursorrules`, `ag-ui`, `MobileAgent` ve `koog` dışlanır (elle kurulum; gerekçe ve sınırlar README'de). `agent-device` ve `argent` CLI'leri paket kapsamı dışındadır ve elle kurulur; son adımları kullanıcıya bildir.
+Bölüm notu (13): `mobil-uygulama` paketi `agent-device`, `argent`, `awesome-android-agent-skills`, `app-store-compliance` ve `play-store-review-skill` becerilerini kurar; `mobile-mcp`, `Maestro`, `awesome-cursorrules`, `ag-ui`, `MobileAgent`, `koog`, `MobSF`, `fastlane` ve `Privado` dışlanır (elle kurulum; gerekçe ve sınırlar README'de). `agent-device` ve `argent` CLI'leri paket kapsamı dışındadır ve elle kurulur; son adımları kullanıcıya bildir.
 Doğrulama ve rapor: `agents-tr proje durum --proje <dizin> --platform <etkin platform>` ile kayıtları ve doğrulama durumunu denetle, çıkış 0 olmalı; planın `sonAdimlar` satırlarını uygula. Sonucu Türkçe raporla: tespit (ilk kurulum / güncelleme / yarım kurulum tamamlama), bölüm ve seçim, kurulan/güncellenen/atlanan satırlar ve gerekçeleri, paket uyarıları, doğrulama sonucu, kullanıcı onayı bekleyenler; secret ve kişisel veri yazma.
 Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-tr/<damga>/13-mobil-uygulama/linkler.md
 ```
@@ -323,7 +323,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701020152 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701020206 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -363,10 +363,10 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`11-ucboyut-ve-simulasyon/linkler.md`](11-ucboyut-ve-simulasyon/linkler.md) | v202612261630 | 3B/simulasyon bağlantı listesi |
 | [`12-seo-geo/`](12-seo-geo/) | v202701020152 | SEO, GEO, pazarlama ve web araştırma proje kataloğu; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`12-seo-geo/linkler.md`](12-seo-geo/linkler.md) | v202612210309 | SEO/GEO proje bağlantı listesi |
-| [`13-mobil-uygulama/`](13-mobil-uygulama/) | v202701020152 | Mobil uygulama geliştirme proje kataloğu: cihaz kontrolü ve E2E test araçları (MCP, CLI, beceri), mobil kural/beceri paketleri ve uygulama içi ajan protokol/çatıları; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
-| [`13-mobil-uygulama/linkler.md`](13-mobil-uygulama/linkler.md) | v202701020152 | Mobil uygulama proje bağlantı listesi |
+| [`13-mobil-uygulama/`](13-mobil-uygulama/) | v202701020206 | Mobil uygulama geliştirme proje kataloğu: cihaz kontrolü ve E2E test araçları (MCP, CLI, beceri), mobil kural/beceri paketleri, mağaza uyum ve yayın öncesi denetim araçları ve uygulama içi ajan protokol/çatıları; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
+| [`13-mobil-uygulama/linkler.md`](13-mobil-uygulama/linkler.md) | v202701020206 | Mobil uygulama proje bağlantı listesi |
 | [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202612310335 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
-| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202701020152 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri, motor-seçimli ek paketler ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
+| [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202701020206 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri, motor-seçimli ek paketler ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`denenecekler/`](denenecekler/) | v202612310335 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar ve oyun geliştirme adayları; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`denenecekler/linkler.md`](denenecekler/linkler.md) | v202612310335 | Aynı havuzun bağlantı listesi |
 | [`alternatifler/`](alternatifler/) | v202612210309 | Kullanıcı referans havuzu: alternatif araçlar; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
@@ -430,7 +430,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `10-programatik-video/` | Kodla video üretimi ve seslendirme proje kataloğu |
 | `11-ucboyut-ve-simulasyon/` | 3B modelleme ve teknik simülasyon proje kataloğu |
 | `12-seo-geo/` | SEO/GEO proje kataloğu (paylaşılan kurulum altyapısı `araclar/proje-kur/` altındadır) |
-| `13-mobil-uygulama/` | Mobil uygulama geliştirme proje kataloğu: cihaz kontrolü ve E2E test araçları, mobil beceri paketleri, uygulama içi ajan çatıları (paylaşılan kurulum altyapısı `araclar/proje-kur/` altındadır) |
+| `13-mobil-uygulama/` | Mobil uygulama geliştirme proje kataloğu: cihaz kontrolü ve E2E test araçları, mobil beceri paketleri, mağaza uyum ve yayın öncesi denetim araçları, uygulama içi ajan çatıları (paylaşılan kurulum altyapısı `araclar/proje-kur/` altındadır) |
 | `araclar/mcp-tarifleri.mjs` | MCP sunucu tarifleri: komut çözümü, platform biçimleyicileri ve kanca tarifleri (tek tarife kaynağı → N ajan) |
 | `araclar/kural-sozlesme.mjs` | Kural dosyası sözleşmesi: anayasa öneki ve yönetilen blokların tek ayrıştırıcısı |
 | `araclar/ajan-yaz.mjs` | Ajan yapılandırması yazıcı: plan | uygula | kayit — MCP girdileri, kancalar ve kural bloğunu tek tarife kaynağından idempotent yazar, kurulum manifestini tutar |

@@ -98,7 +98,8 @@
       "sonAdimlar": [
         "`agent-device` ve `argent` CLI'leri makine düzeyindedir ve paket kapsamı dışındadır: `npm install -g agent-device@<sürüm>` (Node.js >=22.12) ve `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); MCP girdileri (`agent-device mcp`, `argent`) elle eklenir.",
         "`argent` telemetrisi varsayılan açıktır: `argent telemetry disable` çalıştırılır.",
-        "Android becerileri için `awesome-android-agent-skills` kök `Agent.md` dosyası paket kapsamı dışındadır; gerekiyorsa proje köküne elle kopyalanır."
+        "Android becerileri için `awesome-android-agent-skills` kök `Agent.md` dosyası paket kapsamı dışındadır; gerekiyorsa proje köküne elle kopyalanır.",
+        "Mağaza uyum becerileri (`app-store-audit`, `app-store-compliance`, `play-store-review`) `mobil-uygulama` paketiyle `.agents/skills` altına kurulur; `app-store-compliance` deposunun `scripts/install.sh --tool <araç>` kanca/komut kurulumu makine düzeyindedir ve elle yapılır. `MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır."
       ]
     }
   ]
