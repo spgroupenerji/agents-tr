@@ -1,6 +1,6 @@
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
-version: "v202612311802"
+version: "v202701020152"
 ---
 
 # Hafıza Politikası
@@ -16,7 +16,7 @@ Kalıcı bilgi tek doğru değildir: her kayıt tarih, yazar ve varsa kod bağı
 | Kişisel öğrenme | `~/.trail/` (`trail note --personal`) | Kullanıcının kendi kurulumu ve alışkanlıkları | Yalnız o makinede |
 | Serbest not | `docs/` | Kullanıcının not defteri | Kural ve denetim yok |
 
-Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan görev başına `trail oku` ile learnings'leri okur (ZCode/Antigravity'de oturum açılışı özeti de verilir) ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `14-alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir. Serena'nın altı bellek aracı kapatılmıştır (`read_memory`, `write_memory`, `edit_memory`, `delete_memory`, `rename_memory`, `list_memories` `excluded_tools` kapsamındadır) ve `.serena/memories/` kaldırılmıştır; ikinci hafıza katmanı yoktur. Karar kanıtı ve git-izli kural yalnız Trail learnings'tedir (`trail note` / köprü `trail` `not`; `trail check` / köprü `kontrol`). **Bu repoya özel:** `.trail/` git dışıdır (`.gitignore:21`); öğrenmeler yerel kalır; `trail init --team` ve CI `trail build --check` bu repoda kullanılmaz, harita `trail build` ile `.trail/cache` altında kurulur. Kurulum ve güncellemede her makinede `node araclar/serena-proje.mjs --proje <dizin>` çalıştırılır: `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` içerir, `.serena/memories/` kaldırılır.
+Zorunlu katalogda otomatik hafıza katmanı yoktur: ajan görev başına `trail oku` ile learnings'leri okur (ZCode/Antigravity'de oturum açılışı özeti de verilir) ve yeni öğrenmeyi kendisi kaydeder. Teklif/video gibi kod dışı projelerde proje bazlı Obsidian hafızası [03-obsidian](../03-obsidian/README.md) grubuyla isteğe bağlı kurulur; kod kararlarının kanıtı yine Trail learnings'tir. Otomatik epizodik yakalama istenirse `alternatifler/` listesindeki claude-mem seçilebilir; o zaman 3. kural geçerliliğini korur: karar iddiası için kanıt learning'tir. Serena'nın altı bellek aracı kapatılmıştır (`read_memory`, `write_memory`, `edit_memory`, `delete_memory`, `rename_memory`, `list_memories` `excluded_tools` kapsamındadır) ve `.serena/memories/` kaldırılmıştır; ikinci hafıza katmanı yoktur. Karar kanıtı ve git-izli kural yalnız Trail learnings'tedir (`trail note` / köprü `trail` `not`; `trail check` / köprü `kontrol`). **Bu repoya özel:** `.trail/` git dışıdır (`.gitignore:21`); öğrenmeler yerel kalır; `trail init --team` ve CI `trail build --check` bu repoda kullanılmaz, harita `trail build` ile `.trail/cache` altında kurulur. Kurulum ve güncellemede her makinede `node araclar/serena-proje.mjs --proje <dizin>` çalıştırılır: `.serena/project.yml` `language_servers` ve sekiz `excluded_tools` içerir, `.serena/memories/` kaldırılır.
 
 ## Learning kaydı
 
@@ -47,7 +47,7 @@ Bu repoda `.trail/` yok sayıldığı için yerel kullanım geçerlidir.
 
 ## Değerlendirilen alternatifler
 
-- **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `14-alternatifler/` içinden kurulur.
+- **claude-mem** (otomatik epizodik hafıza): 2026-11-28'de zorunlu katalogdan çıkarıldı. Her araç çağrısını hook'la yakalar, gözlem üretmek için bir model sağlayıcısı ister ve iki arka plan süreci çalıştırır; kodlama başarısına katkısına dair bağımsız kanıt yoktur. İstenirse `alternatifler/` içinden kurulur.
 - **trace-mcp**: 2026-11-28'de katalogdan çıkarıldı; sembol grafiği rolünü Trail-Code üstlendi.
 - **Kage**: kavram doğru (kodla doğrulanan dosya hafızası) ama 41 yıldız, son push 2026-08-29 ve GPL-3.0 (2026-11-10 ölçümü); kullanılmaz.
 - **Repo içi karar kaydı aracı** (`araclar/karar.mjs`): kaldırıldı; `docs/` kullanıcı not defteridir, karar kaydı Trail learnings'e taşındı.

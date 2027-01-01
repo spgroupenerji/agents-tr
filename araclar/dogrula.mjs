@@ -386,8 +386,8 @@ opsiyonelEnvanterDenetle();
 function havuzDenetle() {
   const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
   const k01 = new Set(urller('01-yuklenecekler/README.md'));
-  const k12 = new Set(urller('14-alternatifler/README.md'));
-  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve 14-alternatifler aynı bağlantıyı içeriyor: ' + u);
+  const k12 = new Set(urller('alternatifler/README.md'));
+  for (const u of k01) if (k12.has(u)) hata('01-yuklenecekler ve alternatifler aynı bağlantıyı içeriyor: ' + u);
 }
 havuzDenetle();
 
@@ -662,18 +662,19 @@ for (const [ad, metin] of [['AGENTS-tr.md', tr], ['AGENTS-en.md', en]]) {
 }
 
 const disBaglantilar = (metin) => (metin.match(URL_DESENI) || []).filter((url) => url !== DEPO_ADRESI);
+const LINKLER_DIZINLERI = new Set(['denenecekler', 'alternatifler', 'dokumantasyon']);
 for (const d of readdirSync(KOK)) {
   if (d.startsWith('.') || !statSync(join(KOK, d)).isDirectory()) continue;
-  if (!/^\d{2}-/.test(d)) continue;
+  if (!/^\d{2}-/.test(d) && !LINKLER_DIZINLERI.has(d)) continue;
   const r = join(d, 'README.md');
   const l = join(d, 'linkler.md');
   if (!existsSync(join(KOK, r))) continue;
   const a = disBaglantilar(oku(r));
   if (!existsSync(join(KOK, l))) {
-    if (a.length) hata('Numaralı dizinde linkler.md eksik: ' + d);
+    if (a.length) hata('Dizinde linkler.md eksik: ' + d);
     continue;
   }
-  if (!a.length) { hata('Numaralı dizinde gereksiz linkler.md (README dış bağlantısı yok): ' + d); continue; }
+  if (!a.length) { hata('Dizinde gereksiz linkler.md (README dış bağlantısı yok): ' + d); continue; }
   const b = disBaglantilar(oku(l));
   if (JSON.stringify(a) !== JSON.stringify(b)) hata('Bağlantı listesi README ile eşleşmiyor: ' + d);
 }

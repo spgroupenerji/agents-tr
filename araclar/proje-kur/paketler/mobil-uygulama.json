@@ -1,0 +1,23 @@
+{
+  "paket": "mobil-uygulama",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/callstack/agent-device",
+      "yol": "skills",
+      "hepsi": true,
+      "uyari": "agent-device becerileri CLI'nin kurulu olmasını bekler: makine düzeyinde `npm install -g agent-device@<sürüm>` (Node.js >=22.12; web otomasyonu >=24) ve MCP istemcisine `agent-device mcp` girdisi elle eklenir."
+    },
+    {
+      "repo": "https://github.com/software-mansion/argent",
+      "yol": "packages/skills/skills",
+      "hepsi": true,
+      "uyari": "argent becerileri CLI'nin kurulu olmasını bekler: `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); kaynak Apache-2.0, `bin/<platform>/simulator-server` ve `bin/darwin/ax-service` ikili dosyaları özel mülktür; telemetri varsayılan açıktır (`argent telemetry disable`)."
+    },
+    {
+      "repo": "https://github.com/new-silvermoon/awesome-android-agent-skills",
+      "yol": ".github/skills",
+      "hepsi": true,
+      "uyari": "17 Android becerisi düz adla `.agents/skills` altına kopyalanır; kök `Agent.md` temel bağlam dosyası paket kapsamı dışındadır, gerekiyorsa proje köküne elle kopyalanır."
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 ---
 description: "Sürekli aktif yüklenen çekirdek araç kataloğu: zorunlu çekirdek ve Windows'a özgü çekirdek MCP, CLI ve beceri listesi."
-version: "v202612280113"
+version: "v202701020152"
 ---
 
 # Ajan Araçları Kataloğu
 
 > Kaynak: kullanıcı notları ve resmî repo/sayfa açıklamaları
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Araç kullanım sırası: [arac-talimati.md](arac-talimati.md) · Telemetri tablosu: [telemetri.md](telemetri.md)
-> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`, `05`–`12` proje katalogları kullanıcıya özeldir; `04` opsiyonel paket, `13`–`15` referans havuzlarıdır.
+> Bu katalogdaki **çekirdek** araçlar ve beceriler kurulum kapsamındaki bütün ajanlarda, **çekirdek-windows** satırları yalnız Windows 10/11'de **sürekli aktif** olarak kurulur. **Sürekli aktif**, MCP sunucusunun bağlı ve etkin olmasıdır; platform yerel ertelemeyi destekliyorsa araç şemaları her istekte gönderilmez, yalnız çağrı anında yüklenir ([platformlar.md](../platformlar.md)). Kurulum ayrıntıları [envanter.md](envanter.md) dosyasındadır. Kurulum ve güncelleme yalnız bu dizin (çekirdek) ile [02-opsiyoneller](../02-opsiyoneller/README.md) seçimi içindir; `03`, `05`–`13` proje katalogları kullanıcıya özeldir; `04` opsiyonel paket, `denenecekler`, `alternatifler` ve `dokumantasyon` referans havuzlarıdır.
 
 ## Katalog ekleme denetimi
 

@@ -797,7 +797,7 @@ test('linkler kuralı: dış bağlantısı olmayan bölümde dosya gerekmez, dı
   fs.writeFileSync(gereksiz, '- https://github.com/spgroupenerji/agents-tr\n', 'utf8');
   const fazla = calistir();
   assert.equal(fazla.kod, 1);
-  assert.match(fazla.cikti, /Numaralı dizinde gereksiz linkler\.md/);
+  assert.match(fazla.cikti, /Dizinde gereksiz linkler\.md/);
   fs.rmSync(gereksiz);
   const linkler = path.join(klon, '03-obsidian', 'linkler.md');
   fs.writeFileSync(linkler, fs.readFileSync(linkler, 'utf8').replace(/https?:\/\/\S+/g, ''), 'utf8');
@@ -808,7 +808,12 @@ test('linkler kuralı: dış bağlantısı olmayan bölümde dosya gerekmez, dı
   assert.equal(sil.status, 0, sil.stderr);
   const eksik = calistir();
   assert.equal(eksik.kod, 1);
-  assert.match(eksik.cikti, /Numaralı dizinde linkler\.md eksik: 03-obsidian/);
+  assert.match(eksik.cikti, /Dizinde linkler\.md eksik: 03-obsidian/);
+  const refSil = spawnSync('git', ['rm', '-q', '-f', '--', 'denenecekler/linkler.md'], { cwd: klon, encoding: 'utf8' });
+  assert.equal(refSil.status, 0, refSil.stderr);
+  const refEksik = calistir();
+  assert.equal(refEksik.kod, 1);
+  assert.match(refEksik.cikti, /Dizinde linkler\.md eksik: denenecekler/);
 });
 
 // Tek açık gerçek-depo testi: yayın etiketi depo sahibi commit + tag yapınca yeşil olur.

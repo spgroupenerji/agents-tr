@@ -1,6 +1,6 @@
 ---
 description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) ana ajan adına normal tam kapasiteli ajan olarak başsız çalıştıran köprü (durum, calistir, kur, kaldir); ana ajan talimatı doğrudan CLI ajanına verilir, ana ajanın sınır bloğu ve isteğe bağlı salt okunur kip uygulanır; tek cli-alt-ajan becerisi en az bir CLI kuruluysa yazılır. Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202701020129"
+version: "v202701020152"
 ---
 
 # 04. CLI Alt Ajanları (Görev Devri)
@@ -81,4 +81,4 @@ Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; CLI ayarlarına ya
 
 ## Kaynaklar
 
-Resmî doküman bağlantıları [15-dokumantasyon §1 ve §4](../15-dokumantasyon/README.md) içindedir. Numaralar: 1 Antigravity CLI başsız mod · 2 Antigravity CLI başvuru · 3 Antigravity CLI reposu · 4 OpenCode CLI · 5 OpenCode CLI v1 başvuru · 6 OpenCode ajanları · 7 Qoder CLI npm kaydı · 8 Cline CLI genel bakış · 9 Cline CLI başvuru · 10 ZCode alt ajanları.
+Resmî doküman bağlantıları [dokumantasyon §1 ve §4](../dokumantasyon/README.md) içindedir. Numaralar: 1 Antigravity CLI başsız mod · 2 Antigravity CLI başvuru · 3 Antigravity CLI reposu · 4 OpenCode CLI · 5 OpenCode CLI v1 başvuru · 6 OpenCode ajanları · 7 Qoder CLI npm kaydı · 8 Cline CLI genel bakış · 9 Cline CLI başvuru · 10 ZCode alt ajanları.

@@ -89,6 +89,17 @@
       "ad": "SEO/GEO",
       "paket": "seo-geo",
       "sonAdimlar": []
+    },
+    {
+      "no": "13",
+      "dizin": "13-mobil-uygulama",
+      "ad": "Mobil uygulama",
+      "paket": "mobil-uygulama",
+      "sonAdimlar": [
+        "`agent-device` ve `argent` CLI'leri makine düzeyindedir ve paket kapsamı dışındadır: `npm install -g agent-device@<sürüm>` (Node.js >=22.12) ve `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); MCP girdileri (`agent-device mcp`, `argent`) elle eklenir.",
+        "`argent` telemetrisi varsayılan açıktır: `argent telemetry disable` çalıştırılır.",
+        "Android becerileri için `awesome-android-agent-skills` kök `Agent.md` dosyası paket kapsamı dışındadır; gerekiyorsa proje köküne elle kopyalanır."
+      ]
     }
   ]
 }

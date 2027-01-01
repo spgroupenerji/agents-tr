@@ -1,11 +1,11 @@
 ---
 description: "Obsidian ve ajan ikinci beyni proje kataloğu: Obsidian becerileri, dengeli bağlam kancası (SessionStart/UserPromptSubmit/PreInvocation), güvenli --kaydet/--ayarla/--durum araçları, ayar katmanları, yönetilen AGENTS.md kuralı ve kanca olmayan platformlar için stdin'li CLI bayrakları. Bu dizin yalnız açık taleple projeye kurulur."
-version: "v202612280113"
+version: "v202701020152"
 ---
 
 # 03. Obsidian ve Ajan Hafızası
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0512) tek proje istemine bölüm numarası `03` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0513) tek proje istemine bölüm numarası `03` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
