@@ -179,12 +179,13 @@ test('CLILER: her aracın komut, bayrak, bağış ve kur satırı plan tablosuyl
   }]));
   assert.deepEqual(ozet, {
     agy: { komutlar: ['agy'], beklenenBayraklar: ['-p', '--output-format', '--mode', '--print-timeout'], bagislar: ['.serena/'], kur: 'function' },
-    opencode: { komutlar: ['opencode'], beklenenBayraklar: ['run', '--format', '--agent', '--dir'], bagislar: [], kur: 'function' },
+    opencode: { komutlar: ['opencode'], beklenenBayraklar: ['--format', '--agent'], bagislar: ['.serena/'], kur: 'function' },
     qodercli: { komutlar: ['qodercli', 'qoder'], beklenenBayraklar: ['-p'], bagislar: [], kur: 'function' },
     cline: { komutlar: ['cline'], beklenenBayraklar: ['--json', '-c', '-p', '-t'], bagislar: [], kur: 'function' }
   });
   assert.ok(Object.isFrozen(CLILER));
   for (const satir of Object.values(CLILER)) assert.ok(Object.isFrozen(satir) && Object.isFrozen(satir.komutlar) && Object.isFrozen(satir.beklenenBayraklar));
+  assert.deepEqual([...CLILER.opencode.yardimArgumanlari], ['run', '--help']);
 });
 
 test('komutKur: agy argv\'si plan tablosuyla birebir', () => {
@@ -197,7 +198,7 @@ test('komutKur: her aracın argv\'si tabloyla birebir; dizin çözülmüş mutla
   const sariliIstek = istegiSar('soru');
   const beklenen = {
     agy: ['agy', '-p', sariliIstek, '--output-format', 'json', '--mode', 'plan', '--print-timeout', '90s'],
-    opencode: ['opencode', 'run', sariliIstek, '--format', 'json', '--agent', 'explore', '--dir', dizin],
+    opencode: ['opencode', 'run', sariliIstek, '--format', 'json', '--agent', 'explore'],
     qodercli: ['qodercli', '-p', sariliIstek],
     cline: ['cline', sariliIstek, '--json', '-c', dizin, '-p', '-t', '90']
   };
@@ -401,13 +402,30 @@ test("durum: --help eksik bayrak basarsa eksik listesi dolar; kısa bayrak uzun 
   assert.equal(cline.not, 'sürüm alınamadı');
 });
 
+test('durum: opencode bayrakları run --help üzerinden denetlenir; komut --dir taşımaz', async (t) => {
+  const dizin = kokAl(t);
+  const yol = aracDosyasiKur(dizin, 'opencode');
+  const kosucu = sahteKosucu({
+    '--version': { stdout: 'opencode v2.7.0\n' },
+    run: { stdout: 'Usage: opencode run [flags] [<message...>]\n  --format choice\n  --agent string\n' }
+  });
+  const oc = (await durum({ kok: { PATH: dizin }, calistir: kosucu.calistir })).araclar[1];
+  assert.equal(oc.yol, yol);
+  assert.equal(oc.surum, 'opencode v2.7.0');
+  assert.deepEqual(oc.yardimBayraklari, { tamam: true, eksik: [] });
+  assert.ok(kosucu.cagrilar.some((cagri) => cagri.args.join(' ') === 'run --help'));
+  const argv = komutKur('opencode', { istek: 'özet', dizin: dizin.replace(/\\/g, '/'), zamanAsimiSn: 90 });
+  assert.deepEqual(argv.args, ['run', istegiSar('özet'), '--format', 'json', '--agent', 'explore']);
+  assert.equal(argv.secenekler.cwd, dizin);
+});
+
 test('durum: yardım alınamazsa (boş ya da zaman aşımı) yardimBayraklari null ve not düşer', async (t) => {
   const kok = { PATH: path.join(kokAl(t), 'bin') };
   aracDosyasiKur(kok.PATH, 'opencode');
   const bos = (await durum({ kok, calistir: sahteKosucu().calistir })).araclar[1];
   assert.equal(bos.yardimBayraklari, null);
   assert.equal(bos.not, 'sürüm alınamadı; yardım alınamadı');
-  const asan = (await durum({ kok, calistir: sahteKosucu({ '--version': { stdout: 'opencode 1.0\n' }, '--help': { zamanAsimi: true, stdout: 'kısmi' } }).calistir })).araclar[1];
+  const asan = (await durum({ kok, calistir: sahteKosucu({ '--version': { stdout: 'opencode 1.0\n' }, run: { zamanAsimi: true, stdout: 'kısmi' } }).calistir })).araclar[1];
   assert.equal(asan.surum, 'opencode 1.0');
   assert.equal(asan.yardimBayraklari, null);
   assert.equal(asan.not, 'yardım alınamadı');

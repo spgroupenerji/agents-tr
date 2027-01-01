@@ -61,9 +61,10 @@ export const CLILER = dondur({
   },
   opencode: {
     komutlar: ['opencode'],
-    beklenenBayraklar: ['run', '--format', '--agent', '--dir'],
-    bagislar: [],
-    kur: ({ sariliIstek, dizin }) => ['run', sariliIstek, '--format', 'json', '--agent', 'explore', '--dir', dizin]
+    beklenenBayraklar: ['--format', '--agent'],
+    yardimArgumanlari: ['run', '--help'],
+    bagislar: ['.serena/'],
+    kur: ({ sariliIstek }) => ['run', sariliIstek, '--format', 'json', '--agent', 'explore']
   },
   qodercli: {
     komutlar: ['qodercli', 'qoder'],
@@ -366,7 +367,7 @@ function ekleSinirli(mevcut, parca) {
   return birlik.slice(0, yarim) + '\n…[kırpıldı]…\n' + birlik.slice(-yarim);
 }
 
-// Her aracı PATH'te arar; bulunana --version ve --help (20 sn, geçici dizinde) uygular; sürüm ve yardım yalnız stdout'tan okunur ki başlatma hatası iletisi yardım sayılmasın.
+// Her aracı PATH'te arar; bulunana --version ve yardım komutunu (20 sn, geçici dizinde) uygular; sürüm ve yardım yalnız stdout'tan okunur ki başlatma hatası iletisi yardım sayılmasın.
 export async function durum({ kok = process.env, calistir: kosucu = calistir } = {}) {
   const araclar = await Promise.all(ARACLAR.map((ad) => aracDurumu(ad, kok, kosucu)));
   return { araclar, damga: new Date().toISOString() };
@@ -378,7 +379,8 @@ async function aracDurumu(ad, kok, kosucu) {
   if (!bulunan.bulundu) return { ad, komutlar: tanim.komutlar, bulundu: false, yol: '', surum: '', yardimBayraklari: null, not: '' };
   const secenekler = { cwd: os.tmpdir(), env: kok, zamanAsimiMs: YARDIM_ZAMAN_ASIMI_MS };
   const surum = await kosucu(bulunan.yol, ['--version'], secenekler);
-  const yardim = await kosucu(bulunan.yol, ['--help'], secenekler);
+  const yardimArgumanlari = Array.isArray(tanim.yardimArgumanlari) ? tanim.yardimArgumanlari : ['--help'];
+  const yardim = await kosucu(bulunan.yol, yardimArgumanlari, secenekler);
   const surumSatiri = surum.zamanAsimi ? '' : dizgi(surum.stdout).split(/\r?\n/)[0].trim().slice(0, SURUM_SINIRI);
   // Yardım stdout'tan okunur; stdout boş ve çıkış 0 ise stderr kullanılır (Go flag kullanım metnini stderr'e yazar; başarısız koşunun hata iletisi yardım sayılmaz).
   const yardimMetni = yardim.zamanAsimi ? '' : (dizgi(yardim.stdout) || (yardim.cikisKodu === 0 ? dizgi(yardim.stderr) : ''));

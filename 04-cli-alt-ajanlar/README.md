@@ -1,11 +1,11 @@
 ---
 description: "CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran tek dosya araç (durum, sor, kur, kaldir, kayit) ve her CLI için ayrı adlı ikinci görüş becerisi (~/.agents/skills/<ad>/SKILL.md: agy-ikinci-gorus, opencode-ikinci-gorus, qodercli-ikinci-gorus, cline-ikinci-gorus; host alt ajanı açmaz, CLI kendi kotasıyla koşar). Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202701010251"
+version: "v202701010308"
 ---
 
 # 04. CLI İkinci Görüşü (Alt Ajanlar)
 
-> **Durum (2027-01-01):** mekanizma beceri tabanlıdır; **her CLI için ayrı adlı bir ikinci görüş becerisi** yazılır: `agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus` (`~/.agents/skills/<ad>/SKILL.md`). Bu makinede `agy` 1.6.7 ve `qodercli` 1.2.6 kurulu (2/4; `opencode`, `cline` yok); seçilen CLI `agy` — `agy-ikinci-gorus` kuruldu, `qodercli` için beceri seçilmedi. **Beceri yalnız kurulu ve seçilen CLI için yazılır**; eski host alt ajan tanımları (`~/.zcode/agents/agy-alt-ajan.md` vb.) kaldırıldı, kurulum manifestteki hash'i tutan eski tanımı siler.
+> **Durum (2027-01-01):** mekanizma beceri tabanlıdır; **her CLI için ayrı adlı bir ikinci görüş becerisi** yazılır: `agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus` (`~/.agents/skills/<ad>/SKILL.md`). Bu makinede `agy` 1.6.7, `opencode` v2.7.0 ve `qodercli` 1.2.6 kurulu (3/4; `cline` yok); seçilen CLI'ler `agy` ve `opencode` — `agy-ikinci-gorus` ve `opencode-ikinci-gorus` kuruldu, `qodercli` için beceri seçilmedi. **Beceri yalnız kurulu ve seçilen CLI için yazılır**; eski host alt ajan tanımları (`~/.zcode/agents/agy-alt-ajan.md` vb.) kaldırıldı, kurulum manifestteki hash'i tutan eski tanımı siler.
 
 > **Kök neden (2027-01-01) — host alt ajanı neden kaldırıldı:** `sess_63d89484-6545-46e4-b2a1-869fe182a687` oturumunda `agy-alt-ajan` profiliyle açılan iki alt ajan `Insufficient Start Plan balance` ile düştü. ZCode metadata/log kaydı bu alt ajanların `account:zai-start-plan` / `GLM-5.4` üzerinde koştuğunu (95 tamamlanan alt ajan turu; `agy` CLI çağrısı yok — en son `sor agy` kaydı 2026-12-31 18:25) gösterdi. ZCode alt ajanı modeli "Inherit" ile ana oturumun modelini izler ve ZCode model sağlayıcılarını kullanır; `agy` bunlardan biri değildir. Yani host alt ajanı adı ne olursa olsun host model kotasını harcar; ZCode bakiyesi bitince düşer, `agy` CLI ise kendi kotasıyla koşar. Bu yüzden host alt ajan tanımı yerine ana ajanın doğrudan çalıştırdığı `sor` komutunu anlatan beceri kurulur; **bu iş için host alt ajanı açılmaz.**
 
@@ -65,12 +65,12 @@ Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajan
 Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; host alt ajan tanımı yazma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
 ```
 
-## Doğrulanmış gerçekler (2026-12-19/20; canlı ölçüm ve resmî doküman)
+## Doğrulanmış gerçekler (2026-12-19/20 ve 2027-01-01; canlı ölçüm ve resmî doküman)
 
 | CLI | Tür | Başsız çağrı | Salt okunur duruş | Zaman sınırı | Çıktı | Kaynak |
 | --- | --- | --- | --- | --- | --- | --- |
 | Antigravity CLI | `agy` (1.6.1) | `agy -p "<istek>"` | `--mode plan` | `--print-timeout <sn>s` | `--output-format json`: tek satır zarf (`status`, `response`, `error`, `duration_seconds`, `usage`) | 1, 2, 3 |
-| OpenCode | `opencode` | `opencode run "<istek>"` | `--agent explore` (yerleşik salt okunur ajan; `plan` `bash`'ı kısıtlamaz) | araç zaman aşımı | `--format json` (ham olaylar; şema belgede yok) | 4, 5, 6 |
+| OpenCode | `opencode` (v2.7.0) | `opencode run "<istek>" --format json --agent explore` | `--agent explore` (yerleşik salt okunur ajan; `plan` `bash`'ı kısıtlamaz) | araç zaman aşımı | `--format json`: satır satır olay; son `text` olayının `part.text` alanı (2027-01-01 canlı) | 4, 5, 6 |
 | Qoder CLI | `qodercli` (npm 1.2.1) | `qodercli -p "<istek>"` | `doğrulanmalı` | araç zaman aşımı | düz metin (`doğrulanmalı`) | 7 |
 | Cline CLI | `cline` | `cline "<istek>" --json` | `-p` (plan modu; varsayılan yolo) | `-t <sn>` | `--json`: NDJSON, `run_result.text` | 8, 9 |
 
@@ -81,20 +81,22 @@ Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; host alt ajan tan�
 - Kullanıcının global yapılandırmasında Serena etkinse `agy` çalışma dizinine `.serena/` yazar (`project.yml`, `.gitignore`); bilinen yazma sayılır, ağaç değişimi sayılmaz.
 - Başsız `agy` çalışma dizini dışındaki dosya okumasını otomatik reddeder: zarf `status: SUCCESS`, boş `response`, `denied_actions: [read_file]` döner; stderr nedeni yazar. `sor` bunu `başsız agy izin reddi (read_file)...` Türkçe hatası ve çıkış 4 ile raporlar; istek çalışma dizini içindeki dosyalarla sınırlanır.
 - Koşu başına giriş belirteci ~24–26 bin; yanıtlar `file:///` bağlantıları ve ev yolu içerebilir (kayıt ve çıktı maskelenir).
+- OpenCode v2.7.0 (2027-01-01, bu makine): `opencode run --help` bayrakları `--agent`, `--format` (default|json), `--model`, `--session`, `--file`; `--dir` yoktur, çalışma dizini `run` sürecinin cwd'sidir. `run "<istek>" --format json --agent explore` başsız koşar; çıktı satır satır JSON olup yanıt `type: text` olayının `part.text` alanındadır. Koşu çalışma dizinine `.serena/` yazar (bilinen yazma, ağaç değişimi sayılmaz). `durum` bayrak denetimini `run --help` üzerinden yapar.
 - ZCode alt ajan tanımı: kullanıcı düzeyi `~/.zcode/agents/<ad>.md`, ön yüz `name` + `description` (+ isteğe bağlı `model`, `thoughtLevel`, `tools`); model varsayılanı "Inherit" ana oturumun güncel modelini izler; ZCode alt ajanı ZCode model sağlayıcılarından birini kullanır (kaynak 10). 2027-01-01 kök neden: `sess_63d89484-6545-46e4-b2a1-869fe182a687` oturumunda `agy-alt-ajan` profilindeki iki alt ajan ZCode `account:zai-start-plan`/`GLM-5.4` üzerinde koştu ve `Insufficient Start Plan balance` ile düştü; oturumda `agy` CLI hiç çağrılmadı (koşu kaydı yok). Bu yüzden host alt ajan tanımları kaldırıldı; ikinci görüş bir beceridir ve `sor` doğrudan ana ajan tarafından çağrılır.
 
 **Dikkat edilecekler (dokümandan):**
 - Antigravity CLI'de başsız modda onay alınamayan araç eylemi **soft-denied** olur: koşu devam eder, çıkış 0 olabilir; başarı `status` alanından okunur (kaynak 1).
 - Cline'da `-p` plan modudur (yazdırma bayrağı değil); Antigravity ve Qoder'de `-p` başsız istek demektir.
 - Üçüncü taraf kaynaklarda `agy -p`'nin TTY olmayan ortamda kilitlenebileceği bildiriliyor; bu makinede 2026-12-19/20 koşularında kilitlenme görülmedi (TTY'siz 18,1–106,8 sn); üçüncü taraf raporu `doğrulanmalı`.
-- Antigravity ve OpenCode CLI bayrakları resmî belgeye göre yazıldı; bu makinede o istemcilerle canlı denenmedi (`doğrulanmalı`).
+- Antigravity CLI bayrakları resmî belgeye göre yazıldı; bu makinede Antigravity istemcisiyle canlı denenmedi (`doğrulanmalı`). OpenCode CLI v2.7.0 2027-01-01'de canlı doğrulandı (başsız `sor opencode`).
 
 ## Bu makinede durum (2027-01-01)
 
-- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya; repo dosyasıyla aynı hash), `%USERPROFILE%\.agents\skills\agy-ikinci-gorus\SKILL.md`; manifest `dosyalar`: `agy`; eski `%USERPROFILE%\.zcode\agents\agy-alt-ajan.md` silinmiştir. `durum`: `agy 1.6.7 — bayraklar tamam`, `qodercli 1.2.6 — bayraklar tamam`; `opencode`, `cline` bu makinede kurulu değil (`Kurulu CLI: 2/4`). `kur --araclar agy` ikinci çalıştırmada tüm kalemler `ayni`.
+- **Kurulu:** `%USERPROFILE%\.agents\agents-tr\cli-alt-ajan.mjs` (bayt kopya; repo dosyasıyla aynı hash), `%USERPROFILE%\.agents\skills\agy-ikinci-gorus\SKILL.md` ve `%USERPROFILE%\.agents\skills\opencode-ikinci-gorus\SKILL.md`; manifest `dosyalar`: `agy`, `opencode`; eski `%USERPROFILE%\.zcode\agents\agy-alt-ajan.md` silinmiştir. `durum`: `agy 1.6.7 — bayraklar tamam`, `opencode v2.7.0 — bayraklar tamam`, `qodercli 1.2.6 — bayraklar tamam`; `cline` bu makinede kurulu değil (`Kurulu CLI: 3/4`). `kur --araclar agy,opencode` ikinci çalıştırmada tüm kalemler `ayni`.
 - **Canlı `sor agy`** (2026-12-20, bu repo üzerinde salt okunur): 106,8 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi; repoyu özetledi. Dosya okuma denemesi (`docs/arac-yapilari-kullanim-tablosu.md` başlığı): 19,7 sn, çıkış 0, ağaç değişmedi, yanıt başlığı döndürdü. 2026-12-19'daki ilk ölçüm (sıfır deneme reposu, iki dosya) 18,1 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi idi. Çalışma dizini dışındaki paket yollarını isteyen denetim isteği başsızda reddedildi (`denied_actions: read_file`, `SUCCESS`, boş yanıt); `sor` bu durumu Türkçe hata ve çıkış 4 ile raporlar.
 - **Canlı `sor agy` (2027-01-01, yeni betikle):** geçici git deposunda 15,5 sn, çıkış 0, `status: SUCCESS`, ağaç değişmedi; `README.md` dosyasını tek cümleyle özetledi (bilinen `.serena/` yazması not düşüldü). Koşu doğrudan `agy` sürecinde, ZCode model kotası harcanmadan yapıldı.
-- **ZCode becerileri:** beceri dosyası yeni oturumda ya da `/reload` sonrası beceri listesinde görünür; bu makinede kurulu tek CLI `agy` olduğu için yalnız `agy-ikinci-gorus` becerisi vardır. Host alt ajanı tanımı yoktur; `sor` doğrudan çalışır.
+- **Canlı `sor opencode` (2027-01-01, v2.7.0):** geçici git deposunda 18,1 sn, çıkış 0, ağaç değişmedi; `README.md` dosyasını tek cümleyle özetledi (bilinen `.serena/` yazması not düşüldü). Koşu doğrudan `opencode` sürecinde, ZCode model kotası harcanmadan yapıldı.
+- **ZCode becerileri:** beceri dosyaları yeni oturumda ya da `/reload` sonrası beceri listesinde görünür; bu makinede `agy-ikinci-gorus` ve `opencode-ikinci-gorus` kuruludur. Host alt ajanı tanımı yoktur; `sor` doğrudan çalışır.
 
 ## Güvenlik
 
