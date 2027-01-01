@@ -513,8 +513,9 @@ function belgeKesiti(komutlar, bas, son) {
 }
 // Proje bölümleri: tek istem şablonu + kayıt defteriyle birebir bölüm tablosu; bölümün özel kuralları veridedir (bolumler.json sonAdimlar), istemde değil.
 function projeIstemParcalariniDenetle(istem, b, kayitlar) {
-  const parcalar = ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket', '--bolum ' + b.no + ' ', '/' + b.dizin + '/linkler.md'];
+  const parcalar = ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'ek paket adı', 'paket kaynağı', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket', '--bolum ' + b.no + ' ', '/' + b.dizin + '/linkler.md'];
   if (b.paket) parcalar.push(b.paket);
+  for (const paket of b.ekPaketler || []) parcalar.push(paket);
   for (const kayit of kayitlar) if (String(kayit.bolum).padStart(2, '0') === b.no) parcalar.push(kayit.ad);
   for (const parca of parcalar) {
     if (!istem.includes(parca)) hata('README.md bölüm ' + b.no + ' istemi eksik parça: ' + parca);

@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202612310335"
+version: "v202701020247"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -10,18 +10,18 @@ Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir a
 ## 1. Kapsam ve sınırlar
 
 - 01 kurulumunda bu dizin içerik olarak okunmaz ve çalışma zamanına kopyalanmaz; altyapıyı yalnız `agents-tr proje` komutu CLI paketi içinden okur.
-- Kurulum yalnız kullanıcı "şu aracı şu projeye kur" dediğinde yapılır.
+- Kurulum yalnız kullanıcı "şu aracı şu projeye kur" dediğinde yapılır; lisans onayı isteyen satırda kurulumdan önce ayrıca açık onay alınır.
 - Global ajan yapılandırmasına, global CLI dizinine ve `~/.agents/skills` köküne yazılmaz.
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
 - 05 grubundaki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir. Aynı gruptaki `turkish-anti-ai-skill` bir proje becerisidir; `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur.
 - 08–10 katmanlıdır: 08 tasarım kararı ve denetim, 09 web kodlama/hareket/efekt ortak web katmanı, 10 video motorları ve üretim. Web arayüzü projeleri 08 + 09, kod tabanlı video projeleri 09 + 10 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
-- Her proje kataloğu satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; sınıflandırılmamış satır görürse kurulumu durdurup bildirir. Bölüm kayıt defteri isteğe bağlı `ekPaketler` listesi taşır; bu ek paketler `--secim <paket-adı>` ile seçilir, `hepsi` yalnız temel `paket`i kurar ve tüm seçimler yalnız proje dizinine yazılır.
+- Her proje kataloğu satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<bölüm>.json`; ek paketler dâhil) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; katalog, dışlanan ya da bölüm/ek paket kaynağı olarak sınıflandırılmamış satır görürse kurulumu durdurup bildirir. Bölüm kayıt defteri isteğe bağlı `ekPaketler` listesi taşır; bu ek paketler `--secim <paket-adı>` ile seçilir, `hepsi` temel `paket` ve katalog kayıtlarını kurar, ek paketleri kurmaz ve tüm seçimler yalnız proje dizinine yazılır.
 
 ## 2. Akış
 
-1. Bölümü ve satırları gör: `agents-tr proje liste --bolum <no,no>` (katalog kayıtları, bölüm paketi, dışlananlar).
-2. Planı gör: `agents-tr proje plan --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; hedef dizinler, adımlar, doğrulama, paketin kuracağı beceriler ve uyarıları, dışlananların gerekçeleri, `sonAdimlar` ve yüklü kayıtlar. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez. Seçim `hepsi` (bölümün kurulabilir tüm satırları), `hic` (yalnız plan) ya da `ad,ad` (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); başka bölüme ait ya da bulunamayan ad hatayla reddedilir. Bölüm ayarı gerekiyorsa (ör. `obsidian-hafiza` için `--kasa <dizin> --proje-adi <ad>`) bu değerler plana yazılır.
+1. Bölümü ve satırları gör: `agents-tr proje liste --bolum <no,no>` (katalog kayıtları, bölüm ve ek paket kaynak repoları, dışlananlar).
+2. Planı gör: `agents-tr proje plan --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <zcode|antigravity|opencode|dsh>`; hedef dizinler, adımlar, doğrulama, paketin kuracağı beceriler ve uyarıları, dışlananların gerekçeleri, `sonAdimlar` ve yüklü kayıtlar. Etkin platform proje işaretleri/ortamdan algılanamıyorsa `--platform` zorunludur; tahmin edilmez. Seçim `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da `ad,ad` (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); başka bölüme ait ya da bulunamayan ad hatayla reddedilir. Bölüm ayarı gerekiyorsa (ör. `obsidian-hafiza` için `--kasa <dizin> --proje-adi <ad>`) bu değerler plana yazılır.
 3. Kur: `agents-tr proje kur` (aynı seçenekler; `kur` açık `--secim` ister); önce katalog kayıtları, sonra bölüm paketi kurulur, ilk hata durdurur. Açık kullanıcı istemi kurulum onayıdır. Güncelleme (`--guncelle`), silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da kullanıcının açıkça vermediği proje dışı hedefe yazma öncesi ayrı açık onay alınır. Kurulum sonrası bölüm ayarları (ör. `node <proje>/.agents/obsidian/kanca.mjs --ayarla --kasa <dizin> --proje-adi <ad>`, `--baslat`, `--durum`) plan ve uygulama kapsamındadır (`plan`/`durum` mevcut durumu gösterir).
 4. Doğrula: betik `dogrula` adımlarını çalıştırır; çıkış 0 değilse kayıt `dogrulama-hatasi` olarak manifeste yazılır.
 5. Kaydet: `.agents/tr-yukleme.json` kaynak, sürüm/commit, yol, tarih, beceri, MCP, pip/npm paketleri, şablon dosyaları, kural blokları ve kancaları tutar.

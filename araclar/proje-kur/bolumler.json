@@ -96,9 +96,9 @@
       "ad": "Mobil uygulama",
       "paket": "mobil-uygulama",
       "sonAdimlar": [
-        "`agent-device` ve `argent` CLI'leri makine düzeyindedir ve paket kapsamı dışındadır: `npm install -g agent-device@<sürüm>` (Node.js >=22.12) ve `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8); MCP girdileri (`agent-device mcp`, `argent`) elle eklenir. Cihaz katmanı için `mobile-mcp`, `agent-device` ve `argent` arasından birini seç; ikinci cihaz katmanı kurma.",
-        "`argent` telemetrisi varsayılan açıktır: `argent telemetry disable` çalıştırılır.",
-        "Android becerileri için `awesome-android-agent-skills` kök `Agent.md` dosyası paket kapsamı dışındadır; gerekiyorsa proje köküne elle kopyalanır. `mobil-uygulama-android` (17 beceri) ve `mobil-uygulama-argent` (6 beceri) ek paketleri yalnız `--secim <paket>` ya da tek beceri adıyla kurulur; `hepsi` yalnız `mobil-uygulama` tabanını (5 beceri) kurar.",
+        "`agent-device` ve `argent` CLI'leri makine düzeyindedir ve paket kapsamı dışındadır: seçilen cihaz katmanına göre `npm install -g agent-device@<sürüm>` (Node.js >=22.12) ya da `npx argent@<sürüm> init` (Node.js ^22.18 veya >=23.8) ve MCP istemcisine `agent-device mcp` ya da `argent` girdisi elle eklenir; ajan bu makine düzeyi komutları çalıştırmaz, kullanıcıya aktarır. Cihaz katmanı için `mobile-mcp`, `agent-device` ve `argent` arasından biri seçilir; ikinci cihaz katmanı kurulmaz.",
+        "`argent` seçildiyse telemetri varsayılan açıktır: `argent telemetry disable` çalıştırılır.",
+        "Android becerileri için `awesome-android-agent-skills` kök `Agent.md` dosyası paket kapsamı dışındadır; gerekiyorsa proje köküne elle kopyalanır. `mobil-uygulama-android` (17 beceri) ve `mobil-uygulama-argent` (6 beceri) ek paketleri yalnız `--secim <paket>` ya da tek beceri adıyla kurulur; Android için `--secim mobil-uygulama,mobil-uygulama-android`, React Native/Expo için `--secim mobil-uygulama-argent`; `hepsi` yalnız `mobil-uygulama` tabanını (5 beceri) kurar.",
         "`mobil-uygulama` taban paketi `agent-device` becerilerini (5) kurar; E2E test için `Maestro` makine düzeyinde elle kurulur. Mağaza uyum ve yayın araçları 14. bölümdedir."
       ],
       "ekPaketler": [
@@ -112,9 +112,9 @@
       "ad": "Mobil mağaza uyum ve yayın",
       "paket": "mobil-magaza",
       "sonAdimlar": [
-        "`mobil-magaza` paketi `app-store-compliance` deposunun iki becerisini (`app-store-audit`, `app-store-compliance`) `.agents/skills` altına kurar; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD) — kurulumdan önce kullanıcıya bildirilir.",
-        "`app-store-compliance` deposunun `scripts/install.sh --tool <araç>` kanca/komut kurulumu makine düzeyindedir ve paket kapsamı dışındadır; elle yapılır.",
-        "`MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır: MobSF Docker/Python servisi (localhost:8000), fastlane Ruby gem (`fastlane supply --validate_only`, Play API hizmet hesabı JSON anahtarı repoya yazılmaz), Privado Docker + `install.sh` (`privado scan <dizin>` → `.privado/privado.json`); hiçbiri `.agents/skills` içine kopyalanmaz."
+        "`mobil-magaza` paketi `app-store-compliance` deposunun iki becerisini (`app-store-audit`, `app-store-compliance`) `.agents/skills` altına kurar; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD) — kurulumdan önce kullanıcıya bildirilir ve açık onayı alınır; onay yoksa kurulmaz.",
+        "`app-store-compliance` deposunun `scripts/install.sh --tool <araç>` kanca/komut kurulumu makine düzeyindedir ve paket kapsamı dışındadır; elle yapılır, ajan çalıştırmaz.",
+        "`MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır: MobSF Docker/Python servisi (localhost:8000), fastlane Ruby gem (`fastlane supply --validate_only`, Play API hizmet hesabı JSON anahtarı repoya yazılmaz), Privado Docker + `install.sh` (`privado scan <dizin>` → `.privado/privado.json`); hiçbiri `.agents/skills` içine kopyalanmaz; makine düzeyi/elle kurulum adımları kullanıcıya aktarılır."
       ]
     }
   ]

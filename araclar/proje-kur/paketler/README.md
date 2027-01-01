@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202701020234"
+version: "v202701020247"
 ---
 
 # Beceri Paketleri
@@ -20,8 +20,8 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | `10-programatik-video/` | `video.json` | `lemo-opuscar`, `kalem` ve `referans` becerileri paketten gelir; `cinetic`, `maskot`, `ffmpeg-skill`, `hyperframes` ve `remotion` katalog kaydıyla kurulur (paket kaynağı katalog kaydıyla aynı adı taşıyamaz) |
 | `11-ucboyut-ve-simulasyon/` | `uc-boyut.json` | `img2threejs`, `teardown` ve `humanoit` (12 `humanoit-*` + MCP becerisi) becerileri paketten gelir; `sculta`, `cpp-3d-styles` ve `mcp-for-blender` katalog stratejisiyle kurulur; humanoit editörü ve MCP eşleştirmesi makine düzeyinde elle yapılır |
 | `12-seo-geo/` | `seo-geo.json` | `marketingskills` 53 becerisi (`hepsi:true`, `skills/` yolu); `geo-optimizer` katalog kaydı, `mcp-gsc` python-venv + python-mcp |
-| `13-mobil-uygulama/` | `mobil-uygulama.json` + `mobil-uygulama-android`, `mobil-uygulama-argent` | `agent-device` (5 beceri, taban); ek paketler `mobil-uygulama-android` (`awesome-android-agent-skills`, 17 beceri) ve `mobil-uygulama-argent` (`argent`, 6 beceri); `mobile-mcp` ve `Maestro` dışlanan elle kurulum satırlarıdır |
-| `14-mobil-magaza-uyum/` | `mobil-magaza.json` | `app-store-compliance` (2 beceri: `app-store-audit`, `app-store-compliance`) paketten gelir; `MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır |
+| `13-mobil-uygulama/` | `mobil-uygulama.json` + `mobil-uygulama-android`, `mobil-uygulama-argent` | `agent-device` (5 beceri, taban); ek paketler `mobil-uygulama-android` (`awesome-android-agent-skills`, 17 beceri) ve `mobil-uygulama-argent` (`argent`, 6 beceri); Android `mobil-uygulama,mobil-uygulama-android`, React Native/Expo `mobil-uygulama-argent` seçilir; `mobil-uygulama` ile `mobil-uygulama-argent` birlikte seçilmez; `mobile-mcp` ve `Maestro` dışlanan elle kurulum satırlarıdır |
+| `14-mobil-magaza-uyum/` | `mobil-magaza.json` | `app-store-compliance` (2 beceri: `app-store-audit`, `app-store-compliance`) paketten gelir; lisans OpenRoots ORA 2.3 onayı kurulumdan önce kullanıcıdan alınır; `MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır |
 
 Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `07` ve `04` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
 

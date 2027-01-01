@@ -213,19 +213,31 @@ export async function projeKur({ bolumler, katalog, secim, proje, platform, pake
   return sonuc;
 }
 
+// Paket manifestindeki kaynak repo adresleri: `liste` satır eşlemesi ve durdurma kuralı bu adreslerle doğrulanır.
+function paketKaynaklariOku(paketKoku, paket) {
+  return (manifestPaketOku(paketKoku, paket)?.kaynaklar || []).map((k) => k.repo).filter(Boolean);
+}
+
 export function projeListele({ bolumler, katalog, paketKoku, proje }) {
   const manifest = proje ? manifestOku(path.join(proje, '.agents')) : { paketler: {} };
-  return bolumler.map((b) => ({
-    no: b.no,
-    ad: b.ad,
-    dizin: b.dizin,
-    paket: b.paket || '',
-    paketKaynakSayisi: b.paket ? (manifestPaketOku(paketKoku, b.paket)?.kaynaklar || []).length : 0,
-    ekPaketler: (b.ekPaketler || []).map((paket) => ({ paket, kaynakSayisi: (manifestPaketOku(paketKoku, paket)?.kaynaklar || []).length })),
-    katalog: bolumSatirlari(katalog, 'kayitlar', [b]).map((k) => ({ ad: k.ad, takmaAdlar: k.takmaAdlar || [], adimlar: k.adimlar.map((a) => a.tip).join('+'), kapsam: k.kapsam || 'proje', yuklu: Object.hasOwn(manifest.paketler, k.ad) })),
-    dislananlar: bolumSatirlari(katalog, 'dislananlar', [b]).map((d) => ({ ad: d.ad, neden: d.neden })),
-    sonAdimlar: b.sonAdimlar || []
-  }));
+  return bolumler.map((b) => {
+    const paketKaynaklari = b.paket ? paketKaynaklariOku(paketKoku, b.paket) : [];
+    return {
+      no: b.no,
+      ad: b.ad,
+      dizin: b.dizin,
+      paket: b.paket || '',
+      paketKaynakSayisi: paketKaynaklari.length,
+      paketKaynaklari,
+      ekPaketler: (b.ekPaketler || []).map((paket) => {
+        const kaynaklar = paketKaynaklariOku(paketKoku, paket);
+        return { paket, kaynakSayisi: kaynaklar.length, kaynaklar };
+      }),
+      katalog: bolumSatirlari(katalog, 'kayitlar', [b]).map((k) => ({ ad: k.ad, takmaAdlar: k.takmaAdlar || [], adimlar: k.adimlar.map((a) => a.tip).join('+'), kapsam: k.kapsam || 'proje', repo: k.repo || '', yuklu: Object.hasOwn(manifest.paketler, k.ad) })),
+      dislananlar: bolumSatirlari(katalog, 'dislananlar', [b]).map((d) => ({ ad: d.ad, repo: d.repo || '', neden: d.neden })),
+      sonAdimlar: b.sonAdimlar || []
+    };
+  });
 }
 
 // Kaldırma kayıt türüne göre ayrışır: katalog kaydı proje-kur, paket skills-yukle ile silinir; yalnız kaydın sahip olduğu dosyalar.
@@ -298,13 +310,17 @@ export async function projeCalistir(secenek = {}) {
   return { komut: 'kur', ...await projeKur(ortak) };
 }
 
+function paketEtiketi(ad, kaynakSayisi, kaynaklar) {
+  return ad + ' (' + kaynakSayisi + ' kaynak' + (kaynaklar?.length ? ': ' + kaynaklar.join(', ') : '') + ')';
+}
+
 function listeSatirlari(sonuc) {
   const satirlar = [];
   for (const b of sonuc.bolumler) {
-    satirlar.push('Bölüm ' + b.no + ' — ' + b.ad + ' — dizin: ' + b.dizin + ' — paket: ' + (b.paket ? b.paket + ' (' + b.paketKaynakSayisi + ' kaynak)' : '(yok)'));
-    if (b.ekPaketler?.length) satirlar.push('  Ek paketler: ' + b.ekPaketler.map((p) => p.paket + ' (' + p.kaynakSayisi + ' kaynak)').join(', '));
-    satirlar.push('  Katalog (' + b.katalog.length + '): ' + (b.katalog.map((k) => k.ad + ' [' + k.adimlar + '; ' + (k.yuklu ? 'yüklü' : 'yüklü değil') + ']').join(', ') || '(yok)'));
-    satirlar.push('  Dışlanan (' + b.dislananlar.length + '): ' + (b.dislananlar.map((d) => d.ad + ' — ' + d.neden).join('; ') || '(yok)'));
+    satirlar.push('Bölüm ' + b.no + ' — ' + b.ad + ' — dizin: ' + b.dizin + ' — paket: ' + (b.paket ? paketEtiketi(b.paket, b.paketKaynakSayisi, b.paketKaynaklari) : '(yok)'));
+    if (b.ekPaketler?.length) satirlar.push('  Ek paketler: ' + b.ekPaketler.map((p) => paketEtiketi(p.paket, p.kaynakSayisi, p.kaynaklar)).join(', '));
+    satirlar.push('  Katalog (' + b.katalog.length + '): ' + (b.katalog.map((k) => k.ad + ' [' + k.adimlar + '; ' + (k.yuklu ? 'yüklü' : 'yüklü değil') + ']' + (k.repo ? ' (' + k.repo + ')' : '')).join(', ') || '(yok)'));
+    satirlar.push('  Dışlanan (' + b.dislananlar.length + '): ' + (b.dislananlar.map((d) => d.ad + ' — ' + d.neden + (d.repo ? ' (' + d.repo + ')' : '')).join('; ') || '(yok)'));
     if (b.sonAdimlar.length) satirlar.push('  Son adımlar: ' + b.sonAdimlar.map((s, i) => i + 1 + ') ' + s).join(' '));
   }
   return satirlar.join('\n');

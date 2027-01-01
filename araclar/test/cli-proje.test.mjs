@@ -210,6 +210,16 @@ test('cli proje: liste gerçek kayıt defterini listeler; plan ve kur komut sat�
   assert.match(secimsiz.stderr, /kur için --secim verin/);
 });
 
+test('cli proje liste: taban ve ek paketlerin kaynak repolarını gösterir; 13/14 satır eşlemesi görünür', () => {
+  const liste = spawnSync(process.execPath, [CLI, 'proje', 'liste', '--bolum', '13,14'], { encoding: 'utf8' });
+  assert.equal(liste.status, 0, liste.stderr);
+  assert.match(liste.stdout, /paket: mobil-uygulama \(1 kaynak: https:\/\/github\.com\/callstack\/agent-device\)/);
+  assert.match(liste.stdout, /Ek paketler: mobil-uygulama-android \(1 kaynak: https:\/\/github\.com\/new-silvermoon\/awesome-android-agent-skills\), mobil-uygulama-argent \(1 kaynak: https:\/\/github\.com\/software-mansion\/argent\)/);
+  assert.match(liste.stdout, /paket: mobil-magaza \(1 kaynak: https:\/\/github\.com\/mjmirza\/app-store-compliance\)/);
+  assert.match(liste.stdout, /mobile-mcp.*\(https:\/\/github\.com\/mobile-next\/mobile-mcp\)/);
+  assert.match(liste.stdout, /mobsf.*\(https:\/\/github\.com\/MobSF\/Mobile-Security-Framework-MobSF\)/);
+});
+
 test('agents-tr proje temizle: kalan kayıt çıkış koduna taşınır, kaldir geri alınamaz kaydı gösterir', async (t) => {
   const o = ortam(t);
   await projeCalistir({ ...o.secenek, altKomut: 'kur', bolum: '90', secim: 'hepsi' });

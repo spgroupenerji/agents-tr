@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202701020234"
+version: "v202701020247"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -84,7 +84,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 - **Kontrol sınırı:** Bizim tasarım alanımız sürekli yüklenen çekirdek araçlar (`01-yuklenecekler/`, köprü, kancalar, tarayıcı) ve kurulum/doğrulama araçlarıdır. Kullanıcının proje bazlı araçları ve proje kuralları bizim kapsamımız dışındadır; yapımız onlarla çakışmaz, global kurulum onlara yazmaz.
 - **Aşırı yönlendirme sınırı:** Hedef, kritik sınır ve doğrulama ölçütü verilir; adımlar metne doldurulmaz. Sık ve alternatifsiz yollar araca kodlanır (İ-07); karar gereken yer hafif kural metniyle kalır (İ-10).
 
-## 6. Kapanan karışıklıklar — E-01…E-30 kaydı
+## 6. Kapanan karışıklıklar — E-01…E-31 kaydı
 
 2026-12-19/20 çalışmalarında saptanan eski yapıların son durumu; açık karar değildir, karar kaydıdır.
 
@@ -121,6 +121,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-28 | 2027-01-01: `agy-alt-ajan` host alt ajan tanımı ZCode model kotasıyla çalışıyordu; `sess_63d89484-6545-46e4-b2a1-869fe182a687` oturumunda iki alt ajan `account:zai-start-plan` / `GLM-5.4` üzerinde koşup `Insufficient Start Plan balance` ile düştü ve oturumda `agy` CLI hiç çağrılmadı (ZCode log/DB: 95 alt ajan turu, `profileId: agy-alt-ajan`; en son `sor agy` kaydı 2026-12-31 18:25). ZCode alt ajanı modeli "Inherit" ana oturumun modelini izler ve `agy` bir ZCode model sağlayıcısı değildir. Host alt ajan tanımları kaldırıldı; `kur` artık `~/.agents/skills/agy-ikinci-gorus/SKILL.md` gibi ikinci görüş becerileri yazar, ana ajan `sor agy` komutunu doğrudan çalıştırır ve `sor` agy'nin kendi kotasıyla koşar. Eski tanımlar manifest hash'i tutuyorsa `kur` tarafından silinir. |
 | E-29 | 2027-01-02: Mobil uygulama proje kataloğu `13-mobil-uygulama/` eklendi (9 satır: `agent-device`, `argent` ve `awesome-android-agent-skills` becerileri `mobil-uygulama` paketinde; `mobile-mcp`, `Maestro`, `awesome-cursorrules`, `ag-ui`, `MobileAgent` ve `koog` gerekçeli elle kurulum dışlananları). Referans havuzları `denenecekler/`, `alternatifler/` ve `dokumantasyon/` numaralandırmadan çıkarıldı; proje bölümleri 03, 05–13 oldu, README bölüm başlığı `(03, 05–13)` ve tüm bölüm bağlantı çapaları güncellendi; bağlantı listesi denetimi numarasız referans dizinlerini de kapsar. |
 | E-30 | 2027-01-02: `13-mobil-uygulama` iki bölüme ayrıldı: `13-mobil-uygulama` yalnız cihaz kontrolü/E2E ve mobil geliştirme becerileri (taban `mobil-uygulama` = `agent-device` 5 beceri; ek paketler `mobil-uygulama-android` 17, `mobil-uygulama-argent` 6; `mobile-mcp` ve `Maestro` elle kurulum dışlananları); yeni `14-mobil-magaza-uyum` bölümü mağaza uyum ve yayın araçlarını (`mobil-magaza` = `app-store-compliance` 2 beceri; `MobSF`, `fastlane`, `Privado` elle kurulum dışlananları) toplar. `ag-ui`, `MobileAgent`, `koog`, `awesome-cursorrules` ve `play-store-review-skill` `denenecekler/` havuzuna taşındı; proje bölümleri `03, 05–14`, README başlığı `(03, 05–14)` ve tüm bölüm bağlantı çapaları güncellendi. |
+| E-31 | 2027-01-02: README proje bölümü istemleri seçimli kurulum ve paket kaynaklı satırlarla hizalandı: durdurma kuralı katalog/dışlanan yanında bölüm/ek paket kaynağını da kapsıyor; `liste` paket kaynak repo adreslerini gösteriyor (`cli-proje.mjs`); `hepsi` taban kurulum olarak tanımlandı ve ek paket adı seçim biçimine eklendi; 13 istemi proje türüne göre Android/React Native-Expo seçimini ve cihaz katmanı birleştirme yasağını, 14 istemi OpenRoots ORA 2.3 lisansı için kurulum öncesi açık onayı ve makine düzeyi adımların kullanıcıya aktarılmasını taşıyor; `sonAdimlar` elle/makine düzeyi adımları ajanın çalıştırmaması kuralıyla netleştirildi. Kanıt: `cli-proje.test.mjs` (paket kaynak listesi) ve `dogrula` istem parça denetimi (ek paket adları, paket kaynağı). |
 
 ## 7. Açık borçlar
 
