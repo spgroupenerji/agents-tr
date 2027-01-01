@@ -256,7 +256,9 @@ test('kuralBlokMetni: depo talimat dosyasından işaretli blok; bölüm yoksa T�
   assert.ok(metin.endsWith('\n<!-- agents-tr:tools:end -->'));
   assert.ok(metin.includes('## Tool order (agents-tr)'));
   assert.ok(metin.includes('**Drop principle:**'));
-  assert.ok(metin.includes('7. Documentation truth: context7, with the version in use.'));
+  assert.ok(metin.includes('7. Web research and docs: context7 first for library/API docs with the version in use'));
+  assert.ok(metin.includes('Browser access has no pre-attached Chrome/CDP prerequisite'));
+  assert.ok(metin.includes('OpenCode native `websearch` is disabled'));
   const dizin = geciciDizin(t, 'tarif-md');
   const yol = path.join(dizin, 'bolumsuz.md');
   fs.writeFileSync(yol, '## Türkçe — köprü talimatı\n\nSadece Türkçe bölüm.\n');
