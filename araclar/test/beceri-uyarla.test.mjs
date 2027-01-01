@@ -76,6 +76,19 @@ test('beceriUyarla: mevcut yönetilen bloğu günceller, çoğaltmaz; eksik bece
   assert.equal(ikinci.atlanan.length > 0, true);
 });
 
+test('beceriUyarla: sp-google-web-ai tarayıcı sarmalayıcısına bağlanır', (t) => {
+  const kok = beceriKoku(t);
+  beceriKur(kok, { 'sp-google-web-ai': '---\nname: sp-google-web-ai\n---\n\n# Google Web AI\n' });
+  const ilk = beceriUyarla({ kok });
+  assert.ok(ilk.guncellenen.some((k) => k.ad === 'sp-google-web-ai'));
+  const metin = fs.readFileSync(path.join(kok, 'sp-google-web-ai', 'SKILL.md'), 'utf8');
+  assert.ok(metin.includes('tarayici.mjs ab'));
+  assert.ok(metin.includes('Chrome/CDP oturumu gerekmez'));
+  assert.ok(metin.includes('agent-browser') && metin.includes('chrome-devtools-mcp'));
+  assert.ok(metin.includes('durum'));
+  assert.equal(beceriDenetle({ kok }).gecerli, true);
+});
+
 test('beceriDenetle: blok yoksa veya eskiyse geçersiz; kuru çalışma yazmaz', (t) => {
   const kok = beceriKoku(t);
   beceriKur(kok, { 'debug-optimize-lcp': '# LCP\n' });

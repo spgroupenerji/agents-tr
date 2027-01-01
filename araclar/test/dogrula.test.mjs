@@ -190,7 +190,7 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     'yerel-araclar': { command: 'node', args: [kopruYolu], ...(tam ? { timeoutSeconds: 300 } : {}) },
     serena: { command: NODE_YOLU, args: serenaBayraklari(tam, 'antigravity'), ...(tam ? { timeoutSeconds: 300 } : {}) }
   } });
-  const opencode = (tam) => JSON.stringify({ mcp: {
+  const opencode = (tam) => JSON.stringify({ websearch: false, mcp: {
     'yerel-araclar': { type: 'local', command: ['node', kopruYolu], ...(tam ? { timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' } : {}) },
     serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(tam)], ...(tam ? { timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' } : {}) }
   } });
@@ -215,7 +215,7 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
     assert.match(eksik.cikti, /timeout|timeoutMs|timeoutSeconds|toolCallTimeoutMs/);
     assert.match(eksik.cikti, /--agent-interface tools/);
   }
-  const yarim = cevreDenetimi(t, { '.config/opencode/opencode.json': JSON.stringify({ mcp: {
+  const yarim = cevreDenetimi(t, { '.config/opencode/opencode.json': JSON.stringify({ websearch: false, mcp: {
     'yerel-araclar': { type: 'local', command: ['node', kopruYolu], timeout: { startup: 240000, catalog: 1000 }, protocol: 'legacy' },
     serena: { type: 'local', command: [NODE_YOLU, ...serenaBayraklari(true, 'ide')], timeout: { startup: 240000, catalog: 240000 }, protocol: 'legacy' }
   } }), ...ocKurali() });
@@ -224,7 +224,7 @@ test('ortam denetimi: tüm platformlarda köprü/Serena zaman aşımı ve Serena
 });
 
 test('ortam denetimi: OpenCode yerel MCP girdileri açık protocol ister', (t) => {
-  const config = (protokol) => JSON.stringify({ mcp: {
+  const config = (protokol) => JSON.stringify({ websearch: false, mcp: {
     'yerel-araclar': { type: 'local', command: ['node', kalici('yerel', 'yerel-araclar.mjs')], timeout: 240000, ...(protokol ? { protocol: protokol } : {}) },
     context7: { type: 'remote', url: 'https://mcp.context7.com/mcp' }
   } });
@@ -444,8 +444,20 @@ test('ortam denetimi: Antigravity ağır sunucuda eager araç uyarı verir', (t)
   assert.match(sonuc.cikti, /UYARI Antigravity: docling içinde eager araç var/);
 });
 
+test('ortam denetimi: OpenCode yerleşik web araması kapalı olmalı (websearch: false)', (t) => {
+  const temel = {
+    mcp: { servers: { 'yerel-araclar': { type: 'local', command: ['node', kalici('yerel', 'yerel-araclar.mjs')], protocol: 'legacy', timeout: 240000 } } }
+  };
+  const acik = cevreDenetimi(t, { '.config/opencode/opencode.json': JSON.stringify(temel), ...ocKurali() });
+  assert.equal(acik.kod, 1);
+  assert.match(acik.cikti, /OpenCode: websearch kapalı değil \(websearch: false olmalı/);
+  const kapali = cevreDenetimi(t, { '.config/opencode/opencode.json': JSON.stringify({ ...temel, websearch: false }), ...ocKurali() });
+  assert.equal(kapali.kod, 0, kapali.cikti);
+});
+
 test('ortam denetimi: OpenCode ağır sunucuda codemode kapatılırsa uyarı verir', (t) => {
   const config = JSON.stringify({
+    websearch: false,
     mcp: { servers: {
       'yerel-araclar': { type: 'local', command: [NODE_YOLU, kalici('yerel', 'yerel-araclar.mjs')], protocol: 'legacy', timeout: 240000 },
       docling: { type: 'local', command: [NODE_YOLU, 'docling-mcp-server'], protocol: 'legacy', codemode: false }

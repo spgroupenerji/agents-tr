@@ -511,6 +511,7 @@ test('CLI uygula: üç platform yazılır, manifest şeması tam, ikinci plan de
 
   const oc = JSON.parse(fs.readFileSync(path.join(ev, '.config', 'opencode', 'opencode.json'), 'utf8'));
   const ocHedef = hedefSunucular(ortam, 'opencode');
+  assert.equal(oc.websearch, false);
   for (const [ad, girdi] of Object.entries(ocHedef)) assert.deepEqual(oc.mcp.servers[ad], girdi, ad);
 
   const blok = kuralBlokMetni(path.join(depo, '01-yuklenecekler', 'arac-talimati.md'));

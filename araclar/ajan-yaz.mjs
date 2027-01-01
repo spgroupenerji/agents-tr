@@ -31,6 +31,7 @@ const KANCA_DUZEN_TURU = 'duzen-kapisi';
 const KANCA_KAPANIS_TURU = 'kapanis';
 const SERENA_KANCA_EYLEMLERI = Object.freeze({ activate: 'serena-activate', remind: 'serena-remind', reset: 'serena-reset', cleanup: 'serena-cleanup' });
 export const ZCODE_KAPALI_EKLENTILER = Object.freeze(['browser-use@zcode-plugins-official']);
+const OPENCODE_AYARLARI = Object.freeze({ websearch: false });
 const GIRDICI = Object.freeze({ zcode: zcodeGirdisi, antigravity: antigravityGirdisi, opencode: opencodeGirdisi });
 const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'temizlenenler']);
 const KIPLER = Object.freeze(['plan', 'uygula', 'kayit']);
@@ -364,6 +365,16 @@ function zcodeOgesiniZenginlestir(oge, { env, kok, platform, mevcutYap, yapYolu,
   oge.eklentiDegisikligi = eklentiDegisikligi;
 }
 
+function opencodeOgesiniZenginlestir(oge, { mevcutYap }) {
+  const ayarDegisikligi = { eklenen: [], guncellenen: [], ayni: [] };
+  for (const [alan, deger] of Object.entries(OPENCODE_AYARLARI)) {
+    if (!Object.hasOwn(mevcutYap, alan)) ayarDegisikligi.eklenen.push(alan);
+    else if (mevcutYap[alan] !== deger) ayarDegisikligi.guncellenen.push(alan);
+    else ayarDegisikligi.ayni.push(alan);
+  }
+  oge.ayarDegisikligi = ayarDegisikligi;
+}
+
 function antigravityKancaOgesi({ env, kok, platform, ev, yollar, uyarilar }) {
   const kancalarYolu = path.join(ev, ...yollar.kancalar);
   const mevcutKancalar = yapilandirmaOku(kancalarYolu);
@@ -378,6 +389,10 @@ function antigravityKancaOgesi({ env, kok, platform, ev, yollar, uyarilar }) {
     hedefKancalar,
     kancaDegisikligi: { eklenen: kancaSonuc.eklenen, guncellenen: kancaSonuc.guncellenen }
   };
+}
+
+function ogeDegisikligiVar(oge) {
+  return [oge.sunucuDegisikligi, oge.kancaDegisikligi, oge.eklentiDegisikligi, oge.ayarDegisikligi].some((grup) => grup && grup.eklenen.length + grup.guncellenen.length + (grup.kaldirilan || []).length > 0);
 }
 
 export function planOlustur(baglam, secenek = {}) {
@@ -420,20 +435,14 @@ export function planOlustur(baglam, secenek = {}) {
       sunucuDegisikligi: { eklenen: sunucuSonuc.eklenen, guncellenen: sunucuSonuc.guncellenen, ayni: sunucuSonuc.ayni, kaldirilan: sunucuSonuc.kaldirilan }
     };
     if (platform === 'zcode') zcodeOgesiniZenginlestir(oge, { env, kok, platform, mevcutYap, yapYolu, uyarilar });
+    if (platform === 'opencode') opencodeOgesiniZenginlestir(oge, { mevcutYap });
     ogeler.push(oge);
     if (platform === 'antigravity') ogeler.push(antigravityKancaOgesi({ env, kok, platform, ev, yollar, uyarilar }));
     ogeler.push(kuralOgesiHazirla({ ev, yollar, platform, onek, bloklar, kullaniciOnayi, uyarilar }));
   }
   for (const oge of ogeler) {
     if (oge.tur === 'kural') continue;
-    const sunucuDegisir = oge.sunucuDegisikligi ? oge.sunucuDegisikligi.eklenen.length + oge.sunucuDegisikligi.guncellenen.length + (oge.sunucuDegisikligi.kaldirilan || []).length > 0 : false;
-    const kancaDegisir = oge.kancaDegisikligi
-      ? oge.kancaDegisikligi.eklenen.length + oge.kancaDegisikligi.guncellenen.length + (oge.kancaDegisikligi.kaldirilan || []).length > 0
-      : false;
-    const eklentiDegisir = oge.eklentiDegisikligi
-      ? oge.eklentiDegisikligi.eklenen.length + oge.eklentiDegisikligi.guncellenen.length > 0
-      : false;
-    oge.durum = !oge.mevcutVar ? 'ekleme' : (sunucuDegisir || kancaDegisir || eklentiDegisir ? 'guncelleme' : 'ayni');
+    oge.durum = !oge.mevcutVar ? 'ekleme' : (ogeDegisikligiVar(oge) ? 'guncelleme' : 'ayni');
   }
   const degisiklik = ogeler.filter((oge) => oge.durum === 'ekleme' || oge.durum === 'guncelleme' || oge.durum === 'yazilacak').length;
   return { olusturma: new Date().toISOString(), surum: secenek.surum || '', kok, ev, depo, platformlar, ogeler, uyarilar, degisiklik };
@@ -464,6 +473,10 @@ function mcpHedefNesnesi(mevcut, oge) {
   const mcp = nesneMi(hedef.mcp, 'mcp', oge.yol);
   hedef.mcp = { ...mcp, servers: mcpBirlestir(nesneMi(mcp.servers, 'mcp.servers', oge.yol), oge.hedefSunucular, kaldirilacak).sunucular };
   return hedef;
+}
+
+function opencodeHedefNesnesi(mevcut, oge) {
+  return { ...mcpHedefNesnesi(mevcut, oge), ...OPENCODE_AYARLARI };
 }
 
 // Yazım sonrası doğrulama: yönetilen kısımlar yeniden okunur ve hedefle birebir karşılaştırılır.
@@ -558,6 +571,9 @@ export function uygula(plan, baglam = {}) {
       let degisiklikVar;
       if (oge.tur === 'yapilandirma' && oge.platform === 'zcode') {
         hedefNesne = zcodeHedefNesnesi(mevcut, oge);
+        degisiklikVar = !isDeepStrictEqual(hedefNesne, mevcut);
+      } else if (oge.tur === 'yapilandirma' && oge.platform === 'opencode') {
+        hedefNesne = opencodeHedefNesnesi(mevcut, oge);
         degisiklikVar = !isDeepStrictEqual(hedefNesne, mevcut);
       } else if (oge.tur === 'yapilandirma') {
         hedefNesne = mcpHedefNesnesi(mevcut, oge);

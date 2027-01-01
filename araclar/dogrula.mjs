@@ -1455,7 +1455,9 @@ async function cevreDenetle() {
       for (const [ad, tanim] of ham(v)) for (const alan of Object.keys(tanim)) if (!ZCODE_IZINLI_ALANLAR.includes(alan)) hata('ZCode: tanınmayan alan, sunucu yüklenmez (' + ad + '): ' + alan);
     }],
     ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
-    ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers')],
+    ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers'), (v) => {
+      if (v.websearch !== false) hata('OpenCode: websearch kapalı değil (websearch: false olmalı; yerleşik arama ücretli sağlayıcıda HTTP 402 döner)');
+    }],
     ['DeepSeek Harness', [join(ev, '.dsh', 'cordis.patch.yml')], null],
     ['VS Code (Copilot)', [join(ev, '.copilot', 'mcp-config.json'), join(ev, 'AppData', 'Roaming', 'Code', 'User', 'mcp.json'), join(ev, 'Library', 'Application Support', 'Code', 'User', 'mcp.json'), join(ev, '.config', 'Code', 'User', 'mcp.json')], (v) => Object.entries((v && (v.mcpServers || v.servers)) || {})],
     ['Qoder', [join(ev, '.qoder', 'settings.json')], (v) => Object.entries((v && v.mcpServers) || {})],
