@@ -1,72 +1,83 @@
 ---
-description: "CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) başsız ve salt okunur çalıştıran giriş aracı (durum, sor, kur, kaldir, kayit); her CLI için ayrı adaptör (cli-alt-ajan/<arac>.mjs) ve belge (<arac>.md); kurulum yalnız kurulu ve seçilen CLI'ler için ikinci görüş becerisi (~/.agents/skills/<ad>/SKILL.md) yazar, host alt ajanı açmaz. Opsiyonel paket; kendi kurulum promptuyla eklenir."
-version: "v202701010433"
+description: "CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (agy, opencode, qodercli, cline) ana ajan adına normal tam kapasiteli ajan olarak başsız çalıştıran köprü (durum, calistir, kur, kaldir); ana ajan talimatı doğrudan CLI ajanına verilir, ana ajanın sınır bloğu ve isteğe bağlı salt okunur kip uygulanır; tek cli-alt-ajan becerisi en az bir CLI kuruluysa yazılır. Opsiyonel paket; kendi kurulum promptuyla eklenir."
+version: "v202701020129"
 ---
 
-# 04. CLI İkinci Görüşü (Alt Ajanlar)
+# 04. CLI Alt Ajanları (Görev Devri)
 
-> **Durum (2027-01-01):** mekanizma beceri tabanlıdır; her CLI'nin kendi adaptörü ve belgesi vardır: [agy.md](agy.md) · [opencode.md](opencode.md) · [qodercli.md](qodercli.md) · [cline.md](cline.md). Kurulumda **seçilen her CLI'nin** belgesini oku (çoklu seçimde ilgili `<arac>.md` dosyaları); ortak kurallar bu dosyadadır. Bu makinedeki kurulu CLI'ler ve doğrulanmış durumlar kendi belgelerindedir.
-
-> **Kök neden (2027-01-01) — host alt ajanı neden kaldırıldı:** `sess_63d89484-6545-46e4-b2a1-869fe182a687` oturumunda `agy-alt-ajan` profiliyle açılan iki alt ajan `Insufficient Start Plan balance` ile düştü. ZCode metadata/log kaydı bu alt ajanların `account:zai-start-plan` / `GLM-5.4` üzerinde koştuğunu (95 tamamlanan alt ajan turu; `agy` CLI çağrısı yok — en son `sor agy` kaydı 2026-12-31 18:25) gösterdi. ZCode alt ajanı modeli "Inherit" ile ana oturumun modelini izler ve ZCode model sağlayıcılarını kullanır; `agy` bunlardan biri değildir. Yani host alt ajanı adı ne olursa olsun host model kotasını harcar; ZCode bakiyesi bitince düşer, `agy` CLI ise kendi kotasıyla koşar. Bu yüzden host alt ajan tanımı yerine ana ajanın doğrudan çalıştırdığı `sor` komutunu anlatan beceri kurulur; **bu iş için host alt ajanı açılmaz.**
+> **Durum (2027-01-02):** tek betik (`cli-alt-ajan.mjs`), tek beceri (`cli-alt-ajan`) ve bu belge. CLI başına adaptör, belge, beceri ve seçim akışı yoktur; farklar betikteki adaptör tablosundadır. [CLI tablosu](#cli-tablosu) her CLI'nin başsız çağrısını ve bu makinedeki doğrulanmış durumunu taşır.
 
 ## Amaç
 
-Ana kodlama ajanı (ZCode, Antigravity, OpenCode), kullanıcının makinesinde **kuruluysa** başka bir kodlama ajanının CLI'sini başsız (etkileşimsiz) ve **salt okunur** çalıştırır; yanıtı, süreyi, çalışma ağacının değişip değişmediğini ve zaman etiketli kaydı kanıt olarak alır: ikinci görüş, bağımsız inceleme. Koşu ana ajanın kendi komutudur; host alt ajanı açılmaz.
+Ana kodlama ajanı (ZCode, Antigravity, OpenCode), makinede kurulu başka bir kodlama ajanının CLI'sini (agy, opencode, qodercli, cline) başsız çalıştırır ve ona **normal, tam kapasiteli bir ajan** gibi görev devreder: hedef, kapsam, kısıtlar ve kabul ölçütü ana ajanın talimatındadır. Sürülen CLI kendi sürecinde, kendi hesabı ve kotasıyla koşar. Koşu ana ajanın kendi komutudur; ev sahibi alt ajanı açılmaz.
+
+Ana ajanın sınırları alt ajana da uygulanır: betik her talimatı sabit sınır bloğuyla sarar — yalnız çalışma dizini ve görev kapsamı, istenmeyen dosya/değişiklik/atık yok, geri dönüşü zor ya da yıkıcı işlem yok, paket kurma ve CLI ayarı değiştirme yok, otomatik onay bayrağı yok, sır ve kişisel veri yazılmaz, yanıt Türkçe ve kanıtlı. `--salt-okunur` inceleme görevlerinde dosya değiştirmeyi ve komut çalıştırmayı kapatır.
 
 ## Kapsam
 
 - **Opsiyoneldir, el kurulumu değildir.** Kendi kurulum promptu vardır; yapıştırılınca yalnız söylenen ajana eklenir. Global kurulum ve güncelleme bu dizine dokunmaz (`KURULUM.md` §0 madde 12).
-- **Kurulu olan kullanılır.** Dört CLI aranır; kurulu olmayan kurulmaz, hesap açılmaz, oturum açılmaz. **İkinci görüş becerisi yalnız kurulu CLI'ler için yazılır:** tek CLI kuruluysa doğrudan o; birden fazla kuruluysa hangileri için beceri kurulacağı kullanıcıya sorulur ve `--araclar` ile verilir; kurulu olmayan CLI seçilemez, becerisi yazılmaz.
+- **Kurulu olan kullanılır.** Dört CLI aranır; kurulu olmayan kurulmaz, hesap açılmaz, oturum açılmaz.
 - **Dışında:** sürülen CLI'lerin kurulumu ve hesap/yetkilendirme yönetimi; kişisel tarayıcı; VS Code (Copilot).
 
 ## Nasıl çalışır
 
-Giriş `cli-alt-ajan.mjs` (komut yüzeyi ve ortak çekirdek) + [cli-alt-ajan/](cli-alt-ajan/) altındaki CLI adaptörleri ve `ortak.mjs`; yalnız Node çekirdek modülleri (bağımlılıksız). `cli-alt-ajan.mjs`, `~/.agents/agents-tr/cli-alt-ajan.mjs` altına; adaptörler `~/.agents/agents-tr/cli-alt-ajan/*.mjs` altına bayt kopya olarak kurulur.
+Giriş `cli-alt-ajan.mjs` (tek dosya, yalnız Node çekirdek modülleri) `~/.agents/agents-tr/cli-alt-ajan.mjs` altına bayt kopya olarak kurulur; tek beceri `~/.agents/skills/cli-alt-ajan/SKILL.md` olarak yazılır; manifest `~/.agents/agents-tr/cli-alt-ajan.json`.
 
-| CLI | Belge | Adaptör | Beceri |
-| --- | --- | --- | --- |
-| agy | [agy.md](agy.md) | [cli-alt-ajan/agy.mjs](cli-alt-ajan/agy.mjs) | `agy-ikinci-gorus` |
-| opencode | [opencode.md](opencode.md) | [cli-alt-ajan/opencode.mjs](cli-alt-ajan/opencode.mjs) | `opencode-ikinci-gorus` |
-| qodercli | [qodercli.md](qodercli.md) | [cli-alt-ajan/qodercli.mjs](cli-alt-ajan/qodercli.mjs) | `qodercli-ikinci-gorus` |
-| cline | [cline.md](cline.md) | [cli-alt-ajan/cline.mjs](cli-alt-ajan/cline.mjs) | `cline-ikinci-gorus` |
+### CLI tablosu
+
+| CLI | Normal koşu | Salt okunur (`--salt-okunur`) | Çıktı | Bu makinedeki durum (2027-01-02) |
+| --- | --- | --- | --- | --- |
+| agy | `agy -p "<istek>" --output-format json --mode accept-edits --print-timeout <sn>s` | `--mode plan` | JSON zarf: `status`, `response`, `error`, `denied_actions` | 1.6.7 kurulu; dosya yazma canlı doğrulandı (`accept-edits`, MCP kullanmadan) |
+| opencode | `opencode run "<istek>" --format json` (varsayılan ajan) | `--agent explore` | satır satır JSON olay; son metin olayının `part.text` alanı | v2.7.0 kurulu; dosya yazma canlı doğrulandı |
+| qodercli | `qodercli -p "<istek>"` | aynı komut; salt okunurluk istek sınırıyla | düz metin | 1.2.6 kurulu; canlı koşu 403 (hesap/plan) — `doğrulanmalı` |
+| cline | `cline "<istek>" --json -c <dizin> -t <sn>` | ek `-p` (plan modu) | NDJSON; `run_result.text` | bu makinede kurulu değil — `doğrulanmalı` |
+
+**Ölçülen ayrıntılar:**
+- `agy --help` kullanım metnini stderr'e yazar; `--mode plan` ile `--disable-slash-commands` birlikte verilmez. Başsız kipte onay gerektiren MCP araçları otomatik reddedilir (`denied_actions: [{"action":"mcp"}]`) → istem notu MCP araçlarını kullanmamayı söyler; `--mode accept-edits` ile yerleşik dosya araçları çalışır. Çalışma dizinine `.serena/` yazabilir (bilinen yazma).
+- `opencode run --help`: `--agent`, `--format`, `--model`, `--session`, `--file`; `--dir` yoktur, çalışma dizini sürecin cwd'sidir. `--agent explore` salt okunur yerleşik ajandır; varsayılan ajan dosya yazar ve global kural dosyasını (`~/.config/opencode/AGENTS.md`) uygular. `.serena/` yazabilir.
+- `qodercli` bayrakları: `-p/--print`, `--permission-mode` (`default`, `accept_edits`, `bypass_permissions`, `dont_ask`, `auto`), `--tools`, `--append-system-prompt`, `-w/--cwd`. Bu makinede 2027-01-02 canlı koşu `403` döndü (`pricingUrl`); çıktı düz metindir, başarı ölçütü çıkış 0 ve dolu stdout'tur (`doğrulanmalı`).
+- `cline` kaynak 8–9: `-p` plan modudur, varsayılan mod yolo'dur; otomatik onay bayrağı geçilmez. Bu makinede kurulu değil, çıktı şeması ve izin davranışı `doğrulanmalı`.
+- Windows'ta `.cmd/.bat` kısayolu Node betiği ya da yerel `.exe` hedefi çözülürse hedef doğrudan (cmd.exe olmadan) koşulur; hedefi çözülemeyen kısayol yalnız güvenli argümanlarda (satır sonu ve `%` içermeyen) `cmd.exe` ile çalışır; talimat bu koşulu taşımadığından bu durumda açık hata verilir.
+
+### Komutlar
 
 | Komut | Ne yapar |
 | --- | --- |
-| `durum [--json]` | PATH'te kurulu CLI'leri, sürümlerini ve CLI'ye özgü yardım bayraklarını denetler; hiçbir şey kurmaz |
-| `sor <arac> "<istek>" [--dizin <repo>] [--zaman-asimi <sn>] [--json]` | Aracı başsız ve salt okunur çalıştırır; yanıt, süre, ağaç denetimi, kayıt |
-| `kur [--araclar <agy,opencode,qodercli,cline>] [--plan/--uygula] [--kok <dizin>] [--json]` | Betiği, adaptör modüllerini ve **yalnız kurulu** CLI'ler için ikinci görüş becerilerini (`~/.agents/skills/<ad>/SKILL.md`) + manifesti yazar; tek kurulu CLI otomatik, birden fazla kuruluysa seçim kullanıcıya sorulup `--araclar` ile verilir; hiç CLI kurulu değilse beceri yazılmaz, betik/modül/manifest planlanır; `--araclar` toplu seçimdir, seçim dışı kalan beceriler hash tutuyorsa silinir; bayraksız/`--plan` yalnız plan; eski host alt ajan tanımlarını ve kendi `.eski-*` kalıntılarını kapsam/hash denetimiyle siler |
-| `kaldir [--plan/--uygula] [--kok <dizin>] [--json]` | Manifeste göre kaldırır; kullanıcının değiştirdiği dosyaya ve kapsam dışı hedefe dokunmaz; bayraksız/`--plan` yalnız plan |
-| `kayit [--son <N>] [--json]` | Zaman etiketli koşu kayıtlarını listeler |
+| `durum [--json]` | PATH'te kurulu CLI'leri, sürümlerini ve beklenen bayraklarını denetler; hiçbir şey kurmaz |
+| `calistir <arac> "<talimat>" [--dizin <repo>] [--zaman-asimi <sn>] [--salt-okunur] [--json]` | Talimatı sınır bloğuyla sarar, CLI ajanını başsız çalıştırır; yanıtı, süreyi ve notları döndürür |
+| `kur [--plan/--uygula] [--kok <dizin>] [--json]` | Betiği, en az bir CLI kuruluysa tek `cli-alt-ajan` becerisini ve manifesti yazar; bayraksız/`--plan` yalnız plan; eski per-CLI becerileri, modül klasörünü ve eski host alt ajan tanımlarını hash tutuyorsa siler; kullanıcının değiştirdiğini bırakır |
+| `kaldir [--plan/--uygula] [--kok <dizin>] [--json]` | Manifeste göre kaldırır; kullanıcının değiştirdiği dosyaya ve kapsam dışı hedefe dokunmaz |
 
-**Çıkış kodları:** `0` tamam · `2` kullanım hatası · `3` CLI kurulu değil · `4` koşu hatası (CLI hatası, zaman aşımı, ayrıştırılamayan çıktı) · `5` ikinci görüş sırasında çalışma ağacı değişti · `6` kayıt yazılamadı.
+**Çıkış kodları:** `0` tamam · `2` kullanım hatası · `3` CLI kurulu değil · `4` koşu hatası (CLI hatası, zaman aşımı, ayrıştırılamayan çıktı).
 
-- **Duruş:** salt okunur. İstek sabit bir ön/son metinle sarılır ("hiçbir dosya oluşturma, değiştirme ya da silme; komut çalıştırma"); otomatik onay bayrakları (`--dangerously-skip-permissions`, `--auto`, `--auto-approve`, `--yolo`) hiçbir zaman iletilmez. Windows'ta `.cmd/.bat` kısayolu Node betiği ya da yerel `.exe` hedefi çözülürse hedef doğrudan (cmd.exe olmadan) koşulur; hedefi çözülemeyen kısayol yalnız güvenli argümanlarda (satır sonu ve `%` içermeyen) `cmd.exe` ile çalışır; `sor` isteği bu koşulu taşımadığından bu durumda açık hata verilir (sessiz bozulma ya da `%` genişlemesi yok).
-- **Ağaç denetimi:** koşu öncesi/sonrası `git status --porcelain`, `git diff`, `git diff --cached`, izlenmeyen ve ignored dosya stat'ları özetlenir; alt dizin `--dizin` repo köküne göre izlenir, bağışlanan `.serena/` çalışma dizinine göre eşlenir; git içi izleme hatası çıkış 4'tür. CLI'nin belgesinde yazılı bilinen yazmalar dışındaki değişiklik çıkış 5'tir.
-- **Kayıt:** `~/.agents/agents-tr/kayit/cli-alt-ajan/<YYYYMMDDHHMMSS>-<arac>.json` — istek, komut, süre, yanıt/hata, ağaç parmak izleri, ham çıktı kuyruğu (son 4000 karakter; aynı saniyede çakışmada `-2`, `-3`). Ev yolları `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%HOME%` biçiminde maskelenir; yaygın sır kalıpları (GitHub/API belirteçleri, JWT, Bearer/Basic, `Authorization`, `token`/`secret`/`password`/`parola`/`api_key`/`private_key`/`access_key` değerleri, URL kimlik bilgileri) kayıtta, sonuçta ve ham çıktı kuyruğunda `[MASKELI]` olur. Yine de kayda sır/kişisel veri yazılmaz; bu tür istemler `sor` ile sürülmez.
-- **Beceri ve manifest:** her CLI için ayrı dosya: `~/.agents/skills/<ad>/SKILL.md`; `<ad>` = `agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus`. Manifest `~/.agents/agents-tr/cli-alt-ajan.json` (`betik`, `moduller`, `dosyalar`: araç, hedef, sha256; kullanıcının değiştirdiği seçim dışı dosya varsa `korunanlar`). Beceri ön yüzü `name`, `description`; gövde ana ajana `sor` komutunu doğrudan çalıştırmayı, host alt ajanı açmamayı söyler. Eski host alt ajan tanımları (`agy-alt-ajan.md` vb.) manifest hash'i tutuyorsa `kur` tarafından silinir; kullanıcı değiştirdiyse bırakılır; seçim dışı kalan beceri ve boş beceri/modül alt dizini kaldırılır (paylaşılan üst dizinler silinmez).
-- **Ana ajan kullanımı:** `sor` ana ajanın kendi Bash komutudur; host alt ajanı açılmaz. Salt okunurluk yalnız `sor` ile sürülen CLI koşusuna aittir; koşuyu süren CLI kendi hesap/kota ve yetkileriyle çalışır, host model kotası harcanmaz.
+### Sınır bloğu ve salt okunur kip
+
+- Betik talimatı sabit sınır satırlarıyla sarar: çalışma dizini ve görev kapsamı; geri dönüşü zor/yıkıcı işlem yok; paket kurma, güncelleme, CLI ayarı değiştirme, otomatik onay bayrağı yok; sır ve kişisel veri yok; iddia dosya:satır kanıtına bağlı; doğrulanmamış bilgi `doğrulanmalı`; yanıt Türkçe.
+- `--salt-okunur`: sınıra "Salt okunur inceleme: hiçbir dosya oluşturma, değiştirme ya da silme; komut çalıştırma; yalnızca incele ve yanıtla." satırını ekler ve CLI'nin kendi salt okunur kipini seçer (`agy --mode plan`, `opencode --agent explore`, `cline -p`); `qodercli` bu makinede doğrulanmadı.
+- CLI'ye özgü istem notu adaptör tablosundadır (ör. `agy`: başsız MCP araçlarını kullanma).
 
 ## Kurulum promptu
 
-Bir ajana yapıştırılacak metin (etkin ajanı kendisi seçer; ayrıntı için seçilen her CLI'nin belgesini okur):
+Bir ajana yapıştırılacak metin (etkin ajanı kendisi seçer):
 
 ```text
 Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajana ekle: https://github.com/spgroupenerji/agents-tr
 1) En yeni vYYYYMMDDHHMM etiketini etiketli sığ klonla (klon içindeki betiği çalıştırma; yalnız oku). Kurulum kaynağı yalnız etiketli klondur; llms.txt ve llms-full.txt kopyalama kaynağı değildir.
-2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/cli-alt-ajan.mjs altına, 04-cli-alt-ajanlar/cli-alt-ajan/*.mjs dosyalarını ~/.agents/agents-tr/cli-alt-ajan/ altına bayt kopyala (bootstrap).
+2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/cli-alt-ajan.mjs altına bayt kopyala (bootstrap).
 3) `node ~/.agents/agents-tr/cli-alt-ajan.mjs durum` ile kurulu CLI'leri listele; kurulu olmayanı kurma, oturum açma.
-4) Kurulu CLI'lerden hangileri için ikinci görüş becerisi kurulacağını bana sor (tek kuruluysa doğrudan o; hiçbiri kurulu değilse beceri yazma, `kur --uygula` ile yalnız betik/modül/manifesti kaydet ve raporla); seçimimi `--araclar <agy,opencode,qodercli,cline>` ile ver; seçim toplu listedir, sonradan CLI eklerken öncekileri de yaz; `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur [--araclar <seçim>]` planını göster (adım 2 kopyası nedeniyle betik/modüller `ayni`, beceri ve manifest yeni görünür); onayımı al; `--uygula` ile uygula (yalnız kurulu CLI'ler).
-5) En az bir CLI kuruluysa `node ~/.agents/agents-tr/cli-alt-ajan.mjs sor <secili-cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
-6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, silinen eski alt ajan tanımları, deneme sonucu, kayıt yolu. Beceriler (agy-ikinci-gorus, opencode-ikinci-gorus, qodercli-ikinci-gorus, cline-ikinci-gorus) yeni oturumda ya da /reload sonrası görünür; host alt ajanı açılmaz, `sor` doğrudan çalışır. Ayrıntı için seçilen her CLI'nin `04-cli-alt-ajanlar/<arac>.md` belgesini oku.
-Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; host alt ajan tanımı yazma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
+4) `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur` planını göster (en az bir CLI kuruluysa tek cli-alt-ajan becerisi yazılır; hiçbiri kurulu değilse beceri yazılmaz); onayımı al; `--uygula` ile uygula.
+5) En az bir CLI kuruluysa `node ~/.agents/agents-tr/cli-alt-ajan.mjs calistir <secili-cli> "Bu repoyu üç cümleyle özetle" --dizin <proje> --salt-okunur` ile salt okunur bir deneme koş; ağaç değişmemeli.
+6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, silinen eski dosyalar (varsa), deneme sonucu. `cli-alt-ajan` becerisi yeni oturumda ya da /reload sonrası görünür; ana ajan `calistir` komutunu doğrudan çalıştırır.
+Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
 ```
 
 ## Güvenlik
 
 - İndirilen betik icra edilmez: etiketli klon → bayt kopya → `~/.agents/agents-tr/` altından koşu; `kur` planı gösterir, `--uygula` olmadan yazmaz; var olan farklı dosya yedek kopyası açılmadan yerinde güncellenir; hata olursa dokunulan dosyalar geri alınır; yalnız aracın kendi eski `.eski-*` kalıntıları plana eklenip silinir, kalıcı atık bırakılmaz.
-- `kaldir` yalnız manifestteki hash'i tutan dosyayı (betik, modüller, beceriler) siler; kullanıcının değiştirdiği dosya bırakılır ve manifest korunur.
-- CLI ayarlarına/izin dosyalarına yazılmaz; otomatik onay bayrağı iletilmez; hesap ve oturumlar kullanıcıya aittir.
-- Sürülen CLI'lerin veri paylaşımı kendi ayarlarına bağlıdır (ör. Antigravity'de etkileşim verisi paylaşımı ayarlardan kapatılabilir).
+- `kaldir` yalnız manifestteki hash'i tutan dosyayı siler; kullanıcının değiştirdiği dosya bırakılır ve manifest korunur.
+- `calistir` otomatik onay bayraklarını (`--dangerously-skip-permissions`, `--auto`, `--auto-approve`, `--yolo`) hiçbir zaman iletmez; CLI ayarlarına/izin dosyalarına yazmaz; sürülen CLI'nin veri paylaşımı kendi ayarlarına bağlıdır.
+- Yanıt ve hata metni ev yollarından (`%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%HOME%`) ve yaygın sır kalıplarından (GitHub/API belirteci, JWT, Bearer/Basic, `token`/`secret`/`password`/`parola`/`api_key` değerleri, URL kimlik bilgileri) `[MASKELI]` ile arındırılır. Yine de sır/kişisel veri taşıyan istem gönderilmez.
+- Hesap ve oturumlar kullanıcıya aittir; CLI kurmaz, oturum açmaz.
 
 ## Kaynaklar
 

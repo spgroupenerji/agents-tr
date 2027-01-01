@@ -1,6 +1,6 @@
 ---
 description: "Ajan platformları ve araçlar için resmî dokümantasyon bağlantıları (insan referansı)."
-version: "v202701010421"
+version: "v202701020129"
 ---
 
 # Dokümantasyon
@@ -56,7 +56,7 @@ Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; o yetm
 
 ## 4. Kodlama Ajanı CLI'leri — Başsız Kullanım ve İkinci Görüş
 
-Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'lerini başsız ve salt okunur ikinci görüş için sürme; host alt ajanı değil, `sor` komutu ve ikinci görüş becerisi). Satırlar 2026-12-19'da resmî sayfalardan okunarak yazıldı; doğrulanamayan noktalar `doğrulanmalı` etiketiyle belirtilir. `04-cli-alt-ajanlar/README.md` kaynak numaraları bu bölümdeki köşeli numaralardır.
+Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'lerine normal ajan olarak görev devri; ana ajan `calistir` komutunu doğrudan çalıştırır, tek `cli-alt-ajan` becerisi kurulur; host alt ajanı açılmaz). Satırlar 2026-12-19'da resmî sayfalardan okunarak yazıldı; doğrulanamayan noktalar `doğrulanmalı` etiketiyle belirtilir. `04-cli-alt-ajanlar/README.md` kaynak numaraları bu bölümdeki köşeli numaralardır.
 
 - [1] https://antigravity.google/docs/cli/headless/ - Antigravity CLI başsız mod: `agy -p "<istek>"` ile tek istek; `--output-format text|json|stream-json`, `--input-format text|stream-json`, `--json-schema`, `--print-timeout <süre>`; başsız modda onay alınamayan araç eylemi **soft-denied** (koşu sürer, çıkış 0 olur, stderr'de bildirim verilir); JSON zarfı `conversation_id`, `status` (`SUCCESS`/`ERROR`/`CANCELED`/`INTERRUPTED`/`INVALID`/`WAITING`/`RUNNING`), `response`, `error` (yalnız hatada); CI örneği.
 - [2] https://antigravity.google/docs/cli/reference/ - Antigravity CLI bayrak referansı: `-p`/`--print`/`--prompt`, `--mode accept-edits|auto|plan`, `--model`, `--effort low…max`, `--agent`, `-c`/`--continue`, `--conversation`, `--dangerously-skip-permissions`, `--sandbox`, `--settings`; alt komutlar `agy models`, `agy agents`, `agy mcp`.
