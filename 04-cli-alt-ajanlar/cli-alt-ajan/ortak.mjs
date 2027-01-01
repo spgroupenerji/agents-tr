@@ -13,8 +13,28 @@ export function hataMetni(deger) {
   return JSON.stringify(deger) ?? '';
 }
 
+// Kayda, sonuca ve hata kuyruğuna giren yaygın sır kalıpları; önce maskele, sonra kes.
+export const GIZLI_KALIPLAR = Object.freeze([
+  [/\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g, '[MASKELI]'],
+  [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[MASKELI]'],
+  [/(Authorization\s*[:=]\s*["']?(?:Bearer|Basic|token)\s+)[^\s"',;}]+/gi, '$1[MASKELI]'],
+  [/(\b(?:Bearer|Basic)\s+)[A-Za-z0-9._~+/=-]{8,}/gi, '$1[MASKELI]'],
+  [/(\b[A-Za-z0-9_-]*(?:token|secret|password|passwd|parola|credential|private[_-]?key|api[_-]?key|access[_-]?key)[A-Za-z0-9_-]*(?:\\?["'])?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|\\"[^"\r\n]*\\"|[^\s"',;}]+)/gi, '$1[MASKELI]'],
+  [/([a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:)[^@\s/]+@/gi, '$1[MASKELI]@']
+]);
+
+export function gizle(metin) {
+  if (typeof metin !== 'string' || metin === '') return metin;
+  let sonuc = metin;
+  for (const [kalip, yerine] of GIZLI_KALIPLAR) {
+    kalip.lastIndex = 0;
+    sonuc = sonuc.replace(kalip, yerine);
+  }
+  return sonuc;
+}
+
 export function kuyruk(metin) {
-  return dizgi(metin).trim().slice(-HATA_SINIRI);
+  return gizle(dizgi(metin)).trim().slice(-HATA_SINIRI);
 }
 
 export function jsonCoz(satir) {

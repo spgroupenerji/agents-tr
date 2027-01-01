@@ -1,6 +1,6 @@
 ---
 description: "OpenCode CLI (opencode) ikinci görüş belgesi: başsız salt okunur çağrı, v2.7.0 run bayrakları, cwd kullanımı, JSON olay çözümlemesi, .serena yazması ve bu makinedeki durum."
-version: "v202701010325"
+version: "v202701010421"
 ---
 
 # opencode — OpenCode CLI ikinci görüşü
@@ -15,7 +15,7 @@ Adaptör: [cli-alt-ajan/opencode.mjs](cli-alt-ajan/opencode.mjs) · Beceri: `ope
 
 **Ölçülen ayrıntılar (v2.7.0, bu makine):**
 - `opencode run --help` bayrakları `--agent`, `--format` (default|json), `--model`, `--session`, `--file`; `--dir` yoktur, çalışma dizini `run` sürecinin cwd'sidir (`sor` cwd'yi kendisi verir).
-- `run "<istek>" --format json --agent explore` başsız koşar; çıktı satır satır JSON olup yanıt `type: text` olayının `part.text` alanındadır; stderr boş, çıkış kodu 0.
+- `run "<istek>" --format json --agent explore` başsız koşar; çıktı satır satır JSON olup yanıt `type: text` olayının `part.text` alanındadır; stderr boş, çıkış kodu 0. `{"type":"error","error":{"message":"..."}}` olayı ya da sıfır dışı çıkış `hata` sayılır (çıkış 4); kısmi metin başarı sayılmaz.
 - Koşu çalışma dizinine `.serena/` yazar (bilinen yazma, ağaç değişimi sayılmaz).
 - `durum` bayrak denetimini `run --help` üzerinden yapar; `--version` çıktısı `opencode v2.7.0`.
 

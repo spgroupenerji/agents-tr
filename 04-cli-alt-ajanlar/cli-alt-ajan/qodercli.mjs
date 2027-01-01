@@ -1,7 +1,7 @@
 // Qoder CLI adaptörü: düz metin yanıt ve çıkış koduyla başarı ölçütü.
 import { ayristirilamadi, kuyruk, metinVar, sonuc } from './ortak.mjs';
 
-export const QODER_NOTU = 'düz metin; başarı ölçütü yalnız çıkış kodu ve boş yanıt (doğrulanmalı)';
+export const QODER_NOTU = 'düz metin; başarı ölçütü çıkış kodu 0 ve dolu stdout (doğrulanmalı)';
 
 // qodercli: düz metin; başarı için çıkışın sıfır ve yanıtın dolu olması birlikte aranır.
 function qodercliOku(cikti) {

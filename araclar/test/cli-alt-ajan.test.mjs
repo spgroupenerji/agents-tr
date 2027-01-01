@@ -231,11 +231,11 @@ test('komutKur: istekteki tırnak, kabuk karakteri ve satır sonu tek argv parç
 test('komutKur: bilinmeyen ad, boş istek ve geçersiz zaman aşımında Error fırlatır', () => {
   for (const ad of ['yok', '__proto__', 'constructor', 'toString']) assert.throws(() => komutKur(ad, { istek: 'x', dizin: os.tmpdir() }), Error, ad);
   assert.throws(() => komutKur('agy', { istek: '  ', dizin: os.tmpdir() }), Error);
-  for (const zamanAsimiSn of [0, -5, 'abc', NaN, Infinity]) assert.throws(() => komutKur('agy', { istek: 'x', dizin: os.tmpdir(), zamanAsimiSn }), Error);
+  for (const zamanAsimiSn of [0, -5, 'abc', NaN, Infinity, 1e308]) assert.throws(() => komutKur('agy', { istek: 'x', dizin: os.tmpdir(), zamanAsimiSn }), Error);
 });
 
 const AGY_ZARF = JSON.stringify({ conversation_id: 'c1', status: 'SUCCESS', response: 'ready\n', duration_seconds: 6.17, num_turns: 1, usage: { input_tokens: 23753, output_tokens: 243, thinking_tokens: 241, cache_read_tokens: 0, total_tokens: 23996 } });
-const QODER_NOTU = 'düz metin; başarı ölçütü yalnız çıkış kodu ve boş yanıt (doğrulanmalı)';
+const QODER_NOTU = 'düz metin; başarı ölçütü çıkış kodu 0 ve dolu stdout (doğrulanmalı)';
 const CLINE_NOTU = 'çıktı şeması canlı doğrulanmadı';
 
 // Sahte koşu sonucu: çoğu durum çıkış 0, boş stderr, zaman aşımı yok.
@@ -301,15 +301,20 @@ test('cikitiCoz agy: süslü parantezle başlayan ama bozuk satır ve yalnız st
   assert.match(stderr.hata, /oturum açılmamış/);
 });
 
-test('cikitiCoz: çıkış kodu sıfır olmayan koşu zarf ya da olayla başarılı sayılsa da not düşer', () => {
+test('cikitiCoz: agy SUCCESS zarfında sıfır dışı çıkış not düşer; opencode ve cline sıfır dışı çıkışta hatadır', () => {
   const agy = cikitiCoz('agy', kosu(AGY_ZARF, { cikisKodu: 1 }));
   assert.equal(agy.durum, 'basarili');
   assert.deepEqual(agy.notlar, ['çıkış kodu 1']);
   const opencode = cikitiCoz('opencode', kosu(JSON.stringify({ type: 'text', text: 'T' }), { cikisKodu: 2 }));
-  assert.equal(opencode.durum, 'basarili');
-  assert.deepEqual(opencode.notlar, ['çıkış kodu 2']);
+  assert.equal(opencode.durum, 'hata');
+  assert.match(opencode.hata, /opencode çalıştırılamadı.*çıkış kodu 2/);
   const cline = cikitiCoz('cline', kosu(JSON.stringify({ type: 'run_result', text: 'T' }), { cikisKodu: 3 }));
-  assert.deepEqual(cline.notlar, [CLINE_NOTU, 'çıkış kodu 3']);
+  assert.equal(cline.durum, 'hata');
+  assert.match(cline.hata, /cline çalıştırılamadı.*çıkış kodu 3/);
+  assert.deepEqual(cline.notlar, [CLINE_NOTU]);
+  const sinyal = cikitiCoz('opencode', kosu(JSON.stringify({ type: 'text', text: 'T' }), { cikisKodu: null, sinyal: 'SIGTERM' }));
+  assert.equal(sinyal.durum, 'hata');
+  assert.match(sinyal.hata, /sinyal SIGTERM/);
 });
 
 test('cikitiCoz opencode: part.text ya da üst düzey text taşıyan son olay alınır', () => {
@@ -329,8 +334,11 @@ test('cikitiCoz opencode: tamamen boş, çok düz satır ya da metinsiz olay →
   assert.equal(cikitiCoz('opencode', kosu('bir\niki\n')).durum, 'ayristirilamadi');
   const metinsiz = [JSON.stringify({ type: 'step_start' }), JSON.stringify({ type: 'text', text: '' }), JSON.stringify({ type: 'error', error: { message: 'boom' } })].join('\n');
   const sonuc = cikitiCoz('opencode', kosu(metinsiz, { cikisKodu: 1 }));
-  assert.equal(sonuc.durum, 'ayristirilamadi');
+  assert.equal(sonuc.durum, 'hata');
+  assert.match(sonuc.hata, /opencode hatası: boom/);
   assert.equal(sonuc.yanit, '');
+  const oncekiMetinli = [JSON.stringify({ type: 'text', text: 'kısmi' }), JSON.stringify({ type: 'error', error: { message: 'bağlantı koptu' } })].join('\n');
+  assert.equal(cikitiCoz('opencode', kosu(oncekiMetinli, { cikisKodu: 0 })).durum, 'hata');
 });
 
 test('cikitiCoz cline: son run_result nesnesinin text alanı yanıt, şema notu düşer', () => {
@@ -343,6 +351,11 @@ test('cikitiCoz cline: run_result yoksa son boş olmayan text; hiç metin yoksa 
   assert.equal(cikitiCoz('cline', kosu(stdout)).yanit, 'b');
   assert.equal(cikitiCoz('cline', kosu(JSON.stringify({ type: 'run_result', text: '' }))).durum, 'ayristirilamadi');
   assert.deepEqual(cikitiCoz('cline', kosu('')).notlar, [CLINE_NOTU]);
+  const bosSonuc = [JSON.stringify({ type: 'text', text: 'kısmi' }), JSON.stringify({ type: 'run_result', text: '' })].join('\n');
+  const sonuc = cikitiCoz('cline', kosu(bosSonuc));
+  assert.equal(sonuc.durum, 'ayristirilamadi');
+  assert.match(sonuc.hata, /run_result boş/);
+  assert.equal(sonuc.yanit, '');
 });
 
 test('cikitiCoz qodercli: stdout dolu ve çıkış 0 → başarılı, yanıt kırpılmış stdout, not düşer', () => {
@@ -591,6 +604,12 @@ function gitRepoKur(t, dizin) {
   return true;
 }
 
+function gitAddCommit(dizin, mesaj = 'init') {
+  const ekle = spawnSync('git', ['-C', dizin, 'add', '-A'], { encoding: 'utf8' });
+  if (ekle.status !== 0) return false;
+  return spawnSync('git', ['-C', dizin, '-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-qm', mesaj], { encoding: 'utf8' }).status === 0;
+}
+
 // Sahte CLI: win32'de bin/<ad>.cmd ("node %~dp0sahte-<ad>.js" %*), posix'te bin/<ad> kabuk betiği; gövde node betiğine gömülür.
 function sahteAracKur(binDizin, ad, govde) {
   fs.mkdirSync(binDizin, { recursive: true });
@@ -688,16 +707,18 @@ test('sor: istek ve yanıttaki sırlar [MASKELI] olur; kayıt sır taşımaz', a
   const { bin, kokEnv, ev } = ortamKur(kok);
   sahteAracKur(bin, 'agy', AGY_YANKI);
   const gizli = 'github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const istek = 'GITHUB_TOKEN=' + gizli + ' parola=supersecret123';
+  const awsGizli = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
+  const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop';
+  const dbParola = 'pgparola123';
+  const istek = 'GITHUB_TOKEN=' + gizli + ' parola=supersecret123 AWS_SECRET_ACCESS_KEY=' + awsGizli + ' password: "abc def ghi" dsn=postgres://user:' + dbParola + '@host/db Authorization: Bearer ' + jwt;
   const sonuc = await sor({ arac: 'agy', istek, dizin, zamanAsimiSn: 25, kok: kokEnv });
   assert.equal(sonuc.kod, CIKIS.TAMAM, JSON.stringify(sonuc));
-  assert.ok(!sonuc.yanit.includes(gizli), sonuc.yanit);
-  assert.ok(!sonuc.yanit.includes('supersecret123'), sonuc.yanit);
   assert.ok(sonuc.yanit.includes('[MASKELI]'), sonuc.yanit);
+  for (const sir of [gizli, awsGizli, jwt, dbParola, 'abc def ghi', 'supersecret123']) assert.ok(!sonuc.yanit.includes(sir), sir + ': ' + sonuc.yanit);
   const kayitDizini = path.join(ev, '.agents', 'agents-tr', 'kayit', 'cli-alt-ajan');
   const ad = fs.readdirSync(kayitDizini)[0];
   const ham = fs.readFileSync(path.join(kayitDizini, ad), 'utf8');
-  assert.ok(!ham.includes(gizli) && !ham.includes('supersecret123'), ham);
+  for (const sir of [gizli, awsGizli, jwt, dbParola, 'abc def ghi', 'supersecret123']) assert.ok(!ham.includes(sir), sir);
   const kayit = JSON.parse(ham);
   assert.ok(kayit.istek.includes('[MASKELI]'), kayit.istek);
 });
@@ -1017,7 +1038,10 @@ test('kur: eski host alt ajan tanımı (agy-alt-ajan.md) yeni beceriye geçişte
 test('kur: yalnız kurulu CLI için beceri yazılır; birden fazla kuruluysa --araclar istenir, seçim dışı kalan beceri silinir', async (t) => {
   const ev = kokAl(t);
   const bos = { USERPROFILE: ev, HOME: ev, PATH: path.join(ev, 'bos-bin') };
-  assert.throws(() => kurPlani({ kok: bos }), /kurulu CLI bulunamadı/);
+  const bosPlan = kurPlani({ kok: bos });
+  assert.equal(bosPlan.kalemler.filter((k) => k.hedef.includes(path.join('skills'))).length, 0);
+  assert.ok(bosPlan.kalemler.some((k) => k.hedef.endsWith('cli-alt-ajan.json')));
+  assert.throws(() => kurPlani({ kok: bos, araclar: ['agy'] }), /hiçbir CLI kurulu değil/);
   const coklu = kurulumKok(ev, ['agy', 'opencode']);
   assert.throws(() => kurPlani({ kok: coklu }), /birden fazla CLI kurulu.*--araclar/);
   const tek = kurulumKok(ev, ['agy']);
@@ -1041,4 +1065,180 @@ test('kur: yalnız kurulu CLI için beceri yazılır; birden fazla kuruluysa --a
   const cikti = cikisYakala();
   assert.equal(await ana(['kur', '--kok', ev], { kok: coklu, cikis: cikti.cikis }), CIKIS.KULLANIM);
   assert.ok(cikti.hatalar.some((h) => h.includes('--araclar')), cikti.hatalar.join('\n'));
+});
+
+test('durum: sıfır dışı --version ve --help çıktısı sürüm/yardım sayılmaz', async (t) => {
+  const dizin = kokAl(t);
+  aracDosyasiKur(dizin, 'agy');
+  const kosucu = sahteKosucu({
+    '--version': { cikisKodu: 1, stdout: 'agy 9.9.9\n' },
+    '--help': { cikisKodu: 1, stdout: '-p --output-format --mode --print-timeout\n' }
+  });
+  const agy = (await durum({ kok: { PATH: dizin }, calistir: kosucu.calistir })).araclar[0];
+  assert.equal(agy.surum, '');
+  assert.equal(agy.yardimBayraklari, null);
+  assert.equal(agy.not, 'sürüm alınamadı; yardım alınamadı');
+});
+
+test('kayitlariListele: aynı saniyedeki -10, -2 ve temel kayıt sayısal sırada', (t) => {
+  const ev = kokAl(t);
+  const dizin = path.join(ev, '.agents', 'agents-tr', 'kayit', 'cli-alt-ajan');
+  fs.mkdirSync(dizin, { recursive: true });
+  const yaz = (ad, yanit) => fs.writeFileSync(path.join(dizin, ad), JSON.stringify({ damga: '2026-12-19T22:00:05Z', arac: 'agy', durum: 'basarili', sureMs: 1, yanit }), 'utf8');
+  yaz('20261219220005-agy.json', 'temel');
+  yaz('20261219220005-agy-2.json', 'iki');
+  yaz('20261219220005-agy-10.json', 'on');
+  const liste = kayitlariListele({ kok: { USERPROFILE: ev } });
+  assert.deepEqual(liste.map((k) => k.yanitOzeti), ['on', 'iki', 'temel']);
+});
+
+test('calistir: cmd.exe geri düşüşü % veya satır sonu içeren argümanı reddeder, güvenli argümanı geçirir', async (t) => {
+  if (!WIN32) return t.skip('yalnız Windows cmd.exe geri düşüşü');
+  const dizin = kokAl(t);
+  dosyaYaz(path.join(dizin, 'arg.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)));');
+  const komut = dosyaYaz(path.join(dizin, 'sarmal.cmd'), '@echo off\r\nset N=node\r\n%N% "%~dp0arg.mjs" %*\r\n');
+  const riskli = await calistir(komut, ['%PATH%'], { cwd: dizin, env: process.env, zamanAsimiMs: 5000 });
+  assert.equal(riskli.stdout, '');
+  assert.match(riskli.stderr, /güvenli değil/);
+  assert.equal(riskli.cikisKodu, null);
+  const guvenli = await calistir(komut, ['merhaba'], { cwd: dizin, env: process.env, zamanAsimiMs: 5000 });
+  assert.equal(guvenli.cikisKodu, 0, JSON.stringify(guvenli));
+  assert.equal(guvenli.stdout.trim(), '["merhaba"]');
+});
+
+test('calistir: çok baytlı çıktı bayt sınırını aşmaz ve kırpma izi taşır', async () => {
+  const sonuc = await calistir(process.execPath, ['-e', "process.stdout.write('ğ'.repeat(1500000));"], { cwd: os.tmpdir(), env: {}, zamanAsimiMs: 10000 });
+  assert.equal(sonuc.zamanAsimi, false);
+  assert.ok(Buffer.byteLength(sonuc.stdout, 'utf8') <= CIKIT_LIMITI_BAYT, String(Buffer.byteLength(sonuc.stdout, 'utf8')));
+  assert.ok(sonuc.stdout.includes('…[kırpıldı]…'));
+  assert.ok(sonuc.stdout.startsWith('ğ') && sonuc.stdout.endsWith('ğ'));
+});
+
+test('agacIzle: izlenen .serena değişimi etkin özeti değiştirmez; ASCII dışı, ignored ve alt dizin yolları görünür', (t) => {
+  if (!gitVarMi()) return t.skip('git bulunamadı');
+  const dizin = kokAl(t);
+  if (!gitRepoKur(t, dizin)) return;
+  dosyaYaz(path.join(dizin, '.gitignore'), '.serena/\n.env\n');
+  dosyaYaz(path.join(dizin, '.serena', 'a.txt'), 'a\n');
+  dosyaYaz(path.join(dizin, 'b.txt'), 'b\n');
+  if (!gitAddCommit(dizin)) return t.skip('git commit yapılamadı');
+  const r1 = agacIzle(dizin, ['.serena/']);
+  dosyaYaz(path.join(dizin, '.serena', 'a.txt'), 'a\nb\n');
+  const r2 = agacIzle(dizin, ['.serena/']);
+  assert.equal(r2.etkin, r1.etkin);
+  assert.ok(r2.yazmalar.includes('.serena/a.txt'));
+  dosyaYaz(path.join(dizin, 'ğ.txt'), 'x');
+  const r3 = agacIzle(dizin, ['.serena/']);
+  assert.ok(r3.etkinSatirlar.some((satir) => satir.endsWith('ğ.txt')), JSON.stringify(r3.etkinSatirlar));
+  dosyaYaz(path.join(dizin, 'ğ.txt'), 'uzun içerik');
+  const r4 = agacIzle(dizin, ['.serena/']);
+  assert.notEqual(r4.etkin, r3.etkin);
+  assert.notEqual(r4.izsizOzetleri['ğ.txt'], r3.izsizOzetleri['ğ.txt']);
+  dosyaYaz(path.join(dizin, '.env'), 'SECRET=1');
+  const r5 = agacIzle(dizin, ['.serena/']);
+  assert.notEqual(r5.etkin, r4.etkin);
+  assert.ok(r5.ignoredOzetleri['.env']);
+  fs.mkdirSync(path.join(dizin, 'alt'), { recursive: true });
+  const altOnce = agacIzle(path.join(dizin, 'alt'), ['.serena/']);
+  dosyaYaz(path.join(dizin, 'alt', '.serena', 'project.yml'), 'x');
+  const alttan = agacIzle(path.join(dizin, 'alt'), ['.serena/']);
+  assert.equal(alttan.etkin, altOnce.etkin);
+  assert.ok(alttan.yazmalar.includes('alt/.serena/project.yml'), JSON.stringify(alttan.yazmalar));
+});
+
+test('sor: önceden değiştirilmiş izlenen ve izlenmeyen dosyada degisenYollar boş kalmaz', async (t) => {
+  const kok = kokAl(t);
+  const dizin = path.join(kok, 'repo');
+  if (!gitRepoKur(t, dizin)) return;
+  dosyaYaz(path.join(dizin, 'mevcut.txt'), 'ilk\n');
+  if (!gitAddCommit(dizin)) return t.skip('git commit yapılamadı');
+  dosyaYaz(path.join(dizin, 'mevcut.txt'), 'ilk\nkirli\n');
+  dosyaYaz(path.join(dizin, 'izsiz.txt'), 'önce');
+  const { bin, kokEnv } = ortamKur(kok);
+  sahteAracKur(bin, 'agy', "fs.appendFileSync(path.join(process.cwd(), 'mevcut.txt'), 'ek\\n'); fs.appendFileSync(path.join(process.cwd(), 'izsiz.txt'), 'sonra'); process.stdout.write(JSON.stringify({ status: 'SUCCESS', response: 'tamam' }));");
+  const sonuc = await sor({ arac: 'agy', istek: 'değiştir', dizin, zamanAsimiSn: 25, kok: kokEnv });
+  assert.equal(sonuc.kod, CIKIS.AGAC_DEGISTI, JSON.stringify(sonuc));
+  assert.ok(sonuc.degisenYollar.includes('mevcut.txt'), JSON.stringify(sonuc.degisenYollar));
+  assert.ok(sonuc.degisenYollar.includes('izsiz.txt'), JSON.stringify(sonuc.degisenYollar));
+});
+
+test('ana: sor fazla konum argümanı ve kur --araclar tekrarı kullanım/planda tekilleşir', async (t) => {
+  const { cikis, hatalar } = cikisYakala();
+  assert.equal(await ana(['sor', 'agy', 'bir', 'iki'], { kok: { PATH: '' }, cikis }), CIKIS.KULLANIM);
+  assert.match(hatalar.join('\n'), /fazladan argüman/);
+  const ev = kokAl(t);
+  const coklu = kurulumKok(ev, ['agy', 'opencode']);
+  const plan = kurPlani({ kok: coklu, araclar: ['opencode', 'opencode'] });
+  assert.equal(plan.kalemler.filter((k) => k.hedef.endsWith(path.join('skills', BECERILER.opencode.ad, 'SKILL.md'))).length, 1);
+  assert.equal(plan.kalemler.filter((k) => k.hedef === plan.manifestYolu).length, 1);
+  const uygulama = kurUygula(plan);
+  assert.equal(new Set(uygulama.yazilanlar).size, uygulama.yazilanlar.length);
+});
+
+test('kur: bozuk/şema dışı manifest maskeli hata ve --json hata nesnesi verir; dış hedef silinmez; rollback ve korunan girdi çalışır', async (t) => {
+  const ev = kokAl(t);
+  const kok = kurulumKok(ev, ['agy']);
+  const manifestYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json');
+  kurUygula(kurPlani({ kok }));
+  for (const bozuk of ['{bozuk', '[]', '{}']) {
+    fs.writeFileSync(manifestYolu, bozuk, 'utf8');
+    assert.throws(() => kaldirPlani({ kok }), /manifest/);
+    const { cikis, yazilanlar, hatalar } = cikisYakala();
+    assert.equal(await ana(['kaldir', '--kok', ev, '--json'], { kok, cikis }), CIKIS.KULLANIM);
+    assert.deepEqual(hatalar, []);
+    const hata = JSON.parse(yazilanlar[0]);
+    assert.equal(hata.ok, false);
+    assert.ok(hata.hata.includes('%USERPROFILE%'), hata.hata);
+    assert.ok(!hata.hata.includes(ev), hata.hata);
+  }
+  fs.rmSync(manifestYolu, { force: true });
+  const plan = kurPlani({ kok });
+  kurUygula(plan);
+  const disari = dosyaYaz(path.join(ev, 'disari.txt'), 'dış');
+  const manifest = JSON.parse(fs.readFileSync(manifestYolu, 'utf8'));
+  manifest.dosyalar.push({ arac: 'agy', hedef: disari, sha256: ozetHex(fs.readFileSync(disari)) });
+  fs.writeFileSync(manifestYolu, JSON.stringify(manifest, null, 2));
+  const kplan = kaldirPlani({ kok });
+  assert.equal(kplan.kalemler.find((k) => k.hedef === disari).eylem, 'birak');
+  kaldirUygula(kplan);
+  assert.equal(fs.existsSync(disari), true);
+  const ev2 = kokAl(t);
+  const kok2 = kurulumKok(ev2, ['agy']);
+  const p2 = kurPlani({ kok: kok2 });
+  const m2 = p2.manifestYolu;
+  fs.mkdirSync(m2, { recursive: true });
+  assert.throws(() => kurUygula(p2));
+  assert.equal(fs.existsSync(p2.kalemler[0].hedef), false, 'rollback yazılan dosyayı bırakmamalı');
+});
+
+test('kur: kullanıcının değiştirdiği seçim dışı beceri manifestte korunur, eski kalıntılar güvenli temizlenir, yol harf farkı silmez', (t) => {
+  const ev = kokAl(t);
+  const kok = kurulumKok(ev, ['agy', 'opencode']);
+  kurUygula(kurPlani({ kok, araclar: ['agy', 'opencode'] }));
+  const opencodeBeceri = path.join(ev, '.agents', 'skills', BECERILER.opencode.ad, 'SKILL.md');
+  fs.appendFileSync(opencodeBeceri, '\nKULLANICI\n', 'utf8');
+  const eskiAjan = dosyaYaz(path.join(ev, '.zcode', 'agents', 'agy-alt-ajan.md.eski-20261220070634'), 'eski');
+  const yabanci = dosyaYaz(path.join(ev, '.agents', 'agents-tr', 'baska.eski-20261220070634'), 'dokunma');
+  const plan = kurPlani({ kok, araclar: ['agy'] });
+  assert.equal(plan.kalemler.find((k) => k.hedef === opencodeBeceri).eylem, 'birak');
+  assert.equal(plan.kalemler.find((k) => k.hedef === eskiAjan).eylem, 'sil');
+  assert.ok(!plan.kalemler.some((k) => k.hedef === yabanci));
+  kurUygula(plan);
+  assert.equal(fs.existsSync(opencodeBeceri), true);
+  assert.equal(fs.existsSync(eskiAjan), false);
+  assert.equal(fs.existsSync(yabanci), true);
+  const manifest = JSON.parse(fs.readFileSync(plan.manifestYolu, 'utf8'));
+  assert.ok(Array.isArray(manifest.korunanlar) && manifest.korunanlar.some((d) => d.hedef === opencodeBeceri));
+  const kplan = kaldirPlani({ kok });
+  assert.equal(kplan.kalemler.find((k) => k.hedef === opencodeBeceri).eylem, 'birak');
+  kaldirUygula(kplan);
+  assert.equal(fs.existsSync(opencodeBeceri), true);
+  if (WIN32) {
+    const ev3 = kokAl(t);
+    const k3 = kurulumKok(ev3, ['agy']);
+    kurUygula(kurPlani({ kok: k3 }));
+    const buyuk = ev3.toUpperCase();
+    const plan3 = kurPlani({ kok: { ...k3, USERPROFILE: buyuk, HOME: buyuk } });
+    assert.ok(plan3.kalemler.every((k) => k.eylem === 'ayni'), JSON.stringify(plan3.kalemler.map((k) => [k.hedef, k.eylem])));
+  }
 });
