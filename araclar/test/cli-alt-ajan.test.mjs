@@ -845,7 +845,9 @@ test('kurPlani: yalnız kurulu CLI için beceriyi planlar, hiçbir dosya yazmaz;
   const ev = kokAl(t);
   const kok = kurulumKok(ev, ['agy']);
   const plan = kurPlani({ kok });
-  assert.equal(plan.kalemler.length, 3, JSON.stringify(plan.kalemler.map((k) => [k.hedef, k.eylem])));
+  const modulAdlari = ['agy.mjs', 'cline.mjs', 'opencode.mjs', 'ortak.mjs', 'qodercli.mjs'];
+  const modulDizini = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan');
+  assert.equal(plan.kalemler.length, 3 + modulAdlari.length, JSON.stringify(plan.kalemler.map((k) => [k.hedef, k.eylem])));
   const hedefler = plan.kalemler.map((k) => k.hedef);
   const beceriYolu = path.join(ev, '.agents', 'skills', BECERILER.agy.ad, 'SKILL.md');
   assert.ok(hedefler.includes(beceriYolu));
@@ -853,19 +855,28 @@ test('kurPlani: yalnız kurulu CLI için beceriyi planlar, hiçbir dosya yazmaz;
   assert.ok(!hedefler.some((h) => h.includes(path.join('.zcode', 'agents'))), 'eski host alt ajan tanımı yazılmamalı');
   assert.ok(hedefler.includes(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs')));
   assert.ok(hedefler.includes(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json')));
+  for (const ad of modulAdlari) assert.ok(hedefler.includes(path.join(modulDizini, ad)), ad);
   assert.ok(plan.kalemler.every((k) => k.eylem === 'yaz'));
   for (const hedef of hedefler) assert.equal(fs.existsSync(hedef), false);
   const uygulama = kurUygula(plan);
-  assert.equal(uygulama.yazilanlar.length, 3);
+  assert.equal(uygulama.yazilanlar.length, 3 + modulAdlari.length);
   assert.equal(Object.hasOwn(uygulama, 'yedekler'), false);
   assert.deepEqual(uygulama.silinenler, []);
   const araclarDizini = path.dirname(fileURLToPath(import.meta.url));
   const kaynak = fs.readFileSync(path.resolve(araclarDizini, '..', '..', '04-cli-alt-ajanlar', 'cli-alt-ajan.mjs'));
   const kopya = fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs'));
   assert.equal(Buffer.compare(kopya, kaynak), 0);
+  for (const ad of modulAdlari) {
+    const kaynakModul = fs.readFileSync(path.resolve(araclarDizini, '..', '..', '04-cli-alt-ajanlar', 'cli-alt-ajan', ad));
+    const kopyaModul = fs.readFileSync(path.join(modulDizini, ad));
+    assert.equal(Buffer.compare(kopyaModul, kaynakModul), 0, ad);
+  }
   assert.equal(fs.readFileSync(beceriYolu, 'utf8'), beceriIcerigi('agy'));
   const manifest = JSON.parse(fs.readFileSync(path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json'), 'utf8'));
   assert.equal(new Date(manifest.kurulumZamani).toISOString(), manifest.kurulumZamani);
+  assert.equal(manifest.moduller.length, modulAdlari.length);
+  assert.deepEqual(manifest.moduller.map((d) => path.basename(d.hedef)), modulAdlari);
+  for (const d of manifest.moduller) { assert.match(d.sha256, /^[0-9a-f]{64}$/); assert.equal(path.dirname(d.hedef), modulDizini); }
   assert.equal(manifest.dosyalar.length, 1);
   assert.deepEqual(manifest.dosyalar.map((d) => [d.arac, path.basename(d.hedef)]), [['agy', 'SKILL.md']]);
   for (const d of manifest.dosyalar) { assert.match(d.sha256, /^[0-9a-f]{64}$/); assert.equal(d.hedef, beceriYolu); }
@@ -905,6 +916,8 @@ test('kur: plan/uygula ve kaldir turu; kaldirinca boş beceri dizini de kalmaz',
   const beceriYolu = path.join(ev, '.agents', 'skills', BECERILER.agy.ad, 'SKILL.md');
   const betikYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.mjs');
   const manifestYolu = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan.json');
+  const modulDizini = path.join(ev, '.agents', 'agents-tr', 'cli-alt-ajan');
+  const modulYollari = ['agy.mjs', 'cline.mjs', 'opencode.mjs', 'ortak.mjs', 'qodercli.mjs'].map((ad) => path.join(modulDizini, ad));
   const planCikti = cikisYakala();
   assert.equal(await ana(['kur', '--kok', ev], { kok, cikis: planCikti.cikis }), CIKIS.TAMAM);
   assert.ok(planCikti.yazilanlar.some((s) => s.startsWith('yaz') && s.includes('%USERPROFILE%')));
@@ -912,16 +925,21 @@ test('kur: plan/uygula ve kaldir turu; kaldirinca boş beceri dizini de kalmaz',
   assert.equal(fs.existsSync(beceriYolu), false);
   const uygulaCikti = cikisYakala();
   assert.equal(await ana(['kur', '--kok', ev, '--uygula'], { kok, cikis: uygulaCikti.cikis }), CIKIS.TAMAM);
-  assert.ok(uygulaCikti.yazilanlar.at(-1).includes('uygulandı: 3 dosya yazıldı'));
+  assert.ok(uygulaCikti.yazilanlar.at(-1).includes('uygulandı: 8 dosya yazıldı'));
   assert.equal(fs.existsSync(manifestYolu), true);
+  for (const yol of modulYollari) assert.equal(fs.existsSync(yol), true, yol);
+  const calistirma = spawnSync(process.execPath, [betikYolu, '--help'], { encoding: 'utf8' });
+  assert.equal(calistirma.status, 0, calistirma.stderr);
+  assert.match(calistirma.stdout, /ikinci görüş becerileri kurar/);
   const kaldirPlan = cikisYakala();
   assert.equal(await ana(['kaldir', '--kok', ev], { kok, cikis: kaldirPlan.cikis }), CIKIS.TAMAM);
   assert.ok(kaldirPlan.yazilanlar.some((s) => s.startsWith('sil')));
   assert.equal(fs.existsSync(beceriYolu), true);
   const kaldirUygulaCikti = cikisYakala();
   assert.equal(await ana(['kaldir', '--kok', ev, '--uygula'], { kok, cikis: kaldirUygulaCikti.cikis }), CIKIS.TAMAM);
-  for (const hedef of [beceriYolu, betikYolu, manifestYolu]) assert.equal(fs.existsSync(hedef), false, hedef);
+  for (const hedef of [beceriYolu, betikYolu, manifestYolu, ...modulYollari]) assert.equal(fs.existsSync(hedef), false, hedef);
   assert.equal(fs.existsSync(path.join(ev, '.agents', 'skills', BECERILER.agy.ad)), false, 'boş beceri dizini kalmamalı');
+  assert.equal(fs.existsSync(modulDizini), false, 'boş modül dizini kalmamalı');
 });
 
 test('kaldirPlani: kullanıcının değiştirdiği beceriyi bırakır; kaldirUygula onu silmez, manifest kalır', (t) => {

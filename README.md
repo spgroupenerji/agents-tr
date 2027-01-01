@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701010308"
+version: "v202701010325"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -230,16 +230,16 @@ Ham mutlak bağlantılar: [KURULUM.md](https://raw.githubusercontent.com/spgroup
 
 ### 6. CLI ikinci görüş becerisi ekleme (`04-cli-alt-ajanlar/`, opsiyonel)
 
-Global kurulum ve güncelleme bu dizine dokunmaz. Kullanıcı aşağıdaki promptu ajana yapıştırınca ajan yalnız **bu makinede kurulu** CLI'ler için ikinci görüş becerisi (`~/.agents/skills/<ad>/SKILL.md`) yazar; birden fazla CLI kuruluysa hangileri için beceri kurulacağını kullanıcıya sorar. Host alt ajanı tanımı yazılmaz; ana ajan `sor` komutunu doğrudan çalıştırır (agy CLI kendi kotasıyla koşar). Kurallar, adlar ve doğrulanmış gerçekler: [04-cli-alt-ajanlar/README.md](04-cli-alt-ajanlar/README.md).
+Global kurulum ve güncelleme bu dizine dokunmaz. Kullanıcı aşağıdaki promptu ajana yapıştırınca ajan yalnız **bu makinede kurulu** CLI'ler için ikinci görüş becerisi (`~/.agents/skills/<ad>/SKILL.md`) yazar; birden fazla CLI kuruluysa hangileri için beceri kurulacağını kullanıcıya sorar. Host alt ajanı tanımı yazılmaz; ana ajan `sor` komutunu doğrudan çalıştırır (CLI kendi kotasıyla koşar). Her CLI'nin adaptörü (`cli-alt-ajan/<arac>.mjs`) ve belgesi (`<arac>.md`) ayrıdır; ajan yalnız seçilen CLI'nin belgesini okur: [04-cli-alt-ajanlar/README.md](04-cli-alt-ajanlar/README.md).
 
 ```text
 Bu repodaki 04-cli-alt-ajanlar opsiyonel paketini yalnız bu makinede etkin ajana ekle: https://github.com/spgroupenerji/agents-tr
 1) En yeni vYYYYMMDDHHMM etiketini etiketli sığ klonla (klon içindeki betiği çalıştırma; yalnız oku).
-2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/ altına bayt kopyala.
+2) 04-cli-alt-ajanlar/cli-alt-ajan.mjs dosyasını ~/.agents/agents-tr/cli-alt-ajan.mjs altına, 04-cli-alt-ajanlar/cli-alt-ajan/*.mjs dosyalarını ~/.agents/agents-tr/cli-alt-ajan/ altına bayt kopyala.
 3) `node ~/.agents/agents-tr/cli-alt-ajan.mjs durum` ile kurulu CLI'leri listele; kurulu olmayanı kurma, oturum açma.
 4) Kurulu CLI'lerden hangileri için ikinci görüş becerisi kurulacağını bana sor (tek kuruluysa doğrudan o); seçimimi `--araclar <agy,opencode,qodercli,cline>` ile ver; `node ~/.agents/agents-tr/cli-alt-ajan.mjs kur --araclar <seçim>` planını göster; onayımı al; `--uygula` ile uygula (yalnız kurulu CLI'ler).
-5) En az bir CLI kuruluysa `sor <secili-cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
-6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, silinen eski alt ajan tanımları, deneme sonucu, kayıt yolu. Beceriler (agy-ikinci-gorus, opencode-ikinci-gorus, qodercli-ikinci-gorus, cline-ikinci-gorus) yeni oturumda ya da /reload sonrası görünür; host alt ajanı açılmaz, `sor` doğrudan çalışır.
+5) En az bir CLI kuruluysa `node ~/.agents/agents-tr/cli-alt-ajan.mjs sor <secili-cli> "Bu repoyu üç cümleyle özetle; dosya değiştirme" --dizin <proje>` ile salt okunur bir deneme koş; ağaç değişmemeli.
+6) Raporu Türkçe ver: kurulu CLI ve sürümler, yazılan dosyalar, silinen eski alt ajan tanımları, deneme sonucu, kayıt yolu. Beceriler (agy-ikinci-gorus, opencode-ikinci-gorus, qodercli-ikinci-gorus, cline-ikinci-gorus) yeni oturumda ya da /reload sonrası görünür; host alt ajanı açılmaz, `sor` doğrudan çalışır. Ayrıntı için yalnız seçili CLI'nin `04-cli-alt-ajanlar/<arac>.md` belgesini oku.
 Sınırlar: Kurulu olmayan CLI için beceri yazma, CLI kurma; host alt ajan tanımı yazma; CLI ayarlarına yazma; otomatik onay bayrağı kullanma; onaysız dosya yazma; indirdiğin betiği klon içinden çalıştırma.
 ```
 
@@ -308,7 +308,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701010308 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701010325 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -329,7 +329,11 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`02-opsiyoneller/`](02-opsiyoneller/) | v202612280113 | Global kurulumda üç seçenekle (hepsini kur / hiçbirini kurma / seçimli kur) sunulan opsiyonel paket kataloğu; proje bazlı değildir; 01 kurulumunda çekirdek dışındaki tek okunabilir bölümdür |
 | [`02-opsiyoneller/linkler.md`](02-opsiyoneller/linkler.md) | v202612280113 | Opsiyonel paketlerin sade bağlantı listesi |
 | [`02-opsiyoneller/envanter.md`](02-opsiyoneller/envanter.md) | v202612301812 | Opsiyonel paket envanteri: kurulum yöntemi, doğrulama, yedek yöntem ve üç seçenekli kurulum kuralı |
-| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202701010308 | CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; her CLI için ayrı adlı ikinci görüş becerisi (`agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus`; `~/.agents/skills/<ad>/SKILL.md`; host alt ajanı açmaz, CLI kendi kotasıyla koşar) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur; OpenCode v2.7.0 `run --help` bayrakları ve cwd kullanımı canlı doğrulandı); eski host alt ajan tanımları silinir; opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202701010325 | CLI ikinci görüşü: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) başsız ve salt okunur sürme; CLI başına adaptör (`cli-alt-ajan/<arac>.mjs`) ve belge (`<arac>.md`); her CLI için ayrı adlı ikinci görüş becerisi (`agy-ikinci-gorus`, `opencode-ikinci-gorus`, `qodercli-ikinci-gorus`, `cline-ikinci-gorus`; `~/.agents/skills/<ad>/SKILL.md`; host alt ajanı açmaz, CLI kendi kotasıyla koşar) yalnız kurulu ve seçilen CLI'ler için yazılır (çokluysa seçim kullanıcıya sorulur; OpenCode v2.7.0 `run --help` bayrakları ve cwd kullanımı canlı doğrulandı); eski host alt ajan tanımları silinir; opsiyonel paket, kendi kurulum promptuyla |
+| [`04-cli-alt-ajanlar/agy.md`](04-cli-alt-ajanlar/agy.md) | v202701010325 | Antigravity CLI (agy) ikinci görüş belgesi: başsız salt okunur çağrı, bayraklar, zarf çözümlemesi, izin reddi, `.serena` yazması ve bu makinedeki durum |
+| [`04-cli-alt-ajanlar/opencode.md`](04-cli-alt-ajanlar/opencode.md) | v202701010325 | OpenCode CLI (opencode) ikinci görüş belgesi: v2.7.0 `run --help` bayrakları, cwd kullanımı, JSON olay çözümlemesi, `.serena` yazması ve bu makinedeki durum |
+| [`04-cli-alt-ajanlar/qodercli.md`](04-cli-alt-ajanlar/qodercli.md) | v202701010325 | Qoder CLI (qodercli) ikinci görüş belgesi: düz metin yanıt, başarı ölçütü, doğrulanacaklar ve bu makinedeki durum |
+| [`04-cli-alt-ajanlar/cline.md`](04-cli-alt-ajanlar/cline.md) | v202701010325 | Cline CLI (cline) ikinci görüş belgesi: plan modu bayrakları, NDJSON çıktı ve doğrulanacaklar |
 | [`04-cli-alt-ajanlar/linkler.md`](04-cli-alt-ajanlar/linkler.md) | v202612201147 | 04 bölümünün repo bağlantısı; resmî doküman bağlantıları `15-dokumantasyon/linkler.md`dedir |
 | [`03-obsidian/`](03-obsidian/) | v202612280113 | Obsidian ve ajan ikinci beyni proje kataloğu: 7 beceri, ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
@@ -404,7 +408,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `02-opsiyoneller/README.md` | Global kurulumda üç seçenekle sunulan opsiyonel paket kataloğu (açıklamalı) |
 | `02-opsiyoneller/linkler.md` | Opsiyonel paketlerin sade bağlantı listesi |
 | `02-opsiyoneller/envanter.md` | Opsiyonel paket envanteri ve üç seçenekli kurulum kuralı |
-| `04-cli-alt-ajanlar/` | CLI ikinci görüşü: kurulu kodlama ajanı CLI'lerini başsız ve salt okunur sürme; her CLI için ikinci görüş becerisi; opsiyonel paket, kendi kurulum promptuyla |
+| `04-cli-alt-ajanlar/` | CLI ikinci görüşü: kurulu kodlama ajanı CLI'lerini başsız ve salt okunur sürme; CLI başına adaptör ve belge; her CLI için ikinci görüş becerisi; opsiyonel paket, kendi kurulum promptuyla |
 | `03-obsidian/` | Obsidian ve ajan ikinci beyni proje kataloğu: beceri paketi, ikinci beyin okuma-yazma sözleşmesi, proje kancası ve yönetilen kural |
 | `05-bagimsiz-ve-icerik-araclari/` | Bağımsız ve içerik araçları proje kataloğu (seçimli kurulum; `turkish-anti-ai-skill` katalog kaydı) |
 | `06-oyun-gelistirme/` | Oyun geliştirme proje kataloğu |

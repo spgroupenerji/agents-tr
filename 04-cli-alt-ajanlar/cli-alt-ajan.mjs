@@ -7,6 +7,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import agy from './cli-alt-ajan/agy.mjs';
+import opencode from './cli-alt-ajan/opencode.mjs';
+import qodercli from './cli-alt-ajan/qodercli.mjs';
+import cline from './cli-alt-ajan/cline.mjs';
+import { dizgi, hataMetni, jsonCoz, metinVar, nesneMi, sonuc } from './cli-alt-ajan/ortak.mjs';
 
 export const CIKIS = Object.freeze({ TAMAM: 0, KULLANIM: 2, ARAC_YOK: 3, KOSU_HATASI: 4, AGAC_DEGISTI: 5, KAYIT_HATASI: 6 });
 export const VARSAYILAN_ZAMAN_ASIMI_SN = 300;
@@ -14,18 +19,15 @@ export const YARDIM_ZAMAN_ASIMI_MS = 20000;
 export const CIKIT_LIMITI_BAYT = 2 * 1024 * 1024;
 export const KAYIT_DIZINI_GORELI = Object.freeze(['.agents', 'agents-tr', 'kayit', 'cli-alt-ajan']);
 export const ARACLAR = Object.freeze(['agy', 'opencode', 'qodercli', 'cline']);
-// Her CLI için ayrı adlı ikinci görüş becerisi: ad, etiket ve CLI'ye özgü kısa not (yalnız kurulu ve seçilen CLI'ler için yazılır).
-export const BECERILER = dondur({
-  agy: { ad: 'agy-ikinci-gorus', etiket: 'Antigravity CLI (`agy`)', not: 'Salt okunur kip `--mode plan` ile koşar; çalışma dizinine `.serena/` yazabilir (bilinen yazma, ağaç değişimi sayılmaz).' },
-  opencode: { ad: 'opencode-ikinci-gorus', etiket: 'OpenCode CLI (`opencode`)', not: 'Salt okunur yerleşik ajan `--agent explore` ile koşar.' },
-  qodercli: { ad: 'qodercli-ikinci-gorus', etiket: 'Qoder CLI (`qodercli`)', not: 'Düz metin yanıt döner; salt okunurluk isteği saran metinle sağlanır.' },
-  cline: { ad: 'cline-ikinci-gorus', etiket: 'Cline CLI (`cline`)', not: 'Plan modu (`-p`) ile koşar; çıktı NDJSON `run_result` satırıdır.' }
-});
+// CLI adaptörleri kendi dosyalarındadır (cli-alt-ajan/<arac>.mjs); çekirdek ortak biçimi ve becerileri türetir.
+const ADAPTORLER = dondur({ agy, opencode, qodercli, cline });
+export const BECERILER = dondur(Object.fromEntries(ARACLAR.map((arac) => [arac, { ...ADAPTORLER[arac].beceri }])));
 export const YASAKLI_BAYRAKLAR = Object.freeze(['--dangerously-skip-permissions', '--auto', '--auto-approve', '--yolo']);
 const HAM_SINIRI = 4000;
 const AGAC_ZAMAN_ASIMI_MS = 20000;
 const ARAC_DOSYASI_ADI = 'cli-alt-ajan.mjs';
 const MANIFEST_ADI = 'cli-alt-ajan.json';
+const MODUL_KLASORU = 'cli-alt-ajan';
 const WIN32_CMD_UZANTISI = /\.(cmd|bat)$/i;
 // Kayda ve sonuca giren olası sırlar [MASKELI] olur; ev yolu maskelemesi ayrıca uygulanır.
 const GIZLI_KALIPLAR = Object.freeze([
@@ -46,39 +48,19 @@ const YOL_KUCULT = WIN32 || process.platform === 'darwin';
 const YOL_AYIRICI = WIN32 ? '(?<![\\\\/])[\\\\/]+' : '(?<!/)/+';
 const REGEX_OZEL = /[.*+?^${}()|[\]\\]/g;
 const ARAC_UZANTILARI = Object.freeze(WIN32 ? ['.exe', '.cmd', '.bat'] : ['']);
-const HATA_SINIRI = 500;
 const SURUM_SINIRI = 120;
-const CLINE_NOTU = 'çıktı şeması canlı doğrulanmadı';
-const QODER_NOTU = 'düz metin; başarı ölçütü yalnız çıkış kodu ve boş yanıt (doğrulanmalı)';
 
-// Tek kaynak: her CLI'nin arama adları, --help'te doğrulanacak bayrakları, bağışlanan yazma önekleri ve başsız salt okunur argv'si.
-export const CLILER = dondur({
-  agy: {
-    komutlar: ['agy'],
-    beklenenBayraklar: ['-p', '--output-format', '--mode', '--print-timeout'],
-    bagislar: ['.serena/'],
-    kur: ({ sariliIstek, sn }) => ['-p', sariliIstek, '--output-format', 'json', '--mode', 'plan', '--print-timeout', `${sn}s`]
-  },
-  opencode: {
-    komutlar: ['opencode'],
-    beklenenBayraklar: ['--format', '--agent'],
-    yardimArgumanlari: ['run', '--help'],
-    bagislar: ['.serena/'],
-    kur: ({ sariliIstek }) => ['run', sariliIstek, '--format', 'json', '--agent', 'explore']
-  },
-  qodercli: {
-    komutlar: ['qodercli', 'qoder'],
-    beklenenBayraklar: ['-p'],
-    bagislar: [],
-    kur: ({ sariliIstek }) => ['-p', sariliIstek]
-  },
-  cline: {
-    komutlar: ['cline'],
-    beklenenBayraklar: ['--json', '-c', '-p', '-t'],
-    bagislar: [],
-    kur: ({ sariliIstek, dizin, sn }) => [sariliIstek, '--json', '-c', dizin, '-p', '-t', String(sn)]
-  }
-});
+// Tek kaynak: adaptörlerin ortak alanlarından türetilen CLI tablosu; arama adları, bayraklar, bağışlar ve başsız argv.
+export const CLILER = dondur(Object.fromEntries(ARACLAR.map((arac) => {
+  const adaptor = ADAPTORLER[arac];
+  return [arac, {
+    komutlar: adaptor.komutlar,
+    beklenenBayraklar: adaptor.beklenenBayraklar,
+    ...(adaptor.yardimArgumanlari ? { yardimArgumanlari: adaptor.yardimArgumanlari } : {}),
+    bagislar: adaptor.bagislar,
+    kur: adaptor.kur
+  }];
+})));
 
 // --help metni; bütün komutları ve çıkış kodlarını anlatır.
 export const KULLANIM = `cli-alt-ajan: makinede kurulu kodlama ajanı CLI'lerini (${ARACLAR.join(', ')}) başsız ve salt okunur çalıştırır; ikinci görüş becerileri kurar.
@@ -91,7 +73,7 @@ Komutlar:
   sor <arac> "<istek>" [--dizin <repo>] [--zaman-asimi <sn>] [--json]
                                                        Aracı başsız ve salt okunur çalıştırır; yanıtı, süreyi, ağaç denetimini ve kaydı döndürür.
   kur [--araclar <${ARACLAR.join('|')},…>] [--plan|--uygula] [--kok <dizin>] [--json]
-                                                       Betiği ve yalnız kurulu CLI'ler için ikinci görüş becerilerini (~/.agents/skills/<ad>/SKILL.md) + manifesti ev dizinine yazar; tek kurulu CLI otomatik, birden fazla kuruluysa --araclar seçimi (kullanıcıya sorulur); bayraksız yalnız plan; eski alt ajan tanımlarını (hash tutuyorsa) siler.
+                                                       Betiği, modülleri ve yalnız kurulu CLI'ler için ikinci görüş becerilerini (~/.agents/skills/<ad>/SKILL.md) + manifesti ev dizinine yazar; tek kurulu CLI otomatik, birden fazla kuruluysa --araclar seçimi (kullanıcıya sorulur); bayraksız yalnız plan; eski alt ajan tanımlarını (hash tutuyorsa) siler.
   kaldir [--plan|--uygula] [--kok <dizin>] [--json]    Kurulumu manifeste göre kaldırır; kullanıcının değiştirdiği dosyaya dokunmaz.
   kayit [--son <N>] [--json]                           Zaman etiketli koşu kayıtlarını listeler.
   --help                                               Bu yardımı gösterir.
@@ -219,63 +201,7 @@ export function cikitiCoz(ad, cikti = {}) {
   return okunan;
 }
 
-const CIKIT_OKUYUCULAR = Object.freeze({ agy: agyOku, opencode: opencodeOku, cline: clineOku, qodercli: qodercliOku });
-
-// agy: BOM atılır, süslü parantezle başlayan son satır zarftır; başsız izin reddi anlamlı hata, SUCCESS ve dolu response başarı, öteki her durum hatadır.
-function agyOku(cikti) {
-  const satir = cikti.stdout.replace(/^\uFEFF/, '').split(/\r?\n/).map((parca) => parca.trim()).filter((parca) => parca.startsWith('{')).pop();
-  if (satir === undefined) return ayristirilamadi('JSON zarfı bulunamadı', cikti);
-  const zarf = jsonCoz(satir);
-  if (!nesneMi(zarf)) return ayristirilamadi('JSON zarfı çözümlenemedi', cikti);
-  const reddedilen = Array.isArray(zarf.denied_actions)
-    ? zarf.denied_actions.map((eylem) => (typeof eylem === 'string' ? eylem.trim() : metinVar(eylem?.action) ? eylem.action : metinVar(eylem?.display_name) ? eylem.display_name : '')).filter(Boolean)
-    : [];
-  if (reddedilen.length > 0 || /auto-denied/i.test(cikti.stderr)) {
-    const eylem = reddedilen.length > 0 ? reddedilen.join(', ') : 'read_file';
-    return sonuc('hata', { hata: `başsız agy izin reddi (${eylem}): çalışma dizini dışındaki dosya/araç otomatik reddedildi; isteği çalışma dizini içindeki dosyalarla sınırlayın` });
-  }
-  if (zarf.status === 'SUCCESS' && metinVar(zarf.response)) return sonuc('basarili', { yanit: zarf.response.trim() });
-  return sonuc('hata', { hata: zarfHatasi(zarf) });
-}
-
-// Zarfın hatası: error.message, yoksa error'ın kendisi, o da yoksa durum adı; en çok HATA_SINIRI karakter.
-function zarfHatasi(zarf) {
-  const secilen = [zarf.error?.message, zarf.error, `status: ${String(zarf.status)}; yanıt yok`].find((aday) => hataMetni(aday) !== '');
-  return hataMetni(secilen).slice(0, HATA_SINIRI);
-}
-
-// opencode: satır satır JSON; metin taşıyan son olay alınır, hiç olay yoksa tek düz satır düz metin sayılır.
-function opencodeOku(cikti) {
-  const satirlar = cikti.stdout.split(/\r?\n/).map((parca) => parca.trim()).filter(Boolean);
-  const olaylar = satirlar.map(jsonCoz).filter((deger) => deger !== undefined);
-  const son = olaylar.filter((olay) => nesneMi(olay) && (metinVar(olay.part?.text) || metinVar(olay.text))).pop();
-  if (son) return sonuc('basarili', { yanit: (metinVar(son.part?.text) ? son.part.text : son.text).trim() });
-  if (olaylar.length === 0 && satirlar.length === 1) return sonuc('basarili', { yanit: satirlar[0], notlar: ['JSON olayı bulunamadı; düz metin alındı'] });
-  return ayristirilamadi('JSON metin olayı bulunamadı', cikti);
-}
-
-// cline: satır satır JSON; son run_result'un text alanı, yoksa son dolu text (şema canlı doğrulanmadı, not düşer).
-function clineOku(cikti) {
-  const metinler = cikti.stdout.split(/\r?\n/).map((parca) => parca.trim()).filter(Boolean).map(jsonCoz)
-    .filter((deger) => nesneMi(deger) && metinVar(deger.text));
-  const secilen = metinler.filter((nesne) => nesne.type === 'run_result').pop() ?? metinler.pop();
-  if (secilen) return sonuc('basarili', { yanit: secilen.text.trim(), notlar: [CLINE_NOTU] });
-  return ayristirilamadi('run_result ya da text satırı bulunamadı', cikti, [CLINE_NOTU]);
-}
-
-// qodercli: düz metin; başarı için çıkışın sıfır ve yanıtın dolu olması birlikte aranır.
-function qodercliOku(cikti) {
-  const notlar = [QODER_NOTU];
-  if (cikti.cikisKodu !== 0) return sonuc('hata', { hata: kuyruk(cikti.stderr) || `çıkış kodu ${String(cikti.cikisKodu)}`, notlar });
-  if (!metinVar(cikti.stdout)) return ayristirilamadi('yanıt boş', cikti, notlar);
-  return sonuc('basarili', { yanit: cikti.stdout.trim(), notlar });
-}
-
-// Ayrıştırılamayan çıktı: neden, çıkış kodu ve stderr kuyruğu (yoksa stdout kuyruğu) kullanıcıya yol gösterir.
-function ayristirilamadi(neden, cikti, notlar = []) {
-  const ayrinti = kuyruk(cikti.stderr) || kuyruk(cikti.stdout);
-  return sonuc('ayristirilamadi', { hata: `${neden} (çıkış kodu ${String(cikti.cikisKodu)})${ayrinti ? ': ' + ayrinti : ''}`, notlar });
-}
+const CIKIT_OKUYUCULAR = Object.freeze(Object.fromEntries(ARACLAR.map((arac) => [arac, ADAPTORLER[arac].oku])));
 
 // Win32 .cmd/.bat kısayolunu Node hedefi varsa doğrudan betiğe çözer; cmd tırnaklama yalnız geri düşüşte kullanılır.
 function cmdShimCoz(yol) {
@@ -403,42 +329,6 @@ async function aracDurumu(ad, kok, kosucu) {
 // Bayrağın yardım metninde başlı başına geçmesi aranır; --print-timeout içindeki -p gibi parçalar sayılmaz.
 function bayrakGecer(metin, bayrak) {
   return new RegExp(`(?<![\\w-])${bayrak.replace(REGEX_OZEL, '\\$&')}(?![\\w-])`).test(metin);
-}
-
-function sonuc(durum, { yanit = '', hata = '', notlar = [] } = {}) {
-  return { durum, yanit, hata, notlar };
-}
-
-// Hata değerini okunur dizgiye çevirir: dizgi kırpılır, Error iletisi alınır, başka değer JSON olarak yazılır.
-function hataMetni(deger) {
-  if (typeof deger === 'string') return deger.trim();
-  if (deger instanceof Error) return deger.message;
-  if (deger === undefined || deger === null) return '';
-  return JSON.stringify(deger) ?? '';
-}
-
-function kuyruk(metin) {
-  return dizgi(metin).trim().slice(-HATA_SINIRI);
-}
-
-function jsonCoz(satir) {
-  try {
-    return JSON.parse(satir);
-  } catch {
-    return undefined;
-  }
-}
-
-function metinVar(deger) {
-  return typeof deger === 'string' && deger.trim() !== '';
-}
-
-function nesneMi(deger) {
-  return deger !== null && typeof deger === 'object';
-}
-
-function dizgi(deger) {
-  return typeof deger === 'string' ? deger : '';
 }
 
 const VARSAYILAN_CIKIS = Object.freeze({
@@ -632,13 +522,17 @@ export function kayitlariListele({ kok = process.env, kayitDizini, son = 10 } = 
   });
 }
 
-// Hedef yollar: betik ve manifest ev altında .agents/agents-tr'de; beceri kanonik ~/.agents/skills/<ad>/SKILL.md dosyasındadır.
+// Hedef yollar: betik ve manifest ev altında .agents/agents-tr'de; modüller cli-alt-ajan/ altında; beceri kanonik ~/.agents/skills/<ad>/SKILL.md dosyasındadır.
 function aracHedefi(kok) {
   return path.join(evKoku(kok), '.agents', 'agents-tr', ARAC_DOSYASI_ADI);
 }
 
 function manifestHedefi(kok) {
   return path.join(evKoku(kok), '.agents', 'agents-tr', MANIFEST_ADI);
+}
+
+function modulHedefi(kok, ad) {
+  return path.join(path.dirname(aracHedefi(kok)), MODUL_KLASORU, ad);
 }
 
 function beceriHedefi(kok, arac) {
@@ -685,7 +579,38 @@ function eskiArtiklariEkle(kalemler, dosyalar) {
   }
 }
 
-// Kurulum planı: betik bayt kopyası, kurulu ve seçilen CLI'ler için ikinci görüş becerileri (~/.agents/skills/<ad>/SKILL.md) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
+// Manifestteki eski girdilerden yeni hedeflerde olmayanları plana ekler: hash tutuyorsa sil, kullanıcı değiştirmişse bırak.
+function eskiGirdileriEkle(kalemler, onceki, yeniHedefler) {
+  const eskiGirdiler = [
+    ...(onceki?.betik ? [{ hedef: onceki.betik.hedef, sha256: onceki.betik.sha256 }] : []),
+    ...(Array.isArray(onceki?.moduller) ? onceki.moduller : []),
+    ...(Array.isArray(onceki?.dosyalar) ? onceki.dosyalar : [])
+  ];
+  for (const eski of eskiGirdiler) {
+    if (!eski || !eski.hedef || yeniHedefler.has(eski.hedef)) continue;
+    let guncel;
+    try {
+      guncel = ozetVeri(fs.readFileSync(eski.hedef));
+    } catch (hata) {
+      if (hata && hata.code === 'ENOENT') continue;
+      throw hata;
+    }
+    if (eski.sha256 && guncel === eski.sha256) kalemler.push({ hedef: eski.hedef, eylem: 'sil', ozet: 'eski tanım (ikinci görüş becerisine geçildi); silinir', icerik: '' });
+    else kalemler.push({ hedef: eski.hedef, eylem: 'birak', ozet: 'eski tanım; kullanıcı değiştirmiş, silinmez', icerik: '' });
+  }
+}
+
+// Kaynak betiğin yanındaki cli-alt-ajan/*.mjs adaptörlerini hedef yollarıyla okur.
+function kaynakModuller(kaynakBetik, kok) {
+  const dizin = path.join(path.dirname(kaynakBetik), MODUL_KLASORU);
+  return fs.readdirSync(dizin).filter((ad) => ad.endsWith('.mjs')).sort().map((ad) => ({
+    ad,
+    hedef: modulHedefi(kok, ad),
+    icerik: fs.readFileSync(path.join(dizin, ad))
+  }));
+}
+
+// Kurulum planı: betik bayt kopyası, adaptör modülleri, kurulu ve seçilen CLI'ler için ikinci görüş becerileri (~/.agents/skills/<ad>/SKILL.md) ve manifest (eylemler: yaz, ayni, guncelle, sil, birak); hiçbir dosya yazılmaz.
 export function kurPlani({ kok = process.env, betikYolu, araclar } = {}) {
   // Yalnız PATH'te kurulu CLI'ler için beceri yazılır: tek kuruluysa otomatik; birden fazla kuruluysa seçim kullanıcıya sorulur (--araclar).
   const kurulu = ARACLAR.filter((arac) => aracBul(CLILER[arac].komutlar, kok).bulundu);
@@ -701,11 +626,16 @@ export function kurPlani({ kok = process.env, betikYolu, araclar } = {}) {
     const kuruluDegil = secilen.filter((arac) => !kurulu.includes(arac));
     if (kuruluDegil.length) throw new Error('kurulu olmayan araç seçildi: ' + kuruluDegil.join(', ') + '; kurulu: ' + kurulu.join(', '));
   }
-  const betik = fs.readFileSync(betikYolu || fileURLToPath(import.meta.url));
   const betikHedef = aracHedefi(kok);
+  const kaynakBetik = betikYolu || fileURLToPath(import.meta.url);
+  const betik = fs.readFileSync(kaynakBetik);
+  const moduller = kaynakModuller(kaynakBetik, kok);
   const manifestYolu = manifestHedefi(kok);
   const onceki = manifestOku(manifestYolu);
   const kalemler = [{ hedef: betikHedef, eylem: kalemDurumu(betikHedef, betik), ozet: 'araç betiği (bayt kopya)', icerik: betik }];
+  for (const modul of moduller) {
+    kalemler.push({ hedef: modul.hedef, eylem: kalemDurumu(modul.hedef, modul.icerik), ozet: `${MODUL_KLASORU}/${modul.ad} modülü (bayt kopya)`, icerik: modul.icerik });
+  }
   const dosyalar = new Map();
   for (const arac of secilen) {
     const beceri = BECERILER[arac];
@@ -714,28 +644,18 @@ export function kurPlani({ kok = process.env, betikYolu, araclar } = {}) {
     kalemler.push({ hedef, eylem: kalemDurumu(hedef, icerik), ozet: `${beceri.ad} ikinci görüş becerisi`, icerik });
     dosyalar.set(arac, { arac, hedef, sha256: ozetVeri(icerik) });
   }
-  // Yeni düzende üretilmeyen eski girdiler (ör. eski agy-alt-ajan.md alt ajan tanımı): manifestteki özeti tutuyorsa silinir, kullanıcı değiştirdiyse bırakılır.
+  // Yeni düzende üretilmeyen eski girdiler (ör. eski agy-alt-ajan.md alt ajan tanımı) plana eklenir.
   const yeniHedefler = new Set([...kalemler.map((k) => k.hedef), ...[...dosyalar.values()].map((d) => d.hedef)]);
-  const eskiGirdiler = [...(onceki?.betik ? [{ hedef: onceki.betik.hedef, sha256: onceki.betik.sha256 }] : []), ...(Array.isArray(onceki?.dosyalar) ? onceki.dosyalar : [])];
-  for (const eski of eskiGirdiler) {
-    if (!eski || !eski.hedef || yeniHedefler.has(eski.hedef)) continue;
-    let guncel;
-    try {
-      guncel = ozetVeri(fs.readFileSync(eski.hedef));
-    } catch (hata) {
-      if (hata && hata.code === 'ENOENT') continue;
-      throw hata;
-    }
-    if (eski.sha256 && guncel === eski.sha256) kalemler.push({ hedef: eski.hedef, eylem: 'sil', ozet: 'eski tanım (ikinci görüş becerisine geçildi); silinir', icerik: '' });
-    else kalemler.push({ hedef: eski.hedef, eylem: 'birak', ozet: 'eski tanım; kullanıcı değiştirmiş, silinmez', icerik: '' });
-  }
+  eskiGirdileriEkle(kalemler, onceki, yeniHedefler);
   eskiArtiklariEkle(kalemler, dosyalar);
   const yeniManifest = {
     kurulumZamani: new Date().toISOString(),
     betik: { hedef: betikHedef, sha256: ozetVeri(betik) },
+    moduller: moduller.map((modul) => ({ hedef: modul.hedef, sha256: ozetVeri(modul.icerik) })),
     dosyalar: [...dosyalar.values()]
   };
   const ayniManifest = onceki !== null && onceki.betik?.hedef === yeniManifest.betik.hedef && onceki.betik?.sha256 === yeniManifest.betik.sha256
+    && JSON.stringify(onceki.moduller || []) === JSON.stringify(yeniManifest.moduller)
     && JSON.stringify(onceki.dosyalar || []) === JSON.stringify(yeniManifest.dosyalar) && !Object.hasOwn(onceki, 'yedekler')
     && !kalemler.some((k) => k.eylem === 'sil' || k.eylem === 'birak');
   const manifestIcerik = JSON.stringify(ayniManifest ? onceki : yeniManifest, null, 2);
@@ -743,13 +663,20 @@ export function kurPlani({ kok = process.env, betikYolu, araclar } = {}) {
   return { kalemler, manifestYolu };
 }
 
-// Silinen beceri dosyasının boş kalan <ad> dizinini kaldırır; kullanıcı dosya eklemişse dokunmaz.
-function beceriDiziniTemizle(hedef) {
-  if (path.basename(hedef) !== 'SKILL.md' || path.basename(path.dirname(path.dirname(hedef))) !== 'skills') return;
-  try {
-    fs.rmdirSync(path.dirname(hedef));
-  } catch (hata) {
-    if (!hata || !['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(hata.code)) throw hata;
+// Silinen dosyaların arkasında boş kalan beceri ve modül dizinlerini kaldırır; kullanıcı dosya eklemişse dokunmaz.
+function bosDizinleriTemizle(hedefler) {
+  const adaylar = new Set();
+  for (const hedef of hedefler) {
+    const dizin = path.dirname(hedef);
+    if (path.basename(hedef) === 'SKILL.md' && path.basename(path.dirname(dizin)) === 'skills') adaylar.add(dizin);
+    if (path.basename(dizin) === MODUL_KLASORU) adaylar.add(dizin);
+  }
+  for (const dizin of [...adaylar].sort((a, b) => b.length - a.length)) {
+    try {
+      fs.rmdirSync(dizin);
+    } catch (hata) {
+      if (!hata || !['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(hata.code)) throw hata;
+    }
   }
 }
 
@@ -766,7 +693,6 @@ export function kurUygula(plan) {
     if (kalem.eylem === 'ayni' || kalem.eylem === 'birak') continue;
     if (kalem.eylem === 'sil') {
       fs.rmSync(kalem.hedef, { force: true });
-      beceriDiziniTemizle(kalem.hedef);
       silinenler.push(kalem.hedef);
       continue;
     }
@@ -780,6 +706,7 @@ export function kurUygula(plan) {
     fs.writeFileSync(plan.manifestYolu, JSON.stringify(veri, null, 2));
     if (manifestKalem.eylem !== 'ayni') yazilanlar.push(plan.manifestYolu);
   }
+  bosDizinleriTemizle(silinenler);
   return { yazilanlar, silinenler };
 }
 
@@ -793,7 +720,10 @@ function kaldirKalemi(hedef, manifest) {
   }
   let beklenen = '';
   if (manifest.betik && manifest.betik.hedef === hedef) beklenen = manifest.betik.sha256;
-  else beklenen = (Array.isArray(manifest.dosyalar) ? manifest.dosyalar : []).find((d) => d.hedef === hedef)?.sha256 || '';
+  else {
+    const kodlar = [...(Array.isArray(manifest.moduller) ? manifest.moduller : []), ...(Array.isArray(manifest.dosyalar) ? manifest.dosyalar : [])];
+    beklenen = kodlar.find((d) => d.hedef === hedef)?.sha256 || '';
+  }
   if (beklenen && guncel === beklenen) return { hedef, eylem: 'sil', neden: '' };
   return { hedef, eylem: 'birak', neden: 'kullanıcı değiştirmiş' };
 }
@@ -805,6 +735,7 @@ export function kaldirPlani({ kok = process.env } = {}) {
   if (manifest === null) return { kalemler: [], manifestYolu };
   const hedefler = [];
   if (manifest.betik?.hedef) hedefler.push(manifest.betik.hedef);
+  for (const modul of Array.isArray(manifest.moduller) ? manifest.moduller : []) if (modul.hedef) hedefler.push(modul.hedef);
   for (const dosya of Array.isArray(manifest.dosyalar) ? manifest.dosyalar : []) if (dosya.hedef) hedefler.push(dosya.hedef);
   const kalemler = hedefler.map((hedef) => kaldirKalemi(hedef, manifest));
   const kalanVar = kalemler.some((kalem) => kalem.eylem === 'birak');
@@ -818,12 +749,12 @@ export function kaldirUygula(plan) {
   for (const kalem of plan.kalemler) {
     if (kalem.eylem === 'sil') {
       fs.rmSync(kalem.hedef, { force: true });
-      beceriDiziniTemizle(kalem.hedef);
       silinenler.push(kalem.hedef);
     } else if (kalem.eylem === 'birak') {
       birakilanlar.push(kalem.hedef);
     }
   }
+  bosDizinleriTemizle(silinenler);
   return { silinenler, birakilanlar };
 }
 
