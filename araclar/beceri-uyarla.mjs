@@ -37,11 +37,15 @@ export const UYARLANAN_BECERILER = Object.freeze({
   ]),
   'sp-gorsel-tedarik': Object.freeze([
     TARAYICI_ORTAK,
-    '> **Sayfa araçları:** `new_page`/`list_pages`/`navigate_page` → `cd <araç>`; günlük açma/okuma → `ab`.'
+    '> **Sayfa araçları:** Günlük açma/okuma → `ab`; sayfa içi betik, DOM ölçümü ve ekran görüntüsü → `cd`. Sarmalayıcı ayrılmış Chrome\'u gerektiğinde başlatır; bağlı Chrome/CDP oturumu ön koşul değildir; araç yokluğu `durum` denemeden bildirilmez.'
   ]),
   'sp-google-web-ai': Object.freeze([
     TARAYICI_ORTAK,
-    '> **sp-google-web-ai eşlemesi:** Becerinin bütün tarayıcı adımları `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab ...` üzerinden yürütülür; `agent-browser`/`chrome-devtools-mcp` MCP araçları veya ham CLI çağrılmaz. Önceden bağlı Chrome/CDP oturumu gerekmez: sarmalayıcı ayrılmış Chrome\'u gerektiğinde başlatır, durumu `node ~/.agents/agents-tr/tarayici/tarayici.mjs durum` verir. Tarayıcı/CLI yokluğu `durum` ve `ab --version` denemeden bildirilmez; günlük akış `agent-browser` becerisinin `agents-tr:uyarlama` bloğundaki gibidir (`snapshot -i`, `@eN`, `click --observe`, `fill`, `press`, `wait --text`, `get text`/`read`, `batch`).'
+    '> **sp-google-web-ai eşlemesi:** Günlük tarayıcı adımları `node ~/.agents/agents-tr/tarayici/tarayici.mjs ab ...`, cerrahi DOM çıkarımı/ölçüm `cd ...` üzerinden yürütülür; `agent-browser`/`chrome-devtools-mcp` MCP araçları veya ham CLI çağrılmaz. Önceden bağlı Chrome/CDP oturumu gerekmez: sarmalayıcı ayrılmış Chrome\'u gerektiğinde başlatır, durumu `node ~/.agents/agents-tr/tarayici/tarayici.mjs durum` verir. Tarayıcı/CLI yokluğu `durum` ve `ab --version` denemeden bildirilmez; günlük akış `agent-browser` becerisinin `agents-tr:uyarlama` bloğundaki gibidir (`snapshot -i`, `@eN`, `click --observe`, `fill`, `press`, `wait --text`, `get text`/`read`, `batch`).'
+  ]),
+  'sp-video-tedarik': Object.freeze([
+    TARAYICI_ORTAK,
+    '> **Sayfa araçları:** Günlük açma/okuma → `ab`; sayfa içi betik, ağ incelemesi, DOM ölçümü → `cd`. Sarmalayıcı ayrılmış Chrome\'u gerektiğinde başlatır; bağlı Chrome/CDP oturumu ön koşul değildir; araç yokluğu `durum` denemeden bildirilmez.'
   ]),
   'ripwire-mcp': Object.freeze([
     '> **agents-tr uyarlaması (yönetilen blok):** Bu repoda ripwire\'ın resmî MCP sunucusu kayıtlı değildir; `ripwire wrap` çalıştırılmaz/önerilmez. Ajan yüzeyi `yerel-araclar` köprüsünün `ripwire` aracıdır (8 eylem); iş akışı `ripwire-*` becerileri ve `arac-rolleri.md` ile eşlenir.'

@@ -76,16 +76,28 @@ test('beceriUyarla: mevcut yönetilen bloğu günceller, çoğaltmaz; eksik bece
   assert.equal(ikinci.atlanan.length > 0, true);
 });
 
-test('beceriUyarla: sp-google-web-ai tarayıcı sarmalayıcısına bağlanır', (t) => {
+test('beceriUyarla: sp-google-web-ai, sp-gorsel-tedarik ve sp-video-tedarik tarayıcı sarmalayıcısına bağlanır', (t) => {
   const kok = beceriKoku(t);
-  beceriKur(kok, { 'sp-google-web-ai': '---\nname: sp-google-web-ai\n---\n\n# Google Web AI\n' });
+  beceriKur(kok, {
+    'sp-google-web-ai': '---\nname: sp-google-web-ai\n---\n\n# Google Web AI\n',
+    'sp-gorsel-tedarik': '---\nname: sp-gorsel-tedarik\n---\n\n# Görsel\n',
+    'sp-video-tedarik': '---\nname: sp-video-tedarik\n---\n\n# Video\n'
+  });
   const ilk = beceriUyarla({ kok });
-  assert.ok(ilk.guncellenen.some((k) => k.ad === 'sp-google-web-ai'));
-  const metin = fs.readFileSync(path.join(kok, 'sp-google-web-ai', 'SKILL.md'), 'utf8');
-  assert.ok(metin.includes('tarayici.mjs ab'));
-  assert.ok(metin.includes('Chrome/CDP oturumu gerekmez'));
-  assert.ok(metin.includes('agent-browser') && metin.includes('chrome-devtools-mcp'));
-  assert.ok(metin.includes('durum'));
+  for (const ad of ['sp-google-web-ai', 'sp-gorsel-tedarik', 'sp-video-tedarik']) {
+    assert.ok(ilk.guncellenen.some((k) => k.ad === ad), ad);
+  }
+  const google = fs.readFileSync(path.join(kok, 'sp-google-web-ai', 'SKILL.md'), 'utf8');
+  assert.ok(google.includes('tarayici.mjs ab'));
+  assert.ok(google.includes('Chrome/CDP oturumu gerekmez'));
+  assert.ok(google.includes('agent-browser') && google.includes('chrome-devtools-mcp'));
+  assert.ok(google.includes('durum'));
+  const gorsel = fs.readFileSync(path.join(kok, 'sp-gorsel-tedarik', 'SKILL.md'), 'utf8');
+  assert.ok(gorsel.includes('DOM ölçümü ve ekran görüntüsü → `cd`'));
+  assert.ok(gorsel.includes('Chrome/CDP oturumu ön koşul değildir'));
+  const video = fs.readFileSync(path.join(kok, 'sp-video-tedarik', 'SKILL.md'), 'utf8');
+  assert.ok(video.includes('ağ incelemesi, DOM ölçümü → `cd`'));
+  assert.ok(video.includes('araç yokluğu `durum` denemeden bildirilmez'));
   assert.equal(beceriDenetle({ kok }).gecerli, true);
 });
 
