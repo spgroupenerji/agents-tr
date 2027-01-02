@@ -1,14 +1,14 @@
 ---
 description: "Mobil uygulama geliştirme proje kataloğu: cihaz kontrolü ve E2E test araçları (MCP, CLI, beceri) ile mobil geliştirme beceri paketleri. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp bunu kur demek yalnız bu bölümü kurar."
-version: "v202701020234"
+version: "v202701020417"
 ---
 
 # 13. Mobil Uygulama
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0514) tek proje istemine bölüm numarası `13` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0516) tek proje istemine bölüm numarası `13` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-Kodlama ajanının mobil uygulamayı simülatör, emülatör ve gerçek cihazda açıp tıklayarak doğrulamasını sağlayan cihaz kontrolü ve E2E test araçları ile ajanın mobil yığın bilgisini tazeleyen beceri paketleri bu bölümde toplanır. Cihaz katmanı için `mobile-mcp`, `agent-device` ve `argent` arasından projeye uygun biri seçilir; `Maestro` ayrı E2E test rolüdür. Mağaza uyum ve yayın öncesi denetim araçları [14-mobil-magaza-uyum](../14-mobil-magaza-uyum/README.md) bölümündedir; web arayüzü katmanı [09-web-kodlama-ve-hareket](../09-web-kodlama-ve-hareket/README.md), tasarım kararı [08-arayuz-tasarimi](../08-arayuz-tasarimi/README.md) bölümlerindedir; bölüm linki yapıştırılmadıkça bu dizin kurulumda okunmaz.
+Kodlama ajanının mobil uygulamayı simülatör, emülatör ve gerçek cihazda açıp tıklayarak doğrulamasını sağlayan cihaz kontrolü ve E2E test araçları ile ajanın mobil yığın bilgisini tazeleyen beceri paketleri bu bölümde toplanır. Cihaz katmanı için `mobile-mcp`, `agent-device` ve `argent` arasından projeye uygun biri seçilir; `Maestro` ayrı E2E test rolüdür. Mağaza uyum ve yayın öncesi denetim araçları [14-mobil-magaza-uyum](../14-mobil-magaza-uyum/README.md) bölümündedir; web arayüzü katmanı [09-web-platform](../09-web-platform/README.md) ve [15-hareket-ve-gorsel-efekt](../15-hareket-ve-gorsel-efekt/README.md), tasarım kararı [08-arayuz-tasarimi](../08-arayuz-tasarimi/README.md) bölümlerindedir; bölüm linki yapıştırılmadıkça bu dizin kurulumda okunmaz.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |

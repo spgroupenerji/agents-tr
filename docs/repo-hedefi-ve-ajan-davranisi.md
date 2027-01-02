@@ -1,6 +1,6 @@
 ---
 description: "Reponun hedefi ve ajan davranışı — açıklama: kullanıcı tek kurulum istemini ajana verdiğinde ajan neye kavuşur; ajanı ulaştırmaya çalıştığımız hedefler; her hedefe hangi araçla, neden o araçla ve nasıl ulaşıldığı; araçların birlikte çalışma sınırları; kurulum bilgi yolu; kapanan karışıklıklar ve açık borçlar. Kaynak değil, açıklamadır; ajanların okuduğu bir kural dosyası değildir."
-version: "v202701020339"
+version: "v202701020417"
 ---
 
 # Reponun Hedefi ve Ajan Davranışı — Açıklama
@@ -37,7 +37,7 @@ Kurulumu ajan README'deki tek istemle yürütür: kalıcı klon yoksa `agents-tr
 | Araçlar | her araç upstream'inin önerdiği kurulumla: MCP girdisi, resmî kanca, beceri; zaman aşımı ve platform biçimleri tek tariften | H-02…H-07, H-09 | `01-yuklenecekler/envanter.md`, `platformlar.md`, `araclar/mcp-tarifleri.mjs` |
 | Yerel araç köprüsü | "araç var mı" kanıtını tek çağrıyla verir; ripwire ve Trail için tek ajan yüzeyi (`trail` 8 eylem: `oku`, `kontrol`, `not`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`) | H-04, H-07, H-08 | `araclar/yerel/` |
 | Doğrulayıcı, temizleyici ve ölçüm | "kuruldu"nun ölçülmesi; atık temizliği; kaldırma listesi; kapanış ölçümü | H-10 | `araclar/dogrula.mjs`, `araclar/temizle.mjs`, `araclar/olcum.mjs` |
-| İsteğe bağlı katman | opsiyonel paketler, proje katalogları, CLI alt ajan köprüsü (yalnız kullanıcı isterse) | H-11, H-12 | `02-opsiyoneller/`, `03` ve `05`–`14`, `04-cli-alt-ajanlar/` |
+| İsteğe bağlı katman | opsiyonel paketler, proje katalogları, CLI alt ajan köprüsü (yalnız kullanıcı isterse) | H-11, H-12 | `02-opsiyoneller/`, `03` ve `05`–`16`, `04-cli-alt-ajanlar/` |
 | İnsan referansı | resmî doküman bağlantıları; kurulmaz, yalnız kurulumda bağlantı bulmak için | H-01, H-02 | `dokumantasyon/` |
 
 ## 3. Ajanı ulaştırmak istediğimiz hedefler ve araçların gerekçesi
@@ -80,7 +80,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 
 - **Bilgi yolu:** Kurulumda ajan önce kendi platformunun/aracının güncel kurulum becerisine (`skill`) bakar; o yetmezse resmî dokümanı kullanır. Resmî doküman bağlantı kütüphanesi `dokumantasyon/` dizinidir: kurulmaz, değiştirilmez, taranmaz; yalnız gereken bağlantıyı bulmak için okunur.
 - **Esneklik:** `platformlar.md` ve envanterdeki komutlar donmuş reçete değildir; upstream güncellendikçe ajan güncel kurulum becerisi/resmî belgeyle kurar. Bağlayıcı olan reponun güvenlik, telemetri, mutlak yol, güncel kararlı sürüm ve kapsam sınırlarıdır (`KURULUM.md` §0, §10).
-- **Kurulum dışı dizinler:** `03`, `05`–`14` proje katalogları yalnız kullanıcı bölüm linki verip açıkça istediğinde projeye kurulur; `denenecekler/` ve `alternatifler/` referans havuzlarıdır, kurulmaz; `04-cli-alt-ajanlar/` yalnız kendi kurulum promptu yapıştırılınca eklenir.
+- **Kurulum dışı dizinler:** `03`, `05`–`16` proje katalogları yalnız kullanıcı bölüm linki verip açıkça istediğinde projeye kurulur; `denenecekler/` ve `alternatifler/` referans havuzlarıdır, kurulmaz; `04-cli-alt-ajanlar/` yalnız kendi kurulum promptu yapıştırılınca eklenir.
 - **Kontrol sınırı:** Bizim tasarım alanımız sürekli yüklenen çekirdek araçlar (`01-yuklenecekler/`, köprü, kancalar, tarayıcı) ve kurulum/doğrulama araçlarıdır. Kullanıcının proje bazlı araçları ve proje kuralları bizim kapsamımız dışındadır; yapımız onlarla çakışmaz, global kurulum onlara yazmaz.
 - **Aşırı yönlendirme sınırı:** Hedef, kritik sınır ve doğrulama ölçütü verilir; adımlar metne doldurulmaz. Sık ve alternatifsiz yollar araca kodlanır (İ-07); karar gereken yer hafif kural metniyle kalır (İ-10).
 
@@ -105,7 +105,7 @@ Her satır bir hedefi, onun için seçilen aracı, seçim gerekçesini, kullanı
 | E-13 | Doğrulama: `KURULUM.md` Aşama 5 ölçüt tablosu + yeni oturumda ajan içi doğrulama + `olcum.mjs --kapanis`. |
 | E-14 | VS Code (Copilot) matriste doğrulanmalı/referans satırıdır; otomatik yazıcı kapsamı dışındadır; silinmedi. |
 | E-15 | Belgelerde terim "repo"dur; "depo" metinlerden temizlendi (kod tanımlayıcıları ve test değişken adları hariç). |
-| E-16 | Bölüm numaraları kaydırıldı (o tarihte 05–15 güncel); başlıklar ve bağlantılar hizalı; iki basamaklı dizin biçimi denetlenir. 2027-01-02: proje bölümleri 03, 05–14; referans havuzları numarasız (E-29, E-30). |
+| E-16 | Bölüm numaraları kaydırıldı (o tarihte 05–15 güncel); başlıklar ve bağlantılar hizalı; iki basamaklı dizin biçimi denetlenir. 2027-01-02: proje bölümleri 03, 05–16; referans havuzları numarasız (E-29, E-30). |
 | E-17 | `04-cli-alt-ajanlar/` opsiyonel paketi uygulandı; 2026-12-20'de yalnız kurulu ve seçilen CLI için ayrı adlı host alt ajan tanımı yazılıyordu (`agy-alt-ajan` kurulu; `sor agy` çıkış 0, ağaç değişmedi). 2027-01-01'de host alt ajan tanımları kaldırıldı, ikinci görüş becerisi kurulumuna geçildi (E-28). |
 | E-18 | Kurulum ajanının davranış sözleşmesi tablosu bu açıklama belgesinden kaldırıldı; kurallar `KURULUM.md`'dedir. |
 | E-19 | 2026-12-20 öneri doğrulama turu: ripwire köprüsü `duzen_kontrol`, `kalite_kapi`, `silme_kontrol` eylemleriyle genişletildi (`--edit-check`, `--quality-delta`, `--safe-delete`; bayrak desteği `ripwire --help` ile denetlenir ve desteklemeyen sürümde net hata verir); `--doctor` kurulum doğrulamasına, `--scan-skills` beceri kopya öncesi taramasına eklendi. `trail note` köprüsü `touches`/`replaces` alır; `trail_find_all` ve `trail_file_api` talimata alındı; MCP grafiği otomatik tazelediği için `trail_check_freshness` zorunlu adım değildir (yalnız sapma teşhisi). |

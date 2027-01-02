@@ -1,14 +1,14 @@
 ---
 description: "Arayüz tasarımı, marka tasarım dili ve anti-slop denetim proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp bunu kur demek yalnız bu bölümü kurar."
-version: "v202701020234"
+version: "v202701020417"
 ---
 
 # 08. Arayüz Tasarımı ve Denetim
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0514) tek proje istemine bölüm numarası `08` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0516) tek proje istemine bölüm numarası `08` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-Çıktısı tarayıcıda çalışan canlı arayüz olan projelerde tasarım kararı, marka standardı (`DESIGN.md`) ve anti-slop denetimi için kullanılır. Web platformu, hareket ve canvas efektleri ortak katmanı [09-web-kodlama-ve-hareket](../09-web-kodlama-ve-hareket/README.md) grubundadır; web arayüzü projelerinde iki bölüm birlikte kurulur.
+Çıktısı tarayıcıda çalışan canlı arayüz olan projelerde tasarım kararı, marka standardı (`DESIGN.md`) ve anti-slop denetimi için kullanılır. Web platformu katmanı [09-web-platform](../09-web-platform/README.md), hareket ve görsel efekt katmanı [15-hareket-ve-gorsel-efekt](../15-hareket-ve-gorsel-efekt/README.md) grubundadır; web arayüzü projelerinde üç bölüm birlikte kurulur.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |

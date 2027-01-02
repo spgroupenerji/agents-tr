@@ -64,9 +64,9 @@
     },
     {
       "no": "09",
-      "dizin": "09-web-kodlama-ve-hareket",
-      "ad": "Web kodlama ve hareket",
-      "paket": "web-hareket",
+      "dizin": "09-web-platform",
+      "ad": "Web platformu",
+      "paket": "web-platform",
       "sonAdimlar": []
     },
     {
@@ -78,8 +78,8 @@
     },
     {
       "no": "11",
-      "dizin": "11-ucboyut-ve-simulasyon",
-      "ad": "3B ve simülasyon",
+      "dizin": "11-ucboyut-modelleme",
+      "ad": "3B modelleme ve düzenleme",
       "paket": "uc-boyut",
       "sonAdimlar": []
     },
@@ -119,6 +119,20 @@
         "`app-store-compliance` deposunun `scripts/install.sh --tool <araç>` kanca/komut kurulumu makine düzeyindedir ve paket kapsamı dışındadır; elle yapılır, ajan çalıştırmaz.",
         "`MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır: MobSF Docker/Python servisi (localhost:8000), fastlane Ruby gem (`fastlane supply --validate_only`, Play API hizmet hesabı JSON anahtarı repoya yazılmaz), Privado Docker + `install.sh` (`privado scan <dizin>` → `.privado/privado.json`); hiçbiri `.agents/skills` içine kopyalanmaz; makine düzeyi/elle kurulum adımları kullanıcıya aktarılır."
       ]
+    },
+    {
+      "no": "15",
+      "dizin": "15-hareket-ve-gorsel-efekt",
+      "ad": "Hareket ve görsel efekt",
+      "paket": "",
+      "sonAdimlar": []
+    },
+    {
+      "no": "16",
+      "dizin": "16-ucboyut-web-ve-simulasyon",
+      "ad": "3B web ve simülasyon",
+      "paket": "uc-boyut-web",
+      "sonAdimlar": []
     }
   ]
 }

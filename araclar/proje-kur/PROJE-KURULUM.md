@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğundan açık taleple projeye kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), doğrulama, manifest ve geri alma."
-version: "v202701020411"
+version: "v202701020417"
 ---
 
 # Proje Kurulum Sözleşmesi
@@ -15,7 +15,7 @@ Bu sözleşme, [proje katalogları](../../03-obsidian/README.md) içindeki bir a
 - Hedef projenin git kökü ya da kullanıcının verdiği dizindir; dışına yazılmaz.
 - Masaüstü uygulamaları makine düzeyindedir; proje içine kurulmaz.
 - 05 grubundaki bağımsız stüdyo/uygulama satırları (`OpenMontage`, `craft-anything`, `inkscape_mcp`, `rea-video`, `watermarks-remover`, `rust-anything`, `reanimate`, `CLI-Anything`, `agent-desktop`, `logo-design-skill`, `google-maps-scraper-kit`) `proje-kur` adımı değildir; her biri tek başına ayrı dizinde kurulur, `.agents/skills` içine kopyalanmaz, yalnız final çıktılar repoya verilir. Aynı gruptaki `turkish-anti-ai-skill` bir proje becerisidir; `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur.
-- 08–10 katmanlıdır: 08 tasarım kararı ve denetim, 09 web kodlama/hareket/efekt ortak web katmanı, 10 video motorları ve üretim. Web arayüzü projeleri 08 + 09, kod tabanlı video projeleri 09 + 10 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
+- 08–16 katmanlıdır: 08 tasarım kararı ve denetim, 09 web platformu, 10 video motorları ve üretim, 11 3B modelleme ve düzenleme, 15 hareket ve görsel efekt, 16 3B web ve simülasyon. Web arayüzü projeleri 08 + 09 + 15, kod tabanlı video projeleri 09 + 10 + 15 kurar; her araç tek bölümde tanımlanır, bölümlere kopyalanmaz.
 - Her proje kataloğu satırı üç sınıftan birindedir: katalog kaydı, bölüm paketi (`paketler/<paket>.json`; dosya adı paket adıdır, örn. 06 → `oyun.json`; ek paketler dâhil) ya da `katalog.json` içindeki gerekçeli `dislananlar` listesi. Sınıflandırma `araclar/dogrula.mjs` ile iki yönlü denetlenir (sınıfsız satır ve hayalet kayıt hatadır). Bölüm istemi kayıtlı satırları kurar, dışlananları gerekçesiyle atlar; katalog, dışlanan ya da bölüm/ek paket kaynağı olarak sınıflandırılmamış satır görürse kurulumu durdurup bildirir. Bölüm kayıt defteri isteğe bağlı `ekPaketler` listesi taşır; bu ek paketler `--secim <paket-adı>` ile seçilir, `hepsi` temel `paket` ve katalog kayıtlarını kurar, ek paketleri kurmaz ve tüm seçimler yalnız proje dizinine yazılır. Bölüm kayıt defteri isteğe bağlı `birlikteOlmaz` çiftleri taşır; aynı seçimde yasaklı iki paket hatayla reddedilir. Manifestinde `lisans` alanı olan paket için `kur` açık `--lisans-onayi` ister; plan lisans metnini gösterir.
 
 ## 2. Akış

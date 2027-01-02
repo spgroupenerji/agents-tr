@@ -1,0 +1,14 @@
+{
+  "paket": "uc-boyut-web",
+  "kaynaklar": [
+    {
+      "repo": "https://github.com/img2threejs/img2threejs",
+      "beceri": "img2threejs"
+    },
+    {
+      "repo": "https://github.com/elvarofficial/teardown",
+      "beceri": "teardown",
+      "uyari": "teardown bağımlılıkları beceri dizini içindeki package.json ile kurulur (npm install + playwright chromium); paket private olduğundan proje kökü npm adımı değildir ve katalog kaydı gerektirmez."
+    }
+  ]
+}

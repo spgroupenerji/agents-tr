@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202701020234"
+version: "v202701020417"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -20,8 +20,8 @@ Tek sahip: aynı sorunun, aynı verinin ve aynı olayın tek aracı olur. İkinc
 | Bellek (karar) | Trail learnings | Koda bağlı karar, çürütülen alternatif, dikkat noktası | `docs/` serbest nottur; kanıt sayılmaz |
 | Tarayıcı (günlük iş + derin teşhis) | Çift vitesli CLI: `agent-browser` (`tarayici.mjs ab`) ve `chrome-devtools` CLI + beceriler (`tarayici.mjs cd`) | Günlük iş ve normal okuma (`ab`, snapshot-öncelikli): `snapshot -i` + `@eN`, `click --observe`/`fill`/`press`, `wait`, `find`, `get text`/`read`, `batch`; ekran görüntüsü yalnız kullanıcı isterse ya da DOM gösteremiyorsa; derin teşhis ve cerrahi DOM ölçümü (`cd`): `evaluate_script`, heap snapshot karşılaştırma, dominator/retainer, performans/LCP içgörüsü, source-map'li hata ayıklama; ikisi de aynı ayrılmış Chrome'a CDP ile bağlanır; tüm platformlarda sürekli etkin CLI sarmalayıcıları, ilk araç çağrısında tembel başlatılır; bağlı sekme kapanınca sarmalayıcı yeni sekme bağlayıp komutu tekrarlar; ham `agent-browser`/`chrome-devtools` çağrılmaz | Yalnız ayrılan Chrome'un kendi profili; kişisel Chrome'a dokunulmaz; kira sahibi daemon PID'si (`ab-<pid>` / `cd-<pid>`), kapanınca kira budanır; başka kiracı varken sahipsiz kapatma reddedilir; chrome-devtools MCP girdisi yoktur; ZCode `browser-use` eklentisi kapalıdır; kurulu tarayıcı ve `ripwire-mcp` becerileri `araclar/beceri-uyarla.mjs` ile `agents-tr:uyarlama` bloğu alır; ilk tarayıcı çağrısından önce eşleşen beceri (`agent-browser` / `chrome-devtools-cli`) yüklenir; Chrome/CDP ön koşulu yoktur: sarmalayıcı ayrılmış Chrome'u ilk çağrıda tembel başlatır; tarayıcı/CLI yokluğu `tarayici.mjs durum` ve `ab --version` denemeden bildirilmez; `sp-google-web-ai` dahil tarayıcı becerileri `agents-tr:uyarlama` bloğunu alır |
 | Tasarım kararı (marka standardı) | awesome-design-md (`DESIGN.md`) | Proje `DESIGN.md` standardı | `08-arayuz-tasarimi/` kataloğunda dışlanan veri satırıdır; elle kopyalanırsa geçerli; öncelik bu satırdadır |
-| Web platformu doğruluğu | modern-web-guidance | HTML/CSS/JS API kılavuzları, güncel platform davranışı | Tasarım kararı değil; API/seçici kullanımı öncesi; `09-web-kodlama-ve-hareket/` proje grubunda, projeye kurulunca geçerli |
-| Hareket ve mikro etkileşim kararı | emilkowalski becerileri (`animate`, `apple-design`, `mobile-native`) | Easing/süre, jest/sayfa geçişleri | `impeccable` denetimi bu kararları üretmez, denetler; `09-web-kodlama-ve-hareket/` proje grubunda, projeye kurulunca geçerli |
+| Web platformu doğruluğu | modern-web-guidance | HTML/CSS/JS API kılavuzları, güncel platform davranışı | Tasarım kararı değil; API/seçici kullanımı öncesi; `09-web-platform/` proje grubunda, projeye kurulunca geçerli |
+| Hareket ve mikro etkileşim kararı | emilkowalski becerileri (`animate`, `apple-design`, `mobile-native`) | Easing/süre, jest/sayfa geçişleri | `impeccable` denetimi bu kararları üretmez, denetler; `09-web-platform/` proje grubunda, projeye kurulunca geçerli |
 | Arayüz denetimi (anti-slop) | impeccable | Üretilmiş görünümün tespiti ve cilası | Karar sahibi değil; emil + DESIGN.md karar verir; `08-arayuz-tasarimi/` proje grubunda, projeye kurulunca geçerli |
 | Kod sadeliği (yapı) | ponytail | Yapısal boyut ve bağımlılık sınırı | Davranışı değiştiren temizlik yapmaz |
 | Davranışı bozmadan temizlik | simplify-codebase | Ölü kod/tekrar konsolidasyonu | Yeni bağımlılık eklemez; ponytail'in sınırında çalışır |

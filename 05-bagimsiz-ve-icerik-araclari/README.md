@@ -1,11 +1,11 @@
 ---
 description: "Bağımsız ve içerik araçları proje kataloğu: katalog kaydı turkish-anti-ai-skill ve bağımsız stüdyo/uygulama satırları. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202701020411"
+version: "v202701020417"
 ---
 
 # 05. Bağımsız ve İçerik Araçları
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0514) tek proje istemine bölüm numarası `05` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0516) tek proje istemine bölüm numarası `05` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
 > **Kurulum katalog kaydıyla sınırlıdır; stüdyo satırları için `hepsini kur` yoktur.** `--secim hepsi` yalnız katalog kaydı `turkish-anti-ai-skill`'i kurar; `hic` hiçbir şey kurmaz, seçim verilmezse plan kullanıcıya sorar. `turkish-anti-ai-skill` bir proje becerisidir ve `proje-kur` katalog kaydıyla yalnız hedef projenin `.agents/skills/turkish-anti-ai-skill` dizinine kurulur. Diğer satırlar (bağımsız stüdyo/uygulama/araç/servis) proje `.agents/skills` dizinine kopyalanmaz; her biri kullanıcı tarafından **tek tek, ayrı dizinde bağımsız uygulama/stüdyo olarak kurulur** ve yalnız ihtiyaç anında kullanılır. Kod reposu bu araçları taşımaz; işler kendi çalışma dizininde yapılır (ör. tasarım web kodu reposu dışında, kendi tasarım dizininde), **yalnız final çıktılar repoya verilir**. Proje standardına uymayanlar (OpenMontage'ın 700+ becerisi, craft-anything'in masaüstü uygulaması) özellikle bu yüzden ayrı tutulur.

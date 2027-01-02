@@ -1,14 +1,14 @@
 ---
 description: "Mobil mağaza uyum ve yayın proje kataloğu: App Store ve Google Play inceleme uyum becerileri, APK/AAB/IPA güvenlik taraması, veri güvenliği formu ve gönderim öncesi yayın provası araçları. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp bunu kur demek yalnız bu bölümü kurar."
-version: "v202701020339"
+version: "v202701020417"
 ---
 
 # 14. Mobil Mağaza Uyum ve Yayın
 
-> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0514) tek proje istemine bölüm numarası `14` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
+> **Bu bölümü projeye kur:** [README.md](../README.md#2-proje-bölümü-03-0516) tek proje istemine bölüm numarası `14` ve seçim (`hepsi` ya da ad listesi) ile verilir; istem katalog → paket sırasını, dışlanan gerekçelerini ve durdurma kuralını taşır.
 > Sade bağlantı listesi: [linkler.md](linkler.md) · Sözleşme: [../araclar/proje-kur/PROJE-KURULUM.md](../araclar/proje-kur/PROJE-KURULUM.md)
 
-Kodlama ajanının mobil uygulamayı mağazaya göndermeden önce inceleme kuralları, güvenlik, veri güvenliği ve yayın provası açısından denetlemesini sağlayan araçlar bu bölümde toplanır: mağaza uyum becerileri projeye `mobil-magaza` paketiyle kurulur; güvenlik taraması, veri güvenliği raporu ve gönderim öncesi Play provası makine düzeyinde elle kurulan araçlardır. Cihaz kontrolü, E2E test ve mobil geliştirme becerileri [13-mobil-uygulama](../13-mobil-uygulama/README.md), web arayüzü katmanı [09-web-kodlama-ve-hareket](../09-web-kodlama-ve-hareket/README.md), tasarım kararı [08-arayuz-tasarimi](../08-arayuz-tasarimi/README.md) bölümlerindedir; bölüm linki yapıştırılmadıkça bu dizin kurulumda okunmaz.
+Kodlama ajanının mobil uygulamayı mağazaya göndermeden önce inceleme kuralları, güvenlik, veri güvenliği ve yayın provası açısından denetlemesini sağlayan araçlar bu bölümde toplanır: mağaza uyum becerileri projeye `mobil-magaza` paketiyle kurulur; güvenlik taraması, veri güvenliği raporu ve gönderim öncesi Play provası makine düzeyinde elle kurulan araçlardır. Cihaz kontrolü, E2E test ve mobil geliştirme becerileri [13-mobil-uygulama](../13-mobil-uygulama/README.md), web arayüzü katmanı [09-web-platform](../09-web-platform/README.md) ve [15-hareket-ve-gorsel-efekt](../15-hareket-ve-gorsel-efekt/README.md), tasarım kararı [08-arayuz-tasarimi](../08-arayuz-tasarimi/README.md) bölümlerindedir; bölüm linki yapıştırılmadıkça bu dizin kurulumda okunmaz.
 
 | Repo | Tür | Kapsam | Rol ve kritik sınırlar | Kurulum stratejisi | Doğrulama |
 | --- | --- | --- | --- | --- | --- |

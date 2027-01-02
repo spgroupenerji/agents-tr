@@ -92,7 +92,7 @@
     },
     {
       "ad": "motion",
-      "bolum": "09",
+      "bolum": "15",
       "repo": "https://github.com/motiondivision/motion",
       "kapsam": "proje",
       "sinir": "Proje bağımlılığı (kütüphane); telemetri: doğrulanmalı.",
@@ -308,7 +308,7 @@
         "code-to-video-cpp",
         "cpp-3d"
       ],
-      "bolum": "11",
+      "bolum": "16",
       "repo": "https://github.com/petergpt/cpp-3d-styles",
       "kapsam": "proje",
       "sinir": "MIT; beceri yaklaşık 44 MB (3.870 dosya); arama/ayıklama Python 3.9+ (ek paket yok); render için Bash, C++20 derleyici (clang++) ve FFmpeg (ffprobe + libx264) makine önkoşuludur, kayıt adımı değildir; 1,1 GB stil kütüphanesi ve filmler isteğe bağlı ayrı indirme; ağ.",
@@ -603,7 +603,7 @@
     },
     {
       "ad": "canvas-ui",
-      "bolum": "09",
+      "bolum": "15",
       "neden": "shadcn kayıt defterinden bileşen kaynağı kopyalar (npm paketi ve sürümlü spec yok; etkileşimli init ve framework seçimi ister); proje-kur adım şemasına girmez, elle kurulur.",
       "repo": "https://github.com/DavidHDev/canvas-ui"
     },
