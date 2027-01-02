@@ -412,21 +412,36 @@ function durumKurulumSatirlari(k) {
   return satirlar;
 }
 
+function kurulumUyariSatirlari(plan) {
+  const satirlar = [];
+  for (const b of (plan && plan.bilesenler) || []) {
+    if (b.yayin && b.yayin.etiketsiz) {
+      satirlar.push('Uyarı: ' + b.id + ' — kaynak depoda yayınlanmamış geliştirme commit var (baş ' + String(b.yayin.basCommit || '').slice(0, 12) + ', son etiket ' + b.yayin.etiket + '); bu oturum kaynak depoya yazmaz, o deponun kendi yayın akışı tamamlanmalı.');
+    }
+  }
+  return satirlar;
+}
+
 function planKurulumSatirlari(k) {
   const opsiyoneller = (k.opsiyoneller || []).join(', ') || 'hic';
   const satirlar = ['Kurulum planı: kur ' + k.ozet.kur + ', güncelle ' + k.ozet.guncelle + ', aynı ' + k.ozet.ayni + ', atla ' + k.ozet.atla + ', hata ' + k.ozet.hata + ' — opsiyonel: ' + opsiyoneller];
   for (const b of k.bilesenler.filter((x) => x.durum === 'hata')) satirlar.push('Kurulum hatası: ' + b.id + ' — ' + b.hata);
+  satirlar.push(...kurulumUyariSatirlari(k));
   return satirlar;
 }
 
 function kurulumRaporSatirlari(k) {
   if (k.bilesenSayisi !== undefined) return durumKurulumSatirlari(k);
+  const plan = k.plan || k;
   const satirlar = k.ozet ? planKurulumSatirlari(k) : [];
   if (!k.ozet) {
     const uygulanan = (k.uygulanan || []).filter((u) => u.islem !== 'ayni').length;
     const hatalar = k.hatalar || [];
     satirlar.push('Kurulum: ' + uygulanan + ' satır işlendi, ' + hatalar.length + ' hata — opsiyonel: ' + (((k.durum || {}).opsiyoneller || []).join(', ') || 'hic'));
     for (const h of hatalar.slice(0, 8)) satirlar.push('Kurulum hatası: ' + h.id + ' — ' + h.hata);
+    satirlar.push(...kurulumUyariSatirlari(plan));
+    const kaldirilan = [...new Set((k.uygulanan || []).flatMap((u) => (Array.isArray(u.kaldirilan) ? u.kaldirilan : [])))];
+    if (kaldirilan.length) satirlar.push('Temizlenen beceriler: ' + kaldirilan.join(', '));
   }
   if (k.tarayici && k.tarayici.durum) satirlar.push('Tarayıcı: ' + k.tarayici.durum + (k.tarayici.neden ? ' — ' + k.tarayici.neden : ''));
   return satirlar;

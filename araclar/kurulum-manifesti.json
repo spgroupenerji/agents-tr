@@ -224,6 +224,7 @@
       "opsiyonel": "sp-skills",
       "repo": "https://github.com/spgroupenerji/skills",
       "ref": "son-etiket",
+      "gelistirmeDenetimi": true,
       "tespitBeceri": ["sp-zen-dizayn"],
       "beceriler": [
         { "tip": "dizinler", "dizin": "." }

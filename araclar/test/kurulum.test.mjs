@@ -121,6 +121,51 @@ test('git etiket çözümü: kararlı en yüksek etiket ve baş commit', (t) => 
   assert.equal(bas.etiket, '');
 });
 
+test('geliştirme durumu: kaynak depo baş refi son etiketin ilerisindeyse etiketsiz sayılır', (t) => {
+  const { dizin, git } = gitDepo(t, (d, g) => {
+    yaz(path.join(d, 'a.txt'), 'bir\n');
+    g(['add', '-A']);
+    g(['commit', '-m', 'ilk']);
+    g(['tag', 'v1.0.0']);
+  });
+  const url = pathToFileURL(dizin).href;
+  assert.equal(gitRefCoz(url, 'son-etiket').etiketsiz, false);
+  yaz(path.join(dizin, 'a.txt'), 'iki\n');
+  git(['add', '-A']);
+  git(['commit', '-m', 'yayınlanmamış']);
+  const gelistirme = gitRefCoz(url, 'son-etiket');
+  assert.equal(gelistirme.etiket, 'v1.0.0');
+  assert.equal(gelistirme.etiketsiz, true);
+  assert.notEqual(gelistirme.basCommit, gelistirme.commit);
+});
+
+test('skill-git geliştirme durumu: kurulu etiket güncel olsa da kaynak depo baş ref ilerideyse plan uyarı taşır', async (t) => {
+  const repo = gitDepo(t, (d, g) => {
+    yaz(path.join(d, 'skills', 'deneme', 'SKILL.md'), '# deneme\n');
+    g(['add', '-A']);
+    g(['commit', '-m', 'v1']);
+    g(['tag', 'v202612260001']);
+  });
+  const manifest = {
+    surum: 1, opsiyoneller: [],
+    tarayici: { ayarYolu: ['.agents', 'tarayici.json'], varsayilanPortlar: { alt: 9222, ust: 9228 }, arkaPlanSekmeleri: true },
+    bilesenler: [{ id: 'g', ad: 'G', tur: 'skill-git', kapsam: 'cekirdek', repo: pathToFileURL(repo.dizin).href, ref: 'son-etiket', gelistirmeDenetimi: true, beceriler: [{ tip: 'dizinler', dizin: 'skills' }] }]
+  };
+  const ev = gecici(t);
+  const kok = path.join(ev, '.agents', 'agents-tr');
+  const ilk = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'hic' });
+  assert.equal(ilk.basarili, true, JSON.stringify(ilk.hatalar));
+  yaz(path.join(repo.dizin, 'skills', 'deneme', 'yeni.md'), 'yeni\n');
+  repo.git(['add', '-A']);
+  repo.git(['commit', '-m', 'yayınlanmamış']);
+  const plan = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'hic', kuruCalisma: true });
+  const g = plan.bilesenler.find((b) => b.id === 'g');
+  assert.equal(g.durum, 'ayni');
+  assert.equal(g.yayin.etiketsiz, true);
+  assert.match(g.yayin.basCommit, /^[0-9a-f]{40}$/);
+  assert.notEqual(g.yayin.basCommit, g.yayin.etiketCommit);
+});
+
 test('release hedef yolu işletim sistemine göre çözülür', () => {
   const manifest = manifestOku();
   const ripwire = manifest.bilesenler.find((b) => b.id === 'ripwire');

@@ -223,7 +223,7 @@ export function tekKokDizin(dizin) {
   return dizin;
 }
 
-export function gitEtiketleri(repo, { env = process.env } = {}) {
+export function gitEtiketKayitlari(repo, { env = process.env } = {}) {
   const sonuc = gitCalistir(['ls-remote', '--tags', '--refs', repo], { env });
   if (sonuc.kod !== 0) throw new Error('Depo etiketleri okunamadı (' + repo + '): ' + (sonuc.hata || sonuc.cikti));
   const etiketler = new Map();
@@ -233,23 +233,35 @@ export function gitEtiketleri(repo, { env = process.env } = {}) {
     if (!commit || !ad || !kararliSurumMu(ad)) continue;
     etiketler.set(ad, commit);
   }
-  return [...etiketler.keys()].sort(surumKarsilastir).reverse();
+  return [...etiketler.entries()]
+    .map(([etiket, commit]) => ({ etiket, commit }))
+    .sort((a, b) => surumKarsilastir(a.etiket, b.etiket))
+    .reverse();
 }
 
-export function gitRefCoz(repo, ref, { env = process.env } = {}) {
-  if (ref !== 'varsayilan') {
-    const etiketler = (() => {
-      try { return gitEtiketleri(repo, { env }); } catch { return []; }
-    })();
-    if (etiketler.length) {
-      const etiket = etiketler[0];
-      return { etiket, commit: '', etiketler };
-    }
-  }
+export function gitEtiketleri(repo, { env = process.env } = {}) {
+  return gitEtiketKayitlari(repo, { env }).map((kayit) => kayit.etiket);
+}
+
+function gitBasCommit(repo, { env = process.env } = {}) {
   const sonuc = komutBasarili(gitCalistir(['ls-remote', repo, 'HEAD'], { env }), 'Depo baş refi okunamadı (' + repo + ')');
   const commit = (sonuc.cikti.split(/\s+/)[0] || '');
   if (!commit) throw new Error('Depo baş refi çözülemedi: ' + repo);
-  return { etiket: '', commit, etiketler: [] };
+  return commit;
+}
+
+export function gitRefCoz(repo, ref, { env = process.env, basDenetle = true } = {}) {
+  if (ref !== 'varsayilan') {
+    let kayitlar = [];
+    try { kayitlar = gitEtiketKayitlari(repo, { env }); } catch { kayitlar = []; }
+    if (kayitlar.length) {
+      const son = kayitlar[0];
+      const basCommit = basDenetle ? gitBasCommit(repo, { env }) : '';
+      return { etiket: son.etiket, commit: son.commit, etiketler: kayitlar.map((kayit) => kayit.etiket), basCommit, etiketsiz: Boolean(basDenetle && basCommit !== son.commit) };
+    }
+  }
+  const commit = gitBasCommit(repo, { env });
+  return { etiket: '', commit, etiketler: [], basCommit: commit, etiketsiz: false };
 }
 
 export function gitKlonla({ repo, ref = '', hedef, env = process.env }) {

@@ -45,6 +45,7 @@ export function manifestDogrula(veri) {
     if (b.tur === 'uv' && (!b.paket || !b.spec)) hatalar.push('uv paketi/spec eksik: ' + b.id);
     if (b.tur === 'release' && (!b.repo || !b.varliklar || !b.sha256)) hatalar.push('release repo/varliklar/sha256 eksik: ' + b.id);
     if (b.tur === 'skill-git' && (!b.repo || !b.ref || !Array.isArray(b.beceriler) || !b.beceriler.length)) hatalar.push('skill-git repo/ref/beceriler eksik: ' + b.id);
+    if (b.gelistirmeDenetimi !== undefined && typeof b.gelistirmeDenetimi !== 'boolean') hatalar.push('gelistirmeDenetimi boolean olmalı: ' + b.id);
     if (JSON.stringify(b).includes('@latest')) hatalar.push('Yüzen @latest yasak: ' + b.id);
   }
   for (const opsiyon of opsiyoneller) for (const b of opsiyon.bilesenler || []) if (!idler.has(b)) hatalar.push('Opsiyonel ' + opsiyon.id + ' bilinmeyen bileşen: ' + b);
@@ -300,8 +301,11 @@ export async function hedefleriCoz({ manifest, secim = [], os = process.platform
         if (!bulunan) throw new Error('Uygun release varlığı bulunamadı: ' + b.repo + ' (' + os + '-' + arch + ')');
         hedefler[b.id] = { durum: 'hedef', ...bulunan };
       } else if (b.tur === 'skill-git') {
-        const ref = await gitRefCoz(b.repo, b.ref, { env });
-        hedefler[b.id] = { durum: 'hedef', etiket: ref.etiket, commit: ref.commit, surum: ref.etiket || ref.commit.slice(0, 12) };
+        const ref = await gitRefCoz(b.repo, b.ref, { env, basDenetle: b.gelistirmeDenetimi === true });
+        hedefler[b.id] = {
+          durum: 'hedef', etiket: ref.etiket, commit: ref.commit, surum: ref.etiket || ref.commit.slice(0, 12),
+          ...(b.gelistirmeDenetimi === true && ref.etiket ? { yayin: { etiket: ref.etiket, etiketCommit: ref.commit || '', basCommit: ref.basCommit || '', etiketsiz: ref.etiketsiz === true } } : {})
+        };
       }
     } catch (hata) {
       hedefler[b.id] = { durum: 'hata', hata: hataMesaji(hata) };
@@ -316,10 +320,11 @@ function durumHesabi(b, hedef, kurulu, durum) {
   if (b.tur === 'skill-git') {
     const adlar = kayit && Array.isArray(kayit.beceriler) ? kayit.beceriler : [];
     const beceriVar = adlar.length > 0 && beceriHedefleriVarMi(kurulu.beceriKok, adlar);
-    if (!kayit) return { durum: 'kur', kurulu: '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: true, not: 'ilk kurulum' };
+    const yayin = hedef.yayin ? { yayin: hedef.yayin } : {};
+    if (!kayit) return { durum: 'kur', kurulu: '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: true, not: 'ilk kurulum', ...yayin };
     const ayniEtiket = hedef.etiket ? kayit.etiket === hedef.etiket : kayit.commit === hedef.commit;
-    if (beceriVar && ayniEtiket) return { durum: 'ayni', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: false };
-    return { durum: 'guncelle', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: !beceriVar };
+    if (beceriVar && ayniEtiket) return { durum: 'ayni', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: false, ...yayin };
+    return { durum: 'guncelle', kurulu: kayit.etiket || kayit.commit || '', hedef: hedef.etiket || hedef.commit || '', etiket: hedef.etiket, beceriEksik: !beceriVar, ...yayin };
   }
   const npmMi = b.tur === 'npm';
   const releaseMi = b.tur === 'release';
