@@ -1,6 +1,6 @@
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701020339"
+version: "v202701020411"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -338,7 +338,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701020339 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701020411 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -362,8 +362,8 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`04-cli-alt-ajanlar/`](04-cli-alt-ajanlar/) | v202701020152 | CLI alt ajanları: makinede kurulu kodlama ajanı CLI'lerini (Antigravity, OpenCode, Qoder, Cline) ana ajan adına normal tam kapasiteli ajan olarak başsız çalıştırma; tek betik (`durum`, `calistir`, `kur`, `kaldir`), tek `cli-alt-ajan` becerisi (en az bir CLI kuruluysa), isteğe bağlı `--salt-okunur` kipi, ana ajanın sınır bloğu; eski per-CLI beceriler, modüller ve host alt ajan tanımları hash tutuyorsa silinir; opsiyonel paket, kendi kurulum promptuyla |
 | [`03-obsidian/`](03-obsidian/) | v202701020234 | Obsidian ve ajan ikinci beyni proje kataloğu: 4 seçili beceri (`02-opsiyoneller` kapsamında global), ikinci beyin okuma-yazma sözleşmesi (kritik noktaları tek satır kaydetme, çıktı öncesi kasa okuma, oturum başı dengeli bağlam), proje kancası (SessionStart/UserPromptSubmit/PreInvocation; veri sınırı, bayat uyarısı, medya/teklif-yazışma/platform bölümleri, oturum önbelleği), güvenli `--kaydet/--baslat/--ara/--istem-stdin/--durum/--ayarla` CLI bayrakları, ayar katmanları (`proje.json` + `yerel.json`), `.gitignore` şablonu ve yönetilen AGENTS.md kuralı; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur |
 | [`03-obsidian/linkler.md`](03-obsidian/linkler.md) | v202612171645 | Obsidian becerileri bağlantı listesi |
-| [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202701020339 | Bağımsız ve içerik araçları proje kataloğu: katalog kaydı `turkish-anti-ai-skill` ve bağımsız stüdyo/uygulama satırları; `hepsi` yalnız katalog kaydını kurar, stüdyo satırları makine düzeyinde tek tek açık istekle kurulur |
-| [`05-bagimsiz-ve-icerik-araclari/linkler.md`](05-bagimsiz-ve-icerik-araclari/linkler.md) | v202612180436 | Bağımsız ve içerik araçları bağlantı listesi |
+| [`05-bagimsiz-ve-icerik-araclari/`](05-bagimsiz-ve-icerik-araclari/) | v202701020411 | Bağımsız ve içerik araçları proje kataloğu: katalog kaydı `turkish-anti-ai-skill` ve bağımsız stüdyo/uygulama satırları; `hepsi` yalnız katalog kaydını kurar, stüdyo satırları makine düzeyinde tek tek açık istekle kurulur |
+| [`05-bagimsiz-ve-icerik-araclari/linkler.md`](05-bagimsiz-ve-icerik-araclari/linkler.md) | v202701020411 | Bağımsız ve içerik araçları bağlantı listesi |
 | [`06-oyun-gelistirme/`](06-oyun-gelistirme/) | v202701020247 | Oyun geliştirme proje kataloğu: çekirdek + motor seçimli paketler, kütüphane/araç dışlananları |
 | [`06-oyun-gelistirme/linkler.md`](06-oyun-gelistirme/linkler.md) | v202701020247 | Oyun geliştirme bağlantı listesi |
 | [`07-tersine-muhendislik/`](07-tersine-muhendislik/) | v202701020234 | Tersine mühendislik proje kataloğu |
@@ -382,7 +382,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`13-mobil-uygulama/linkler.md`](13-mobil-uygulama/linkler.md) | v202701020234 | Mobil uygulama proje bağlantı listesi |
 | [`14-mobil-magaza-uyum/`](14-mobil-magaza-uyum/) | v202701020339 | Mobil mağaza uyum ve yayın proje kataloğu: mağaza inceleme uyum becerileri, güvenlik taraması, veri güvenliği ve yayın provası araçları; bölüm linki yapıştırılınca yalnız bu bölüm projeye kurulur; 01 kurulumunda içerik okunmaz |
 | [`14-mobil-magaza-uyum/linkler.md`](14-mobil-magaza-uyum/linkler.md) | v202701020234 | Mobil mağaza uyum ve yayın proje bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202701020339 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202701020411 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202701020339 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri, motor-seçimli ek paketler ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`denenecekler/`](denenecekler/) | v202701020234 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar, mobil uygulama adayları ve oyun geliştirme adayları; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`denenecekler/linkler.md`](denenecekler/linkler.md) | v202701020234 | Aynı havuzun bağlantı listesi |

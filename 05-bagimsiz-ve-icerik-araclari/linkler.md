@@ -1,6 +1,6 @@
 ---
 description: "Bağımsız ve içerik araçları proje kataloğu. Sade bağlantı listesi; açıklamalı belge README.md dosyasındadır."
-version: "v202612180436"
+version: "v202701020411"
 ---
 
 # Bağlantılar
@@ -15,3 +15,7 @@ version: "v202612180436"
 - https://github.com/yucezerey/turkish-anti-ai-skill
 - https://github.com/erkamyaman/rust-anything
 - https://github.com/NiazMorshed2007/reanimate
+- https://github.com/HKUDS/CLI-Anything
+- https://github.com/vercel-labs/agent-desktop
+- https://github.com/kaankiziltug/logo-design-skill
+- https://github.com/Mahanaicoach/google-maps-scraper-kit

@@ -620,6 +620,30 @@
       "repo": "https://github.com/NiazMorshed2007/reanimate"
     },
     {
+      "ad": "cli-anything",
+      "bolum": "05",
+      "neden": "Makine düzeyi Python CLI-Hub ve ajan eklentisi/becerisi; harness üretir, kendi ajan yapılandırmasını ayrı kurar, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/HKUDS/CLI-Anything"
+    },
+    {
+      "ad": "agent-desktop",
+      "bolum": "05",
+      "neden": "Makine düzeyi npm CLI + MCP + beceri; işletim sistemi erişilebilirlik izni ve global kurulum ister, proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/vercel-labs/agent-desktop"
+    },
+    {
+      "ad": "logo-design-skill",
+      "bolum": "05",
+      "neden": "Agent Skill ve Python araçları; makine düzeyinde beceri klasörü kopyası ya da plugin marketiyle kurulur, proje .agents/skills içine kopyalanmaz ve proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/kaankiziltug/logo-design-skill"
+    },
+    {
+      "ad": "google-maps-scraper-kit",
+      "bolum": "05",
+      "neden": "Yerel motor + Python CLI + beceri; Chrome/Chrome for Testing ve makine düzeyi klon ister, AGPL-3.0, proje-kur adım şemasına girmez.",
+      "repo": "https://github.com/Mahanaicoach/google-maps-scraper-kit"
+    },
+    {
       "ad": "mobile-mcp",
       "bolum": "13",
       "neden": "Node MCP sunucusu (`@mobilenext/mobile-mcp`); proje-kur `mcp` adımı mutlak komut ya da venv ister, npx/yerel node_modules girişi şema kapsamında değildir; MCP istemcisine sürüm pinli `npx -y` girdisiyle elle eklenir.",
