@@ -376,7 +376,7 @@ test('kapanisMetni: araç tablosunu, toplamı ve sapma uyarılarını verir', ()
     compaction: { toplam: 0 }
   });
   assert.match(metin, /KAPANIŞ ÖLÇÜMÜ/);
-  assert.match(metin, /1\. NASIL GELDİM/);
+  assert.doesNotMatch(metin, /NASIL GELDİM/);
   assert.match(metin, /\| Araç \| Çağrı \| Tespit \|/);
   assert.match(metin, /\| serena \| 0 \| görev aracı; çağrılmadı \|/);
   assert.match(metin, /\| ripwire\/trail \(köprü\) \| 0 \| \*\*kaçırıldı\*\* \|/);
@@ -415,6 +415,23 @@ test('kapanisMetni: tablo dışı araçları Diğer satırında toplar', () => {
   assert.doesNotMatch(metin, /Uyarı:.*compaction/);
 });
 
+test('kapanisMetni: Toplam satır toplamından hesaplanır, Diğer adlarını eksiksiz listeler', () => {
+  const metin = kapanisMetni({ id: 'sess_t' }, {
+    araclar: {
+      Bash: { cagri: 1, hata: 0 },
+      'mcp__a__x': { cagri: 2, hata: 0 },
+      'mcp__b__y': { cagri: 3, hata: 0 },
+      'mcp__c__z': { cagri: 4, hata: 0 },
+      'mcp__d__w': { cagri: 1, hata: 0 }
+    },
+    bash: { toplam: 1, okuma: 0, arama: 0 },
+    token: { turn: 1, modelIstegi: 2, aracCagrisi: 99, girdi: 100, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\*\*Toplam:\*\* 11 araç çağrısı/);
+  assert.match(metin, /\| Diğer \| 10 \| mcp__c__z 4, mcp__b__y 3, mcp__a__x 2, mcp__d__w 1 \|/);
+});
+
 
 test('kapanisMetni: kod değişikliği bilinmiyorken köprü sapma sayılmaz ve kapsam yazılır', () => {
   const metin = kapanisMetni({ id: 'sess_b' }, {
@@ -444,6 +461,18 @@ test('kapanisMetni: trail ve ripwire çağrıları Diğer satırında yeniden sa
   });
   assert.match(metin, /\| ripwire\/trail \(köprü\) \| 3 \|/);
   assert.doesNotMatch(metin, /\| Diğer \|/);
+});
+
+test('kapanisMetni: ripwire adı köprü satırında sayılır, tablo toplamı tutarlı kalır', () => {
+  const metin = kapanisMetni({ id: 'sess_r' }, {
+    araclar: { ripwire: { cagri: 2, hata: 0 }, Bash: { cagri: 1, hata: 0 } },
+    bash: { toplam: 1, okuma: 0, arama: 0 },
+    token: { turn: 1, modelIstegi: 1, aracCagrisi: 99, girdi: 0, cacheOkuma: 0 },
+    compaction: { toplam: 0 }
+  });
+  assert.match(metin, /\| ripwire\/trail \(köprü\) \| 2 \|/);
+  assert.match(metin, /\*\*Toplam:\*\* 3 araç çağrısı/);
+  assert.doesNotMatch(metin, /Uyarı:.*köprü/);
 });
 
 test('raporMetni: platform özetlerini tek metinde birleştirir', () => {

@@ -20,22 +20,119 @@ export const BOLUMLER = Object.freeze([
 ]);
 const TABLO_BASLIGI = 'araç|çağrı|tespit';
 const TOPLAM_SATIRI = /^\|\s*\*{0,2}toplam\*{0,2}\s*\|/i;
+const TOPLAM_BASLANGICI = /^\*{0,2}toplam\b/i;
+const TOPLAM_METNI = /^\*{0,2}toplam\*{0,2}\s*:?\s*\*{0,2}\s*(\d+)/i;
 const HEDEF_YANITI = /^[^a-zçğıöşü]*hedef bitti mi\??[^a-zçğıöşü]*(evet|kısmen|hayır)\b/i;
+export const KURULUM_BOLUMU = 'araç/kurulum';
+const FIRSAT_ANAHTARI = 'fırsat';
 
 function kucult(metin) {
   return String(metin || '').toLowerCase();
 }
 
+function baslikTemizle(satir) {
+  return satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+}
+
+function hucreler(satir) {
+  return satir.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((h) => h.trim().replace(/\*/g, '').toLowerCase());
+}
+
+function ayracSatiriMi(satir) {
+  return satir.trim().startsWith('|') && hucreler(satir).every((h) => /^:?-+:?$/.test(h));
+}
+
+function listeOnusuz(satir) {
+  return satir.trim().replace(/^(?:[-*+]\s+)+/, '');
+}
+
+function toplamSatiriMi(satir) {
+  const t = satir.trim();
+  if (t.startsWith('|')) return TOPLAM_SATIRI.test(t);
+  return TOPLAM_BASLANGICI.test(listeOnusuz(satir));
+}
+
+function toplamSayisi(satir) {
+  const t = listeOnusuz(satir);
+  if (t.startsWith('|')) {
+    for (const c of hucreler(t).slice(1)) {
+      const m = c.match(/\d+/);
+      if (m) return Number(m[0]);
+    }
+    return null;
+  }
+  const m = t.match(TOPLAM_METNI);
+  return m ? Number(m[1]) : null;
+}
+
+function digerDokumuToplami(tespit) {
+  const parcalar = String(tespit || '').split(/[;,]\s*/).map((p) => p.trim()).filter(Boolean);
+  if (!parcalar.length) return null;
+  let toplam = 0;
+  for (const p of parcalar) {
+    const m = p.match(/^(.+?)\s+\(?(\d+)\)?$/);
+    if (!m) return null;
+    toplam += Number(m[2]);
+  }
+  return toplam;
+}
+
+function raporOncesiSatirTuru(satir) {
+  const t = satir.trim();
+  if (!t) return 'bos';
+  if (baslikTemizle(satir).startsWith('uyarı')) return 'yardimci';
+  if (toplamSatiriMi(satir)) return 'toplam';
+  if (!t.startsWith('|')) return 'diger';
+  return ayracSatiriMi(satir) ? 'ayrac' : 'tablo';
+}
+
+function ustTabloBul(satirlar, bas) {
+  let j = bas - 1;
+  let enUst = bas;
+  let tabloVar = false;
+  let toplamVar = false;
+  let tabloBasligi = null;
+  while (j >= 0) {
+    const tur = raporOncesiSatirTuru(satirlar[j]);
+    if (tur === 'bos' || tur === 'yardimci') { j--; continue; }
+    if (tur === 'toplam') { toplamVar = true; enUst = j; j--; continue; }
+    if (tur === 'diger') {
+      if (toplamVar && j - 1 >= 0 && satirlar[j - 1].trim().startsWith('|')) { j--; continue; }
+      break;
+    }
+    tabloVar = true;
+    enUst = j;
+    if (tur === 'tablo') { j--; continue; }
+    if (j - 1 >= 0 && satirlar[j - 1].trim().startsWith('|')) {
+      tabloBasligi = hucreler(satirlar[j - 1]).join('|');
+      enUst = j - 1;
+      j -= 2;
+    } else {
+      j--;
+    }
+    break;
+  }
+  if (tabloVar && tabloBasligi !== null && (toplamVar || tabloBasligi === TABLO_BASLIGI)) return enUst;
+  return bas;
+}
+
+function blokBaslangici(satirlar, bas) {
+  let j = bas - 1;
+  while (j >= 0 && !satirlar[j].trim()) j--;
+  if (j >= 0 && baslikTemizle(satirlar[j]).startsWith(KURULUM_BOLUMU)) return ustTabloBul(satirlar, j);
+  return ustTabloBul(satirlar, bas);
+}
+
 // Kapanış bloğu, rapor başlıkları arasında yalnız ölçüm tablosu/boş/toplam satırı bulunan son bölümden başlar; önceki analiz gövdesi sayım dışı kalır.
 function raporSatiriMi(satir) {
   const t = satir.trim();
-  return !t || t.startsWith('|') || /^\*{0,2}toplam\b/i.test(t);
+  return !t || t.startsWith('|') || toplamSatiriMi(satir) || baslikTemizle(t).startsWith(KURULUM_BOLUMU);
 }
 function kapanisBloguMetni(metin) {
   const satirlar = String(metin || '').split(/\r?\n/);
   const basliklar = [];
   for (let i = 0; i < satirlar.length; i++) {
-    const temiz = satirlar[i].trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+    const temiz = baslikTemizle(satirlar[i]);
     const anahtar = BOLUMLER.find((b) => temiz.startsWith(b));
     if (anahtar) basliklar.push({ i, anahtar });
   }
@@ -54,9 +151,9 @@ function kapanisBloguMetni(metin) {
       if (!aralikRaporMu(basliklar[j].i + 1, bas)) break;
       bas = basliklar[j].i;
     }
+    bas = blokBaslangici(satirlar, bas);
     return satirlar.slice(bas).join('\n');
   }
-  // Geçerli "nasıl geldim" başlığı yoksa son rapor kümesini topla; önceki gövdedeki başlık rapora katılmaz.
   let bas = basliklar[basliklar.length - 1].i;
   for (let k = basliklar.length - 1; k > 0; k--) {
     if (!aralikRaporMu(basliklar[k - 1].i + 1, bas)) break;
@@ -71,32 +168,51 @@ export function saySatir(metin) {
     const t = satir.trim();
     if (!t) return false;
     if (t.startsWith('|')) return false;
-    if (/^\*{0,2}toplam\b/i.test(t)) return false;
+    if (toplamSatiriMi(t)) return false;
     return true;
   }).length;
+}
+
+function tabloVeriSatiriCoz(satir) {
+  const h = hucreler(satir);
+  const cagriSayisi = [...(h[1] || '').matchAll(/\d+/g)].reduce((t, m) => t + Number(m[0]), 0);
+  const diger = (h[0] || '') === 'diğer' ? { cagri: cagriSayisi, tespitToplami: digerDokumuToplami(h[2] || '') } : null;
+  return { cagriSayisi, diger };
+}
+
+function toplamMetniBul(satirlar, i) {
+  const sonraki = i < satirlar.length && !satirlar[i].trim() ? i + 1 : i;
+  if (sonraki >= satirlar.length || !toplamSatiriMi(satirlar[sonraki])) return null;
+  return satirlar[sonraki].trim();
 }
 
 // Tabloyu başlığından bağımsız bulur (başlık + ayraç satırı); başlığı, veri satırlarını ve altındaki toplam satırını denetler; tablo yoksa rapor geçerlidir.
 export function tabloDenetle(metin) {
   const satirlar = kapanisBloguMetni(metin).split(/\r?\n/);
-  const hucreler = (satir) => satir.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((h) => h.trim().replace(/\*/g, '').toLowerCase());
-  const bas = satirlar.findIndex((satir, i) => i + 1 < satirlar.length && satir.trim().startsWith('|')
-    && hucreler(satirlar[i + 1]).every((h) => /^:?-+:?$/.test(h)));
-  if (bas < 0) return { var: false, toplam: false, satir: 0, baslik: false };
-  const baslik = hucreler(satirlar[bas]).join('|') === TABLO_BASLIGI;
+  const bas = satirlar.findIndex((satir, i) => i + 1 < satirlar.length && satir.trim().startsWith('|') && ayracSatiriMi(satirlar[i + 1]));
+  if (bas < 0) return { var: false, toplam: false, satir: 0, baslik: false, ilkSatir: false, satirToplami: 0, toplamCagri: null, diger: null };
   let toplam = false;
   let veri = 0;
+  let satirToplami = 0;
+  let diger = null;
+  let toplamSatiri = null;
   let i = bas + 2;
   for (; i < satirlar.length; i++) {
     const s = satirlar[i].trim();
     if (!s.startsWith('|')) break;
-    if (TOPLAM_SATIRI.test(s)) { toplam = true; break; }
+    if (TOPLAM_SATIRI.test(s)) { toplam = true; toplamSatiri = s; break; }
     veri++;
+    const cozum = tabloVeriSatiriCoz(s);
+    satirToplami += cozum.cagriSayisi;
+    if (cozum.diger) diger = cozum.diger;
   }
-  // GFM uyumu: tablo bitişi ile toplam satırı arasında en fazla bir boş satır kabul edilir.
-  const sonraki = i < satirlar.length && !satirlar[i].trim() ? i + 1 : i;
-  if (!toplam && sonraki < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[sonraki].trim())) toplam = true;
-  return { var: true, toplam, satir: veri, baslik };
+  if (!toplam) {
+    toplamSatiri = toplamMetniBul(satirlar, i);
+    toplam = toplamSatiri !== null;
+  }
+  const baslik = hucreler(satirlar[bas]).join('|') === TABLO_BASLIGI;
+  const ilkSatir = satirlar.findIndex((s) => s.trim()) === bas;
+  return { var: true, toplam, satir: veri, baslik, ilkSatir, satirToplami, toplamCagri: toplamSatiri ? toplamSayisi(toplamSatiri) : null, diger };
 }
 
 // Bölüm başlığı satır başında mı: satır içi kalın başlık §2.8 biçimine uymaz.
@@ -107,38 +223,63 @@ export function baslikSatirBasinda(metin, anahtarlar) {
   });
 }
 
-// Son model raporunu dört bölümün varlığı, sırası, tablo toplamı ve satır sınırıyla denetler.
+function bolumKonumlari(satirlar, kucuk) {
+  const konum = (anahtar) => satirlar.findIndex((satir) => baslikTemizle(satir).startsWith(anahtar));
+  const nedenler = [];
+  const konumlar = [];
+  for (const tr of BOLUMLER) {
+    const k = konum(tr);
+    if (k >= 0) { konumlar.push(k); continue; }
+    if (!kucuk.includes(tr)) { nedenler.push('eksik bölüm: ' + tr); continue; }
+    nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+    konumlar.push(satirlar.findIndex((satir) => kucult(satir).includes(tr)));
+  }
+  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k < konumlar[i - 1])) nedenler.push('bölüm sırası yanlış');
+  return { konum, nedenler };
+}
+
+function firsatSiraNedenleri(satirlar, sizdenKonum) {
+  const firsatKonumlari = satirlar.map((s, i) => (baslikTemizle(s).startsWith(FIRSAT_ANAHTARI) ? i : -1)).filter((i) => i >= 0);
+  if (sizdenKonum >= 0 && firsatKonumlari.some((i) => i < sizdenKonum)) return ['bölüm sırası yanlış: fırsat satırları sizden beklenen sonrasında olmalı'];
+  return [];
+}
+
+function tabloNedenleri(tablo) {
+  if (!tablo.var) return [];
+  const nedenler = [];
+  if (!tablo.baslik) nedenler.push('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil');
+  if (!tablo.ilkSatir) nedenler.push('ölçüm tablosu raporun ilk satırı değil');
+  if (!tablo.toplam) nedenler.push('ölçüm tablosunda toplam satırı yok');
+  if (tablo.toplam && tablo.toplamCagri === null) nedenler.push('Toplam satırında araç çağrısı sayısı yok');
+  if (tablo.toplam && tablo.toplamCagri !== null && tablo.satirToplami !== tablo.toplamCagri) {
+    nedenler.push('ölçüm tablosu satır toplamı ' + tablo.satirToplami + ', Toplam ' + tablo.toplamCagri + ' uyuşmuyor');
+  }
+  if (tablo.diger && tablo.diger.cagri > 0 && tablo.diger.tespitToplami === null) nedenler.push('Diğer satırı araç dökümü yok');
+  if (tablo.diger && tablo.diger.tespitToplami !== null && tablo.diger.tespitToplami !== tablo.diger.cagri) {
+    nedenler.push('Diğer satırı toplamı ' + tablo.diger.tespitToplami + ', satır çağrısı ' + tablo.diger.cagri + ' uyuşmuyor');
+  }
+  if (tablo.satir > TABLO_SATIR_SINIRI) nedenler.push('ölçüm tablosu ' + TABLO_SATIR_SINIRI + ' satırı aşıyor');
+  return nedenler;
+}
+
+// Son model raporunu ölçüm tablosu (ilk satır), araç/kurulum, dört bölüm, satır toplamı ve satır sınırıyla denetler.
 export function raporDenetle(metin) {
   const blok = kapanisBloguMetni(metin);
   const kucuk = kucult(blok);
   const satirlar = blok.split(/\r?\n/);
-  const satirBaslikKonumu = (anahtar) => satirlar.findIndex((satir) => {
-    const temiz = satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
-    return temiz.startsWith(anahtar);
-  });
-  const nedenler = [];
-  const konumlar = [];
-  for (const tr of BOLUMLER) {
-    const satirKonum = satirBaslikKonumu(tr);
-    if (satirKonum >= 0) konumlar.push(satirKonum);
-    else {
-      const hamKonum = kucuk.indexOf(tr);
-      if (hamKonum < 0) nedenler.push('eksik bölüm: ' + tr);
-      else {
-        nedenler.push('bölüm başlığı satır başında değil: ' + tr);
-        konumlar.push(satirlar.findIndex((satir) => kucult(satir).includes(tr)));
-      }
-    }
+  const { konum, nedenler } = bolumKonumlari(satirlar, kucuk);
+  const kurulumKonum = konum(KURULUM_BOLUMU);
+  if (kurulumKonum < 0) {
+    nedenler.push(kucuk.includes(KURULUM_BOLUMU) ? 'bölüm başlığı satır başında değil: ' + KURULUM_BOLUMU : 'eksik bölüm: ' + KURULUM_BOLUMU);
+  } else {
+    const nasilKonum = konum('nasıl geldim');
+    if (nasilKonum >= 0 && kurulumKonum > nasilKonum) nedenler.push('bölüm sırası yanlış: araç/kurulum nasıl geldim öncesinde olmalı');
   }
-  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k < konumlar[i - 1])) {
-    nedenler.push('bölüm sırası yanlış');
-  }
-  const hedefSatiri = satirBaslikKonumu('hedef bitti mi');
+  nedenler.push(...firsatSiraNedenleri(satirlar, konum('sizden beklenen')));
+  const hedefSatiri = konum('hedef bitti mi');
   if (hedefSatiri >= 0 && !HEDEF_YANITI.test(satirlar[hedefSatiri].trim())) nedenler.push('hedef yanıtı Evet, Kısmen ya da Hayır olmalı');
   const tablo = tabloDenetle(blok);
-  if (tablo.var && !tablo.baslik) nedenler.push('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil');
-  if (tablo.var && !tablo.toplam) nedenler.push('ölçüm tablosunda toplam satırı yok');
-  if (tablo.var && tablo.satir > TABLO_SATIR_SINIRI) nedenler.push('ölçüm tablosu ' + TABLO_SATIR_SINIRI + ' satırı aşıyor');
+  nedenler.push(...tabloNedenleri(tablo));
   const satir = saySatir(blok);
   if (satir > SATIR_SINIRI) nedenler.push('tablo dışı ' + satir + ' satır (sınır ' + SATIR_SINIRI + ')');
   return { gecerli: nedenler.length === 0, nedenler, satir, tablo };
@@ -215,8 +356,9 @@ export function turAracSayisiBul(transcriptYolu) {
 
 export function nedenMetni(denetim) {
   return 'Kapanış raporu §2.8 biçiminde değil (' + denetim.nedenler.join('; ') + '). Şu sırayla ve en çok 12 satırda yeniden yaz: ' +
-    '**Nasıl geldim?** (tek cümle; ölçüm varsa Araç|Çağrı|Tespit tablosu + Toplam satırı), **Ters giden**, ' +
-    '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`). ' +
+    'Ölçüm varsa **Araç | Çağrı | Tespit** tablosu + **Toplam** (ilk satırda, satır toplamı Toplam ile eşit), ' +
+    '**Araç/kurulum** (tek satır), **Nasıl geldim?** (tek cümle), **Ters giden**, ' +
+    '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`), **Fırsat** (varsa). ' +
     'Her başlık kendi satırında başlasın; satır içi başlık kullanılmasın. Tablo dışındaki satırlar 12\'yi aşmasın.';
 }
 

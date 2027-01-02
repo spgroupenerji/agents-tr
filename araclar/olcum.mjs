@@ -293,16 +293,16 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
   }
 }
 
-// Kapanış raporunun 3. maddesi: araç başına çağrı/tespit tablosu ve tek satır toplam.
+// Kapanış raporunun ölçüm tablosu ve tek satır toplamı.
 // Uyarılar yalnız ölçülen sapmaları söyler; kod dosyası düzenlenmediyse köprü 0'ı sapma sayılmaz.
 export function kapanisMetni(oturum, sonuc, platform = '') {
   const t = sonuc.token || {};
-  const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
+  const toplam = Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
   const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1).replace('.', ',') : '0,0';
   const a = sonuc.araclar || {};
   const topla = (kosul) => Object.entries(a).filter(([ad]) => kosul(ad.toLowerCase())).reduce((s, [, o]) => ({ cagri: s.cagri + sayi(o.cagri), hata: s.hata + sayi(o.hata) }), { cagri: 0, hata: 0 });
   const serena = topla((ad) => ad.includes('serena'));
-  const kopru = topla((ad) => ad.includes('yerel-araclar') || ad.includes('trail'));
+  const kopru = topla((ad) => ad.includes('yerel-araclar') || ad.includes('trail') || ad.includes('ripwire'));
   const context7 = topla((ad) => ad.includes('context7'));
   const contextMode = topla((ad) => ad.includes('context-mode'));
   const chrome = topla((ad) => ad.includes('chrome'));
@@ -328,7 +328,7 @@ export function kapanisMetni(oturum, sonuc, platform = '') {
   if (bashOkuma || bashArama) bashEki.push(bashOkuma + ' okuma, ' + bashArama + ' arama');
   if (bashOkuma + bashArama > read.cagri) bashEki.push('**Read yerine**');
   const satirlar = [
-    'KAPANIŞ ÖLÇÜMÜ — 1. NASIL GELDİM?',
+    'KAPANIŞ ÖLÇÜMÜ',
     'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ') — ana oturum; alt ajan oturumları hariç; ' + (KAPSAM_KAYNAGI[platform] || KAPSAM_KAYNAGI.varsayilan),
     '| Araç | Çağrı | Tespit |',
     '| --- | --- | --- |'
@@ -345,7 +345,7 @@ export function kapanisMetni(oturum, sonuc, platform = '') {
   satir('Read / Edit / Write', [read.cagri, edit.cagri, write.cagri].join(' / '), editEki);
   satir('Skill / ToolSearch', beceri.cagri, []);
   if (digerCagri) {
-    const adlar = digerler.sort((x, y) => y[1].cagri - x[1].cagri).slice(0, 3).map(([ad, o]) => ad + ' ' + o.cagri).join(', ');
+    const adlar = digerler.sort((x, y) => y[1].cagri - x[1].cagri).map(([ad, o]) => ad + ' ' + sayi(o.cagri)).join(', ');
     satir('Diğer', digerCagri, [adlar]);
   }
   satirlar.push('**Toplam:** ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction');

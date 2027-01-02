@@ -1,8 +1,8 @@
 # spgroupenerji/agents-tr — Tam Kurulum Paketi (llms-full.txt)
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
-Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510
-Sürümler: KURULUM=v202701020339 | AGENTS-en=v202612311531 | README=v202701020510
+Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533
+Sürümler: KURULUM=v202701020339 | AGENTS-en=v202701020533 | README=v202701020533
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -18,7 +18,7 @@ Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ çekirdeği ile
 
 ================================================================================
 DOSYA: KURULUM.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/KURULUM.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: agents-tr CLI manifestinin çalıştırılabilir kurulum sözleşmesinin referansı; anayasa, zorunlu çekirdek ve 02-opsiyoneller seçiminin platformun global ortamına kurulum adımları."
@@ -252,11 +252,11 @@ Ajanların, makinede GitHub kimliği olmadan ve hedef depoya dokunmadan hata rap
 
 ================================================================================
 DOSYA: README.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/README.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701020510"
+version: "v202701020533"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -281,7 +281,7 @@ Durum tespiti ve uygulama: `~/.agents/agents-tr-repo` kalıcı klonu yoksa bu bi
 Kalıcı klon varsa bu bir **güncellemedir**: `agents-tr` komutu varsa `agents-tr sync --check --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` ile yazmadan planı doğrula, sonra aynı komutu `--check` olmadan çalıştır; `agents-tr` komutu yoksa aynı `sync` komutunu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr sync --tag <damga> --platform <etkin platformlar> --proje <proje-dizini>` biçiminde çalıştır ve `~/.agents/agents-tr-repo` içinde `npm link` çalıştır.
 Komutları sen çalıştır; kullanıcıya elle uygulayacağı komut listesi verme.
 Seçimler: etkin platformu belirle (global kurulum/güncelleme `--platform` yalnız `zcode`, `antigravity`, `opencode` kabul eder; DSH global MCP girdisi elle yazılır); kullanıcı tüm kurulu ajanlar dediyse gerçekten kurulu platformları tespit et ve yalnız onları yaz. Hedef proje dizini verilmişse ya da çalışma dizini bir projeyse `--proje <dizin>` ekle, değilse ekleme. Opsiyonel seçimi kayıtlıysa (durum dosyasında) koru; değilse kullanıcıya tek soruda `sp-skills, officecli, docling, poline, obsidian-skills` için hepsi / hiçbiri / ad,ad sor, cevap yoksa `hic` kullan. Chrome ayarı (`~/.agents/tarayici.json`) varsa koru; yoksa adayları pasif kaynaklardan listele ve tek soruda ayrılan test Chrome ile dokunulmayacak kişisel Chrome'u sor; cevap yoksa Chrome ayarı olmadan devam et ve rapora yaz.
-Sınırlar: secret, token veya kişisel veri okuma/yazma; telemetri kapalı; kullanıcı içeriği taşıyan dosyaya, artık adayına veya silmeye dokunmadan önce açık onay al; kural dosyasındaki kullanıcı içeriği onaysız korunur (dosya yazılmaz), açık onaydan sonra komuta `--kullanici-onayi` ekle; sürümleri manifest (`araclar/kurulum-manifesti.json`) üzerinden en güncel kararlı çözdür, kilit dosyası kullanma; hata olursa dur, hatayı raporla ve aynı komutu ikinci kez deneme.
+Sınırlar: secret, token veya kişisel veri okuma/yazma; telemetri kapalı; kullanıcı içeriği taşıyan dosyaya, artık adayına veya silmeye dokunmadan önce açık onay al; kural dosyasındaki kullanıcı içeriği onaysız korunur (dosya yazılmaz), açık onaydan sonra komuta `--kullanici-onayi` ekle; sürümleri manifest (`araclar/kurulum-manifesti.json`) üzerinden en güncel kararlı çözdür, kilit dosyası kullanma; hata olursa dur, hatayı raporla ve aynı komutu ikinci kez deneme; repo salt kaynaktır: yalnız kurulum hedeflerine yaz, `agents-tr`, `skills` ve diğer kaynak depolara yazma, commit/tag/push yapma — kök neden kaynak depodaysa kanıtı raporla ve açık onay iste; her bileşen kendi depo yapısına göre denetlenir (etiket tabanlı bileşende baş ref son etiketin ilerisindeyse plan uyarı verir); git remote gibi kimlik bilgisi içerebilen çıktıları maskele.
 Doğrulama ve rapor: komut çıkış kodu 0 olmalı; ardından `agents-tr status --platform <etkin platformlar> [--proje <dizin>]` ve `agents-tr doctor --platform <etkin platformlar>` çalıştır (komut yoksa aynılarını npx paketiyle çalıştır); `doctor` çıkışı 0 olmalı. Sonucu Türkçe raporla: tespit (ilk kurulum/güncelleme), platformlar, etiket/commit, kurulan/güncellenen/atlanan/hatalı satırlar, Chrome/tarayıcı durumu, temizlenen atık, şu anda çalışmayanlar, upstream kaynakları ve envanterde güncellenecekler; secret ve kişisel veri yazma.
 ```
 
@@ -624,9 +624,9 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701020510 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
-| [`AGENTS-tr.md`](AGENTS-tr.md) | v202612311531 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
-| [`AGENTS-en.md`](AGENTS-en.md) | v202612311531 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`README.md`](README.md) | v202701020533 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`AGENTS-tr.md`](AGENTS-tr.md) | v202701020533 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
+| [`AGENTS-en.md`](AGENTS-en.md) | v202701020533 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
 | [`KURULUM.md`](KURULUM.md) | v202701020339 | Ajan gömme ve kurulum protokolü: CLI manifestinin sözleşme referansı ve tek ajan istemli kurulum/güncelleme akışı; önkoşul, platform tespiti, plan ve onay, opsiyonel seçimi, etiketli kaynak edinimi, yedeksiz kurulum, sürekli aktif kurulum, proje kataloğu kopyası, hibrit kapanış ve temizlik kararı, hazırlık kanıtı, kanıt komutları ve doğrulama |
 | [`platformlar.md`](platformlar.md) | v202701020339 | Platform kurulum matrisi: tespit işareti, global kural dosyası, beceri kökü ve proje düzeyi yollar, MCP yapılandırması ve protokol modu, kancalar, doğrulama ve Context7 kimlikleri |
@@ -638,7 +638,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`01-yuklenecekler/linkler.md`](01-yuklenecekler/linkler.md) | v202612252236 | Çekirdek araçların sade bağlantı listesi |
 | [`01-yuklenecekler/envanter.md`](01-yuklenecekler/envanter.md) | v202701020234 | Çekirdek kurulum envanteri: Kapsam (çekirdek/çekirdek-windows), Beceriler ve Araçlar ana kategorileri, Kurulum Kapsamı ve Yedek Yöntemler, yüzey önceliği, postinstall ve ayak izi notları, güncel kararlı sürüm ve doğrulama ölçütü |
 | [`01-yuklenecekler/bagimliliklar.md`](01-yuklenecekler/bagimliliklar.md) | v202701020339 | Kurulum bağımlılıkları: zorunlu ve koşullu araçlar, en az sürümler, Windows/macOS/Linux kurulum komutları ve araç kurulum notları |
-| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202701020417 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
+| [`01-yuklenecekler/arac-rolleri.md`](01-yuklenecekler/arac-rolleri.md) | v202701020533 | Araç rolleri ve sahipliği: rol başına tek sahip, hazırlık kanıtı, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları |
 | [`01-yuklenecekler/arac-talimati.md`](01-yuklenecekler/arac-talimati.md) | v202701010301 | Araç kullanım sırasının tek kaynağı: kural dosyalarına yazılan yönetilen blok (İngilizce bölüm; araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode) ve ZCode köprü kancasının kısa yönlendirme metni (Türkçe bölüm) |
 | [`01-yuklenecekler/telemetri.md`](01-yuklenecekler/telemetri.md) | v202612252236 | Çekirdek araçların telemetri tablosu: araç başına varsayılan davranış, kapatma anahtarı ve doğrulama tarihi |
 | [`01-yuklenecekler/hafiza-politikasi.md`](01-yuklenecekler/hafiza-politikasi.md) | v202701020152 | Hafıza politikası: Trail learnings tek karar katmanı, Serena bellek araçları kapalı, kayıt ve denetim kuralları, kapsam seçimi |
@@ -784,7 +784,7 @@ Projedeki yerel kural bu anayasa ile çelişirse §10.1 uyarınca anayasa kazan�
 | `araclar/yerel/serena-sabitleri.mjs` | Serena proje yapılandırmasında dışlanan sekiz aracın tek kaynağı |
 | `araclar/beceri-uyarla.mjs` | Kurulu tarayıcı/ripwire becerilerine `agents-tr:uyarlama` bloğunu ekleyen yönetilen uyarlama yazıcısı; `--denetle` |
 | `araclar/eval/` | Davranışsal eval: beş küçük kod görevi, gizli doğrulama testleri ve ajan komutunu ölçen betik (`olc.mjs`, `gorevler.json`) |
-| `araclar/kapanis-denetle.mjs` | Kapanış raporu denetçisi: dört bölüm, tablo/toplam, 12 satır; Antigravity ve ZCode Stop kancası girdisinden son model raporunu okur |
+| `araclar/kapanis-denetle.mjs` | Kapanış raporu denetçisi: ölçüm tablosu ilk satır, Araç/kurulum, dört bölüm, tablo satır toplamı = Toplam, 12 satır; Antigravity ve ZCode Stop kancası girdisinden son model raporunu okur |
 | `araclar/tarayici/` | Tarayıcı katmanı: `cekirdek.mjs`, `komut.mjs`, `disarida.mjs`, `tarayici.mjs` (`ac/kapat/durum/kisayol`, `ab`/`cd` CLI sarmalayıcıları), platform girişleri ve örnek config |
 | `araclar/yerel/` | Yerel araç köprüsü: MCP sunucusu (`yerel-araclar.mjs`; `--talimat` ile SessionStart talimat kancası), çekirdek (`yerel-cekirdek.mjs`) ve code-mode modülü (`araclar.mjs`) |
 | `araclar/test/` | `node --test` sınları: denetçi, CLI sarmalayıcıları, yerel araç köprüsü, gerçek ortam, llms, ölçüm ve ortam denetimi |
@@ -869,9 +869,9 @@ node araclar/olcum.mjs --kapanis
 node araclar/olcum.mjs --kapanis --oturum <oturum-id>
 ```
 
-ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi: protobuf metadata `call` alanından araç adları sayılır; token/durum ayrıştırma doğrulanmalı) ve platformların ortak köprü JSONL kaydı okunur. `--kapanis` çalışma dizininin son oturumunu bulur; **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç, tespitte hata/okuma payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, girdi token/cache, compaction) verir; ayrıca köprü/Bash okuma, Edit hata oranı (> %25) ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **1. maddesine** (Nasıl geldim?) kaynak olur; `Ters giden` buradaki uyarıları kullanır. Ajan bu betiği döngüde çağırmaz; kapanışta ya da haftalık/CI'da çalıştırır. Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
+ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi: protobuf metadata `call` alanından araç adları sayılır; token/durum ayrıştırma doğrulanmalı) ve platformların ortak köprü JSONL kaydı okunur. `--kapanis` çalışma dizininin son oturumunu bulur; **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç, tespitte hata/okuma payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, girdi token/cache, compaction; araç çağrısı tablo satır toplamından hesaplanır, `Diğer` satırı araç adlarını eksiksiz listeler) verir; ayrıca köprü/Bash okuma, Edit hata oranı (> %25) ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **ölçüm tablosuna** (ilk satır) kaynak olur; `Ters giden` buradaki uyarıları kullanır. Ajan bu betiği döngüde çağırmaz; kapanışta ya da haftalık/CI'da çalıştırır. Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar.
 
-Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Stop** kancası `araclar/kapanis-denetle.mjs` denetçisini çalıştırır: Antigravity'de son `PLANNER_RESPONSE`'ta, ZCode'da son asistan mesajında dört bölümü (her biri kendi satırında), tablo/toplamı ve 12 satır sınırını arar; uymayan raporu **en fazla iki kez** geri iter (Antigravity `executionNum` ≥ 10, `{decision:"continue"}`, ZCode `toolCallCount` ≥ 10, `{decision:"block"}`). Eşiğin altındaki basit yanıtlar ve okunamayan transcript durdurulmaz. Denetim sonucu `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazılır; kurulum `KURULUM.md` §6 Aşama 3c'dedir.
+Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Stop** kancası `araclar/kapanis-denetle.mjs` denetçisini çalıştırır: Antigravity'de son `PLANNER_RESPONSE`'ta, ZCode'da son asistan mesajında ölçüm tablosunu (ilk satır), **Araç/kurulum** satırını, dört bölümü (her biri kendi satırında), tablo satır toplamının **Toplam** ile eşitliğini (`Diğer` dökümü dahil) ve 12 satır sınırını arar; uymayan raporu **en fazla iki kez** geri iter (Antigravity `executionNum` ≥ 10, `{decision:"continue"}`, ZCode `toolCallCount` ≥ 10, `{decision:"block"}`). Eşiğin altındaki basit yanıtlar ve okunamayan transcript durdurulmaz. Denetim sonucu `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazılır; kurulum `KURULUM.md` §6 Aşama 3c'dedir.
 
 ## Sürümleme ve Bakım
 
@@ -904,7 +904,7 @@ Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Sto
 
 ================================================================================
 DOSYA: platformlar.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/platformlar.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/platformlar.md
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
@@ -1021,11 +1021,11 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 
 ================================================================================
 DOSYA: AGENTS-en.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/AGENTS-en.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/AGENTS-en.md
 ================================================================================
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
-version: "v202612311531"
+version: "v202701020533"
 alwaysApply: true
 ---
 
@@ -1055,12 +1055,15 @@ Flow: Understand → Plan → Map → Verify → Select Strategy → Implement �
 - Attempt flow: if the same error survives 2 consecutive attempts, the final attempt is made in a clean context (a 4.9 subagent or a new session); only the 4.9 handoff definition (goal, scope, constraints, acceptance criteria), the root-cause evidence or hypothesis, and the error signal are carried; if that also fails, the blocker is reported with the evidence and hypothesis obtained.
 2.6. Implement: Proceed in vertical slices; complete the smallest independent end-to-end working piece first, then expand. Perform the requested change within the requested scope (1.7, 1.8); when the existing structure allows it, choose the path in the order of 1.1. Write new code in the current idiom; move existing working code only on a verified deprecation, removal, or security cause. Follow the code rules (§6, §8, §9); produce the diff per 6.7.
 2.7. Prove: Completion is not claimed without evidence; completion is written with build/test/lint evidence. A fix opens with the signal that reproduces the error and ends when the same command turns green and a regression test or lint that prevents the class from recurring is added; for an error that cannot be reproduced, code is not changed and the evidence and attempts obtained are reported. Discover the test framework from the README, manifest, or CI. State any unrunnable verification along with its reason and command. Scan edge cases: empty/null, boundary values, concurrency, network failure, malicious input, scale, backward compatibility. In a critical operation, the evidence includes 9.5. For non-code output, verify the core question, missing parts, contradictions, and removable sentences.
-2.8. Close: Complete the delivery per 6.1–6.2; update the structural code analysis tool after changes; summarize persistent decisions into the persistent memory tool; write to memory only the records permitted by 5.2–5.4. At close, write the tools and configuration used in one line, and the opportunity records (1.7) one line each. Write the close report in exactly this Turkish shape, at most 12 lines, each section on its own bulleted line:
-- **Nasıl geldim?** One-sentence evidence; if measured, add an **Araç | Çağrı | Tespit** table below it — one tool per row, followed by a single **Toplam** line: tool calls, turns, model requests, input tokens/cache, compaction; if there is no measurement, the table is not opened; the table is at most 8 rows and does not count toward the 12-line cap.
+2.8. Close: Complete the delivery per 6.1–6.2; update the structural code analysis tool after changes; summarize persistent decisions into the persistent memory tool; write to memory only the records permitted by 5.2–5.4. Write the close report in this Turkish shape (at most 12 lines, sections on their own bulleted lines; if measured, the **Araç | Çağrı | Tespit** table comes first):
+- Table: one tool per row, followed by a single **Toplam** line (tool calls, turns, model requests, input tokens/cache, compaction); row sum equals **Toplam**; no table without measurement; at most 8 rows and does not count toward the 12-line cap.
+- **Araç/kurulum:** tools used and configuration on one line.
+- **Nasıl geldim?** One-sentence evidence.
 - **Ters giden** Missing data, unreachable source, assumption.
-- **Hedef bitti mi?** Evet/Kısmen/Hayır; answer Evet only when every requested item is complete, otherwise Kısmen.
+- **Hedef bitti mi?** Evet/Kısmen/Hayır; Evet only when everything is complete, Kısmen if anything is missing.
 - **Sizden beklenen** If any, a single action/decision; otherwise `Yok`.
-One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagram when process or architecture requires it.
+- **Fırsat:** Out-of-scope improvement records (1.7), one line each, if any.
+One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagram when needed.
 
 ## 3. Risk Classes and Ceremony Dose
 3.1. Simple: 1–2 files, no service/workflow change, and no touch on the areas of 3.3. Path: recall (5.1), inventory at name and role level (4.1), map (4.10), a 1–3 item plan (2.2), minimal diff (6.7), a single round of code verification; documentation verification (2.4) when a version-sensitive choice exists; economy is governed by 3.4.
@@ -1134,7 +1137,7 @@ One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagra
 
 ================================================================================
 DOSYA: 01-yuklenecekler/envanter.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/01-yuklenecekler/envanter.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/01-yuklenecekler/envanter.md
 ================================================================================
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows), tür, kurulum yöntemi ve doğrulama."
@@ -1225,7 +1228,7 @@ Kurulumun bıraktığı önbellekler (`%LOCALAPPDATA%\uv\cache` 1,4 GB, `%LOCALA
 
 ================================================================================
 DOSYA: 02-opsiyoneller/envanter.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/02-opsiyoneller/envanter.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/02-opsiyoneller/envanter.md
 ================================================================================
 ---
 description: "Opsiyonel paket envanteri: global kurulumda üç seçenekle sunulan MCP, CLI, kütüphane ve beceri satırları; kurulum yöntemi, doğrulama ve kapsam."
@@ -1264,7 +1267,7 @@ Yedek yöntem yalnız ilgili satır seçildiğinde uygulanır.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/bagimliliklar.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/01-yuklenecekler/bagimliliklar.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/01-yuklenecekler/bagimliliklar.md
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
@@ -1371,11 +1374,11 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-rolleri.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/01-yuklenecekler/arac-rolleri.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/01-yuklenecekler/arac-rolleri.md
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202701020417"
+version: "v202701020533"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -1457,9 +1460,9 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 - `araclar/olcum.mjs` platform oturum kayıtlarını **salt okunur** okur: ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi: protobuf metadata `call` alanından araç adları sayılır; token/durum ayrıştırma `doğrulanmalı`) ve platformların ortak köprü JSONL kaydı. Mesaj içeriği okunmaz; yalnız çağrı, hata, bayt ve token toplamı raporlanır.
 - Ajan döngüsünde çağrılmaz; haftalık ya da CI'da çalışır. **Kabul eşikleri:** Edit hata oranı ≤ %25 (`EDIT_HATA_ORANI_ESIK`; üstü uyarı), kod dosyası düzenlendiyse köprü (ripwire/trail) çağrısı > 0 (yoksa uyarı), Bash okuma+arama ≤ Read çağrısı (üstü uyarı), 100+ istekli uzun turda compaction > 0 (yoksa uyarı); bu eşiklerin altında kalan turda sapma raporlanmaz.
-- Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction) verir; köprü, Bash okuma/arama, Edit hata oranı ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **1. maddesine** (Nasıl geldim?) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
+- Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction; araç çağrısı tablo satır toplamından hesaplanır, `Diğer` satırı araç adlarını eksiksiz listeler) verir; köprü, Bash okuma/arama, Edit hata oranı ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **ölçüm tablosuna** (ilk satır) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
 - Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar; platformlar arası ortak kayıttır.
-- Kapanış denetçisi her kararı `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazar (oturum, `executionNum`/`toolCallCount`, karar, neden, satır; rapor metni yazılmaz). Antigravity Stop kancası `~/.gemini/config/hooks.json` içindedir; ZCode'da aynı betik `hooks.events.Stop` altında Serena `cleanup` ile birlikte çalışır (karmaşık turda `toolCallCount` eşiği; en fazla iki geri itme). OpenCode ve DSH'de kapanış taşıyıcısı yoktur.
+- Kapanış denetçisi her kararı `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazar (oturum, `executionNum`/`toolCallCount`, karar, neden, satır; rapor metni yazılmaz). Antigravity Stop kancası `~/.gemini/config/hooks.json` içindedir; ZCode'da aynı betik `hooks.events.Stop` altında Serena `cleanup` ile birlikte çalışır (karmaşık turda `toolCallCount` eşiği; en fazla iki geri itme). Denetçi sırayı (tablo ilk satır, Araç/kurulum, Nasıl geldim?, Ters giden, Hedef bitti mi?, Sizden beklenen, Fırsat) ve tablo satır toplamı ile `Diğer` dökümü tutarlılığını denetler. OpenCode ve DSH'de kapanış taşıyıcısı yoktur.
 
 ## Bellek kuralları
 
@@ -1501,7 +1504,7 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 
 ================================================================================
 DOSYA: 01-yuklenecekler/hafiza-politikasi.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/01-yuklenecekler/hafiza-politikasi.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/01-yuklenecekler/hafiza-politikasi.md
 ================================================================================
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
@@ -1559,7 +1562,7 @@ Bu repoda `.trail/` yok sayıldığı için yerel kullanım geçerlidir.
 
 ================================================================================
 DOSYA: araclar/tarayici/komut.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/komut.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/komut.mjs
 ================================================================================
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
@@ -1800,7 +1803,7 @@ export function disaridaKomutBaslat(uygulama, args, { platform = process.platfor
 
 ================================================================================
 DOSYA: araclar/tarayici/disarida.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/disarida.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/disarida.mjs
 ================================================================================
 #!/usr/bin/env node
 // WMI ile başlatılan komutun ortam değişkenlerini kurup hedefi çalıştırır; daemon başlatıcıların fastsh iş ağacından çıkmasını sağlar.
@@ -1828,7 +1831,7 @@ process.exit(sonuc.error ? 1 : (sonuc.status === null ? 1 : sonuc.status));
 
 ================================================================================
 DOSYA: araclar/tarayici/cekirdek.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/cekirdek.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/cekirdek.mjs
 ================================================================================
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -2599,7 +2602,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/tarayici.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/tarayici.mjs
 ================================================================================
 #!/usr/bin/env node
 import { spawn, spawnSync } from 'node:child_process';
@@ -2786,7 +2789,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.ps1
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/tarayici.ps1
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/tarayici.ps1
 ================================================================================
 # Windows giriş noktası: bütün iş tek uygulamada, tarayici.mjs içinde yürütülür.
 # Kullanım: tarayici.ps1 ac [--ayri] [--sahib kimlik] [--port N] | tarayici.ps1 kapat --pid N [--sahib kimlik] | tarayici.ps1 durum | tarayici.ps1 ab [--oturum ad] <agent-browser komutu> | tarayici.ps1 cd [--oturum ad] <chrome-devtools komutu>
@@ -2802,7 +2805,7 @@ exit $LASTEXITCODE
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.sh
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/tarayici.sh
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/tarayici.sh
 ================================================================================
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2812,7 +2815,7 @@ exec node "$dizin/tarayici.mjs" "$@"
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.ornek.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/tarayici/tarayici.ornek.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/tarayici/tarayici.ornek.json
 ================================================================================
 {
   "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
@@ -2827,7 +2830,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/yerel/yerel-araclar.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/yerel/yerel-araclar.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/yerel/yerel-araclar.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -3346,7 +3349,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/yerel/yerel-cekirdek.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/yerel/yerel-cekirdek.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/yerel/yerel-cekirdek.mjs
 ================================================================================
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -4074,7 +4077,7 @@ export function yerelAraclar(secenek = {}) {
 
 ================================================================================
 DOSYA: araclar/yerel/araclar.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/yerel/araclar.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/yerel/araclar.mjs
 ================================================================================
 // Code-mode modülü: `ctx_execute` ya da Node betiği içinde yerel araçları fonksiyon olarak çağırır; çıktı betik içinde filtrelenir, modele yalnız özet döner.
 import { RIPWIRE_EYLEMLERI, TRAIL_EYLEMLERI, yerelAraclar } from './yerel-cekirdek.mjs';
@@ -4090,7 +4093,7 @@ export const [kontrol, notYaz, oku, harita, ara, hepsi, sembol, cagri] = TRAIL_E
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-talimati.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/01-yuklenecekler/arac-talimati.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/01-yuklenecekler/arac-talimati.md
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: İngilizce bölüm kural dosyalarına yazılan yönetilen blok (araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode); Türkçe bölüm ZCode köprü kancasının kısa yönlendirme metni."
@@ -4150,7 +4153,7 @@ OpenCode MCP tools are called from `execute` by loading schemas with `search({na
 
 ================================================================================
 DOSYA: araclar/mcp-tarifleri.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/mcp-tarifleri.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/mcp-tarifleri.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -4388,7 +4391,7 @@ export function kuralBlokMetni(talimatYolu) {
 
 ================================================================================
 DOSYA: araclar/kural-sozlesme.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/kural-sozlesme.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/kural-sozlesme.mjs
 ================================================================================
 // Yönetilen blokların işaret çiftleri tek kaynaktır: ayrıştırıcı, kurucu ve doğrulayıcı aynı sabiti paylaşır.
 export const BLOK_ISARETLERI = Object.freeze({
@@ -4507,7 +4510,7 @@ export function anayasayaBenziyor(metin) {
 
 ================================================================================
 DOSYA: araclar/ajan-yaz.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/ajan-yaz.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/ajan-yaz.mjs
 ================================================================================
 // ajan-yaz: tek tarife kaynağından (mcp-tarifleri) üç ajanın yapılandırmasını plan|uygula|kayit ile idempotent yazar.
 import fs from 'node:fs';
@@ -5363,7 +5366,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
 
 ================================================================================
 DOSYA: araclar/temizle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/temizle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/temizle.mjs
 ================================================================================
 #!/usr/bin/env node
 // temizle: kurulum atığını planlar/uygular; kaldir: kurulumun tersini yalnız listeler (asla yazmaz, silmez, koşmaz).
@@ -5791,7 +5794,7 @@ if (process.argv[1] && yolEsit(path.resolve(process.argv[1]), fileURLToPath(impo
 
 ================================================================================
 DOSYA: araclar/kapanis-denetle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/kapanis-denetle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/kapanis-denetle.mjs
 ================================================================================
 #!/usr/bin/env node
 // Kapanış denetçisi: Antigravity Stop kancasında son model raporunu §2.8 biçimine göre denetler.
@@ -5815,22 +5818,119 @@ export const BOLUMLER = Object.freeze([
 ]);
 const TABLO_BASLIGI = 'araç|çağrı|tespit';
 const TOPLAM_SATIRI = /^\|\s*\*{0,2}toplam\*{0,2}\s*\|/i;
+const TOPLAM_BASLANGICI = /^\*{0,2}toplam\b/i;
+const TOPLAM_METNI = /^\*{0,2}toplam\*{0,2}\s*:?\s*\*{0,2}\s*(\d+)/i;
 const HEDEF_YANITI = /^[^a-zçğıöşü]*hedef bitti mi\??[^a-zçğıöşü]*(evet|kısmen|hayır)\b/i;
+export const KURULUM_BOLUMU = 'araç/kurulum';
+const FIRSAT_ANAHTARI = 'fırsat';
 
 function kucult(metin) {
   return String(metin || '').toLowerCase();
 }
 
+function baslikTemizle(satir) {
+  return satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+}
+
+function hucreler(satir) {
+  return satir.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((h) => h.trim().replace(/\*/g, '').toLowerCase());
+}
+
+function ayracSatiriMi(satir) {
+  return satir.trim().startsWith('|') && hucreler(satir).every((h) => /^:?-+:?$/.test(h));
+}
+
+function listeOnusuz(satir) {
+  return satir.trim().replace(/^(?:[-*+]\s+)+/, '');
+}
+
+function toplamSatiriMi(satir) {
+  const t = satir.trim();
+  if (t.startsWith('|')) return TOPLAM_SATIRI.test(t);
+  return TOPLAM_BASLANGICI.test(listeOnusuz(satir));
+}
+
+function toplamSayisi(satir) {
+  const t = listeOnusuz(satir);
+  if (t.startsWith('|')) {
+    for (const c of hucreler(t).slice(1)) {
+      const m = c.match(/\d+/);
+      if (m) return Number(m[0]);
+    }
+    return null;
+  }
+  const m = t.match(TOPLAM_METNI);
+  return m ? Number(m[1]) : null;
+}
+
+function digerDokumuToplami(tespit) {
+  const parcalar = String(tespit || '').split(/[;,]\s*/).map((p) => p.trim()).filter(Boolean);
+  if (!parcalar.length) return null;
+  let toplam = 0;
+  for (const p of parcalar) {
+    const m = p.match(/^(.+?)\s+\(?(\d+)\)?$/);
+    if (!m) return null;
+    toplam += Number(m[2]);
+  }
+  return toplam;
+}
+
+function raporOncesiSatirTuru(satir) {
+  const t = satir.trim();
+  if (!t) return 'bos';
+  if (baslikTemizle(satir).startsWith('uyarı')) return 'yardimci';
+  if (toplamSatiriMi(satir)) return 'toplam';
+  if (!t.startsWith('|')) return 'diger';
+  return ayracSatiriMi(satir) ? 'ayrac' : 'tablo';
+}
+
+function ustTabloBul(satirlar, bas) {
+  let j = bas - 1;
+  let enUst = bas;
+  let tabloVar = false;
+  let toplamVar = false;
+  let tabloBasligi = null;
+  while (j >= 0) {
+    const tur = raporOncesiSatirTuru(satirlar[j]);
+    if (tur === 'bos' || tur === 'yardimci') { j--; continue; }
+    if (tur === 'toplam') { toplamVar = true; enUst = j; j--; continue; }
+    if (tur === 'diger') {
+      if (toplamVar && j - 1 >= 0 && satirlar[j - 1].trim().startsWith('|')) { j--; continue; }
+      break;
+    }
+    tabloVar = true;
+    enUst = j;
+    if (tur === 'tablo') { j--; continue; }
+    if (j - 1 >= 0 && satirlar[j - 1].trim().startsWith('|')) {
+      tabloBasligi = hucreler(satirlar[j - 1]).join('|');
+      enUst = j - 1;
+      j -= 2;
+    } else {
+      j--;
+    }
+    break;
+  }
+  if (tabloVar && tabloBasligi !== null && (toplamVar || tabloBasligi === TABLO_BASLIGI)) return enUst;
+  return bas;
+}
+
+function blokBaslangici(satirlar, bas) {
+  let j = bas - 1;
+  while (j >= 0 && !satirlar[j].trim()) j--;
+  if (j >= 0 && baslikTemizle(satirlar[j]).startsWith(KURULUM_BOLUMU)) return ustTabloBul(satirlar, j);
+  return ustTabloBul(satirlar, bas);
+}
+
 // Kapanış bloğu, rapor başlıkları arasında yalnız ölçüm tablosu/boş/toplam satırı bulunan son bölümden başlar; önceki analiz gövdesi sayım dışı kalır.
 function raporSatiriMi(satir) {
   const t = satir.trim();
-  return !t || t.startsWith('|') || /^\*{0,2}toplam\b/i.test(t);
+  return !t || t.startsWith('|') || toplamSatiriMi(satir) || baslikTemizle(t).startsWith(KURULUM_BOLUMU);
 }
 function kapanisBloguMetni(metin) {
   const satirlar = String(metin || '').split(/\r?\n/);
   const basliklar = [];
   for (let i = 0; i < satirlar.length; i++) {
-    const temiz = satirlar[i].trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
+    const temiz = baslikTemizle(satirlar[i]);
     const anahtar = BOLUMLER.find((b) => temiz.startsWith(b));
     if (anahtar) basliklar.push({ i, anahtar });
   }
@@ -5849,9 +5949,9 @@ function kapanisBloguMetni(metin) {
       if (!aralikRaporMu(basliklar[j].i + 1, bas)) break;
       bas = basliklar[j].i;
     }
+    bas = blokBaslangici(satirlar, bas);
     return satirlar.slice(bas).join('\n');
   }
-  // Geçerli "nasıl geldim" başlığı yoksa son rapor kümesini topla; önceki gövdedeki başlık rapora katılmaz.
   let bas = basliklar[basliklar.length - 1].i;
   for (let k = basliklar.length - 1; k > 0; k--) {
     if (!aralikRaporMu(basliklar[k - 1].i + 1, bas)) break;
@@ -5866,32 +5966,51 @@ export function saySatir(metin) {
     const t = satir.trim();
     if (!t) return false;
     if (t.startsWith('|')) return false;
-    if (/^\*{0,2}toplam\b/i.test(t)) return false;
+    if (toplamSatiriMi(t)) return false;
     return true;
   }).length;
+}
+
+function tabloVeriSatiriCoz(satir) {
+  const h = hucreler(satir);
+  const cagriSayisi = [...(h[1] || '').matchAll(/\d+/g)].reduce((t, m) => t + Number(m[0]), 0);
+  const diger = (h[0] || '') === 'diğer' ? { cagri: cagriSayisi, tespitToplami: digerDokumuToplami(h[2] || '') } : null;
+  return { cagriSayisi, diger };
+}
+
+function toplamMetniBul(satirlar, i) {
+  const sonraki = i < satirlar.length && !satirlar[i].trim() ? i + 1 : i;
+  if (sonraki >= satirlar.length || !toplamSatiriMi(satirlar[sonraki])) return null;
+  return satirlar[sonraki].trim();
 }
 
 // Tabloyu başlığından bağımsız bulur (başlık + ayraç satırı); başlığı, veri satırlarını ve altındaki toplam satırını denetler; tablo yoksa rapor geçerlidir.
 export function tabloDenetle(metin) {
   const satirlar = kapanisBloguMetni(metin).split(/\r?\n/);
-  const hucreler = (satir) => satir.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((h) => h.trim().replace(/\*/g, '').toLowerCase());
-  const bas = satirlar.findIndex((satir, i) => i + 1 < satirlar.length && satir.trim().startsWith('|')
-    && hucreler(satirlar[i + 1]).every((h) => /^:?-+:?$/.test(h)));
-  if (bas < 0) return { var: false, toplam: false, satir: 0, baslik: false };
-  const baslik = hucreler(satirlar[bas]).join('|') === TABLO_BASLIGI;
+  const bas = satirlar.findIndex((satir, i) => i + 1 < satirlar.length && satir.trim().startsWith('|') && ayracSatiriMi(satirlar[i + 1]));
+  if (bas < 0) return { var: false, toplam: false, satir: 0, baslik: false, ilkSatir: false, satirToplami: 0, toplamCagri: null, diger: null };
   let toplam = false;
   let veri = 0;
+  let satirToplami = 0;
+  let diger = null;
+  let toplamSatiri = null;
   let i = bas + 2;
   for (; i < satirlar.length; i++) {
     const s = satirlar[i].trim();
     if (!s.startsWith('|')) break;
-    if (TOPLAM_SATIRI.test(s)) { toplam = true; break; }
+    if (TOPLAM_SATIRI.test(s)) { toplam = true; toplamSatiri = s; break; }
     veri++;
+    const cozum = tabloVeriSatiriCoz(s);
+    satirToplami += cozum.cagriSayisi;
+    if (cozum.diger) diger = cozum.diger;
   }
-  // GFM uyumu: tablo bitişi ile toplam satırı arasında en fazla bir boş satır kabul edilir.
-  const sonraki = i < satirlar.length && !satirlar[i].trim() ? i + 1 : i;
-  if (!toplam && sonraki < satirlar.length && /^\*{0,2}toplam\b/i.test(satirlar[sonraki].trim())) toplam = true;
-  return { var: true, toplam, satir: veri, baslik };
+  if (!toplam) {
+    toplamSatiri = toplamMetniBul(satirlar, i);
+    toplam = toplamSatiri !== null;
+  }
+  const baslik = hucreler(satirlar[bas]).join('|') === TABLO_BASLIGI;
+  const ilkSatir = satirlar.findIndex((s) => s.trim()) === bas;
+  return { var: true, toplam, satir: veri, baslik, ilkSatir, satirToplami, toplamCagri: toplamSatiri ? toplamSayisi(toplamSatiri) : null, diger };
 }
 
 // Bölüm başlığı satır başında mı: satır içi kalın başlık §2.8 biçimine uymaz.
@@ -5902,38 +6021,63 @@ export function baslikSatirBasinda(metin, anahtarlar) {
   });
 }
 
-// Son model raporunu dört bölümün varlığı, sırası, tablo toplamı ve satır sınırıyla denetler.
+function bolumKonumlari(satirlar, kucuk) {
+  const konum = (anahtar) => satirlar.findIndex((satir) => baslikTemizle(satir).startsWith(anahtar));
+  const nedenler = [];
+  const konumlar = [];
+  for (const tr of BOLUMLER) {
+    const k = konum(tr);
+    if (k >= 0) { konumlar.push(k); continue; }
+    if (!kucuk.includes(tr)) { nedenler.push('eksik bölüm: ' + tr); continue; }
+    nedenler.push('bölüm başlığı satır başında değil: ' + tr);
+    konumlar.push(satirlar.findIndex((satir) => kucult(satir).includes(tr)));
+  }
+  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k < konumlar[i - 1])) nedenler.push('bölüm sırası yanlış');
+  return { konum, nedenler };
+}
+
+function firsatSiraNedenleri(satirlar, sizdenKonum) {
+  const firsatKonumlari = satirlar.map((s, i) => (baslikTemizle(s).startsWith(FIRSAT_ANAHTARI) ? i : -1)).filter((i) => i >= 0);
+  if (sizdenKonum >= 0 && firsatKonumlari.some((i) => i < sizdenKonum)) return ['bölüm sırası yanlış: fırsat satırları sizden beklenen sonrasında olmalı'];
+  return [];
+}
+
+function tabloNedenleri(tablo) {
+  if (!tablo.var) return [];
+  const nedenler = [];
+  if (!tablo.baslik) nedenler.push('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil');
+  if (!tablo.ilkSatir) nedenler.push('ölçüm tablosu raporun ilk satırı değil');
+  if (!tablo.toplam) nedenler.push('ölçüm tablosunda toplam satırı yok');
+  if (tablo.toplam && tablo.toplamCagri === null) nedenler.push('Toplam satırında araç çağrısı sayısı yok');
+  if (tablo.toplam && tablo.toplamCagri !== null && tablo.satirToplami !== tablo.toplamCagri) {
+    nedenler.push('ölçüm tablosu satır toplamı ' + tablo.satirToplami + ', Toplam ' + tablo.toplamCagri + ' uyuşmuyor');
+  }
+  if (tablo.diger && tablo.diger.cagri > 0 && tablo.diger.tespitToplami === null) nedenler.push('Diğer satırı araç dökümü yok');
+  if (tablo.diger && tablo.diger.tespitToplami !== null && tablo.diger.tespitToplami !== tablo.diger.cagri) {
+    nedenler.push('Diğer satırı toplamı ' + tablo.diger.tespitToplami + ', satır çağrısı ' + tablo.diger.cagri + ' uyuşmuyor');
+  }
+  if (tablo.satir > TABLO_SATIR_SINIRI) nedenler.push('ölçüm tablosu ' + TABLO_SATIR_SINIRI + ' satırı aşıyor');
+  return nedenler;
+}
+
+// Son model raporunu ölçüm tablosu (ilk satır), araç/kurulum, dört bölüm, satır toplamı ve satır sınırıyla denetler.
 export function raporDenetle(metin) {
   const blok = kapanisBloguMetni(metin);
   const kucuk = kucult(blok);
   const satirlar = blok.split(/\r?\n/);
-  const satirBaslikKonumu = (anahtar) => satirlar.findIndex((satir) => {
-    const temiz = satir.trim().replace(/^[^a-zçğıöşü]+/i, '').toLowerCase();
-    return temiz.startsWith(anahtar);
-  });
-  const nedenler = [];
-  const konumlar = [];
-  for (const tr of BOLUMLER) {
-    const satirKonum = satirBaslikKonumu(tr);
-    if (satirKonum >= 0) konumlar.push(satirKonum);
-    else {
-      const hamKonum = kucuk.indexOf(tr);
-      if (hamKonum < 0) nedenler.push('eksik bölüm: ' + tr);
-      else {
-        nedenler.push('bölüm başlığı satır başında değil: ' + tr);
-        konumlar.push(satirlar.findIndex((satir) => kucult(satir).includes(tr)));
-      }
-    }
+  const { konum, nedenler } = bolumKonumlari(satirlar, kucuk);
+  const kurulumKonum = konum(KURULUM_BOLUMU);
+  if (kurulumKonum < 0) {
+    nedenler.push(kucuk.includes(KURULUM_BOLUMU) ? 'bölüm başlığı satır başında değil: ' + KURULUM_BOLUMU : 'eksik bölüm: ' + KURULUM_BOLUMU);
+  } else {
+    const nasilKonum = konum('nasıl geldim');
+    if (nasilKonum >= 0 && kurulumKonum > nasilKonum) nedenler.push('bölüm sırası yanlış: araç/kurulum nasıl geldim öncesinde olmalı');
   }
-  if (konumlar.length === BOLUMLER.length && konumlar.some((k, i) => i > 0 && k < konumlar[i - 1])) {
-    nedenler.push('bölüm sırası yanlış');
-  }
-  const hedefSatiri = satirBaslikKonumu('hedef bitti mi');
+  nedenler.push(...firsatSiraNedenleri(satirlar, konum('sizden beklenen')));
+  const hedefSatiri = konum('hedef bitti mi');
   if (hedefSatiri >= 0 && !HEDEF_YANITI.test(satirlar[hedefSatiri].trim())) nedenler.push('hedef yanıtı Evet, Kısmen ya da Hayır olmalı');
   const tablo = tabloDenetle(blok);
-  if (tablo.var && !tablo.baslik) nedenler.push('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil');
-  if (tablo.var && !tablo.toplam) nedenler.push('ölçüm tablosunda toplam satırı yok');
-  if (tablo.var && tablo.satir > TABLO_SATIR_SINIRI) nedenler.push('ölçüm tablosu ' + TABLO_SATIR_SINIRI + ' satırı aşıyor');
+  nedenler.push(...tabloNedenleri(tablo));
   const satir = saySatir(blok);
   if (satir > SATIR_SINIRI) nedenler.push('tablo dışı ' + satir + ' satır (sınır ' + SATIR_SINIRI + ')');
   return { gecerli: nedenler.length === 0, nedenler, satir, tablo };
@@ -6010,8 +6154,9 @@ export function turAracSayisiBul(transcriptYolu) {
 
 export function nedenMetni(denetim) {
   return 'Kapanış raporu §2.8 biçiminde değil (' + denetim.nedenler.join('; ') + '). Şu sırayla ve en çok 12 satırda yeniden yaz: ' +
-    '**Nasıl geldim?** (tek cümle; ölçüm varsa Araç|Çağrı|Tespit tablosu + Toplam satırı), **Ters giden**, ' +
-    '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`). ' +
+    'Ölçüm varsa **Araç | Çağrı | Tespit** tablosu + **Toplam** (ilk satırda, satır toplamı Toplam ile eşit), ' +
+    '**Araç/kurulum** (tek satır), **Nasıl geldim?** (tek cümle), **Ters giden**, ' +
+    '**Hedef bitti mi?** (Evet/Kısmen/Hayır; eksik madde varsa Kısmen), **Sizden beklenen** (yoksa `Yok`), **Fırsat** (varsa). ' +
     'Her başlık kendi satırında başlasın; satır içi başlık kullanılmasın. Tablo dışındaki satırlar 12\'yi aşmasın.';
 }
 
@@ -6140,7 +6285,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/olcum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/olcum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/olcum.mjs
 ================================================================================
 #!/usr/bin/env node
 // Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti çıkarır.
@@ -6437,16 +6582,16 @@ export async function sonOturumBul(dbYolu = ZCODE_DB, dizin = process.cwd(), saa
   }
 }
 
-// Kapanış raporunun 3. maddesi: araç başına çağrı/tespit tablosu ve tek satır toplam.
+// Kapanış raporunun ölçüm tablosu ve tek satır toplamı.
 // Uyarılar yalnız ölçülen sapmaları söyler; kod dosyası düzenlenmediyse köprü 0'ı sapma sayılmaz.
 export function kapanisMetni(oturum, sonuc, platform = '') {
   const t = sonuc.token || {};
-  const toplam = sayi(t.aracCagrisi) || Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
+  const toplam = Object.values(sonuc.araclar || {}).reduce((s, o) => s + sayi(o.cagri), 0);
   const cache = sayi(t.girdi) ? ((100 * sayi(t.cacheOkuma)) / sayi(t.girdi)).toFixed(1).replace('.', ',') : '0,0';
   const a = sonuc.araclar || {};
   const topla = (kosul) => Object.entries(a).filter(([ad]) => kosul(ad.toLowerCase())).reduce((s, [, o]) => ({ cagri: s.cagri + sayi(o.cagri), hata: s.hata + sayi(o.hata) }), { cagri: 0, hata: 0 });
   const serena = topla((ad) => ad.includes('serena'));
-  const kopru = topla((ad) => ad.includes('yerel-araclar') || ad.includes('trail'));
+  const kopru = topla((ad) => ad.includes('yerel-araclar') || ad.includes('trail') || ad.includes('ripwire'));
   const context7 = topla((ad) => ad.includes('context7'));
   const contextMode = topla((ad) => ad.includes('context-mode'));
   const chrome = topla((ad) => ad.includes('chrome'));
@@ -6472,7 +6617,7 @@ export function kapanisMetni(oturum, sonuc, platform = '') {
   if (bashOkuma || bashArama) bashEki.push(bashOkuma + ' okuma, ' + bashArama + ' arama');
   if (bashOkuma + bashArama > read.cagri) bashEki.push('**Read yerine**');
   const satirlar = [
-    'KAPANIŞ ÖLÇÜMÜ — 1. NASIL GELDİM?',
+    'KAPANIŞ ÖLÇÜMÜ',
     'Oturum: ' + (oturum.title || oturum.id) + ' (' + oturum.id + ') — ana oturum; alt ajan oturumları hariç; ' + (KAPSAM_KAYNAGI[platform] || KAPSAM_KAYNAGI.varsayilan),
     '| Araç | Çağrı | Tespit |',
     '| --- | --- | --- |'
@@ -6489,7 +6634,7 @@ export function kapanisMetni(oturum, sonuc, platform = '') {
   satir('Read / Edit / Write', [read.cagri, edit.cagri, write.cagri].join(' / '), editEki);
   satir('Skill / ToolSearch', beceri.cagri, []);
   if (digerCagri) {
-    const adlar = digerler.sort((x, y) => y[1].cagri - x[1].cagri).slice(0, 3).map(([ad, o]) => ad + ' ' + o.cagri).join(', ');
+    const adlar = digerler.sort((x, y) => y[1].cagri - x[1].cagri).map(([ad, o]) => ad + ' ' + sayi(o.cagri)).join(', ');
     satir('Diğer', digerCagri, [adlar]);
   }
   satirlar.push('**Toplam:** ' + toplam + ' araç çağrısı | ' + sayi(t.turn) + ' turn | ' + sayi(t.modelIstegi) + ' model isteği | ' + milyon(t.girdi) + ' girdi (%' + cache + ' cache) | ' + sayi((sonuc.compaction || {}).toplam) + ' compaction');
@@ -7037,7 +7182,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/serena-proje.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/serena-proje.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/serena-proje.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7204,7 +7349,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/beceri-uyarla.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/beceri-uyarla.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/beceri-uyarla.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7354,7 +7499,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/yerel/serena-sabitleri.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/yerel/serena-sabitleri.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/yerel/serena-sabitleri.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7466,7 +7611,7 @@ export function projeDilSunuculari(dizin) {
 
 ================================================================================
 DOSYA: araclar/surum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/surum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/surum.mjs
 ================================================================================
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7486,7 +7631,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/cli.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/cli.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/cli.mjs
 ================================================================================
 #!/usr/bin/env node
 import fs from 'node:fs';
@@ -8067,7 +8212,7 @@ if (process.argv[1] && anaBetikMi()) ana();
 
 ================================================================================
 DOSYA: araclar/cli-kopya.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/cli-kopya.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/cli-kopya.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8224,7 +8369,7 @@ export function manifestYolu(kok) {
 
 ================================================================================
 DOSYA: araclar/cli-depo.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/cli-depo.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/cli-depo.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8356,7 +8501,7 @@ export function shimKur({ depo, env } = {}) {
 
 ================================================================================
 DOSYA: araclar/cli-proje.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/cli-proje.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/cli-proje.mjs
 ================================================================================
 #!/usr/bin/env node
 // Proje bölümlerini tek komutla listeler, planlar, kurar, denetler ve kaldırır: bölüm kayıt defteri
@@ -8798,7 +8943,7 @@ export function projeRaporMetni(sonuc) {
 
 ================================================================================
 DOSYA: araclar/proje-kur.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur.mjs
 ================================================================================
 // Proje kataloğunu (araclar/proje-kur/katalog.json) çalıştırılabilir adımlarla kurar:
 // kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca; ardından dosya/komut/json/mcp/icerik doğrulaması yapar.
@@ -10007,7 +10152,7 @@ export function temizle({ proje, platform = '', kuruCalisma = false, calistir = 
 
 ================================================================================
 DOSYA: araclar/skills-yukle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/skills-yukle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/skills-yukle.mjs
 ================================================================================
 // Proje bazlı beceri paketlerini (araclar/proje-kur/paketler ve proje dizinleri) hedef projeye yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
 // Komut yüzeyi `agents-tr proje` (cli-proje.mjs); bu modül yalnız işlev verir.
@@ -10431,7 +10576,7 @@ export function paketleriTemizle({ hedefKok, kuruCalisma = false }) {
 
 ================================================================================
 DOSYA: araclar/proje-kur/bolumler.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/bolumler.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/bolumler.json
 ================================================================================
 {
   "surum": 1,
@@ -10574,7 +10719,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/katalog.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/katalog.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/katalog.json
 ================================================================================
 {
   "surum": 1,
@@ -11256,7 +11401,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/kurulum-manifesti.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/kurulum-manifesti.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/kurulum-manifesti.json
 ================================================================================
 {
   "surum": 1,
@@ -11509,7 +11654,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/kurulum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/kurulum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/kurulum.mjs
 ================================================================================
 // Global kurulum adaptörü: manifestteki npm, uv, release ve beceri satırlarını planlar, uygular ve durum kaydını tutar.
 import fs from 'node:fs';
@@ -12362,7 +12507,7 @@ export async function kurulumCalistir(secenek = {}) {
 
 ================================================================================
 DOSYA: araclar/kurulum-arac.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/kurulum-arac.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/kurulum-arac.mjs
 ================================================================================
 // Global kurulum adaptörünün düşük seviyeli yardımcıları: süreç, ağ, sürüm, arşiv ve dosya kopyalama.
 import { hash } from 'node:crypto';
@@ -12745,7 +12890,7 @@ export function workbuddyBagla(ev, beceriler, { os = process.platform } = {}) {
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-magaza.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/mobil-magaza.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/mobil-magaza.json
 ================================================================================
 {
   "paket": "mobil-magaza",
@@ -12762,7 +12907,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama-android.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/mobil-uygulama-android.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/mobil-uygulama-android.json
 ================================================================================
 {
   "paket": "mobil-uygulama-android",
@@ -12778,7 +12923,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama-argent.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/mobil-uygulama-argent.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/mobil-uygulama-argent.json
 ================================================================================
 {
   "paket": "mobil-uygulama-argent",
@@ -12794,7 +12939,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/mobil-uygulama.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/mobil-uygulama.json
 ================================================================================
 {
   "paket": "mobil-uygulama",
@@ -12810,7 +12955,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-diger.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-diger.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-diger.json
 ================================================================================
 {
   "paket": "oyun-diger",
@@ -12828,7 +12973,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-ekstra.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-ekstra.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-ekstra.json
 ================================================================================
 {
   "paket": "oyun-ekstra",
@@ -12846,7 +12991,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-godot.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-godot.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-godot.json
 ================================================================================
 {
   "paket": "oyun-godot",
@@ -12863,7 +13008,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-unity.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-unity.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-unity.json
 ================================================================================
 {
   "paket": "oyun-unity",
@@ -12877,7 +13022,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-unreal.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-unreal.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-unreal.json
 ================================================================================
 {
   "paket": "oyun-unreal",
@@ -12891,7 +13036,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-web.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun-web.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun-web.json
 ================================================================================
 {
   "paket": "oyun-web",
@@ -12909,7 +13054,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/oyun.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/oyun.json
 ================================================================================
 {
   "paket": "oyun",
@@ -12928,7 +13073,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/seo-geo.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/seo-geo.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/seo-geo.json
 ================================================================================
 {
   "paket": "seo-geo",
@@ -12943,7 +13088,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/tersine-muhendislik.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/tersine-muhendislik.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/tersine-muhendislik.json
 ================================================================================
 {
   "paket": "tersine-muhendislik",
@@ -12962,7 +13107,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/uc-boyut-web.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/uc-boyut-web.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/uc-boyut-web.json
 ================================================================================
 {
   "paket": "uc-boyut-web",
@@ -12981,7 +13126,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/uc-boyut.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/uc-boyut.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/uc-boyut.json
 ================================================================================
 {
   "paket": "uc-boyut",
@@ -13002,7 +13147,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/video.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/video.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/video.json
 ================================================================================
 {
   "paket": "video",
@@ -13030,7 +13175,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/web-platform.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/paketler/web-platform.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/paketler/web-platform.json
 ================================================================================
 {
   "paket": "web-platform",
@@ -13050,7 +13195,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-gitignore.txt
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/sablonlar/obsidian-gitignore.txt
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/sablonlar/obsidian-gitignore.txt
 ================================================================================
 # Makineye özel kasa yolu ve eski birleşik ayar depoya girmez.
 yerel.json
@@ -13059,7 +13204,7 @@ ayar.json
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-kanca.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/sablonlar/obsidian-kanca.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/sablonlar/obsidian-kanca.mjs
 ================================================================================
 #!/usr/bin/env node
 // Proje bazlı Obsidian ikinci beyin kancası: ZCode (SessionStart, UserPromptSubmit) ve Antigravity (SessionStart, PreInvocation) için bağlam enjekte eder.
@@ -14180,7 +14325,7 @@ main().catch((e) => {
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-kural.txt
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020510/araclar/proje-kur/sablonlar/obsidian-kural.txt
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020533/araclar/proje-kur/sablonlar/obsidian-kural.txt
 ================================================================================
 ## Obsidian ajan hafızası (agents-tr 03-obsidian)
 

@@ -1,6 +1,6 @@
 ---
 description: "Anayasa: Token Verimliliğini ve Güvenliği Optimize Eden Agresif Kodlama Stratejisi; kararlılık, bağlam mühendisliği, sıfır spagetti/ölü kod, zorunlu araç disiplini."
-version: "v202612311531"
+version: "v202701020533"
 alwaysApply: true
 ---
 
@@ -30,12 +30,15 @@ Akış: Anla → Planla → Haritala → Doğrula → Strateji Seç → Uygula �
 - Deneme akışı: aynı hata üst üste 2 denemede aşılamadığında son deneme temiz bağlamda (4.9 alt ajanı ya da yeni oturum) yapılır; yalnız 4.9'un devir tanımı (hedef, kapsam, kısıt, kabul ölçütü), kök neden kanıtı ya da hipotezi ve hata sinyali taşınır; o da aşılamazsa engel, elde edilen kanıt ve hipotezle raporlanır.
 2.6. Uygula: Dikey dilimlerle ilerle; uçtan uca çalışan en küçük bağımsız parçayı bitir, sonra genişlet. Talep edilen değişikliği talep edilen kapsamda yap (1.7, 1.8); mevcut yapı olanak veriyorsa 1.1'in sırasıyla yol seç. Yeni kodu güncel idiomla yaz; mevcut çalışan kodu yalnız doğrulanmış bir kullanımdan kaldırma (deprecation), tamamen kaldırma (removal) ya da güvenlik gerekçesiyle taşı. Kod kurallarına (§6, §8, §9) uy; diffi 6.7'ye göre üret.
 2.7. Kanıtla: Kanıtsız tamamlandı denmez; tamamlandı, build/test/lint kanıtıyla yazılır. Düzeltme, hatayı yeniden üreten sinyalle açılır; aynı komut yeşile dönüp sınıf tekrarını önleyen regresyon testi ya da lint eklendiğinde biter; yeniden üretilemeyen hata için kod değişmez, elde edilen kanıt ve denemeler raporlanır. Test framework'ünü README, manifest ya da CI'dan keşfet. Çalıştırılamayan doğrulamayı gerekçe ve komutla belirt. Uç durum tara: boş/null, uç değer, eşzamanlılık, ağ kesintisi, kötü niyetli girdi, ölçek, geriye dönük uyumluluk. Kritik işlemin kanıtı 9.5'i kapsar. Kod dışı çıktıda asıl soru, eksik parça, çelişki ve silinebilir cümle kontrol edilir.
-2.8. Kapat: Teslimi 6.1–6.2'ye göre tamamla; yapısal kod analizi aracını değişiklik sonrası güncelle; kalıcı kararları kalıcı bellek aracına özetle; belleğe yalnız 5.2–5.4'ün izin verdiği kaydı yaz. Kapanışta kullanılan araç ve yapılandırmayı tek satırda, fırsat kayıtlarını (1.7) birer satırda yaz. Kapanış raporunu tam olarak bu Türkçe biçimde yaz, en çok 12 satır, her bölüm kendi satırında ve madde imli:
-- **Nasıl geldim?** Tek cümle kanıt; ölçüm varsa altına **Araç | Çağrı | Tespit** tablosu — satır başına bir araç, altında tek satır toplam: araç çağrısı, turn, model isteği, girdi token/cache, compaction; ölçüm yoksa tablo açılmaz; tablo en çok 8 satır ve 12 satırlık sınıra girmez.
+2.8. Kapat: Teslimi 6.1–6.2'ye göre tamamla; yapısal kod analizi aracını değişiklik sonrası güncelle; kalıcı kararları kalıcı bellek aracına özetle; belleğe yalnız 5.2–5.4'ün izin verdiği kaydı yaz. Kapanış raporunu bu Türkçe biçimde yaz (en çok 12 satır, bölümler kendi satırında, madde imli; ölçüm varsa **Araç | Çağrı | Tespit** ilk satırda):
+- Tablo: satır başına bir araç, altında tek satır **Toplam** (araç çağrısı, turn, model isteği, girdi token/cache, compaction); satır toplamı **Toplam**'a eşit; ölçüm yoksa tablo yok; en çok 8 satır, 12 satırlık sınıra girmez.
+- **Araç/kurulum:** kullanılan araç ve yapılandırma tek satır.
+- **Nasıl geldim?** Tek cümle kanıt.
 - **Ters giden** Eksik veri, ulaşılamayan kaynak, varsayım.
-- **Hedef bitti mi?** Evet/Kısmen/Hayır; Evet yalnız tüm istenen maddeler tamamsa, eksik varsa Kısmen.
+- **Hedef bitti mi?** Evet/Kısmen/Hayır; Evet yalnız tümü tamamsa, eksik varsa Kısmen.
 - **Sizden beklenen** Varsa tek aksiyon/karar; yoksa `Yok`.
-Her maddede tek fikir ve anahtar kavram kalın; süreç/mimari gerektiğinde basit Mermaid/ASCII.
+- **Fırsat:** Varsa kapsam dışı iyileştirme (1.7), birer satır.
+Her maddede tek fikir, anahtar kavram kalın; gerekirse basit Mermaid/ASCII.
 
 ## 3. Risk Sınıfları ve Seremoni Dozu
 3.1. Basit: 1–2 dosya, servis/iş akışı değişmiyor ve 3.3'ün alanlarına dokunmuyor. Yol: recall (5.1), ad ve rol düzeyinde envanter (4.1), harita (4.10), 1–3 maddelik plan (2.2), minimal diff (6.7), tek tur kod doğrulaması; sürüme duyarlı seçim varsa doküman doğrulaması (2.4); ekonomi 3.4'e göredir.

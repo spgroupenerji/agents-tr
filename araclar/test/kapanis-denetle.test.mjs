@@ -6,14 +6,15 @@ import path from 'node:path';
 import { kararVer, raporDenetle, saySatir, sonRaporuBul, tabloDenetle, turAracSayisiBul } from '../kapanis-denetle.mjs';
 
 const UYUMLU = [
-  '**Nasıl geldim?** Testler ve ölçüm geçti.',
   '| Araç | Çağrı | Tespit |',
   '| --- | --- | --- |',
   '| Bash | 3 | — |',
   '**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction',
-  '**Ters giden:** Yok',
-  '**Hedef bitti mi?** Evet',
-  '**Sizden beklenen:** Yok'
+  '- **Araç/kurulum:** Test araçları ve yapılandırması',
+  '- **Nasıl geldim?** Testler ve ölçüm geçti.',
+  '- **Ters giden:** Yok',
+  '- **Hedef bitti mi?** Evet',
+  '- **Sizden beklenen:** Yok'
 ].join('\n');
 
 const UYUMLU_EN = [
@@ -57,18 +58,19 @@ test('raporDenetle: İngilizce etiketler reddedilir', () => {
 
 test('raporDenetle: madde imli dört bölüm satırı geçer', () => {
   const madde = [
-    '- **Nasıl geldim?** Testler ve ölçüm geçti.',
     '| Araç | Çağrı | Tespit |',
     '| --- | --- | --- |',
     '| Bash | 3 | — |',
     '**Toplam:** 3 araç çağrısı',
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler ve ölçüm geçti.',
     '- **Ters giden:** Yok',
     '- **Hedef bitti mi?** Evet',
     '- **Sizden beklenen:** Yok'
   ].join('\n');
   const sonuc = raporDenetle(madde);
   assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
-  assert.equal(sonuc.satir, 4);
+  assert.equal(sonuc.satir, 5);
 });
 
 test('raporDenetle: Antigravity özeti bölüm adları ve satır sınırından düşer', () => {
@@ -97,6 +99,7 @@ test('raporDenetle: bölüm sırası ve tablo toplamı denetlenir', () => {
   const toplamsiz = UYUMLU.replace('**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction', '');
   assert.ok(raporDenetle(toplamsiz).nedenler.includes('ölçüm tablosunda toplam satırı yok'));
   const govdedeAnilan = [
+    '- **Araç/kurulum:** Test',
     '- **Nasıl geldim?** Testler geçti; hedef bitti mi sorusu ayrı yanıtlandı.',
     '- **Ters giden:** Yok',
     '- **Hedef bitti mi?** Evet',
@@ -136,16 +139,16 @@ test('tabloDenetle: başlığı ölçüm başlığı olmayan tablo da sayılır 
   assert.equal(sonuc.satir, 9);
   assert.equal(sonuc.toplam, true);
   assert.equal(sonuc.baslik, false);
-  const rapor = ['**Nasıl geldim?** Ölçüldü.', ...satirlar, '**Ters giden:** Yok', '**Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok'].join('\n');
+  const rapor = [...satirlar, '- **Araç/kurulum:** Test', '- **Nasıl geldim?** Ölçüldü.', '- **Ters giden:** Yok', '- **Hedef bitti mi?** Evet', '- **Sizden beklenen:** Yok'].join('\n');
   const nedenler = raporDenetle(rapor).nedenler;
   assert.ok(nedenler.includes('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil'));
   assert.ok(nedenler.includes('ölçüm tablosu 8 satırı aşıyor'));
 });
 
 test('raporDenetle: veri satırındaki toplam sözcüğü toplam satırı sayılmaz', () => {
-  const satirlar = ['**Nasıl geldim?** Ölçüldü.', '| Araç | Çağrı | Tespit |', '| --- | --- | --- |'];
+  const satirlar = ['| Araç | Çağrı | Tespit |', '| --- | --- | --- |'];
   for (let i = 0; i < 10; i++) satirlar.push('| araç' + i + ' | 1 | ' + (i === 2 ? 'toplam eşleşme' : '—') + ' |');
-  satirlar.push('**Toplam:** 10 araç çağrısı', '**Ters giden:** Yok', '**Hedef bitti mi?** Evet', '**Sizden beklenen:** Yok');
+  satirlar.push('**Toplam:** 10 araç çağrısı', '- **Araç/kurulum:** Test', '- **Nasıl geldim?** Ölçüldü.', '- **Ters giden:** Yok', '- **Hedef bitti mi?** Evet', '- **Sizden beklenen:** Yok');
   const sonuc = raporDenetle(satirlar.join('\n'));
   assert.ok(sonuc.nedenler.includes('ölçüm tablosu 8 satırı aşıyor'));
 });
@@ -167,14 +170,126 @@ test('raporDenetle: satır içi başlıkta bölüm sırası yanlış denmez', ()
 });
 
 test('saySatir: tablo ve toplam satırı sayılmaz', () => {
-  assert.equal(saySatir(UYUMLU), 4);
+  assert.equal(saySatir(UYUMLU), 5);
+});
+
+test('raporDenetle: araç/kurulum bölümü zorunlu ve nasıl geldim öncesinde olmalı', () => {
+  const eksik = UYUMLU.replace('- **Araç/kurulum:** Test araçları ve yapılandırması\n', '');
+  assert.ok(raporDenetle(eksik).nedenler.includes('eksik bölüm: araç/kurulum'));
+  const sonra = eksik.replace('- **Ters giden:** Yok', '- **Ters giden:** Yok\n- **Araç/kurulum:** Test');
+  assert.ok(raporDenetle(sonra).nedenler.includes('bölüm sırası yanlış: araç/kurulum nasıl geldim öncesinde olmalı'));
+});
+
+test('raporDenetle: ölçüm tablosu ilk satırda olmalı', () => {
+  const satirSonra = [
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler geçti.',
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |',
+    '| Bash | 3 | — |',
+    '**Toplam:** 3 araç çağrısı',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  assert.ok(raporDenetle(satirSonra).nedenler.includes('ölçüm tablosu raporun ilk satırı değil'));
+});
+
+test('raporDenetle: tablo satır toplamı Toplam satırıyla eşit olmalı', () => {
+  const uyusmaz = UYUMLU.replace('| Bash | 3 | — |', '| Bash | 4 | — |');
+  assert.ok(raporDenetle(uyusmaz).nedenler.includes('ölçüm tablosu satır toplamı 4, Toplam 3 uyuşmuyor'));
+  const coklu = [
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |',
+    '| Bash | 10 | — |',
+    '| Read / Edit / Write | 2 / 1 / 0 | — |',
+    '**Toplam:** 13 araç çağrısı | 1 turn',
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler geçti.',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  const sonuc = raporDenetle(coklu);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+});
+
+test('raporDenetle: Diğer satırı dökümü satır çağrısıyla eşleşmeli', () => {
+  const diger = [
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |',
+    '| Diğer | 5 | a 2, b 2 |',
+    '**Toplam:** 5 araç çağrısı',
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler geçti.',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  assert.ok(raporDenetle(diger).nedenler.includes('Diğer satırı toplamı 4, satır çağrısı 5 uyuşmuyor'));
+  const uyumlu = diger.replace('a 2, b 2', 'a 2, b 3');
+  const sonuc = raporDenetle(uyumlu);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+});
+
+test('raporDenetle: fırsat satırları sizden beklenen sonrasında olmalı', () => {
+  const ustte = UYUMLU.replace('- **Sizden beklenen:** Yok', '- **Fırsat:** x\n- **Sizden beklenen:** Yok');
+  assert.ok(raporDenetle(ustte).nedenler.includes('bölüm sırası yanlış: fırsat satırları sizden beklenen sonrasında olmalı'));
+  const altta = UYUMLU + '\n- **Fırsat:** x\n- **Fırsat:** y';
+  const sonuc = raporDenetle(altta);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+});
+
+test('raporDenetle: madde imli Toplam ve araya giren Uyarı satırı tabloyu denetim dışı bırakmaz', () => {
+  const maddeToplam = UYUMLU.replace('**Toplam:** 3 araç çağrısı', '- **Toplam:** 3 araç çağrısı');
+  const s1 = raporDenetle(maddeToplam);
+  assert.equal(s1.tablo.var, true);
+  assert.equal(s1.gecerli, true, s1.nedenler.join('; '));
+  const uyarili = UYUMLU.replace('**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction', '**Toplam:** 3 araç çağrısı | 1 turn | 2 model isteği | 1,00M girdi (%90 cache) | 0 compaction\nUyarı: deneme');
+  const s2 = raporDenetle(uyarili);
+  assert.equal(s2.tablo.var, true);
+  assert.equal(s2.gecerli, true, s2.nedenler.join('; '));
+});
+
+test('raporDenetle: ölçümsüz raporda önceki analiz tablosu denetime sızmaz', () => {
+  const govde = ['| Olgu | Not |', '| --- | --- |', '| x | y |'].join('\n');
+  const rapor = [
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler geçti.',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  const sonuc = raporDenetle(govde + '\n\n' + rapor);
+  assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
+  assert.equal(sonuc.tablo.var, false);
+});
+
+test('raporDenetle: Diğer dökümü yoksa reddedilir, farklı ayırıcılar kabul edilir', () => {
+  const temel = (tespit) => [
+    '| Araç | Çağrı | Tespit |',
+    '| --- | --- | --- |',
+    '| Diğer | 5 | ' + tespit + ' |',
+    '**Toplam:** 5 araç çağrısı',
+    '- **Araç/kurulum:** Test',
+    '- **Nasıl geldim?** Testler geçti.',
+    '- **Ters giden:** Yok',
+    '- **Hedef bitti mi?** Evet',
+    '- **Sizden beklenen:** Yok'
+  ].join('\n');
+  assert.ok(raporDenetle(temel('—')).nedenler.includes('Diğer satırı araç dökümü yok'));
+  const parantezli = raporDenetle(temel('a (2), b (3)'));
+  assert.equal(parantezli.gecerli, true, parantezli.nedenler.join('; '));
+  const noktaliVirgul = raporDenetle(temel('a 2; b 3'));
+  assert.equal(noktaliVirgul.gecerli, true, noktaliVirgul.nedenler.join('; '));
+  assert.ok(raporDenetle(temel('a 2, b 2')).nedenler.includes('Diğer satırı toplamı 4, satır çağrısı 5 uyuşmuyor'));
 });
 
 test('raporDenetle: önceki analiz gövdesi ve tablosu kapanış denetimine girmez', () => {
   const govde = ['## Analiz', '| Olgu | Not |', '| --- | --- |', ...Array.from({ length: 12 }, (_, i) => '| satır' + i + ' | açıklama |'), 'Ayrıntı gövdesi'].join('\n');
   const sonuc = raporDenetle(govde + '\n\n' + UYUMLU);
   assert.equal(sonuc.gecerli, true, sonuc.nedenler.join('; '));
-  assert.equal(sonuc.satir, 4);
+  assert.equal(sonuc.satir, 5);
   assert.equal(sonuc.tablo.satir, 1);
   const kotuBaslik = govde + '\n\n' + UYUMLU.replace('| Araç | Çağrı | Tespit |', '| A | B | C |');
   assert.ok(raporDenetle(kotuBaslik).nedenler.includes('ölçüm tablosu başlığı "Araç | Çağrı | Tespit" değil'));

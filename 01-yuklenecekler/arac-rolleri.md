@@ -1,6 +1,6 @@
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
-version: "v202701020417"
+version: "v202701020533"
 ---
 
 # Araç Rolleri ve Sahiplik
@@ -82,9 +82,9 @@ Tek doğruluk kaynağı budur: kurulan her kanca bu matriste yer alır, matris d
 
 - `araclar/olcum.mjs` platform oturum kayıtlarını **salt okunur** okur: ZCode `db.sqlite`, OpenCode `opencode.db`, Antigravity konuşma DB'leri (kısmi: protobuf metadata `call` alanından araç adları sayılır; token/durum ayrıştırma `doğrulanmalı`) ve platformların ortak köprü JSONL kaydı. Mesaj içeriği okunmaz; yalnız çağrı, hata, bayt ve token toplamı raporlanır.
 - Ajan döngüsünde çağrılmaz; haftalık ya da CI'da çalışır. **Kabul eşikleri:** Edit hata oranı ≤ %25 (`EDIT_HATA_ORANI_ESIK`; üstü uyarı), kod dosyası düzenlendiyse köprü (ripwire/trail) çağrısı > 0 (yoksa uyarı), Bash okuma+arama ≤ Read çağrısı (üstü uyarı), 100+ istekli uzun turda compaction > 0 (yoksa uyarı); bu eşiklerin altında kalan turda sapma raporlanmaz.
-- Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction) verir; köprü, Bash okuma/arama, Edit hata oranı ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **1. maddesine** (Nasıl geldim?) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
+- Kapanış: `--kapanis` son oturumun **Araç | Çağrı | Tespit** tablosunu (satır başına bir araç; tespitte hata, Bash okuma/arama payı; köprü kaçırması yalnız kod dosyası düzenlendiyse) ve altında tek satır toplamı (araç çağrısı, turn, model isteği, token/cache, compaction; araç çağrısı tablo satır toplamından hesaplanır, `Diğer` satırı araç adlarını eksiksiz listeler) verir; köprü, Bash okuma/arama, Edit hata oranı ve uzun tur sapma uyarılarını yazar. Çıktı, kapanış raporunun **ölçüm tablosuna** (ilk satır) kaynak olur; "Ters giden" buradaki uyarıları kullanır.
 - Köprü her `ripwire`/`trail` çağrısını `~/.agents/agents-tr/kullanim/yerel-araclar.jsonl` dosyasına yazar; platformlar arası ortak kayıttır.
-- Kapanış denetçisi her kararı `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazar (oturum, `executionNum`/`toolCallCount`, karar, neden, satır; rapor metni yazılmaz). Antigravity Stop kancası `~/.gemini/config/hooks.json` içindedir; ZCode'da aynı betik `hooks.events.Stop` altında Serena `cleanup` ile birlikte çalışır (karmaşık turda `toolCallCount` eşiği; en fazla iki geri itme). OpenCode ve DSH'de kapanış taşıyıcısı yoktur.
+- Kapanış denetçisi her kararı `~/.agents/agents-tr/kullanim/kapanis-denetle.jsonl` dosyasına üst veri olarak yazar (oturum, `executionNum`/`toolCallCount`, karar, neden, satır; rapor metni yazılmaz). Antigravity Stop kancası `~/.gemini/config/hooks.json` içindedir; ZCode'da aynı betik `hooks.events.Stop` altında Serena `cleanup` ile birlikte çalışır (karmaşık turda `toolCallCount` eşiği; en fazla iki geri itme). Denetçi sırayı (tablo ilk satır, Araç/kurulum, Nasıl geldim?, Ters giden, Hedef bitti mi?, Sizden beklenen, Fırsat) ve tablo satır toplamı ile `Diğer` dökümü tutarlılığını denetler. OpenCode ve DSH'de kapanış taşıyıcısı yoktur.
 
 ## Bellek kuralları
 
