@@ -842,3 +842,16 @@ test('gizli tarama: izlenen dosyadaki yüksek güvenli token hatadır', () => {
   assert.equal(sonuc.status, 1);
   assert.match(cikti, /Olası gizli sızıntı: araclar\/gizli-ornek\.txt \(GitHub token\)/);
 });
+
+test('proje istemi: seçim sorusu bölümdeki her repoyu seçenek olarak sunar', () => {
+  const klon = yayinKlonuKur({ secimSorusu: 1 });
+  const readmeYolu = path.join(klon, 'README.md');
+  const asil = fs.readFileSync(readmeYolu, 'utf8');
+  const kural = 'kaç repo varsa o kadar seçenek';
+  assert.ok(asil.includes(kural));
+  fs.writeFileSync(readmeYolu, asil.replaceAll(kural, 'seçenek listesi'), 'utf8');
+  const sonuc = spawnSync(process.execPath, [path.join(klon, 'araclar', 'dogrula.mjs')], { cwd: klon, encoding: 'utf8' });
+  const cikti = (sonuc.stdout + sonuc.stderr).replace(/\r/g, '');
+  assert.equal(sonuc.status, 1);
+  assert.match(cikti, /istemi eksik parça: kaç repo varsa o kadar seçenek/);
+});

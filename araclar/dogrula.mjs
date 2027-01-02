@@ -508,6 +508,10 @@ function kurulumKomutDenetle() {
   }
   if (/```bash/.test(bolum)) hata('README.md kurulum bölümünde elle çalıştırılacak komut bloğu kalmamalı');
   if (!komutlar.includes('agents-tr runtime --tag')) hata('README.md runtime komut bağlantısını taşımıyor');
+  const projeKurulum = oku('araclar/proje-kur/PROJE-KURULUM.md');
+  for (const parca of ['bölümdeki her repoyu', 'kaç repo varsa o kadar seçenek']) {
+    if (!projeKurulum.includes(parca)) hata('PROJE-KURULUM.md seçim sorusu kuralını taşımıyor: ' + parca);
+  }
   if (/önerilen güncelleme yolu|KURULUM\.md protokolüne göre global kur/i.test(komutlar)) hata('README.md eski global kurulum promptu veya önerilen yol kalıntısı taşıyor');
   projeIstemDenetle(komutlar);
 }
@@ -519,7 +523,7 @@ function belgeKesiti(komutlar, bas, son) {
 }
 // Proje bölümleri: tek istem şablonu + kayıt defteriyle birebir bölüm tablosu; bölümün özel kuralları veridedir (bolumler.json sonAdimlar), istemde değil.
 function projeIstemParcalariniDenetle(istem, b, kayitlar) {
-  const parcalar = ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'ek paket adı', 'paket kaynağı', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket', '--bolum ' + b.no + ' ', '/' + b.dizin + '/linkler.md'];
+  const parcalar = ['global kurma', '--platform <etkin platform>', 'agents-tr proje liste', 'bölümdeki her repoyu', 'kaç repo varsa o kadar seçenek', 'agents-tr proje plan', '--secim <hepsi|hic|ad,ad>', 'ek paket adı', 'paket kaynağı', 'agents-tr proje durum', '`kur` alt komutuyla', 'durup bildir', 'onay', 'dislananlar', 'sonAdimlar', 'paket', '--bolum ' + b.no + ' ', '/' + b.dizin + '/linkler.md'];
   if (b.paket) parcalar.push(b.paket);
   for (const paket of b.ekPaketler || []) parcalar.push(paket);
   for (const kayit of kayitlar) if (String(kayit.bolum).padStart(2, '0') === b.no) parcalar.push(kayit.ad);

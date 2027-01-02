@@ -1,8 +1,8 @@
 # spgroupenerji/agents-tr — Tam Kurulum Paketi (llms-full.txt)
 
 Kaynak Repo: https://github.com/spgroupenerji/agents-tr
-Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550
-Sürümler: KURULUM=v202701020550 | AGENTS-en=v202701020533 | README=v202701020550
+Ham Kök: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651
+Sürümler: KURULUM=v202701020550 | AGENTS-en=v202701020533 | README=v202701020651
 İlke: Varsayılan olarak yalnız çalışılan aktif platform kurulur. Kurulum üç adımlıdır: plan çıkar, onay al, uygula. Kurulum mekaniği platformunun güncel becerisine ve resmî belgesine göre esnektir; aşağıdaki repo sınırları bağlayıcıdır.
 - Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.
 - Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome'un kendi profili kullanılır, kişisel Chrome'a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome'a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.
@@ -18,7 +18,7 @@ Kapsam Dışı: Kurulum ve güncelleme yalnız 01-yuklenecekler/ çekirdeği ile
 
 ================================================================================
 DOSYA: KURULUM.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/KURULUM.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/KURULUM.md
 ================================================================================
 ---
 description: "Ajan gömme ve kurulum protokolü: agents-tr CLI manifestinin çalıştırılabilir kurulum sözleşmesinin referansı; anayasa, zorunlu çekirdek ve 02-opsiyoneller seçiminin platformun global ortamına kurulum adımları."
@@ -252,11 +252,11 @@ Ajanların, makinede GitHub kimliği olmadan ve hedef depoya dokunmadan hata rap
 
 ================================================================================
 DOSYA: README.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/README.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/README.md
 ================================================================================
 ---
 description: "SP GROUP ajan anayasası reposunun giriş belgesi: birleşim, belge kataloğu, tek istemli CLI kurulum ve güncelleme, platform desteği, sürümleme ve doğrulama."
-version: "v202701020550"
+version: "v202701020651"
 ---
 
 # SP GROUP Ajan Anayasası (AGENTS-tr)
@@ -289,7 +289,7 @@ Doğrulama ve rapor: komut çıkış kodu 0 olmalı; ardından `agents-tr status
 
 ### 2. Proje bölümü (03, 05–16)
 
-Aşağıda her kurulabilir bölüm için **ayrı, olduğu gibi yapıştırılan tek istem** verilir. İstem ilk kurulum, güncelleme ve yarım kalmış kurulumu projedeki kayıt defterinden (`agents-tr proje durum`) ayırt eder; bölüm numarası istemin içine yazılmıştır, seçim bu iletide aksi belirtilmedikçe tek soruda sorulur. `<damga>` uzak repodaki en yeni `vYYYYMMDDHHMM` etiketi, `<etkin platform>` `zcode|antigravity|opencode|dsh` değeridir. Katmanlı bölümler: web arayüzü projeleri `08,09,15`, kod tabanlı video projeleri `09,10,15` kurar (istemler art arda verilir, aynı proje dizini kullanılır). Bölüm kayıt defteri [`araclar/proje-kur/bolumler.json`](araclar/proje-kur/bolumler.json) dosyasındadır.
+Aşağıda her kurulabilir bölüm için **ayrı, olduğu gibi yapıştırılan tek istem** verilir. İstem ilk kurulum, güncelleme ve yarım kalmış kurulumu projedeki kayıt defterinden (`agents-tr proje durum`) ayırt eder; bölüm numarası istemin içine yazılmıştır, seçim bu iletide aksi belirtilmedikçe tek soruda sorulur; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar ve seçenek sayısı bölümdeki repo sayısı kadardır (bir seçenek = bir repo). `<damga>` uzak repodaki en yeni `vYYYYMMDDHHMM` etiketi, `<etkin platform>` `zcode|antigravity|opencode|dsh` değeridir. Katmanlı bölümler: web arayüzü projeleri `08,09,15`, kod tabanlı video projeleri `09,10,15` kurar (istemler art arda verilir, aynı proje dizini kullanılır). Bölüm kayıt defteri [`araclar/proje-kur/bolumler.json`](araclar/proje-kur/bolumler.json) dosyasındadır.
 
 | Bölüm | Dizin | Paket | Kapsam |
 | --- | --- | --- | --- |
@@ -312,7 +312,7 @@ Aşağıda her kurulabilir bölüm için **ayrı, olduğu gibi yapıştırılan 
 ```text
 Bölüm 03 — Obsidian: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 03` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 03,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 03` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 03,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 03 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -326,7 +326,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 05 — Bağımsız ve içerik araçları: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 05` çıktısını gösterip tek soruda sor.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 05` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 05 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -340,7 +340,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 06 — Oyun geliştirme: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 06` çıktısını gösterip tek soruda sor.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 06` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 06 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -354,7 +354,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 07 — Tersine mühendislik: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 07` çıktısını gösterip tek soruda sor.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 07` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 07 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -368,7 +368,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 08 — Arayüz tasarımı: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 08` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 08,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 08` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 08,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 08 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -382,7 +382,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 09 — Web platformu: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 09` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 09,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 09` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 09,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 09 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -396,7 +396,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 10 — Programatik video: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 10` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 10,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 10` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 10,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 10 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -410,7 +410,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 11 — 3B modelleme ve düzenleme: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 11` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 11,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 11` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 11,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 11 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -424,7 +424,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 12 — SEO/GEO: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 12` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 12,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 12` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 12,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 12 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -438,7 +438,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 13 — Mobil Uygulama: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 13` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 13,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 13` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 13,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 13 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -452,7 +452,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 14 — Mobil Mağaza Uyum ve Yayın: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 14` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 14,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 14` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 14,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 14 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -466,7 +466,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 15 — Hareket ve görsel efekt: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 15` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 15,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 15` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 15,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 15 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -480,7 +480,7 @@ Satır açıklamaları: https://raw.githubusercontent.com/spgroupenerji/agents-t
 ```text
 Bölüm 16 — 3B web ve simülasyon: bu bölümün araçlarını yalnız hedef proje dizinine kur ya da güncelle; global kurma. Hedef: proje dizinini kullanıcı belirttiyse onu kullan; belirtmediyse geçerli Git deposunun kökü, depo değilse çalışma dizini. Bu istem açık kurulum talimatıdır: planı kısa özetleyip uygula.
 Sürüm ve komut yüzeyi: https://github.com/spgroupenerji/agents-tr · uzak repodaki en yeni vYYYYMMDDHHMM etiketi (`<damga>`; ayrıca vermediysem). `agents-tr` komutu yoksa her komutu `npx -y --package=github:spgroupenerji/agents-tr#<damga> agents-tr proje ...` biçiminde çalıştır. `agents-tr proje` komutlarını sen çalıştır; kullanıcıya elle uygulayacağı `agents-tr proje` komut listesi verme; bölüm notundaki makine düzeyi/elle kurulum adımlarını çalıştırma, kullanıcıya aktar.
-Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 16` çıktısını gösterip tek soruda sor. Ek bölüm istenmişse aynı komutta `--bolum 16,<ek no>` ver.
+Platform ve seçim: etkin platformu belirle (belirsizse sor), komutlara `--platform <etkin platform>` ekle. Seçim bu iletide `hepsi` (bölümün taban kurulumu: katalog kayıtları ve taban paket; ek paketler bölüm notundaki kurala göre ad listesiyle seçilir), `hic` (hiçbir şey kurulmaz) ya da virgülle ayrılmış ad listesidir (katalog adı/takma adı, bölüm paketi adı, ek paket adı ya da paket beceri adı); seçim verilmediyse `agents-tr proje liste --bolum 16` çıktısını gösterip tek soruda sor; soru bölümdeki her repoyu (katalog kayıtları, bölüm/ek paket kaynakları ve dışlananlar) ayrı seçenek olarak sunar — kaç repo varsa o kadar seçenek (bir seçenek = bir repo); soru aracı seçenek sınırı koyuyorsa seçenekleri bölerek sorar. Ek bölüm istenmişse aynı komutta `--bolum 16,<ek no>` ver.
 Durum tespiti (önce bu): `agents-tr proje durum --proje <dizin> --platform <etkin platform>` çalıştır ve bu bölümün adlarıyla (`liste` çıktısı) eşleştir. Kayıt yoksa bu bir **ilk kurulumdur**. Kayıt `ok` ise bu bir **güncellemedir**: planı göster, tek onay al ve `kur` komutuna `--guncelle` ekle. `eksik` ya da `dogrulama-hatasi` görünüyorsa kurulum **yarım kalmıştır**: aynı `--guncelle` yoluyla tamamla. Komut hata verirse (bozuk kayıt defteri, platform algılanamadı) durup bildir.
 Plan: `agents-tr proje plan --bolum 16 --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <etkin platform>` ile hedefleri, adımları, doğrulamayı, paketin kuracağı becerileri ve uyarılarını, dışlananların gerekçelerini, `sonAdimlar` satırlarını ve yüklü kayıtları yazdır. `dislananlar` satırını gerekçesiyle atla; bölüm bağlantısındaki bir satır `liste` çıktısında katalog, dışlanan ya da bölüm/ek paket kaynağı olarak görünmüyorsa kurulumu durdur, durup bildir.
 Kurulum: planda güncelleme, silme, kullanıcı içeriği taşıyan dosyaya dokunma ya da bölüm notunda açık onay isteyen bir adım varsa açık onay al, aksi hâlde bu istem onaydır; aynı komutu `kur` alt komutuyla çalıştır (`--guncelle` yalnız onaylanan yüklü kayıtlar için). Seçimde ya da bölümde bulunmayan ad komutu hatayla durdurur; durup bildir ve kullanıcıya sor; aynı komutu ikinci kez deneme. Kurulum yalnız hedef projenin kendi yüzeylerine yazar (`.agents/`, `.zcode/`, `opencode.json`, `package.json`, `AGENTS.md`).
@@ -624,7 +624,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 
 | Belge | Sürüm | Kapsam |
 | --- | --- | --- |
-| [`README.md`](README.md) | v202701020550 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
+| [`README.md`](README.md) | v202701020651 | Repo girişi: tek istemli CLI kurulum ve güncelleme, sürekli aktif birleşim tablosu, opsiyonel paketler, belge kataloğu, proje bölümü istemleri, platform desteği, kullanım ölçümü, sürümleme ve doğrulama |
 | [`AGENTS-tr.md`](AGENTS-tr.md) | v202701020533 | Ajan anayasası (Türkçe kaynak): ilkeler, iş akışı, risk sınıfları, araç disiplini, bellek, kod kalitesi, dil ve isimlendirme, güvenlik, hata yönetimi, öncelik ve git, sürümleme ve yayın; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`AGENTS-en.md`](AGENTS-en.md) | v202701020533 | Anayasanın birebir İngilizce çevirisi; platformların global kural dosyasına yüklenen sürüm; §6, §8, §9 ve §11 başlıkları kapsam etiketlidir |
 | [`SECURITY.md`](SECURITY.md) | v202612201147 | Güvenlik politikası: raporlama yolu, kapsam ve desteklenen sürümler |
@@ -672,7 +672,7 @@ Sürekli arka plan süreci yok; dış telemetri, kullanım istatistiği ve günc
 | [`15-hareket-ve-gorsel-efekt/linkler.md`](15-hareket-ve-gorsel-efekt/linkler.md) | v202701020417 | Hareket ve görsel efekt bağlantı listesi |
 | [`16-ucboyut-web-ve-simulasyon/`](16-ucboyut-web-ve-simulasyon/) | v202701020417 | 3B web ve simülasyon proje kataloğu: img2threejs, teardown ve cpp-3d-styles |
 | [`16-ucboyut-web-ve-simulasyon/linkler.md`](16-ucboyut-web-ve-simulasyon/linkler.md) | v202701020417 | 3B web ve simülasyon bağlantı listesi |
-| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202701020417 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
+| [`araclar/proje-kur/PROJE-KURULUM.md`](araclar/proje-kur/PROJE-KURULUM.md) | v202701020651 | Proje kurulum sözleşmesi: katalog kaydı, çalıştırılabilir adımlar (kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca), paket akışı, ek paketler, platform MCP şeması, doğrulama, manifest ve geri alma |
 | [`araclar/proje-kur/paketler/`](araclar/proje-kur/paketler/README.md) | v202701020417 | Katalog kaydı olmayan/kapsamadığı becerilerin paket manifestleri, motor-seçimli ek paketler ve bölüm-paket eşlemesi; katalog kaydı `katalog.json` önceliklidir |
 | [`denenecekler/`](denenecekler/) | v202701020417 | Kullanıcı referans havuzu: denenmemiş/çıkarılmış araçlar, mobil uygulama adayları ve oyun geliştirme adayları; tablo düzeni (repo, tür, bağımlılık, rol, kurulum, durum); kurulum kapsamı dışında |
 | [`denenecekler/linkler.md`](denenecekler/linkler.md) | v202701020234 | Aynı havuzun bağlantı listesi |
@@ -904,7 +904,7 @@ Kapanış biçimini yumuşak kurala bırakmamak için Antigravity ve ZCode **Sto
 
 ================================================================================
 DOSYA: platformlar.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/platformlar.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/platformlar.md
 ================================================================================
 ---
 description: "Desteklenen ajan platformlarının global kural, skill ve MCP kurulum matrisi."
@@ -1021,7 +1021,7 @@ Tek doğruluk kaynağı budur; KURULUM.md'deki genel `enabled: true` / `disabled
 
 ================================================================================
 DOSYA: AGENTS-en.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/AGENTS-en.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/AGENTS-en.md
 ================================================================================
 ---
 description: "Constitution: Aggressive Coding Strategy Optimizing Token Efficiency and Security; stability, context engineering, zero spaghetti/dead code, mandatory tool discipline."
@@ -1137,7 +1137,7 @@ One idea per item and the key concept in bold; use a simple Mermaid/ASCII diagra
 
 ================================================================================
 DOSYA: 01-yuklenecekler/envanter.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/01-yuklenecekler/envanter.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/01-yuklenecekler/envanter.md
 ================================================================================
 ---
 description: "Sürekli aktif çekirdek araç kataloğunun kurulum envanteri: kapsam (çekirdek/çekirdek-windows), tür, kurulum yöntemi ve doğrulama."
@@ -1228,7 +1228,7 @@ Kurulumun bıraktığı önbellekler (`%LOCALAPPDATA%\uv\cache` 1,4 GB, `%LOCALA
 
 ================================================================================
 DOSYA: 02-opsiyoneller/envanter.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/02-opsiyoneller/envanter.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/02-opsiyoneller/envanter.md
 ================================================================================
 ---
 description: "Opsiyonel paket envanteri: global kurulumda üç seçenekle sunulan MCP, CLI, kütüphane ve beceri satırları; kurulum yöntemi, doğrulama ve kapsam."
@@ -1267,7 +1267,7 @@ Yedek yöntem yalnız ilgili satır seçildiğinde uygulanır.
 
 ================================================================================
 DOSYA: 01-yuklenecekler/bagimliliklar.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/01-yuklenecekler/bagimliliklar.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/01-yuklenecekler/bagimliliklar.md
 ================================================================================
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
@@ -1374,7 +1374,7 @@ Arch ve diğer dağıtımlarda eşdeğer paket adları kullanılır; dağıtım�
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-rolleri.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/01-yuklenecekler/arac-rolleri.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/01-yuklenecekler/arac-rolleri.md
 ================================================================================
 ---
 description: "Araç rolleri ve sahipliği: rol başına tek sahip, olay ve repo sahipliği, çekirdek/opsiyonel kapsam, kaynak bütçesi, ölçüm, bellek kuralları ve çakışma kuralları."
@@ -1504,7 +1504,7 @@ Görev akışındaki araç kullanım sırasının tek kaynağı [arac-talimati.m
 
 ================================================================================
 DOSYA: 01-yuklenecekler/hafiza-politikasi.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/01-yuklenecekler/hafiza-politikasi.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/01-yuklenecekler/hafiza-politikasi.md
 ================================================================================
 ---
 description: "Hafıza politikası: Trail learnings tek karar/hafıza katmanıdır; Serena bellek araçları kapalıdır; katman ayrımı, kayıt ve denetim kuralları, kapsam seçimi ve değerlendirilen alternatifler."
@@ -1562,7 +1562,7 @@ Bu repoda `.trail/` yok sayıldığı için yerel kullanım geçerlidir.
 
 ================================================================================
 DOSYA: araclar/tarayici/komut.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/komut.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/komut.mjs
 ================================================================================
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
@@ -1803,7 +1803,7 @@ export function disaridaKomutBaslat(uygulama, args, { platform = process.platfor
 
 ================================================================================
 DOSYA: araclar/tarayici/disarida.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/disarida.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/disarida.mjs
 ================================================================================
 #!/usr/bin/env node
 // WMI ile başlatılan komutun ortam değişkenlerini kurup hedefi çalıştırır; daemon başlatıcıların fastsh iş ağacından çıkmasını sağlar.
@@ -1831,7 +1831,7 @@ process.exit(sonuc.error ? 1 : (sonuc.status === null ? 1 : sonuc.status));
 
 ================================================================================
 DOSYA: araclar/tarayici/cekirdek.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/cekirdek.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/cekirdek.mjs
 ================================================================================
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -2602,7 +2602,7 @@ export function tarayiciOlustur({ config, kayitYolu, ortam, kilitBeklemeMs = KIL
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/tarayici.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/tarayici.mjs
 ================================================================================
 #!/usr/bin/env node
 import { spawn, spawnSync } from 'node:child_process';
@@ -2789,7 +2789,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.ps1
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/tarayici.ps1
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/tarayici.ps1
 ================================================================================
 # Windows giriş noktası: bütün iş tek uygulamada, tarayici.mjs içinde yürütülür.
 # Kullanım: tarayici.ps1 ac [--ayri] [--sahib kimlik] [--port N] | tarayici.ps1 kapat --pid N [--sahib kimlik] | tarayici.ps1 durum | tarayici.ps1 ab [--oturum ad] <agent-browser komutu> | tarayici.ps1 cd [--oturum ad] <chrome-devtools komutu>
@@ -2805,7 +2805,7 @@ exit $LASTEXITCODE
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.sh
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/tarayici.sh
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/tarayici.sh
 ================================================================================
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2815,7 +2815,7 @@ exec node "$dizin/tarayici.mjs" "$@"
 
 ================================================================================
 DOSYA: araclar/tarayici/tarayici.ornek.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/tarayici/tarayici.ornek.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/tarayici/tarayici.ornek.json
 ================================================================================
 {
   "uygulama": "C:\\(Uygulama)\\chrome-win64\\chrome.exe",
@@ -2830,7 +2830,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/yerel/yerel-araclar.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/yerel/yerel-araclar.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/yerel/yerel-araclar.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -3349,7 +3349,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/yerel/yerel-cekirdek.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/yerel/yerel-cekirdek.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/yerel/yerel-cekirdek.mjs
 ================================================================================
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -4077,7 +4077,7 @@ export function yerelAraclar(secenek = {}) {
 
 ================================================================================
 DOSYA: araclar/yerel/araclar.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/yerel/araclar.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/yerel/araclar.mjs
 ================================================================================
 // Code-mode modülü: `ctx_execute` ya da Node betiği içinde yerel araçları fonksiyon olarak çağırır; çıktı betik içinde filtrelenir, modele yalnız özet döner.
 import { RIPWIRE_EYLEMLERI, TRAIL_EYLEMLERI, yerelAraclar } from './yerel-cekirdek.mjs';
@@ -4093,7 +4093,7 @@ export const [kontrol, notYaz, oku, harita, ara, hepsi, sembol, cagri] = TRAIL_E
 
 ================================================================================
 DOSYA: 01-yuklenecekler/arac-talimati.md
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/01-yuklenecekler/arac-talimati.md
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/01-yuklenecekler/arac-talimati.md
 ================================================================================
 ---
 description: "Araç kullanım sırasının tek kaynağı: İngilizce bölüm kural dosyalarına yazılan yönetilen blok (araç sırası ve Code Mode notları — ZCode köprüsü, OpenCode); Türkçe bölüm ZCode köprü kancasının kısa yönlendirme metni."
@@ -4153,7 +4153,7 @@ OpenCode MCP tools are called from `execute` by loading schemas with `search({na
 
 ================================================================================
 DOSYA: araclar/mcp-tarifleri.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/mcp-tarifleri.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/mcp-tarifleri.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -4391,7 +4391,7 @@ export function kuralBlokMetni(talimatYolu) {
 
 ================================================================================
 DOSYA: araclar/kural-sozlesme.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/kural-sozlesme.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/kural-sozlesme.mjs
 ================================================================================
 // Yönetilen blokların işaret çiftleri tek kaynaktır: ayrıştırıcı, kurucu ve doğrulayıcı aynı sabiti paylaşır.
 export const BLOK_ISARETLERI = Object.freeze({
@@ -4510,7 +4510,7 @@ export function anayasayaBenziyor(metin) {
 
 ================================================================================
 DOSYA: araclar/ajan-yaz.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/ajan-yaz.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/ajan-yaz.mjs
 ================================================================================
 // ajan-yaz: tek tarife kaynağından (mcp-tarifleri) üç ajanın yapılandırmasını plan|uygula|kayit ile idempotent yazar.
 import fs from 'node:fs';
@@ -5366,7 +5366,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
 
 ================================================================================
 DOSYA: araclar/temizle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/temizle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/temizle.mjs
 ================================================================================
 #!/usr/bin/env node
 // temizle: kurulum atığını planlar/uygular; kaldir: kurulumun tersini yalnız listeler (asla yazmaz, silmez, koşmaz).
@@ -5794,7 +5794,7 @@ if (process.argv[1] && yolEsit(path.resolve(process.argv[1]), fileURLToPath(impo
 
 ================================================================================
 DOSYA: araclar/kapanis-denetle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/kapanis-denetle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/kapanis-denetle.mjs
 ================================================================================
 #!/usr/bin/env node
 // Kapanış denetçisi: Antigravity Stop kancasında son model raporunu §2.8 biçimine göre denetler.
@@ -6285,7 +6285,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/olcum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/olcum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/olcum.mjs
 ================================================================================
 #!/usr/bin/env node
 // Kullanım ölçümü: platform oturum kayıtlarından araç çağrısı, hata, bağlam ve token özeti çıkarır.
@@ -7182,7 +7182,7 @@ if (process.argv[1] && ayniDosyaMi(process.argv[1], fileURLToPath(import.meta.ur
 
 ================================================================================
 DOSYA: araclar/serena-proje.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/serena-proje.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/serena-proje.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7349,7 +7349,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/beceri-uyarla.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/beceri-uyarla.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/beceri-uyarla.mjs
 ================================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7499,7 +7499,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/yerel/serena-sabitleri.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/yerel/serena-sabitleri.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/yerel/serena-sabitleri.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7611,7 +7611,7 @@ export function projeDilSunuculari(dizin) {
 
 ================================================================================
 DOSYA: araclar/surum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/surum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/surum.mjs
 ================================================================================
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7631,7 +7631,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
 
 ================================================================================
 DOSYA: araclar/cli.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/cli.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/cli.mjs
 ================================================================================
 #!/usr/bin/env node
 import fs from 'node:fs';
@@ -8227,7 +8227,7 @@ if (process.argv[1] && anaBetikMi()) ana();
 
 ================================================================================
 DOSYA: araclar/cli-kopya.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/cli-kopya.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/cli-kopya.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8384,7 +8384,7 @@ export function manifestYolu(kok) {
 
 ================================================================================
 DOSYA: araclar/cli-depo.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/cli-depo.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/cli-depo.mjs
 ================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8516,7 +8516,7 @@ export function shimKur({ depo, env } = {}) {
 
 ================================================================================
 DOSYA: araclar/cli-proje.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/cli-proje.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/cli-proje.mjs
 ================================================================================
 #!/usr/bin/env node
 // Proje bölümlerini tek komutla listeler, planlar, kurar, denetler ve kaldırır: bölüm kayıt defteri
@@ -8958,7 +8958,7 @@ export function projeRaporMetni(sonuc) {
 
 ================================================================================
 DOSYA: araclar/proje-kur.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur.mjs
 ================================================================================
 // Proje kataloğunu (araclar/proje-kur/katalog.json) çalıştırılabilir adımlarla kurar:
 // kopyala, pip, npm, indir, mcp, komut, sablon, kural, kanca; ardından dosya/komut/json/mcp/icerik doğrulaması yapar.
@@ -10167,7 +10167,7 @@ export function temizle({ proje, platform = '', kuruCalisma = false, calistir = 
 
 ================================================================================
 DOSYA: araclar/skills-yukle.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/skills-yukle.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/skills-yukle.mjs
 ================================================================================
 // Proje bazlı beceri paketlerini (araclar/proje-kur/paketler ve proje dizinleri) hedef projeye yükler: paketten yalnız seçilen becerileri <repo>/.agents/skills altına kopyalar.
 // Komut yüzeyi `agents-tr proje` (cli-proje.mjs); bu modül yalnız işlev verir.
@@ -10591,7 +10591,7 @@ export function paketleriTemizle({ hedefKok, kuruCalisma = false }) {
 
 ================================================================================
 DOSYA: araclar/proje-kur/bolumler.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/bolumler.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/bolumler.json
 ================================================================================
 {
   "surum": 1,
@@ -10734,7 +10734,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/katalog.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/katalog.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/katalog.json
 ================================================================================
 {
   "surum": 1,
@@ -11416,7 +11416,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/kurulum-manifesti.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/kurulum-manifesti.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/kurulum-manifesti.json
 ================================================================================
 {
   "surum": 1,
@@ -11670,7 +11670,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/kurulum.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/kurulum.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/kurulum.mjs
 ================================================================================
 // Global kurulum adaptörü: manifestteki npm, uv, release ve beceri satırlarını planlar, uygular ve durum kaydını tutar.
 import fs from 'node:fs';
@@ -12528,7 +12528,7 @@ export async function kurulumCalistir(secenek = {}) {
 
 ================================================================================
 DOSYA: araclar/kurulum-arac.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/kurulum-arac.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/kurulum-arac.mjs
 ================================================================================
 // Global kurulum adaptörünün düşük seviyeli yardımcıları: süreç, ağ, sürüm, arşiv ve dosya kopyalama.
 import { hash } from 'node:crypto';
@@ -12923,7 +12923,7 @@ export function workbuddyBagla(ev, beceriler, { os = process.platform } = {}) {
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-magaza.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/mobil-magaza.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/mobil-magaza.json
 ================================================================================
 {
   "paket": "mobil-magaza",
@@ -12940,7 +12940,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama-android.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/mobil-uygulama-android.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/mobil-uygulama-android.json
 ================================================================================
 {
   "paket": "mobil-uygulama-android",
@@ -12956,7 +12956,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama-argent.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/mobil-uygulama-argent.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/mobil-uygulama-argent.json
 ================================================================================
 {
   "paket": "mobil-uygulama-argent",
@@ -12972,7 +12972,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/mobil-uygulama.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/mobil-uygulama.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/mobil-uygulama.json
 ================================================================================
 {
   "paket": "mobil-uygulama",
@@ -12988,7 +12988,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-diger.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-diger.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-diger.json
 ================================================================================
 {
   "paket": "oyun-diger",
@@ -13006,7 +13006,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-ekstra.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-ekstra.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-ekstra.json
 ================================================================================
 {
   "paket": "oyun-ekstra",
@@ -13024,7 +13024,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-godot.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-godot.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-godot.json
 ================================================================================
 {
   "paket": "oyun-godot",
@@ -13041,7 +13041,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-unity.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-unity.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-unity.json
 ================================================================================
 {
   "paket": "oyun-unity",
@@ -13055,7 +13055,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-unreal.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-unreal.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-unreal.json
 ================================================================================
 {
   "paket": "oyun-unreal",
@@ -13069,7 +13069,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun-web.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun-web.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun-web.json
 ================================================================================
 {
   "paket": "oyun-web",
@@ -13087,7 +13087,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/oyun.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/oyun.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/oyun.json
 ================================================================================
 {
   "paket": "oyun",
@@ -13106,7 +13106,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/seo-geo.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/seo-geo.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/seo-geo.json
 ================================================================================
 {
   "paket": "seo-geo",
@@ -13121,7 +13121,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/tersine-muhendislik.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/tersine-muhendislik.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/tersine-muhendislik.json
 ================================================================================
 {
   "paket": "tersine-muhendislik",
@@ -13140,7 +13140,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/uc-boyut-web.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/uc-boyut-web.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/uc-boyut-web.json
 ================================================================================
 {
   "paket": "uc-boyut-web",
@@ -13159,7 +13159,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/uc-boyut.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/uc-boyut.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/uc-boyut.json
 ================================================================================
 {
   "paket": "uc-boyut",
@@ -13180,7 +13180,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/video.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/video.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/video.json
 ================================================================================
 {
   "paket": "video",
@@ -13208,7 +13208,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/paketler/web-platform.json
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/paketler/web-platform.json
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/paketler/web-platform.json
 ================================================================================
 {
   "paket": "web-platform",
@@ -13228,7 +13228,7 @@ RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/ara
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-gitignore.txt
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/sablonlar/obsidian-gitignore.txt
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/sablonlar/obsidian-gitignore.txt
 ================================================================================
 # Makineye özel kasa yolu ve eski birleşik ayar depoya girmez.
 yerel.json
@@ -13237,7 +13237,7 @@ ayar.json
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-kanca.mjs
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/sablonlar/obsidian-kanca.mjs
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/sablonlar/obsidian-kanca.mjs
 ================================================================================
 #!/usr/bin/env node
 // Proje bazlı Obsidian ikinci beyin kancası: ZCode (SessionStart, UserPromptSubmit) ve Antigravity (SessionStart, PreInvocation) için bağlam enjekte eder.
@@ -14358,7 +14358,7 @@ main().catch((e) => {
 
 ================================================================================
 DOSYA: araclar/proje-kur/sablonlar/obsidian-kural.txt
-RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020550/araclar/proje-kur/sablonlar/obsidian-kural.txt
+RAW: https://raw.githubusercontent.com/spgroupenerji/agents-tr/v202701020651/araclar/proje-kur/sablonlar/obsidian-kural.txt
 ================================================================================
 ## Obsidian ajan hafızası (agents-tr 03-obsidian)
 
