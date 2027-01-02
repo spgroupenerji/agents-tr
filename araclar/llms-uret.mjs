@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEPO_URL = 'https://github.com/spgroupenerji/agents-tr';
-const HAM_KOK = 'https://raw.githubusercontent.com/spgroupenerji/agents-tr/main';
+const HAM_SURUM = (() => { try { const m = readFileSync(join(KOK, 'README.md'), 'utf8').match(/^version:\s*"(v\d{12})"/m); return m ? m[1] : 'main'; } catch { return 'main'; } })();
+const HAM_KOK = 'https://raw.githubusercontent.com/spgroupenerji/agents-tr/' + HAM_SURUM;
 const API_AGAC = 'https://api.github.com/repos/spgroupenerji/agents-tr/git/trees/main?recursive=1';
 const PAGES_KOK = 'https://spgroupenerji.github.io/agents-tr';
 const AYIRAC = '='.repeat(80);
@@ -13,7 +14,7 @@ const AYIRAC = '='.repeat(80);
 // Tek dosya paketine girecek çekirdek kurulum belgeleri ve tarayıcı betikleri (sarmalayıcı bütün dosyalarını beraberinde taşır).
 export const PAKET_DOSYALARI = [
   { yol: 'KURULUM.md', aciklama: 'Ajan gömme ve kurulum protokolü: agents-tr CLI manifest sözleşmesinin referansı' },
-  { yol: 'README.md', aciklama: 'Repo girişi ve CLI komutları: init, sync, runtime, status, doctor, proje bölümü (tek istem), 02 opsiyoneller, proje komutları' },
+  { yol: 'README.md', aciklama: 'Repo girişi ve CLI komutları: init, sync, runtime, status, doctor, proje bölümü istemleri, 02 opsiyoneller, proje komutları' },
   { yol: 'platformlar.md', aciklama: 'Platform tespit ve hedef yol matrisi (referans taban)' },
   { yol: 'AGENTS-en.md', aciklama: 'Global kural dosyasına birebir yazılacak İngilizce anayasa' },
   { yol: '01-yuklenecekler/envanter.md', aciklama: 'Çekirdek araç envanteri ve doğrulama ölçütleri' },
@@ -42,10 +43,14 @@ export const PAKET_DOSYALARI = [
   { yol: 'araclar/beceri-uyarla.mjs', aciklama: 'Kurulu tarayıcı/ripwire becerilerine agents-tr:uyarlama bloğunu ekleyen yönetilen uyarlama yazıcısı' },
   { yol: 'araclar/yerel/serena-sabitleri.mjs', aciklama: 'Serena sabitleri: dışlanan sekiz araç ve genişlik öncelikli proje dil algılama (projeDilTaramasi; kesilme bildirimli)' },
   { yol: 'araclar/surum.mjs', aciklama: 'Türkiye saatiyle vYYYYMMDDHHMM yayın damgası üreticisi' },
-  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor, proje' },
+  { yol: 'araclar/cli.mjs', aciklama: 'agents-tr CLI orkestratörü: init (kalıcı klon + global kurulum + senkron), sync (araç/beceri + runtime + config + doğrulama), runtime, status, doctor, proje, geri-bildir' },
   { yol: 'araclar/cli-kopya.mjs', aciklama: 'CLI runtime kopya katmanı: kaynak eşlemesi, atomik kopya, hash ve yönetilen dosya manifesti' },
   { yol: 'araclar/cli-depo.mjs', aciklama: 'CLI kaynak katmanı: etiket çözümü, temiz klon, git fetch/checkout, npm link şim kurulumu' },
-  { yol: 'araclar/cli-proje.mjs', aciklama: 'Proje bölümü komutu: bölüm kayıt defteri, katalog ve paketler üzerinden liste, plan, kur, durum, kaldir (--secim hepsi|hic|ad,ad)' },
+  { yol: 'araclar/cli-proje.mjs', aciklama: 'Proje bölümü komutu: bölüm kayıt defteri, katalog ve paketler üzerinden liste, plan, kur, durum, kaldir, temizle (--secim hepsi|hic|ad,ad; --lisans-onayi)' },
+  { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kuran ve doğrulayan modül (komut yüzeyi agents-tr proje)' },
+  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Proje bölümü beceri paketi motoru: bölüm paketini ve seçilen becerileri projeye kopyalar (komut yüzeyi agents-tr proje)' },
+  { yol: 'araclar/proje-kur/bolumler.json', aciklama: 'Proje bölümü kayıt defteri: numara, dizin, ad, paket, ek paketler, birlikteOlmaz ve son adımlar' },
+  { yol: 'araclar/proje-kur/katalog.json', aciklama: 'Proje kataloğu: çalıştırılabilir kayıtlar ve dışlananlar' },
   { yol: 'araclar/kurulum-manifesti.json', aciklama: 'Global kurulum manifesti: npm, uv, release, beceri, tarayıcı ve opsiyonel satırların sürüm kaynağı' },
   { yol: 'araclar/kurulum.mjs', aciklama: 'Global kurulum adaptörü: plan, uygulama, sürüm çözümü, beceri kopyalama, tarayıcı ayarı ve kurulum-durum.json' },
   { yol: 'araclar/kurulum-arac.mjs', aciklama: 'Kurulum düşük seviyeli yardımcıları: süreç, ağ, SHA-256, arşiv çıkarma, git klonlama ve beceri kopyalama' }
@@ -64,8 +69,6 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/dogrula.mjs', aciklama: 'Damga, katalog, tag, TR/EN, yapı tablosu, llms ve ortam doğrulayıcısı' },
   { yol: 'araclar/llms-uret.mjs', aciklama: 'llms.txt, llms-full.txt ve GitHub Pages çıktısını üreten betik' },
   { yol: 'araclar/surum.mjs', aciklama: 'Yayın damgasını sabit Türkiye saatiyle üreten araç' },
-  { yol: 'araclar/skills-yukle.mjs', aciklama: 'Proje bölümü beceri paketi motoru: bölüm paketini ve seçilen becerileri projeye kopyalar (komut yüzeyi agents-tr proje)' },
-  { yol: 'araclar/proje-kur.mjs', aciklama: 'Proje katalog motoru: katalog kaydını çalıştırılabilir adımlarla kuran ve doğrulayan modül (komut yüzeyi agents-tr proje)' },
   { yol: 'araclar/proje-kur/katalog.json', aciklama: 'Proje kataloğunun çalıştırılabilir kayıtları' },
   { yol: 'araclar/proje-kur/bolumler.json', aciklama: 'Proje bölümü kayıt defteri: numara, dizin, ad, bölüm paketi ve kurulum sonrası adımlar' },
   { yol: '04-cli-alt-ajanlar/README.md', aciklama: 'CLI alt ajanları: kurulu kodlama ajanı CLI\'lerine (agy, opencode, qodercli, cline) normal ajan olarak görev devri; tek betik (durum, calistir, kur, kaldir), tek cli-alt-ajan becerisi, isteğe bağlı salt okunur kip; opsiyonel paket, kendi kurulum promptuyla (kurulumda okunmaz; yalnız kullanıcı promptu yapıştırırsa ham erişim)' },
@@ -96,6 +99,13 @@ export const EK_HAM_DOSYALAR = [
   { yol: 'araclar/eval/olc.mjs', aciklama: 'Davranışsal eval görevlerini çalıştıran ve ölçen betik' }
 ];
 
+for (const ad of readdirSync(join(KOK, 'araclar', 'proje-kur', 'paketler')).filter((x) => x.endsWith('.json')).sort()) {
+  PAKET_DOSYALARI.push({ yol: 'araclar/proje-kur/paketler/' + ad, aciklama: 'Proje bölüm paketi manifesti: ' + ad });
+}
+for (const ad of readdirSync(join(KOK, 'araclar', 'proje-kur', 'sablonlar')).sort()) {
+  PAKET_DOSYALARI.push({ yol: 'araclar/proje-kur/sablonlar/' + ad, aciklama: 'Proje kurulum şablonu: ' + ad });
+}
+
 // Kapsam dışı referans havuzları: yalnız llms.txt dizini ve GitHub Pages insan erişimi için yayınlanır; kurulum paketine (llms-full.txt) girmez.
 export const SITE_EK_DOSYALAR = [
   { yol: 'denenecekler/README.md', aciklama: 'Denenmemiş araç ve kaynak havuzu (insan referansı; kurulumda okunmaz)' },
@@ -108,10 +118,10 @@ export const SITE_EK_DOSYALAR = [
 export const SINIRLAR = [
   'Güncel kararlı sürüm: her araç kurulum anında resmî kayıt defterinden çözülen en güncel kararlı sürümle kurulur, çözülen sürüm komuta yazılır; yüzen `@latest`, sürümsüz `npx -y` / `uvx` / `git+` yok. Telemetri, kullanım istatistiği ve güncelleme denetimi kapalı. MCP `command` değerleri mutlak yol.',
   'Tarayıcı katmanı çift vitesli CLI yapısıdır: günlük iş `tarayici.mjs ab` (agent-browser CLI), derin teşhis `tarayici.mjs cd` (chrome-devtools CLI + beceriler); chrome-devtools MCP kaydı yoktur. Yalnız kullanıcının ayırdığı Chrome ve o Chrome\u0027un kendi profili kullanılır, kişisel Chrome\u0027a dokunulmaz. Tarayıcıyı yalnız `tarayici.mjs` başlatır; sarmalayıcılar aynı ayrılmış Chrome\u0027a CDP ile bağlanır (tarayıcı ilk araç çağrısında açılır). Varsayılan tek paylaşımlı örnek; ayrı örnek için `ac --ayri --sahib <ajan>`.',
-  '`Trail-Code` ana kod aracıdır: ayrı `trail mcp` girdisi kurulmaz; tüm platformlarda `yerel-araclar` köprüsündeki tek `trail` aracı (sıcak süreç içi grafik + otomatik CLI yedek; `oku`, `kontrol`, `not`, `harita`, `ara`, `hepsi`, `sembol`, `cagri`, `dizin` destekli) çalışır; tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.',
+  '`Trail-Code` ana kod aracıdır: ayrı `trail mcp` girdisi kurulmaz; tüm platformlarda `yerel-araclar` köprüsündeki tek `trail` aracı (sıcak süreç içi grafik + otomatik CLI yedek; `oku`, `not`, `kontrol`, `harita`, `ara`, `hepsi`, `sembol`, `cagri` eylemleri ve `dizin` parametresi destekli) çalışır; tüm `trail` komutları `DO_NOT_TRACK=1` ile koşar, `trail blast` yok.',
   'Yerel araç köprüsü üç araçtır (`yerel_durum`, `ripwire`, `trail`); araç sırası her platformda kural dosyasındaki tek statik blokla taşınır (`agents-tr:tools`, İngilizce; kaynağı `01-yuklenecekler/arac-talimati.md`); ZCode ve Antigravity\u0027de SessionStart `--talimat` kancası yalnız oturuma özgü hazırlık kanıtı ve ≤2 KB aktif öğrenme özetini ekler, araç sırasını yinelemez; alt ajanlar kancayı almadığı için statik blok zorunludur.',
   '`ripwire` CLI + 16 kullanıcı becerisi (`~/.agents/skills/ripwire-*`; Windows\u0027ta `--hook` yok); `context-mode` desteklenen platformda resmî hook\u0027larla (ZCode pilotu: `hook.mjs`, dört olay) büyük araç çıktısını yönlendirir, desteklenmeyen platformda yalnız `server` alt komutu (Antigravity\u0027de `--agent gemini`, DSH/Qoder\u0027de `--agent codex`).',
-  'Her araç kendi upstream\u0027inin önerdiği kurulumla kurulur; otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; MCP girdileri, kancalar ve kural bloku tek tarife kaynağından (`araclar/ajan-yaz.mjs`) yazılır; global kural dosyası `AGENTS-en.md` baytlarıyla başlar, ardından yalnız yönetilen bloklar (`agents-tr:tools`, `fastsh`) bulunur.',
+  'Her araç kendi upstream\u0027inin önerdiği kurulumla kurulur; otomatik kurucular yalnız etkin platformu hedefleyen bayrakla çalışır; beceri tek dizine kurulur; MCP girdileri, kancalar ve kural bloku `araclar/mcp-tarifleri.mjs` tarifleriyle `araclar/ajan-yaz.mjs` yazıcısından yazılır; global kural dosyası `AGENTS-en.md` baytlarıyla başlar, ardından yönetilen bloklar (`agents-tr:tools`, `fastsh`) ve korunabilen kullanıcı metni bulunur.',
   '`01-yuklenecekler/` çekirdek MCP sunucuları (`context7`, `yerel-araclar`, `serena`, `context-mode`; Windows\u0027ta `fastsh`) ve çekirdek beceriler (`~/.agents/skills/`) bütün kurulu platformlarda sürekli aktiftir. `02-opsiyoneller/envanter.md` satırları (OfficeCLI, docling-mcp, spgroupenerji/skills, poline, obsidian-skills) kurulum planında tek soruda üç seçenekle sunulur: hepsini kur / hiçbirini kurma / seçimli kur; seçilen satır çekirdek gibi global kurulur (MCP/CLI/beceri sürekli etkin; kütüphane genel npm paketi olarak doğrulanır), seçilmeyen hiç kurulmaz; seçim yoksa varsayılan hiçbiridir. Kurulum ve güncelleme yalnız `01-yuklenecekler/` çekirdeği ile `02-opsiyoneller/` seçimi içindir.',
   'Plan → onay → uygula: onay alınmadan hiçbir dosyaya yazılmaz; silme yalnız plana yazılan ve `denenecekler/` + `alternatifler/` `linkler.md` ad listeleriyle eşleşen öğelere, envanter dışı kayıtlara ve kullanıcı isterse kapsam dışı bırakılan eski `02` MCP girdilerine yapılır.',
   'Numaralı proje dizinleri (`03`, `05`–`14`), `denenecekler/` ve `alternatifler/` kurulum/güncelleme kapsamı dışındadır: ajan bu dizinlere bakmaz, açmaz, okumaz ve kurmaz (proje dizinleri kullanıcı içindir; yalnızca kullanıcı bir bölümün linkini seçip ayrıca komut verirse yalnız o bölümün araçları projeye kurulur; inceleme listeleri yalnız silme eşleşmesinde `linkler.md` ad listesi için okunur). `dokumantasyon/` resmî doküman bağlantı kütüphanesidir: kurulmaz, taranmaz; kurulumda yalnız ajanın kendi kurulum becerisi yetmediğinde ilgili resmî doküman bağlantısını bulmak için okunur. `04-cli-alt-ajanlar/` opsiyonel pakettir: yalnız kullanıcı kendi kurulum promptunu yapıştırınca kurulur. "doğrulanmalı" satırları kurulmaz.',

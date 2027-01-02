@@ -1,6 +1,6 @@
 ---
 description: "SEO, GEO, pazarlama ve web araştırma araçları proje kataloğu. Bu dizin yalnız açık taleple projeye kurulur; bölüm linkini yapıştırıp "bunu kur" demek yalnız bu bölümü kurar."
-version: "v202701020234"
+version: "v202701020339"
 ---
 
 # 12. SEO, GEO ve Web Araştırma
@@ -17,4 +17,4 @@ version: "v202701020234"
 
 ## Paylaşılan kurulum altyapısı
 
-Tüm proje bölümlerinin paylaşılan kurulum altyapısı `araclar/proje-kur/` altında durur: `katalog.json` (çalıştırılabilir kayıtlar), `PROJE-KURULUM.md` (sözleşme) ve `paketler/` (beceri paketi manifestleri). Diğer bölümler bu kayda göre kurulur; `proje-kur` betiği kataloğu oradan okur.
+Tüm proje bölümlerinin paylaşılan kurulum altyapısı `araclar/proje-kur/` altında durur: `bolumler.json` (bölüm kayıt defteri), `katalog.json` (çalıştırılabilir kayıtlar), `PROJE-KURULUM.md` (sözleşme), `paketler/` (beceri paketi manifestleri) ve `sablonlar/` (kurulum şablonları). Diğer bölümler bu kayda göre kurulur; `agents-tr proje` komutları altyapıyı CLI paketi içinden okur.

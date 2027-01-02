@@ -197,7 +197,8 @@ test('kur: OpenCode MCP girdisi yerel şema, environment ve açık protocol ile 
   const yapilandirma = JSON.parse(fs.readFileSync(path.join(proje, 'opencode.json'), 'utf8'));
   const girdi = yapilandirma.mcp.servers['demo-mcp'];
   assert.equal(girdi.type, 'local');
-  assert.equal(girdi.enabled, true);
+  assert.equal(girdi.disabled, false);
+  assert.equal(girdi.enabled, undefined);
   assert.equal(girdi.protocol, 'legacy');
   assert.ok(Array.isArray(girdi.command));
   assert.ok(girdi.command[0].includes('demo-mcp'));

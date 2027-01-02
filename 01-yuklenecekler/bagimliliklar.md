@@ -1,6 +1,6 @@
 ---
 description: "Kurulum bağımlılıkları: zorunlu ve opsiyonel seçime bağlı araçlar, en az sürümler, platform başına kurulum komutları ve doğrulama."
-version: "v202612252236"
+version: "v202701020339"
 ---
 
 # Kurulum Bağımlılıkları
@@ -26,7 +26,7 @@ Windows notları (2026-12-19 ölçümü): `%USERPROFILE%\.local\bin` (uv ve ripw
 | FFmpeg | güncel kararlı | `ffmpeg -version` | 10 programatik video satırlarından biri onaylandığında | video render |
 | Blender (uygulama) | güncel kararlı | `blender --version` | 11 `mcp-for-blender` satırı istendiğinde | 3B köprüsü; kurulum planında ayrı soru |
 | Inkscape (uygulama) | güncel kararlı | `inkscape --version` | 05 `inkscape_mcp` satırı istendiğinde | vektör köprüsü; kurulum planında ayrı soru |
-| CMake / make | güncel | `cmake --version` / `make --version` | 03 joltphysics/Effekseer satırı elle kurulurken | C++ derleme; katalog kaydı olmadan `indir` kullanılmaz |
+| CMake / make | güncel | `cmake --version` / `make --version` | 06 joltphysics/Effekseer satırı elle kurulurken | C++ derleme; katalog kaydı olmadan `indir` kullanılmaz |
 | Rust/Cargo | güncel | `cargo --version` | 11 sculta satırı Rust yolu seçildiğinde | Node yolu seçilmediyse |
 Koşullu bağımlılık yalnız ilgili satır onaylandığında denetlenir ve eksikse plana eklenir; satır onaylanmadıysa bağımlılık kurulmaz. Kurulum ve klonlama için ağ erişimi gerekir. Parola, token ve `.env` içeriği komutlara yazılmaz.
 

@@ -44,7 +44,7 @@ const BIN_ADLARI = ['serena', 'serena-hooks', 'docling-mcp-server', 'fastsh'];
 
 const ANAYASA_METNI = [
   '---',
-  'description: "Deneme anayasası"',
+  'description: "Constitution: Deneme anayasası"',
   'version: "v202612190000"',
   '---',
   '',
@@ -53,6 +53,14 @@ const ANAYASA_METNI = [
   '## 1. Principles',
   '',
   '1.1. Doğruluk önce gelir.',
+  '',
+  '## 2. Workflow',
+  '',
+  '2.1. Akış.',
+  '',
+  '## 6. Code Quality',
+  '',
+  '6.1. Kalite.',
   '',
   '## 11. Versioning and Release',
   '',
@@ -647,6 +655,13 @@ test('CLI uygula: kullanıcı içeriğine dokunmaz (atlandı), diğer dosyaları
   assert.equal(fs.readFileSync(path.join(ev, '.zcode', 'AGENTS.md'), 'utf8'), 'Benim notlarım\n');
   assert.equal(fs.existsSync(path.join(ev, '.zcode', 'cli', 'config.json')), true);
   assert.equal(fs.existsSync(path.join(ortam.kok, 'yedek')), false);
+
+  r = cli(['uygula', ...PLATFORM_TUMU.slice(1), '--kullanici-onayi', ...ortamArgulari(ev, ortam.kok, depo)], ortam);
+  assert.equal(r.status, 0, r.stderr);
+  const yazilan = fs.readFileSync(path.join(ev, '.zcode', 'AGENTS.md'), 'utf8');
+  assert.ok(yazilan.startsWith(ANAYASA_METNI.trim() + '\n'));
+  assert.ok(yazilan.includes('Benim notlarım'));
+  assert.ok(yazilan.includes('agents-tr:tools:start'));
 });
 
 test('CLI kayit: araç, PATH eki, kısayol ve beceri manifeste birleşir; tekrar çoğaltmaz; --plan yazmaz', (t) => {

@@ -1,6 +1,6 @@
 ---
 description: "Ajan platformları ve araçlar için resmî dokümantasyon bağlantıları (insan referansı)."
-version: "v202701020129"
+version: "v202701020339"
 ---
 
 # Dokümantasyon
@@ -54,7 +54,7 @@ Kurulum protokolü önce platformun güncel kurulum becerisine başvurur; o yetm
 - https://learn.chatgpt.com/docs/agent-configuration/agents-md - OpenAI Codex için `AGENTS.md` ile projeye özel talimat ve bağlam verme rehberi.
 - https://geminicli.com/docs/cli/gemini-md/ - Gemini CLI'da `GEMINI.md` dosyalarıyla bağlam sağlama rehberi; ücretsiz katman 18 Haziran 2026'da Antigravity CLI'ye devredildi (sayfa notu).
 
-## 4. Kodlama Ajanı CLI'leri — Başsız Kullanım ve İkinci Görüş
+## 4. Kodlama Ajanı CLI'leri — Başsız Kullanım ve Görev Devri
 
 Kullanım amacı: `04-cli-alt-ajanlar/` (makinede kurulu kodlama ajanı CLI'lerine normal ajan olarak görev devri; ana ajan `calistir` komutunu doğrudan çalıştırır, tek `cli-alt-ajan` becerisi kurulur; host alt ajanı açılmaz). Satırlar 2026-12-19'da resmî sayfalardan okunarak yazıldı; doğrulanamayan noktalar `doğrulanmalı` etiketiyle belirtilir. `04-cli-alt-ajanlar/README.md` kaynak numaraları bu bölümdeki köşeli numaralardır.
 

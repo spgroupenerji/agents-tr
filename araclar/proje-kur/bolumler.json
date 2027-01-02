@@ -104,6 +104,9 @@
       "ekPaketler": [
         "mobil-uygulama-android",
         "mobil-uygulama-argent"
+      ],
+      "birlikteOlmaz": [
+        ["mobil-uygulama", "mobil-uygulama-argent"]
       ]
     },
     {
@@ -112,7 +115,7 @@
       "ad": "Mobil mağaza uyum ve yayın",
       "paket": "mobil-magaza",
       "sonAdimlar": [
-        "`mobil-magaza` paketi `app-store-compliance` deposunun iki becerisini (`app-store-audit`, `app-store-compliance`) `.agents/skills` altına kurar; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD) — kurulumdan önce kullanıcıya bildirilir ve açık onayı alınır; onay yoksa kurulmaz.",
+        "`mobil-magaza` paketi `app-store-compliance` deposunun iki becerisini (`app-store-audit`, `app-store-compliance`) `.agents/skills` altına kurar; lisans OpenRoots ORA 2.3'tür (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz, üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD) — kurulumdan önce kullanıcıya bildirilir ve açık onayı alınır; onay yoksa kurulmaz; açık onaydan sonra `proje kur` komutuna `--lisans-onayi` eklenir.",
         "`app-store-compliance` deposunun `scripts/install.sh --tool <araç>` kanca/komut kurulumu makine düzeyindedir ve paket kapsamı dışındadır; elle yapılır, ajan çalıştırmaz.",
         "`MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır: MobSF Docker/Python servisi (localhost:8000), fastlane Ruby gem (`fastlane supply --validate_only`, Play API hizmet hesabı JSON anahtarı repoya yazılmaz), Privado Docker + `install.sh` (`privado scan <dizin>` → `.privado/privado.json`); hiçbiri `.agents/skills` içine kopyalanmaz; makine düzeyi/elle kurulum adımları kullanıcıya aktarılır."
       ]

@@ -204,8 +204,14 @@
       "bolum": "10",
       "repo": "https://github.com/leodavincs/maskot",
       "kapsam": "proje",
-      "sinir": "Beceri bölüm paketiyle kurulur; python paketi bu kayıtla GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
+      "sinir": "Beceri bu kayıtla kopyalanır, python paketi GitHub commit pinli kurulur; telemetri: doğrulanmalı.",
       "adimlar": [
+        {
+          "tip": "kopyala",
+          "repo": "https://github.com/leodavincs/maskot",
+          "yol": "skills/maskot",
+          "beceri": "maskot"
+        },
         {
           "tip": "pip",
           "spec": "git+https://github.com/leodavincs/maskot@16e49504cae0e57a35deeb00b517a5e180a278e2",
@@ -213,6 +219,10 @@
         }
       ],
       "dogrula": [
+        {
+          "tip": "dosya",
+          "yol": ".agents/skills/maskot/SKILL.md"
+        },
         {
           "tip": "komut",
           "venv": ".agents/araclar/venv",

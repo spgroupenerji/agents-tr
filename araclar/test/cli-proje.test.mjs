@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { bolumleriOku, bolumleriCoz, secimAyristir, secimiCoz, projeCalistir, projeKaldir, projeTemizle, projeRaporMetni } from '../cli-proje.mjs';
+import { bolumleriOku, bolumleriCoz, secimAyristir, secimiCoz, projeCalistir, projePlanla, projeKur, projeKaldir, projeTemizle, projeRaporMetni } from '../cli-proje.mjs';
 import { katalogOku } from '../proje-kur.mjs';
 import { manifestOku } from '../skills-yukle.mjs';
 
@@ -118,6 +118,35 @@ test('ekPaketler: yinelenen paket adı ve bozuk dizi kayıt defterinde reddedili
   assert.throws(() => bolumleriOku(yinelenen), /yinelenen paket: dene/);
   const bozukDizi = sablon(gecici(t, 'bolumler-ek-'), 'b', { surum: 1, bolumler: [{ no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', ekPaketler: [' '], sonAdimlar: [] }] });
   assert.throws(() => bolumleriOku(bozukDizi), /ekPaketler dizisi/);
+});
+
+test('birlikteOlmaz: aynı seçimde yasaklı paket çifti reddedilir; kayıt defteri bilinmeyen paketi reddeder', (t) => {
+  const o = ortam(t);
+  const kayit = JSON.parse(fs.readFileSync(o.bolumlerYolu, 'utf8'));
+  kayit.bolumler[0].birlikteOlmaz = [['dene', 'dene-ek']];
+  const yol = sablon(gecici(t, 'bolumler-cakisma-'), 'b', kayit);
+  const bolumler = bolumleriOku(yol).bolumler;
+  const katalog = katalogOku(o.katalogYolu);
+  const coz = (adlar) => secimiCoz({ katalog, bolumler, secim: { tip: 'adlar', adlar }, proje: o.proje, paketKoku: o.paketKoku });
+  assert.throws(() => coz(['dene', 'dene-ek']), /birlikte seçilemez/);
+  assert.deepEqual(coz(['dene-ek']).paketler, [{ paket: 'dene-ek', beceriler: null }]);
+  assert.deepEqual(bolumleriOku().bolumler.find((b) => b.no === '13').birlikteOlmaz, [['mobil-uygulama', 'mobil-uygulama-argent']]);
+  const bozuk = sablon(gecici(t, 'bolumler-cakisma-'), 'b', { surum: 1, bolumler: [{ no: '90', dizin: '90-dene', ad: 'Dene', paket: 'dene', ekPaketler: ['dene-ek'], birlikteOlmaz: [['dene', 'yok']], sonAdimlar: [] }] });
+  assert.throws(() => bolumleriOku(bozuk), /birlikteOlmaz paketleri/);
+});
+
+test('lisans onayı: lisanslı paket planda görünür, kur onaysız reddeder, onayla kurar', async (t) => {
+  const o = ortam(t);
+  sablon(o.paketKoku, 'dene', { paket: 'dene', kaynaklar: [{ repo: 'https://ornek/dene', hepsi: true }], lisans: 'Deneme ORA 1.0' });
+  const bolumler = bolumleriOku(o.bolumlerYolu).bolumler.filter((b) => b.no === '90');
+  const katalog = katalogOku(o.katalogYolu);
+  const ortak = { bolumler, katalog, secim: { tip: 'adlar', adlar: ['dene'] }, proje: o.proje, platform: 'zcode', paketKoku: o.paketKoku };
+  const plan = projePlanla(ortak);
+  assert.deepEqual(plan.lisanslar, [{ paket: 'dene', lisans: 'Deneme ORA 1.0' }]);
+  await assert.rejects(() => projeKur(ortak), /lisans onayı gerekli/);
+  const r = await projeKur({ ...ortak, lisansOnayi: true });
+  assert.equal(r.hata, '');
+  assert.ok(r.paket.some((p) => p.paket === 'dene'));
 });
 
 test('agents-tr proje kur: katalog kaydını ve seçilen paket becerisini kurar, yinelenebilir, durum tam', async (t) => {

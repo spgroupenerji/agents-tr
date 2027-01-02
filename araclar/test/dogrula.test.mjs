@@ -698,10 +698,18 @@ test('kural dosyası sözleşmesi: önek tek karakter farklıysa hata', (t) => {
   assert.match(sonuc.cikti, /kural dosyası öneki AGENTS-en\.md ile eşit değil/);
 });
 
-test('kural dosyası sözleşmesi: bloklar dışında serbest metin hatadır', (t) => {
+test('kural dosyası sözleşmesi: bloklar dışında kullanıcı metni uyarıyla korunur', (t) => {
   const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': zcodeKancaConfig({ enabled: true, events: TALIMAT_KANCASI.events }), ...zcodeKurali({ serbest: '\nkullanici serbest notu\n' }) });
+  assert.equal(sonuc.kod, 0, sonuc.cikti);
+  assert.match(sonuc.cikti, /serbest kullanıcı metni/);
+});
+
+test('MCP girdisi null olsa da dogrula çökmeden hata raporlar', (t) => {
+  const config = { mcp: { servers: { bozuk: null } }, hooks: { enabled: true, events: TALIMAT_KANCASI.events } };
+  const sonuc = cevreDenetimi(t, { '.zcode/cli/config.json': JSON.stringify(config), ...zcodeKurali() });
   assert.equal(sonuc.kod, 1);
-  assert.match(sonuc.cikti, /serbest metin/);
+  assert.match(sonuc.cikti, /MCP girdisi nesne değil: bozuk/);
+  assert.doesNotMatch(sonuc.cikti, /TypeError/);
 });
 
 test('kural dosyası sözleşmesi: CRLF satır sonları normalizasyonla geçer', (t) => {

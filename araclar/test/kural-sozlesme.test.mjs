@@ -56,9 +56,10 @@ test('kuralDosyasiKur: onek + \\n + bloklar arası boş satır + sondaki \\n', (
 });
 
 test('anayasayaBenziyor: anayasa imzası true, kısa serbest metin false', () => {
-  const anayasa = '---\ndescription: "Anayasa"\n---\n\n## 1. Principles\n\nKural.\n\n## 11. Versioning and Release\n\nKural.\n';
+  const anayasa = '---\ndescription: "Constitution: Deneme"\n---\n\n## 1. Principles\n\nKural.\n\n## 2. Workflow\n\nKural.\n\n## 6. Code Quality\n\nKural.\n\n## 11. Versioning and Release\n\nKural.\n';
   assert.equal(anayasayaBenziyor(anayasa), true);
-  assert.equal(anayasayaBenziyor('## 1. Principles\n\n## 11. Versioning and Release\n'), false);
+  assert.equal(anayasayaBenziyor('## 1. Principles\n\n## 2. Workflow\n\n## 6. Code Quality\n\n## 11. Versioning and Release\n'), false);
+  assert.equal(anayasayaBenziyor('---\ndescription: "Anayasa"\n---\n\n## 1. Principles\n\n## 2. Workflow\n\n## 6. Code Quality\n\n## 11. Versioning and Release\n'), false);
   assert.equal(anayasayaBenziyor('---\nsade bir ön söz\n---\n'), false);
 });
 

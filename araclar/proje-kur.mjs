@@ -681,10 +681,10 @@ function adimMcp(adim, baglam) {
   const args = adim.args || [];
   let girdi;
   if (baglam.platform === 'opencode') {
-    // OpenCode yerel MCP girdisi: command dizisi, environment anahtarı, açık protocol ve enabled zorunlu.
+    // OpenCode yerel MCP girdisi: command dizisi, environment anahtarı, açık protocol ve disabled alanı zorunlu.
     const protokol = adim.protokol || 'legacy';
     if (!['legacy', '2026-07-28'].includes(protokol)) throw new Error('mcp: protokol legacy ya da 2026-07-28 olmalı: ' + adim.protokol);
-    girdi = { type: 'local', command: [komut, ...args], enabled: true, protocol: protokol };
+    girdi = { type: 'local', command: [komut, ...args], disabled: false, protocol: protokol };
     if (adim.env) girdi.environment = adim.env;
   } else if (baglam.platform === 'zcode') {
     // ZCode katı şeması: type, enabled ve üst düzey args zorunlu.

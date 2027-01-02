@@ -1,6 +1,6 @@
 ---
 description: "Proje kataloğunun beceri paketi manifestleri: bölüm-paket eşlemesi, manifest biçimi ve kullanım; beceri içermeyen bölümler paket almaz."
-version: "v202701020247"
+version: "v202701020339"
 ---
 
 # Beceri Paketleri
@@ -17,17 +17,17 @@ Bu dizin, katalog kaydı olmayan veya katalog kaydının beceri kapsamadığı s
 | `07-tersine-muhendislik/` | `tersine-muhendislik.json` | `leanrea` ve `replica-*` becerileri |
 | `08-arayuz-tasarimi/` | — | `awesome-design-md` dislanan veri satırı; `impeccable` katalog kaydıyla proje becerisi olarak kurulur; beceri paketi yok |
 | `09-web-kodlama-ve-hareket/` | `web-hareket.json` | `emilkowalski/skills` ve `modern-web-guidance` becerileri paketten gelir; `motion` katalog kaydı, `canvas-ui` elle kurulan dislanan satır |
-| `10-programatik-video/` | `video.json` | `lemo-opuscar`, `kalem` ve `referans` becerileri paketten gelir; `cinetic`, `maskot`, `ffmpeg-skill`, `hyperframes` ve `remotion` katalog kaydıyla kurulur (paket kaynağı katalog kaydıyla aynı adı taşıyamaz) |
+| `10-programatik-video/` | `video.json` | `lemo-opuscar`, `kalem` ve `referans` becerileri paketten gelir; `cinetic` (beceri), `maskot` (beceri + Python venv), `ffmpeg-skill` (beceri), `hyperframes` ve `remotion` (npm) katalog kaydıyla kurulur (paket kaynağı katalog kaydıyla aynı adı taşıyamaz) |
 | `11-ucboyut-ve-simulasyon/` | `uc-boyut.json` | `img2threejs`, `teardown` ve `humanoit` (12 `humanoit-*` + MCP becerisi) becerileri paketten gelir; `sculta`, `cpp-3d-styles` ve `mcp-for-blender` katalog stratejisiyle kurulur; humanoit editörü ve MCP eşleştirmesi makine düzeyinde elle yapılır |
 | `12-seo-geo/` | `seo-geo.json` | `marketingskills` 53 becerisi (`hepsi:true`, `skills/` yolu); `geo-optimizer` katalog kaydı, `mcp-gsc` python-venv + python-mcp |
 | `13-mobil-uygulama/` | `mobil-uygulama.json` + `mobil-uygulama-android`, `mobil-uygulama-argent` | `agent-device` (5 beceri, taban); ek paketler `mobil-uygulama-android` (`awesome-android-agent-skills`, 17 beceri) ve `mobil-uygulama-argent` (`argent`, 6 beceri); Android `mobil-uygulama,mobil-uygulama-android`, React Native/Expo `mobil-uygulama-argent` seçilir; `mobil-uygulama` ile `mobil-uygulama-argent` birlikte seçilmez; `mobile-mcp` ve `Maestro` dışlanan elle kurulum satırlarıdır |
 | `14-mobil-magaza-uyum/` | `mobil-magaza.json` | `app-store-compliance` (2 beceri: `app-store-audit`, `app-store-compliance`) paketten gelir; lisans OpenRoots ORA 2.3 onayı kurulumdan önce kullanıcıdan alınır; `MobSF`, `fastlane` ve `Privado` dışlanan elle kurulum satırlarıdır |
 
-Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. `07` ve `04` dizinlerinin paketi olmaması eksiklik değil, bu sınırdır.
+Paket manifesti yalnız beceri taşıyan dizin için açılır. `kutuphane`, `veri`, `site`, `python-venv`, `python-mcp`, `node-proje`, `node-mcp`, `ikili` ve `proje-kopya` (izole klasör) satırları ancak `katalog.json` içinde çalıştırılabilir kaydı varsa `proje-kur` ile kurulur; kaydı olmayan satır elle yorumlanarak kurulmaz, kullanıcıya bildirilir. Paketi olmayan bölümlerde (`04`, `03`, `05`, `08`) paket bulunmaması eksiklik değil, bu sınırdır.
 
 ## Manifest biçimi
 
-`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`, `hepsi`, `uyari`) ve isteğe bağlı `yeniden_adlandir`. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini seçer ve `beceri` ile birlikte kullanılamaz; eşleşmeyen `desen` hata verir. Klonlanan her upstream kaynağın çözülen HEAD commit'i ortak manifestte `commitler` alanında (repo → commit) ve dosya özetleri `ozetler` alanında saklanır. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
+`<paket>.json` üç alan taşır: `paket` (manifest adı), `kaynaklar` (repo; isteğe bağlı `yol`, `beceri`, `desen`, `haric`, `hepsi`, `uyari`); isteğe bağlı `lisans` (açık onay kapısı: kur `--lisans-onayi` ister, plan lisans metnini gösterir) ve `yeniden_adlandir` alanları taşınabilir. `hepsi:true` kaynağın tüm `SKILL.md` dizinlerini seçer ve `beceri` ile birlikte kullanılamaz; eşleşmeyen `desen` hata verir. Klonlanan her upstream kaynağın çözülen HEAD commit'i ortak manifestte `commitler` alanında (repo → commit) ve dosya özetleri `ozetler` alanında saklanır. Ayrıntılı sözleşme [PROJE-KURULUM.md](../PROJE-KURULUM.md) §3–§6'dadır.
 
 ## Kullanım
 

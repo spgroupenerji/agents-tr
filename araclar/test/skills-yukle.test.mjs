@@ -47,6 +47,15 @@ test('paketYukle: becerileri verilen proje dizinine yükler; secim yalnız adı 
   assert.deepEqual(manifestOku(hedefKok).paketler.oyun.beceriler, ['godot-2d']);
 });
 
+test('paketYukle: sembolik bağlantı içeren beceriyi reddeder', (t) => {
+  const { dizin, paketKoku, hedefKok } = ortam(t);
+  const kaynak = path.join(paketKoku, 'oyun', 'godot-2d');
+  const hedef = path.join(dizin, 'gizli.txt');
+  fs.writeFileSync(hedef, 'gizli', 'utf8');
+  try { fs.symlinkSync(hedef, path.join(kaynak, 'bag'), 'file'); } catch (e) { t.skip('sembolik bağlantı oluşturulamadı: ' + (e.code || e.message)); return; }
+  assert.throws(() => paketYukle({ paket: 'oyun', paketKoku, hedefKok, secim: ['godot-2d'] }), /sembolik bağlantı reddedildi/);
+});
+
 test('paketAdiGecerliMi: yol ve tire ile başlayan adları reddeder', () => {
   assert.equal(paketAdiGecerliMi('oyun'), true);
   assert.equal(paketAdiGecerliMi('seo-geo'), true);

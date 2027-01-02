@@ -83,8 +83,7 @@ export function manifestOku(hedefKok) {
 }
 
 function manifestBozuk(yol, hata) {
-  try { fs.copyFileSync(yol, yol + '.bozuk'); } catch { /* yedek yazılamazsa hata yine de yükselir */ }
-  return new Error('manifest çözülemedi (yedek: ' + yol + '.bozuk): ' + yol + ' (' + (hata instanceof Error ? hata.message : String(hata)) + ')');
+  return new Error('manifest çözülemedi (dosya yerinde; onarın ya da kaldırın): ' + yol + ' (' + (hata instanceof Error ? hata.message : String(hata)) + ')');
 }
 
 export function manifestYaz(hedefKok, manifest) {
@@ -187,6 +186,7 @@ export function manifestPaketOku(paketKoku, paket) {
     if (k.beceri !== undefined && !guvenliAd(k.beceri)) throw new Error('paket manifestinde geçersiz beceri adı: ' + paket);
     if (k.haric !== undefined && (!Array.isArray(k.haric) || k.haric.some((h) => !guvenliGoreli(h)))) throw new Error('paket manifestinde geçersiz haric değeri: ' + paket);
   }
+  if (veri.lisans !== undefined && (typeof veri.lisans !== 'string' || !veri.lisans.trim())) throw new Error('paket manifestinde geçersiz lisans: ' + paket);
   if (veri.yeniden_adlandir !== undefined) {
     if (!veri.yeniden_adlandir || typeof veri.yeniden_adlandir !== 'object' || Array.isArray(veri.yeniden_adlandir)) throw new Error('paket manifestinde yeniden_adlandir nesne olmalı: ' + paket);
     for (const [eski, yeni] of Object.entries(veri.yeniden_adlandir)) {
@@ -224,6 +224,16 @@ function klonlaKaynak(repo, commitler) {
   }
 }
 
+// Kopyalama filtresi: dışlanan yolları atlar, sembolik bağlantıyı reddeder.
+function kopyalamaFiltresi(kaynakDizin, dislanan, beceri) {
+  return (kaynak) => {
+    const goreli = path.relative(kaynakDizin, kaynak).split(path.sep).join('/');
+    if (goreli && dislanan.some((d) => goreli === d || goreli.startsWith(d + '/'))) return false;
+    if (fs.lstatSync(kaynak).isSymbolicLink()) throw new Error('sembolik bağlantı reddedildi: ' + (goreli || beceri));
+    return true;
+  };
+}
+
 export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tasinan, atlanan, kuruCalisma, haric = [], zorla = false, ozetler = null }) {
   if (!guvenliAd(beceri)) throw new Error('beceri adı geçersiz: ' + String(beceri));
   if (!Array.isArray(haric) || haric.some((h) => !guvenliGoreli(h))) throw new Error('haric değerleri göreli olmalı: ' + beceri);
@@ -245,13 +255,7 @@ export function beceriKopyala({ kaynakDizin, beceri, hedefKok, sahip, paket, tas
     try {
       // haric: üst düzey ad ya da göreli yol öneki (ör. docs/demos); eşleşen dizin bütünüyle atlanır.
       const dislanan = [...haric, '.git'].map((d) => String(d).replace(/\\/g, '/').replace(/\/+$/, ''));
-      fs.cpSync(kaynakDizin, gecici, {
-        recursive: true,
-        filter: (kaynak) => {
-          const goreli = path.relative(kaynakDizin, kaynak).split(path.sep).join('/');
-          return !goreli || !dislanan.some((d) => goreli === d || goreli.startsWith(d + '/'));
-        }
-      });
+      fs.cpSync(kaynakDizin, gecici, { recursive: true, filter: kopyalamaFiltresi(kaynakDizin, dislanan, beceri) });
       fs.rmSync(hedef, { recursive: true, force: true });
       fs.renameSync(gecici, hedef);
     } catch (e) {
@@ -321,7 +325,7 @@ function manifestPaketiYukle({ paket, paketKoku, hedefKok, kuruCalisma, zorla = 
       tur: 'skills-yukle',
       kaynak: path.join(paketKoku, paket + '.json'),
       yuklenme: new Date().toISOString(),
-      beceriler: [...new Set([...onceki, ...tasinan])].sort(),
+      beceriler: [...new Set([...(onceki || []).filter((b) => fs.existsSync(path.join(hedefKok, 'skills', b))), ...tasinan])].sort(),
       ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi },
       commitler: { ...(manifest.paketler[paket]?.commitler || {}), ...commitler }
     };
@@ -352,7 +356,7 @@ export function paketYukle({ paket, paketKoku, hedefKok, kuruCalisma = false, zo
       tur: 'skills-yukle',
       kaynak,
       yuklenme: new Date().toISOString(),
-      beceriler: [...new Set([...onceki, ...tasinan])].sort(),
+      beceriler: [...new Set([...(onceki || []).filter((b) => fs.existsSync(path.join(hedefKok, 'skills', b))), ...tasinan])].sort(),
       ozetler: { ...(manifest.paketler[paket]?.ozetler || {}), ...ozetHaritasi }
     };
     manifestYaz(hedefKok, manifest);

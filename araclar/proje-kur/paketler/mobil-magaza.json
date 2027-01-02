@@ -1,5 +1,6 @@
 {
   "paket": "mobil-magaza",
+  "lisans": "OpenRoots ORA 2.3 (yıllık geliri 20M USD altındaki bireyler/kurumlar ücretsiz; üstünde gelirin aşan kısmının %0,5'i, yıllık tavan 250k USD)",
   "kaynaklar": [
     {
       "repo": "https://github.com/mjmirza/app-store-compliance",

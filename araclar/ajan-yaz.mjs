@@ -35,7 +35,7 @@ const OPENCODE_AYARLARI = Object.freeze({ websearch: false });
 const GIRDICI = Object.freeze({ zcode: zcodeGirdisi, antigravity: antigravityGirdisi, opencode: opencodeGirdisi });
 const MANIFEST_ALANLARI = Object.freeze(['surum', 'olusturma', 'guncelleme', 'platformlar', 'sunucular', 'dosyalar', 'kancalar', 'araclar', 'pathEkleri', 'kisayolar', 'temizlenenler']);
 const KIPLER = Object.freeze(['plan', 'uygula', 'kayit']);
-const KULLANIM = 'Kullanım: node araclar/ajan-yaz.mjs <plan|uygula|kayit> [--platform zcode,antigravity,opencode] [--kok <dizin>] [--ev <dizin>] [--depo <dizin>] [--surum <damga>] [--opsiyoneller hepsi|hic|ad,ad] [--arac ad:yöntem[:sürüm]]… [--path-eki <dizin>]… [--kisayol <yol>]… [--beceri-kaynagi <dizin> --kaynak-surum <damga>] [--plan] [--json] [--maskesiz]';
+const KULLANIM = 'Kullanım: node araclar/ajan-yaz.mjs <plan|uygula|kayit> [--platform zcode,antigravity,opencode] [--kok <dizin>] [--ev <dizin>] [--depo <dizin>] [--surum <damga>] [--opsiyoneller hepsi|hic|ad,ad] [--arac ad:yöntem[:sürüm]]… [--path-eki <dizin>]… [--kisayol <yol>]… [--beceri-kaynagi <dizin> --kaynak-surum <damga>] [--kullanici-onayi] [--plan] [--json] [--maskesiz]';
 
 function opsiyonellerCoz(deger) {
   if (deger === undefined) return null;
@@ -188,11 +188,14 @@ export function kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi
   const hedefMetinler = yonetilen.map((blok) => blok.metin);
   const bos = typeof mevcutMetin !== 'string' || !mevcutMetin.trim();
   if (bos) return { metin: kuralDosyasiKur(hedefOnek + sonSatirSonu, hedefMetinler), durum: 'yazilacak', notlar: [] };
-  const cozum = kuralDosyasiAyrist(mevcutMetin);
+  const norm = String(mevcutMetin).replace(/\r\n?/g, '\n');
+  const onekAyrildi = norm.startsWith(hedefOnek);
+  const govde = onekAyrildi ? norm.slice(hedefOnek.length).replace(/^\n+/, '') : norm;
+  const cozum = kuralDosyasiAyrist(govde);
   const notlar = [];
-  const onekUygun = !cozum.onek || cozum.onek === hedefOnek || anayasayaBenziyor(cozum.onek);
+  const onekUygun = onekAyrildi ? true : (!cozum.onek || cozum.onek === hedefOnek || anayasayaBenziyor(cozum.onek));
   const kullaniciParcalari = [];
-  if (cozum.onek && !onekUygun) kullaniciParcalari.push(cozum.onek);
+  if (cozum.onek && (onekAyrildi || !onekUygun)) kullaniciParcalari.push(cozum.onek);
   kullaniciParcalari.push(...cozum.artan);
   const kullaniciMetni = kullaniciParcalari.join('\n\n');
   if (kullaniciMetni && kullaniciOnayi !== true) {
@@ -202,7 +205,7 @@ export function kuralDosyasiHesapla(mevcutMetin, { onek, bloklar, kullaniciOnayi
       notlar: ['Kural dosyasında yönetilmeyen kullanıcı içeriği var; onay olmadan yazılmadı (kullaniciOnayi: true ile korunarak yazılır)']
     };
   }
-  if (cozum.onek && anayasayaBenziyor(cozum.onek) && cozum.onek !== hedefOnek) notlar.push('anayasa yenilendi');
+  if (!onekAyrildi && cozum.onek && anayasayaBenziyor(cozum.onek) && cozum.onek !== hedefOnek) notlar.push('anayasa yenilendi');
   if (kullaniciMetni) notlar.push('Kullanıcı içeriği korundu (kullaniciOnayi açık): ' + kullaniciMetni.split('\n')[0]);
   const sira = [...cozum.sira];
   const metinler = sira.map((ad) => {
@@ -798,6 +801,7 @@ function ana() {
         kisayol: { type: 'string', multiple: true },
         'beceri-kaynagi': { type: 'string' },
         'kaynak-surum': { type: 'string' },
+        'kullanici-onayi': { type: 'boolean' },
         plan: { type: 'boolean' },
         json: { type: 'boolean' },
         maskesiz: { type: 'boolean' }
@@ -829,7 +833,7 @@ function ana() {
       kayitKomutu(degerler, baglam, yaz);
       return;
     }
-    const secenek = { platformlar: platformSecimi(degerler.platform), surum: degerler.surum || '', opsiyoneller: opsiyonellerCoz(degerler.opsiyoneller) };
+    const secenek = { platformlar: platformSecimi(degerler.platform), surum: degerler.surum || '', opsiyoneller: opsiyonellerCoz(degerler.opsiyoneller), kullaniciOnayi: degerler['kullanici-onayi'] === true };
     if (kip === 'plan') {
       const plan = planOlustur(baglam, secenek);
       if (degerler.json) yaz(JSON.stringify(plan, null, 2));

@@ -159,8 +159,10 @@ const GIZLI_DESENLERI = Object.freeze([
 ]);
 const GIZLI_TARAMA_DISI = Object.freeze(['araclar/test/']);
 function gizliTara() {
+  if (!existsSync(join(KOK, '.git'))) return;
   let liste;
-  try { liste = execFileSync('git', ['ls-files', '-z'], { cwd: KOK, encoding: 'buffer' }).toString('utf8').split('\0').filter(Boolean); } catch { return; }
+  try { liste = execFileSync('git', ['ls-files', '-z'], { cwd: KOK, encoding: 'buffer' }).toString('utf8').split('\0').filter(Boolean); }
+  catch (e) { hata('Gizli tarama: git ls-files çalışmadı: ' + (e instanceof Error ? e.message : String(e))); return; }
   for (const goreli of liste) {
     if (GIZLI_TARAMA_DISI.some((p) => goreli === p.replace(/\/$/, '') || goreli.startsWith(p))) continue;
     const tam = join(KOK, goreli);
@@ -224,7 +226,8 @@ try {
 function klonButunlugu() {
   if (!existsSync(join(KOK, '.git'))) return;
   let liste;
-  try { liste = execFileSync('git', ['ls-files', '--cached'], { cwd: KOK, encoding: 'utf8' }); } catch { return; }
+  try { liste = execFileSync('git', ['ls-files', '--cached'], { cwd: KOK, encoding: 'utf8' }); }
+  catch (e) { hata('Klon bütünlüğü: git ls-files çalışmadı: ' + (e instanceof Error ? e.message : String(e))); return; }
   const eksik = liste.split(/\r?\n/).map((s) => s.trim()).filter((p) => p && !existsSync(join(KOK, p)));
   if (eksik.length) hata('Klon eksik dosya (' + eksik.length + '): ' + eksik.slice(0, 5).join(', '));
 }
@@ -288,7 +291,10 @@ function yapiDenetle() {
     const m = s.match(/^\| `([^`]+)` \|/);
     if (m) hucreler.push(m[1]);
   }
-  const izlenen = execFileSync('git', ['ls-files'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter(Boolean);
+  if (!existsSync(join(KOK, '.git'))) return;
+  let izlenen;
+  try { izlenen = execFileSync('git', ['ls-files'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter(Boolean); }
+  catch (e) { hata('git ls-files çalışmadı: ' + (e instanceof Error ? e.message : String(e))); return; }
   for (const dosya of izlenen) {
     if (!hucreler.some((h) => h === dosya || (h.endsWith('/') && dosya.startsWith(h)))) hata('Repo Yapısı tablosunda eksik dosya: ' + dosya);
   }
@@ -382,7 +388,7 @@ function opsiyonelEnvanterDenetle() {
 }
 opsiyonelEnvanterDenetle();
 
-// 01 çekirdek kataloğu ile 14 alternatif havuzu aynı bağlantıyı taşımaz.
+// 01 çekirdek kataloğu ile referans havuzu aynı bağlantıyı taşımaz.
 function havuzDenetle() {
   const urller = (dosya) => (oku(dosya).match(URL_DESENI) || []).map((u) => u.replace(/[.,;)]+$/, ''));
   const k01 = new Set(urller('01-yuklenecekler/README.md'));
@@ -699,11 +705,29 @@ function capalarIcin(yol) {
   }
   return capaOnbellegi.get(yol);
 }
+// MCP girdi dizisini nesne olan/olmayan diye ayırır; bozuk girdiler çökme yerine raporlanır.
+function gecerliMcpGirdileri(girdiler) {
+  const gecerli = [];
+  const gecersiz = [];
+  for (const [ad, tanim] of girdiler) {
+    if (tanim && typeof tanim === 'object' && !Array.isArray(tanim)) gecerli.push([ad, tanim]);
+    else gecersiz.push(ad);
+  }
+  return { gecerli, gecersiz };
+}
+
+function mcpGirdileriniGecerliYap(platform, girdiler) {
+  const ayrik = gecerliMcpGirdileri(girdiler);
+  for (const ad of ayrik.gecersiz) hata(platform + ': MCP girdisi nesne değil: ' + ad);
+  return ayrik.gecerli;
+}
+
 function icHedefDenetle(d, ham) {
   if (/^(https?:\/\/|mailto:)/.test(ham)) return;
   const parcalar = ham.split('#');
   const hedef = parcalar[0];
-  const cap = parcalar.length > 1 ? decodeURIComponent(parcalar.slice(1).join('#')) : '';
+  let cap = '';
+  try { cap = parcalar.length > 1 ? decodeURIComponent(parcalar.slice(1).join('#')) : ''; } catch { hata('Kırık bölüm çapası: ' + d + ' -> ' + ham); return; }
   let hedefYol = d;
   if (hedef) {
     // Kok dizinden cozum: ../ ile baslayanlar icin dirname zincirini uygula
@@ -1204,7 +1228,7 @@ async function cevreDenetle() {
     sonuc.bloklar = [...ayrik.sira];
     const izinli = KURAL_IZINLI_BLOKLAR[platform] || [];
     for (const ad of ayrik.sira) if (!izinli.includes(ad)) sonuc.uyarilar.push({ zcode: 'ZCode', antigravity: 'Antigravity', opencode: 'OpenCode' }[platform] + ' kural dosyası: beklenmeyen blok: ' + ad);
-    if (ayrik.onek || ayrik.artan.length) sonuc.hatalar.push('kural dosyasında yönetilen bloklar dışında serbest metin var: ' + yol);
+    if (ayrik.onek || ayrik.artan.length) sonuc.uyarilar.push('kural dosyasında yönetilen bloklar dışında serbest kullanıcı metni var (korunur): ' + yol);
     if (!ayrik.sira.includes('agents-tr:tools')) { sonuc.hatalar.push('kural dosyasında agents-tr:tools bloğu yok: ' + yol); return sonuc; }
     try {
       const beklenen = kuralBlokMetni(join(KOK, '01-yuklenecekler', 'arac-talimati.md'));
@@ -1343,8 +1367,10 @@ async function cevreDenetle() {
       if (!komut) { bitir({ durum: 'atlandi', neden: 'komut yok' }); return; }
       try {
         const kisaYol = process.platform === 'win32' && /\.(cmd|bat)$/i.test(komut);
+        const komutParcalari = [komut, ...args].map(String);
+        if (kisaYol && komutParcalari.some((p) => /[%\r\n]/.test(p))) { bitir({ durum: 'atlandi', neden: 'güvenli olmayan .cmd argümanı (%)' }); return; }
         cocuk = kisaYol
-          ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', komut, ...args], { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+          ? spawn(process.env.ComSpec || process.env.Comspec || 'cmd.exe', ['/d', '/s', '/c', '"' + komutParcalari.map((p) => '"' + p.replace(/"/g, '""') + '"').join(' ') + '"'], { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, windowsVerbatimArguments: true })
           : spawn(komut, args, { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
       } catch (e) { bitir({ durum: 'atlandi', neden: e instanceof Error ? e.message : String(e) }); return; }
       let tampon = '';
@@ -1459,7 +1485,10 @@ async function cevreDenetle() {
   const platformlar = [
     ['ZCode', [join(ev, '.zcode', 'cli', 'config.json')], (v) => ham(v), (v, yol) => {
       zcodeKancalariDenetle(v, yol);
-      for (const [ad, tanim] of ham(v)) for (const alan of Object.keys(tanim)) if (!ZCODE_IZINLI_ALANLAR.includes(alan)) hata('ZCode: tanınmayan alan, sunucu yüklenmez (' + ad + '): ' + alan);
+      for (const [ad, tanim] of ham(v)) {
+        if (!tanim || typeof tanim !== 'object' || Array.isArray(tanim)) continue;
+        for (const alan of Object.keys(tanim)) if (!ZCODE_IZINLI_ALANLAR.includes(alan)) hata('ZCode: tanınmayan alan, sunucu yüklenmez (' + ad + '): ' + alan);
+      }
     }],
     ['Antigravity', [join(ev, '.gemini', 'config', 'mcp_config.json')], (v) => Object.entries((v && v.mcpServers) || {})],
     ['OpenCode', [join(ev, '.config', 'opencode', 'opencode.jsonc'), join(ev, '.config', 'opencode', 'opencode.json')], (v) => ham(v, 'servers'), (v) => {
@@ -1482,7 +1511,7 @@ async function cevreDenetle() {
       continue;
     }
     if (!cikar) {
-      girdileriYaz(platform, platform === 'ChatGPT/Codex' ? codexGirdileri(readFileSync(yol, 'utf8')) : dshGirdileri(readFileSync(yol, 'utf8')));
+      girdileriYaz(platform, mcpGirdileriniGecerliYap(platform, platform === 'ChatGPT/Codex' ? codexGirdileri(readFileSync(yol, 'utf8')) : dshGirdileri(readFileSync(yol, 'utf8'))));
       continue;
     }
     const okunan = jsonOku(yol);
@@ -1492,7 +1521,7 @@ async function cevreDenetle() {
     }
     if (!okunan.veri || typeof okunan.veri !== 'object') { yaz(platform + ': yapılandırma yok (dosya boş)'); continue; }
     if (ek) ek(okunan.veri, yol);
-    girdileriYaz(platform, cikar(okunan.veri));
+    girdileriYaz(platform, mcpGirdileriniGecerliYap(platform, cikar(okunan.veri)));
     // Kapsamdaki platformda kural dosyası sözleşmesi denetlenir; olmayan platformda bu denetim koşmaz.
     const kapsamAnahtari = PLATFORM_ANAHTARI[platform];
     if (kapsamAnahtari) {

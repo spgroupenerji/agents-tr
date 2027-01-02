@@ -311,6 +311,23 @@ test('cli init: etiketli kalıcı klon açar, runtime ve configleri senkronlar, 
   assert.equal(JSON.parse(r.stdout).tag, fixture.etiket);
 });
 
+test('cli init --check: plan döndürür; kalıcı klon, surum.txt ve config yazmaz', (t) => {
+  const fixture = fixtureDepo(t);
+  const ev = geciciDizin(t, 'cli-ev-');
+  const kok = geciciDizin(t, 'cli-kok-');
+  const proje = geciciDizin(t, 'cli-proje-');
+  const klon = path.join(geciciDizin(t, 'cli-klon-'), 'agents-tr-repo');
+  const log = path.join(geciciDizin(t, 'cli-log-'), 'stub.log');
+  const r = cli(['init', '--check', '--depo', klon, '--kaynak', fixture.depo, '--tag', fixture.etiket, '--ev', ev, '--kok', kok, '--proje', proje, '--platform', 'zcode', '--shim-yok', '--maskesiz', '--json'], { log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const rapor = JSON.parse(r.stdout);
+  assert.equal(rapor.kuruCalisma, true);
+  assert.equal(rapor.tag, fixture.etiket);
+  assert.equal(fs.existsSync(klon), false);
+  assert.equal(fs.existsSync(path.join(kok, 'surum.txt')), false);
+  assert.equal(fs.existsSync(path.join(ev, '.zcode', 'cli', 'config.json')), false);
+});
+
 test('cli sync: kalıcı klonun origin etiketlerini çeker ve yeni etikete geçer', (t) => {
   const fixture = fixtureDepo(t);
   const ev = geciciDizin(t, 'cli-ev-');

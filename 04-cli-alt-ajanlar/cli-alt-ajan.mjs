@@ -66,11 +66,15 @@ export function hataMetni(deger) {
 
 // Kayda, sonuca ve hata kuyruğuna giren yaygın sır kalıpları; önce maskele, sonra kes.
 export const GIZLI_KALIPLAR = Object.freeze([
-  [/\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g, '[MASKELI]'],
+  [/-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----|$)/g, '[MASKELI]'],
+  [/\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|whsec_[A-Za-z0-9_]{16,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{20,}|dop_v1_[a-f0-9]{64}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{35}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,})\b/g, '[MASKELI]'],
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[MASKELI]'],
+  [/https?:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/_-]+/g, '[MASKELI]'],
+  [/https?:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[A-Za-z0-9/_-]+/g, '[MASKELI]'],
+  [/\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g, '[MASKELI]'],
   [/(Authorization\s*[:=]\s*["']?(?:Bearer|Basic|token)\s+)[^\s"',;}]+/gi, '$1[MASKELI]'],
   [/(\b(?:Bearer|Basic)\s+)[A-Za-z0-9._~+/=-]{8,}/gi, '$1[MASKELI]'],
-  [/(\b[A-Za-z0-9_-]*(?:token|secret|password|passwd|parola|credential|private[_-]?key|api[_-]?key|access[_-]?key)[A-Za-z0-9_-]*(?:\\?["'])?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|\\"[^"\r\n]*\\"|[^\s"',;}]+)/gi, '$1[MASKELI]'],
+  [/(\b[A-Za-z0-9_-]*(?:token|secret|password|passwd|parola|credential|private[_-]?key|api[_-]?key|access[_-]?key|gizli[_-]?anahtar|cookie|session)[A-Za-z0-9_-]*(?:\\?["'])?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|\\"[^"\r\n]*\\"|[^\s"',;}]+)/gi, '$1[MASKELI]'],
   [/([a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:)[^@\s/]+@/gi, '$1[MASKELI]@']
 ]);
 

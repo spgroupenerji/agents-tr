@@ -59,7 +59,7 @@ export function chromeDevtoolsKomutu(config, secenekler = {}) {
   if (platform === 'win32' && /\.cmd$/i.test(yol)) {
     const script = shimIcinScript(yol);
     if (script) return { komut: process.execPath, args: [script] };
-    return { komut: secenekler.env && secenekler.env.ComSpec ? secenekler.env.ComSpec : 'cmd.exe', args: ['/d', '/s', '/c', yol] };
+    throw new Error('chrome-devtools .cmd kısayolundan Node betiği çözülemedi: ' + yol);
   }
   return { komut: yol, args: [] };
 }
@@ -225,11 +225,12 @@ export function disaridaBaslat(uygulama, args, { platform = process.platform, en
 // CLI arka plan sunucusunu (agent-browser/chrome-devtools daemon) başlatır; dönüşte süreç çalışmaya devam eder.
 export function disaridaKomutBaslat(uygulama, args, { platform = process.platform, env = {} } = {}) {
   if (platform === 'win32') {
-    wmiBaslat(uygulama, args, { env });
+    const pid = wmiBaslat(uygulama, args, { env });
+    if (!pid) throw new Error('WMI başlatma PID döndürmedi: ' + uygulama);
     return;
   }
   posixCalistirilabilirMi(uygulama);
   const cocuk = spawn(uygulama, args, { detached: true, stdio: 'ignore', env: { ...process.env, ...env } });
-  cocuk.on('error', () => { /* hata cagiran tarafta zaman asimiyla raporlanir; surec cokertilmez */ });
+  cocuk.on('error', (e) => { process.stderr.write('[tarayici] arka plan başlatma hatası: ' + e.message + '\n'); });
   cocuk.unref();
 }

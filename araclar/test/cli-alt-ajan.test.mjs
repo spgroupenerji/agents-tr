@@ -21,6 +21,7 @@ import {
   calistir,
   cikitiCoz,
   durum,
+  gizle,
   istekSar,
   kaldirPlani,
   kaldirUygula,
@@ -727,6 +728,22 @@ test('ajanCalistir: salt okunur kipte sınır satırı ve plan modu; sırlar yan
   assert.equal(sonuc.saltOkunur, true);
   assert.equal(sonuc.kayitYolu, undefined);
   assert.equal(sonuc.agacDegisti, undefined);
+});
+
+test('gizle: PEM, Google, GitLab, npm, Stripe ve webhook sırlarını maskeler', () => {
+  const metin = [
+    '-----BEGIN RSA PRIVATE KEY-----',
+    'MIIEowIBAAKCAQEA',
+    '-----END RSA PRIVATE KEY-----',
+    'AIza' + 'A'.repeat(35),
+    'glpat-' + 'a'.repeat(20),
+    'npm_' + 'a'.repeat(36),
+    'SG.' + 'a'.repeat(16) + '.' + 'b'.repeat(16),
+    'https://hooks.slack.com/services/T000/B000/XXXX'
+  ].join('\n');
+  const sonuc = gizle(metin);
+  assert.ok(sonuc.includes('[MASKELI]'));
+  for (const parca of ['MIIEowIBAAKCAQEA', 'AIza', 'glpat-', 'npm_', 'SG.', 'hooks.slack.com']) assert.ok(!sonuc.includes(parca), parca + ': ' + sonuc);
 });
 
 test('ajanCalistir: araç PATH\'te yoksa kod 3 döner; zaman aşımında süreç öldürülür ve kod 4 olur', async (t) => {

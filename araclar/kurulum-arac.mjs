@@ -135,13 +135,28 @@ export async function npmSurumAl(paket, { fetchFn = fetch } = {}) {
   const ad = paket.startsWith('@') ? '@' + encodeURIComponent(paket.slice(1)) : encodeURIComponent(paket);
   const veri = await jsonAl('https://registry.npmjs.org/' + ad + '/latest', { fetchFn });
   if (!veri || typeof veri.version !== 'string') throw new Error('npm sürümü okunamadı: ' + paket);
+  if (!kararliSurumMu(veri.version)) throw new Error('npm latest kararlı sürüm değil: ' + paket + '@' + veri.version);
   return { surum: veri.version };
+}
+
+// PyPI kararlı sürümü: PEP 440 ön sürüm ekli (a/b/rc/dev) sürümleri dışlar; info.version kararsızsa en yüksek kararlı sürüm seçilir.
+function pypiKararliMi(ham) {
+  const metin = String(ham || '').trim().replace(/^v/i, '');
+  return /^\d+(?:\.\d+)*$/.test(metin);
 }
 
 export async function pypiSurumAl(paket, { fetchFn = fetch } = {}) {
   const veri = await jsonAl('https://pypi.org/pypi/' + encodeURIComponent(paket) + '/json', { fetchFn });
-  const surum = veri && veri.info ? veri.info.version : '';
+  let surum = veri && veri.info ? veri.info.version : '';
   if (typeof surum !== 'string' || !surum) throw new Error('PyPI sürümü okunamadı: ' + paket);
+  if (!pypiKararliMi(surum)) {
+    const kararli = Object.keys(veri.releases || {})
+      .filter((s) => pypiKararliMi(s) && Array.isArray(veri.releases[s]) && veri.releases[s].length)
+      .sort(surumKarsilastir)
+      .pop();
+    if (!kararli) throw new Error('PyPI kararlı sürümü bulunamadı: ' + paket);
+    surum = kararli;
+  }
   return { surum };
 }
 
@@ -250,7 +265,11 @@ export function dizinKopyala(kaynak, hedef, { disla = [] } = {}) {
   const dislanan = new Set(disla);
   fs.cpSync(kaynak, hedef, {
     recursive: true,
-    filter: (kaynakYol) => !dislanan.has(path.basename(kaynakYol))
+    filter: (kaynakYol) => {
+      if (dislanan.has(path.basename(kaynakYol))) return false;
+      if (fs.lstatSync(kaynakYol).isSymbolicLink()) throw new Error('sembolik bağlantı reddedildi: ' + path.relative(kaynak, kaynakYol));
+      return true;
+    }
   });
 }
 

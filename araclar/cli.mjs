@@ -15,15 +15,15 @@ import { geriBildirCalistir } from './geri-bildir.mjs';
 
 const KULLANIM = [
   'Kullanım: agents-tr <init|sync|runtime|status|doctor|proje|geri-bildir> [seçenekler]',
-  '  init    [--tag <etiket>] --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok]',
-  '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...|--opsiyoneller-ekle ad,ad] [--arac-yok] [--check] [--json]',
+  '  init    [--tag <etiket>] --platform a,b --proje <dizin> [--opsiyoneller hepsi|hic|ad,ad] [--chrome-uygulama <yol>] [--chrome-kisisel <yol>] [--chrome-kisayol baslat|masaustu|yok] [--check] [--kullanici-onayi]',
+  '  sync    --platform a,b --tag <etiket> --proje <dizin> [--opsiyoneller ...|--opsiyoneller-ekle ad,ad] [--arac-yok] [--check] [--kullanici-onayi] [--json]',
   '  runtime --tag <vYYYYMMDDHHMM> [--kok <dizin>] [--check]',
-  '  status  [--platform a,b] --proje <dizin> [--json]',
+  '  status  [--platform a,b] [--proje <dizin>] [--json]',
   '  doctor  --platform a,b [--canli] [--json]',
   PROJE_KULLANIM,
   '  geri-bildir --konu <başlık> [--ozet <metin>|--ozet-dosya <yol>] [dosya...] [--onay] [--hazirla] [--sunucu <url>] [--json]',
   '           sınır: 64 KB gönderim, 50 dosya, 10 MB yerel girdi, başlık 200, özet 20.000; rapor herkese açıktır, gizli/kişisel veri içermemeli; özet: belirti; beklenen; tekrar; etki',
-  '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz'
+  '  ortak: --depo <dizin> --kaynak <url|dizin> --ev <dizin> --kok <dizin> --maskesiz --shim-yok --etkilesimsiz --kullanici-onayi --lisans-onayi'
 ].join('\n');
 
 function varsayilanlar(ev) {
@@ -91,8 +91,8 @@ function jsonCagir({ depo, betik, args, etiket, zorunlu = true }) {
   try { return JSON.parse(sonuc.cikti); } catch { return { kod: sonuc.kod, cikti: sonuc.cikti }; }
 }
 
-function ajanYazCalistir({ depo, kip, platformlar, ev, kok, tag, opsiyoneller }) {
-  const args = [kip, '--platform', platformlar.join(','), '--ev', ev, '--kok', kok, '--depo', depo, ...(tag ? ['--surum', tag] : []), ...(opsiyoneller ? ['--opsiyoneller', opsiyoneller] : [])];
+function ajanYazCalistir({ depo, kip, platformlar, ev, kok, tag, opsiyoneller, kullaniciOnayi = false }) {
+  const args = [kip, '--platform', platformlar.join(','), '--ev', ev, '--kok', kok, '--depo', depo, ...(tag ? ['--surum', tag] : []), ...(opsiyoneller ? ['--opsiyoneller', opsiyoneller] : []), ...(kullaniciOnayi ? ['--kullanici-onayi'] : [])];
   const sonuc = nodeBasarili(depo, 'ajan-yaz.mjs', args, 'ajan-yaz ' + kip);
   return { kod: sonuc.kod, cikti: sonuc.cikti };
 }
@@ -255,7 +255,7 @@ function syncOrtami(secenek) {
   const durum = runtimeDurumu({ depo, kok });
   const paketYapilabilir = secenek.aracYok !== true && fs.existsSync(path.join(depo, 'araclar', 'kurulum-manifesti.json'));
   const kurulumOrtak = { depo, ev, kok, platformlar, opsiyoneller: secenek.opsiyoneller, opsiyonellerEkle: secenek.opsiyonellerEkle, chrome: secenek.chrome || {}, sor: secenek.sor, tespit: secenek.tespit === true };
-  return { ev, kok, depo, kuruCalisma: secenek.kuruCalisma === true, platformlar, kaynak, proje, durum, paketYapilabilir, kurulumOrtak };
+  return { ev, kok, depo, kuruCalisma: secenek.kuruCalisma === true, kullaniciOnayi: secenek.kullaniciOnayi === true, platformlar, kaynak, proje, durum, paketYapilabilir, kurulumOrtak };
 }
 
 async function syncKurulumCalistir(ortam, secenek, kuruCalisma) {
@@ -266,7 +266,7 @@ async function syncKurulumCalistir(ortam, secenek, kuruCalisma) {
 
 async function syncPlanla(ortam, secenek) {
   const kurulum = await syncKurulumCalistir(ortam, secenek, true);
-  const ajan = ajanYazCalistir({ depo: ortam.depo, kip: 'plan', platformlar: ortam.platformlar, ev: ortam.ev, kok: ortam.kok, tag: ortam.kaynak.tag, opsiyoneller: mcpOpsiyonelleri(kurulum ? kurulum.opsiyoneller : undefined) });
+  const ajan = ajanYazCalistir({ depo: ortam.depo, kip: 'plan', platformlar: ortam.platformlar, ev: ortam.ev, kok: ortam.kok, tag: ortam.kaynak.tag, opsiyoneller: mcpOpsiyonelleri(kurulum ? kurulum.opsiyoneller : undefined), kullaniciOnayi: ortam.kullaniciOnayi });
   const serena = serenaCalistir({ depo: ortam.depo, proje: ortam.proje, kuruCalisma: true });
   const beceri = beceriCalistir({ depo: ortam.depo, ev: ortam.ev, kuruCalisma: true });
   return {
@@ -284,7 +284,7 @@ async function syncUygula(ortam, secenek) {
       throw new Error('Kurulum hataları: ' + kurulum.kritikHatalar.map((h) => h.id + ': ' + h.hata).join('; '));
     }
     const runtime = runtimeUygula({ depo: ortam.depo, kok: ortam.kok, surum: ortam.kaynak.tag });
-    const ajan = ajanYazCalistir({ depo: ortam.depo, kip: 'uygula', platformlar: ortam.platformlar, ev: ortam.ev, kok: ortam.kok, tag: ortam.kaynak.tag, opsiyoneller: mcpOpsiyonelleri(kurulum ? kurulum.durum.opsiyoneller : undefined) });
+    const ajan = ajanYazCalistir({ depo: ortam.depo, kip: 'uygula', platformlar: ortam.platformlar, ev: ortam.ev, kok: ortam.kok, tag: ortam.kaynak.tag, opsiyoneller: mcpOpsiyonelleri(kurulum ? kurulum.durum.opsiyoneller : undefined), kullaniciOnayi: ortam.kullaniciOnayi });
     const serena = serenaCalistir({ depo: ortam.depo, proje: ortam.proje });
     const beceri = beceriCalistir({ depo: ortam.depo, ev: ortam.ev });
     fs.mkdirSync(ortam.kok, { recursive: true });
@@ -355,11 +355,27 @@ export async function initCalistir(secenek = {}) {
   const varsayilan = varsayilanlar(ev);
   const kok = path.resolve(secenek.kok || varsayilan.kok);
   const depo = path.resolve(secenek.depo || varsayilan.depo);
+  const kuruCalisma = secenek.kuruCalisma === true;
+  if (kuruCalisma) {
+    const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-tr-init-'));
+    try {
+      const klon = klonla({ kaynak: secenek.kaynak || VARSAYILAN_KAYNAK, depo: gecici, tag: secenek.tag || '' });
+      const senkron = await syncCalistir({
+        depo: klon.depo, tag: klon.tag, guncelle: false, ev, kok, platform: secenek.platform, proje: secenek.proje,
+        opsiyoneller: secenek.opsiyoneller, chrome: secenek.chrome, sor: secenek.sor, tespit: false, aracYok: secenek.aracYok,
+        kuruCalisma: true, kullaniciOnayi: secenek.kullaniciOnayi === true
+      });
+      return { ...senkron, depo, tag: klon.tag, commit: klon.commit, shim: null };
+    } finally {
+      fs.rmSync(gecici, { recursive: true, force: true });
+    }
+  }
   const klon = klonla({ kaynak: secenek.kaynak || VARSAYILAN_KAYNAK, depo, tag: secenek.tag || '' });
   const shim = secenek.shimKur === false ? null : shimKur({ depo: klon.depo });
   const senkron = await syncCalistir({
     depo: klon.depo, tag: klon.tag, guncelle: false, ev, kok, platform: secenek.platform, proje: secenek.proje,
-    opsiyoneller: secenek.opsiyoneller, chrome: secenek.chrome, sor: secenek.sor, tespit: false, aracYok: secenek.aracYok
+    opsiyoneller: secenek.opsiyoneller, chrome: secenek.chrome, sor: secenek.sor, tespit: false, aracYok: secenek.aracYok,
+    kullaniciOnayi: secenek.kullaniciOnayi === true
   });
   return { ...senkron, depo: klon.depo, tag: klon.tag, commit: klon.commit, shim };
 }
@@ -460,6 +476,8 @@ const SECENEKLER = Object.freeze({
   guncelle: { type: 'boolean' },
   'kuru-calisma': { type: 'boolean' },
   'arac-yok': { type: 'boolean' },
+  'kullanici-onayi': { type: 'boolean' },
+  'lisans-onayi': { type: 'boolean' },
   etkilesimsiz: { type: 'boolean' },
   json: { type: 'boolean' },
   konu: { type: 'string' },
@@ -488,7 +506,8 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
   if (komut === 'proje') {
     return projeCalistir({
       altKomut: positionals[1] || '', adlar: positionals.slice(2).map(String), bolum: degerler.bolum, secim: degerler.secim,
-      proje: degerler.proje, platform: degerler.platform, ev, guncelle: degerler.guncelle, kuruCalisma: degerler['kuru-calisma'] === true
+      proje: degerler.proje, platform: degerler.platform, ev, guncelle: degerler.guncelle, lisansOnayi: degerler['lisans-onayi'] === true,
+      kuruCalisma: degerler['kuru-calisma'] === true
     });
   }
   if (komut === 'sync') {
@@ -496,6 +515,7 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
       depo, ev, kok, tag: degerler.tag || '', platform: degerler.platform, proje: degerler.proje,
       opsiyoneller: degerler.opsiyoneller, opsiyonellerEkle: degerler['opsiyoneller-ekle'], chrome: chromeSecenekleri(degerler),
       kuruCalisma: degerler.check === true || degerler['kuru-calisma'] === true,
+      kullaniciOnayi: degerler['kullanici-onayi'] === true,
       aracYok: degerler['arac-yok'] === true, sor: etkilesim.sor, tespit: true
     });
   }
@@ -506,6 +526,8 @@ async function komutYurut(komut, degerler, ev, kok, depo, etkilesim, positionals
     return initCalistir({
       depo, kaynak: degerler.kaynak, tag: degerler.tag || '', ev, kok, platform: degerler.platform, proje: degerler.proje,
       opsiyoneller: degerler.opsiyoneller, chrome: chromeSecenekleri(degerler), sor: etkilesim.sor,
+      kuruCalisma: degerler.check === true || degerler['kuru-calisma'] === true,
+      kullaniciOnayi: degerler['kullanici-onayi'] === true,
       shimKur: degerler['shim-yok'] !== true, aracYok: degerler['arac-yok'] === true
     });
   }

@@ -14,7 +14,8 @@ export const ANTIGRAVITY_EK_FRONTMATTER = [
   ''
 ].join('\n') + '\n';
 
-const ANAYASA_BASLIKLARI = Object.freeze(['## 1. Principles', '## 11. Versioning and Release']);
+const ANAYASA_BASLIKLARI = Object.freeze(['## 1. Principles', '## 2. Workflow', '## 6. Code Quality', '## 11. Versioning and Release']);
+const ANAYASA_TANITIMI = /^description:\s*"?Constitution:/m;
 
 function satirlaraBol(metin) {
   return metin.replace(/\r\n?/g, '\n').split('\n');
@@ -103,7 +104,11 @@ export function antigravityKuralBirlestir(anaMetin, ekMetin = '') {
   return ana + govde;
 }
 
-// Metin anayasa imzası taşıyor mu: frontmatter ile iki imza başlığı.
+// Metin anayasa imzası taşıyor mu: Constitution frontmatter tanımı ve dört çekirdek başlık.
 export function anayasayaBenziyor(metin) {
-  return metin.startsWith('---') && ANAYASA_BASLIKLARI.every((baslik) => metin.includes(baslik));
+  const norm = String(metin || '').replace(/\r\n?/g, '\n');
+  if (!norm.startsWith('---\n')) return false;
+  const kapanis = norm.indexOf('\n---\n');
+  if (kapanis < 0 || !ANAYASA_TANITIMI.test(norm.slice(0, kapanis))) return false;
+  return ANAYASA_BASLIKLARI.every((baslik) => norm.includes(baslik));
 }

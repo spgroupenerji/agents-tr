@@ -16,7 +16,7 @@ export const KULLANIM = [
   'Kullanım: agents-tr proje <alt komut> [seçenekler]',
   '  liste   [--bolum <no,no>]                                      bölümler, katalog kayıtları, paketler ve dışlananlar',
   '  plan    --bolum <no,no> [--secim <hepsi|hic|ad,ad>] --proje <dizin> --platform <p>   yazmadan plan',
-  '  kur     --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <p> [--guncelle]',
+  '  kur     --bolum <no,no> --secim <hepsi|hic|ad,ad> --proje <dizin> --platform <p> [--guncelle] [--lisans-onayi]',
   '  durum   --proje <dizin> --platform <p>                          proje kayıtları ve doğrulama durumu',
   '  kaldir  <ad...> --proje <dizin> --platform <p>                  kayıtlı katalog kaydını ya da paketi kaldırır',
   '  temizle --proje <dizin> --platform <p> [--kuru-calisma]         proje kayıtlarının tümünü geri alır (artık temizliği)'
@@ -33,14 +33,28 @@ function metinDizisiMi(deger) {
   return Array.isArray(deger) && deger.every((s) => typeof s === 'string' && s.trim());
 }
 
-function bolumListeAlanlariniDogrula(b, gorulen) {
-  if (b.sonAdimlar !== undefined && !metinDizisiMi(b.sonAdimlar)) throw new Error('bölüm sonAdimlar dizisi boş olmayan metinler taşır: ' + b.no);
+function ekPaketleriDogrula(b, gorulen) {
   if (b.ekPaketler === undefined) return;
   if (!metinDizisiMi(b.ekPaketler)) throw new Error('bölüm ekPaketler dizisi boş olmayan metinler taşır: ' + b.no);
   for (const paket of b.ekPaketler) {
     if (gorulen.paket.has(paket)) throw new Error('bölüm kayıt defterinde yinelenen paket: ' + paket);
     gorulen.paket.add(paket);
   }
+}
+
+function birlikteOlmazDogrula(b) {
+  if (b.birlikteOlmaz === undefined) return;
+  if (!Array.isArray(b.birlikteOlmaz) || b.birlikteOlmaz.some((c) => !Array.isArray(c) || c.length !== 2 || !metinDizisiMi(c))) throw new Error('bölüm birlikteOlmaz çiftleri iki paket adı taşır: ' + b.no);
+  const paketAdlari = [b.paket, ...(b.ekPaketler || [])].filter(Boolean);
+  for (const [a, c] of b.birlikteOlmaz) {
+    if (a === c || !paketAdlari.includes(a) || !paketAdlari.includes(c)) throw new Error('bölüm birlikteOlmaz paketleri bölümde tanımlı olmalı: ' + b.no + ' -> ' + a + ',' + c);
+  }
+}
+
+function bolumListeAlanlariniDogrula(b, gorulen) {
+  if (b.sonAdimlar !== undefined && !metinDizisiMi(b.sonAdimlar)) throw new Error('bölüm sonAdimlar dizisi boş olmayan metinler taşır: ' + b.no);
+  ekPaketleriDogrula(b, gorulen);
+  birlikteOlmazDogrula(b);
 }
 
 // Bölüm kayıt defteri tek kaynaktır: numara, dizin, ad, bölüm paketi, ek paketler ve kurulum sonrası adımlar.
@@ -130,13 +144,25 @@ function secimAdiniCoz(ad, { katalog, kayitlar, paketler, kaplamaAl, secilenKayi
   return true;
 }
 
+// Bölümlerin birlikteOlmaz kuralları: iki paket aynı seçimde varsa kurulumu durdurur.
+function birlikteOlmazDenetle(bolumler, paketAdlari) {
+  for (const b of bolumler) {
+    for (const [a, c] of b.birlikteOlmaz || []) {
+      if (paketAdlari.includes(a) && paketAdlari.includes(c)) throw new Error('bölüm ' + b.no + ': ' + a + ' ile ' + c + ' birlikte seçilemez; cihaz katmanından birini seçin');
+    }
+  }
+}
+
 // Seçimi katalog kayıtlarına ve paket becerilerine çözer; paket beceri adları klon gerektirdiğinden yalnız katalogda bulunmayan ad için çözülür.
 export function secimiCoz({ katalog, bolumler, secim, proje, paketKoku }) {
   const temelPaketler = bolumler.map((b) => b.paket).filter(Boolean);
   const paketler = bolumler.flatMap((b) => [b.paket, ...(b.ekPaketler || [])].filter(Boolean));
   const kayitlar = bolumSatirlari(katalog, 'kayitlar', bolumler);
   if (secim.tip === 'hic') return { kayitlar: [], paketler: [] };
-  if (secim.tip === 'hepsi') return { kayitlar, paketler: temelPaketler.map((paket) => ({ paket, beceriler: null })) };
+  if (secim.tip === 'hepsi') {
+    birlikteOlmazDenetle(bolumler, temelPaketler);
+    return { kayitlar, paketler: temelPaketler.map((paket) => ({ paket, beceriler: null })) };
+  }
   const kaplamalar = new Map();
   // Her paketin beceri adları ilk ihtiyaçta ve bir kez çözülür: yalnız katalog adı içeren seçim klon (ağ) istemez.
   const kaplamaAl = (paket) => {
@@ -148,6 +174,7 @@ export function secimiCoz({ katalog, bolumler, secim, proje, paketKoku }) {
   const baglam = { katalog, kayitlar, paketler, kaplamaAl, secilenKayitlar, secilenPaketler };
   const bulunamayan = secim.adlar.filter((ad) => !secimAdiniCoz(ad, baglam));
   if (bulunamayan.length) throw new Error('seçim bulunamadı: ' + bulunamayan.join(', ') + '; ' + SECIM_YARDIM);
+  birlikteOlmazDenetle(bolumler, [...secilenPaketler.keys()]);
   return { kayitlar: secilenKayitlar, paketler: [...secilenPaketler.values()] };
 }
 
@@ -157,6 +184,17 @@ function katalogOzeti(kayit) {
 
 function bolumOzeti(bolumler) {
   return bolumler.map(({ no, ad, dizin }) => ({ no, ad, dizin }));
+}
+
+// Lisans onayı isteyen paketler: manifestteki `lisans` alanı kurulumda açık onay kapısıdır.
+function paketLisanslari(paketKoku, paketler) {
+  const sonuc = [];
+  for (const p of paketler) {
+    const ad = typeof p === 'string' ? p : p.paket;
+    const lisans = manifestPaketOku(paketKoku, ad)?.lisans;
+    if (typeof lisans === 'string' && lisans.trim()) sonuc.push({ paket: ad, lisans: lisans.trim() });
+  }
+  return sonuc;
 }
 
 // Bölümün global opsiyonel becerileri ~/.agents/skills altında var mı denetler; eksik varsa uyarı üretir (kurulumu durdurmaz).
@@ -185,6 +223,7 @@ export function projePlanla({ bolumler, katalog, secim, proje, platform, paketKo
     secim: { tip: secim.tip, adlar: secim.adlar },
     katalog: cozum.kayitlar.map((kayit) => ({ ...katalogOzeti(kayit), ...planCikar(kayit, { proje, platform }), mevcut: yuklu.has(kayit.ad) })),
     paket: cozum.paketler.map((p) => paketKurulacak({ ...p, proje, paketKoku, guncelle })),
+    lisanslar: paketLisanslari(paketKoku, cozum.paketler),
     globalKontrol: globalBeceriKontrolEt(bolumler, ev),
     dislananlar: bolumSatirlari(katalog, 'dislananlar', bolumler),
     sonAdimlar: bolumler.flatMap((b) => b.sonAdimlar || [])
@@ -196,9 +235,11 @@ function kurSonumu(kayit, r) {
 }
 
 // Uygulama: önce katalog kayıtları, sonra paket. İlk hata durdurur; yarım kayıt manifestte durumla işaretlidir ve kısa raporla döner.
-export async function projeKur({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false, ev = os.homedir() }) {
+export async function projeKur({ bolumler, katalog, secim, proje, platform, paketKoku, guncelle = false, ev = os.homedir(), lisansOnayi = false }) {
   const cozum = secimiCoz({ katalog, bolumler, secim, proje, paketKoku });
-  const sonuc = { proje, platform, bolumler: bolumOzeti(bolumler), secim: { tip: secim.tip, adlar: secim.adlar }, katalog: [], paket: [], globalKontrol: globalBeceriKontrolEt(bolumler, ev), durum: [], hata: '', kod: 0 };
+  const lisanslar = paketLisanslari(paketKoku, cozum.paketler);
+  if (lisanslar.length && lisansOnayi !== true) throw new Error('lisans onayı gerekli: ' + lisanslar.map((l) => l.paket + ' (' + l.lisans + ')').join('; ') + ' — kullanıcıya lisansı bildirip açık onay aldıktan sonra --lisans-onayi ekleyin');
+  const sonuc = { proje, platform, bolumler: bolumOzeti(bolumler), secim: { tip: secim.tip, adlar: secim.adlar }, katalog: [], paket: [], lisanslar, globalKontrol: globalBeceriKontrolEt(bolumler, ev), durum: [], hata: '', kod: 0 };
   try {
     for (const kayit of cozum.kayitlar) sonuc.katalog.push(kurSonumu(kayit, await kur({ kayit, proje, platform, guncelle })));
     for (const p of cozum.paketler) {
@@ -305,7 +346,7 @@ export async function projeCalistir(secenek = {}) {
   if (alt !== 'plan' && alt !== 'kur') return kayitAltKomutu(alt, { proje, platform, kuruCalisma, adlar: secenek.adlar || [], tumBolumler, katalog, ev });
   if (!secenek.bolum) throw new Error('--bolum gerekli: ' + tumBolumler.map((b) => b.no).join(', ') + ' (virgülle birden çok)');
   if (alt === 'kur' && !secenek.secim) throw new Error('kur için --secim verin: ' + SECIM_YARDIM);
-  const ortak = { bolumler: bolumleriCoz(tumBolumler, secenek.bolum), katalog, secim: secimAyristir(secenek.secim), proje, platform, paketKoku, guncelle: secenek.guncelle === true, ev };
+  const ortak = { bolumler: bolumleriCoz(tumBolumler, secenek.bolum), katalog, secim: secimAyristir(secenek.secim), proje, platform, paketKoku, guncelle: secenek.guncelle === true, lisansOnayi: secenek.lisansOnayi === true, ev };
   if (alt === 'plan') return { komut: 'plan', ...projePlanla(ortak), kod: 0 };
   return { komut: 'kur', ...await projeKur(ortak) };
 }
@@ -340,6 +381,7 @@ function planSatirlari(sonuc) {
     satirlar.push('Paket ' + p.paket + ': kurulacak ' + ETIKET(p.kurulacak) + '; atlanan ' + (p.atlanan.map((a) => a.beceri + ':' + a.neden).join(', ') || '(yok)'));
     for (const u of p.uyarilar) satirlar.push('  Uyarı: ' + u);
   }
+  for (const l of sonuc.lisanslar || []) satirlar.push('Lisans onayı gerekli: ' + l.paket + ' — ' + l.lisans);
   satirlar.push(...globalUyariSatirlari(sonuc));
   satirlar.push('Dışlanan (kurulmaz): ' + ETIKET(sonuc.dislananlar.map((d) => d.ad)));
   sonuc.sonAdimlar.forEach((s, i) => satirlar.push('Son adım ' + (i + 1) + ') ' + s));
