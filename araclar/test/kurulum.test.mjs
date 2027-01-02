@@ -315,6 +315,41 @@ test('kurulum uçtan uca: yerel git deposundan beceri kurulur, durum yazılır, 
   assert.equal(ikinci.plan.bilesenler.find((b) => b.id === 'g').durum, 'ayni');
 });
 
+test('skill-git güncellemesi yeni sürümde kaldırılan beceriyi siler, korunan ve yabancı becerilere dokunmaz', async (t) => {
+  const repo = gitDepo(t, (d, g) => {
+    yaz(path.join(d, 'skills', 'eski', 'SKILL.md'), '# eski\n');
+    yaz(path.join(d, 'skills', 'kalan', 'SKILL.md'), '# kalan v1\n');
+    g(['add', '-A']);
+    g(['commit', '-m', 'v1']);
+    g(['tag', 'v202612260001']);
+  });
+  const manifest = {
+    surum: 1, opsiyoneller: [],
+    tarayici: { ayarYolu: ['.agents', 'tarayici.json'], varsayilanPortlar: { alt: 9222, ust: 9228 }, arkaPlanSekmeleri: true },
+    bilesenler: [{ id: 'g', ad: 'G', tur: 'skill-git', kapsam: 'cekirdek', repo: pathToFileURL(repo.dizin).href, ref: 'son-etiket', beceriler: [{ tip: 'dizinler', dizin: 'skills' }] }]
+  };
+  const ev = gecici(t);
+  const kok = path.join(ev, '.agents', 'agents-tr');
+  yaz(path.join(ev, '.agents', 'skills', 'elle-beceri', 'SKILL.md'), '# elle\n');
+  const ilk = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'hic' });
+  assert.equal(ilk.basarili, true, JSON.stringify(ilk.hatalar));
+  assert.ok(fs.existsSync(path.join(ev, '.agents', 'skills', 'eski', 'SKILL.md')));
+  fs.rmSync(path.join(repo.dizin, 'skills', 'eski'), { recursive: true, force: true });
+  yaz(path.join(repo.dizin, 'skills', 'kalan', 'SKILL.md'), '# kalan v2\n');
+  yaz(path.join(repo.dizin, 'skills', 'yeni', 'SKILL.md'), '# yeni\n');
+  repo.git(['add', '-A']);
+  repo.git(['commit', '-m', 'v2']);
+  repo.git(['tag', 'v202612260002']);
+  const ikinci = await kurulumCalistir({ manifest, ev, kok, platformlar: [], opsiyoneller: 'hic' });
+  assert.equal(ikinci.basarili, true, JSON.stringify(ikinci.hatalar));
+  assert.equal(fs.existsSync(path.join(ev, '.agents', 'skills', 'eski')), false);
+  assert.equal(fs.readFileSync(path.join(ev, '.agents', 'skills', 'kalan', 'SKILL.md'), 'utf8'), '# kalan v2\n');
+  assert.equal(fs.readFileSync(path.join(ev, '.agents', 'skills', 'yeni', 'SKILL.md'), 'utf8'), '# yeni\n');
+  assert.ok(fs.existsSync(path.join(ev, '.agents', 'skills', 'elle-beceri', 'SKILL.md')));
+  assert.deepEqual(durumOku(kok).bilesenler.g.beceriler, ['kalan', 'yeni']);
+  assert.deepEqual(ikinci.uygulanan.find((u) => u.id === 'g').kaldirilan, ['eski']);
+});
+
 test('kurulumCalistir: opsiyonellerEkle mevcut seçimi korur, yenisini ekler ve --opsiyoneller çakışmasını reddeder', async (t) => {
   const repo = gitDepo(t, (d, g) => {
     yaz(path.join(d, 'plugins', 'obsidian', 'skills', 'obsidian-cli', 'SKILL.md'), '# cli\n');

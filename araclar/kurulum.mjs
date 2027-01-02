@@ -727,6 +727,25 @@ async function releaseBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   return { id: b.id, islem: yenile ? oge.durum : 'ayni', surum: hedefBilgi.surum, beceri: kayit.beceriler || [] };
 }
 
+// Yeni sürümde bulunmayan, bu bileşenin önceki sürümüne ait becerileri kaldırır; başka bileşenlerin ve yabancı becerilerin dizinine dokunmaz.
+function eskiBecerileriTemizle({ eskiAdlar, korunanAdlar, beceriKok, ev }) {
+  const korunan = new Set(korunanAdlar);
+  const workbuddyKok = path.join(ev, '.workbuddy', 'skills');
+  const kaldirilan = [];
+  for (const ad of eskiAdlar || []) {
+    if (!ad || path.basename(ad) !== ad || korunan.has(ad)) continue;
+    const dizin = path.join(beceriKok, ad);
+    if (!fs.existsSync(dizin)) continue;
+    fs.rmSync(dizin, { recursive: true, force: true });
+    try {
+      const baglanti = path.join(workbuddyKok, ad);
+      if (fs.lstatSync(baglanti).isSymbolicLink()) fs.rmSync(baglanti, { force: true });
+    } catch { /* WorkBuddy bağlantısı yoksa atlanır */ }
+    kaldirilan.push(ad);
+  }
+  return kaldirilan;
+}
+
 function skillGitBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   const { env, ev, os, geciciKok, beceriKok } = baglam;
   const eski = yeniDurum.bilesenler[b.id] || {};
@@ -740,10 +759,16 @@ function skillGitBileseniUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
   const klonSonuc = gitKlonla({ repo: b.repo, ref: refAdi, hedef: klon, env });
   if (hedefBilgi.commit && klonSonuc.commit !== hedefBilgi.commit && !refAdi) throw new Error('Klon commit hedefle eşleşmiyor: ' + b.id);
   const br = becerileriKur({ kaynakKok: klon, kurallar: b.beceriler, kok: beceriKok, ev, env, os, durum: yeniDurum });
+  const digerAdlar = Object.entries(yeniDurum.bilesenler)
+    .filter(([id]) => id !== b.id)
+    .flatMap(([, kayit]) => (Array.isArray(kayit && kayit.beceriler) ? kayit.beceriler : []));
+  const kaldirilan = br.beceriler.length
+    ? eskiBecerileriTemizle({ eskiAdlar: eski.beceriler, korunanAdlar: [...br.beceriler, ...digerAdlar], beceriKok, ev })
+    : [];
   const kayit = { ...eski, id: b.id, ad: b.ad, tur: 'skill-git', etiket: hedefBilgi.etiket || '', commit: klonSonuc.commit, surum: hedefBilgi.etiket || klonSonuc.commit.slice(0, 12), beceriler: br.beceriler, kuruldu: eski.kuruldu || new Date().toISOString() };
   if (br.uyarilar.length) kayit.uyarilar = br.uyarilar;
   yeniDurum.bilesenler[b.id] = kayit;
-  return { id: b.id, islem: oge.durum, surum: kayit.surum, beceri: br.beceriler };
+  return { id: b.id, islem: oge.durum, surum: kayit.surum, beceri: br.beceriler, ...(kaldirilan.length ? { kaldirilan } : {}) };
 }
 
 async function bilesenUygula(baglam, b, oge, hedefBilgi, yeniDurum) {
